@@ -15,6 +15,7 @@ export interface RowProps {
   time: string;
   newCount: number;
   goal?: string | null;
+  ready?: boolean; // a saved piece that came within reach since it was saved
   saved?: boolean | null; // null: this row can't be saved (no library id)
   onSave?: () => void;
   onLess?: () => void;
@@ -79,6 +80,7 @@ export function Row(p: RowProps) {
               {p.newCount} {p.newCount === 1 ? "idea" : "ideas"} new to you
             </span>
           )}
+          {p.ready && <span className="row__ready">Ready for you now</span>}
           {p.goal && <span className="row__goal">Helps your goal: {p.goal}</span>}
           <span className="row__acts">
             {p.saved !== null && p.saved !== undefined && p.onSave && (

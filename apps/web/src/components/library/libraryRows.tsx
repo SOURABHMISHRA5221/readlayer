@@ -5,8 +5,8 @@ import { Row } from "./Row";
 
 /** A corpus article as a feed row (Topics and Saved tabs). */
 export function LibraryRow({
-  item, href, saved, onSave,
-}: { item: ContentSummary; href: string; saved: boolean; onSave: () => void }) {  // prettier-ignore
+  item, href, saved, onSave, ready = false,
+}: { item: ContentSummary; href: string; saved: boolean; onSave: () => void; ready?: boolean }) {  // prettier-ignore
   const date = formatDate(item.published);
   const media = item.format === "video" || item.format === "podcast";
   return (
@@ -19,6 +19,7 @@ export function LibraryRow({
       time={media ? (date ?? "") : `${readingMinutes(item.word_count)} min read${date ? ` · ${date}` : ""}`}
       badge={item.format === "video" ? "Video" : item.format === "podcast" ? "Podcast" : null}
       newCount={item.concepts_new}
+      ready={ready}
       saved={saved}
       onSave={onSave}
       thumbnail={

@@ -27,6 +27,14 @@ EVIDENCE_WEIGHTS: dict[str, float] = {
     "liked_article_mention": 0.2,
     # Decision 68 K2: a term common where the reader reads from, set once at onboarding.
     "home_country": 0.2,
+    # Guess its meaning (finals w1-learning): the reader picked one of three stored definitions
+    # (app/scoring/guess.py). Set by hand like the rest. A right pick is right a third of the
+    # time by luck and the other two are near neighbours, so it counts half a "knew this" (2.0)
+    # and is deliberately NOT the "calibration_answer / quiz ± 3.0" row. A wrong pick counts
+    # like opening the explanation (-1.0): they needed the note. Neither moves the domain's θ
+    # or threshold_offset: one three-way pick says little about a whole domain.
+    "guess_correct": 1.0,
+    "guess_wrong": -1.0,
 }
 # Calibration answers, quizzes and explicit corrections ("I know this" / "I don't").
 STRONG_EVIDENCE = 3.0
