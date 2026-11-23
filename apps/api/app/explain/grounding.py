@@ -32,7 +32,8 @@ log = logging.getLogger(__name__)
 RULE_VERSION = "cg1"  # part of the restatement's cache version; bump when the rule changes
 CITATION_THRESHOLD = 0.6  # the API's default
 USD_PER_1K_ANSWER_CHARS = 0.00075  # Vertex AI Search pricing page, Check grounding
-DEADLINE_S = 4.0  # the whole call, its one retry included
+DEADLINE_S = 4.0  # the HTTP call, its one retry included
+TOTAL_DEADLINE_S = 5.0  # the budget read, the call and the ledger write together
 MAX_FACTS = 200  # API limit
 MAX_FACT_CHARS = 10_000  # API limit
 MAX_EVIDENCE = 3
@@ -90,12 +91,18 @@ def parse(response: dict[str, Any], *, require_fact: int | None) -> GroundingRes
     """Claims the API checked, each supported or not. `require_fact`: the fact that must be
     among a claim's citations (the whole paragraph); None = any citation supports the claim.
     Raises GroundingUnavailable when no claim was checked: that is "not checked", never a pass."""
-    chunks = response.get("citedChunks") or []
+    chunks = response.get("citedChunks")
+    chunks = chunks if isinstance(chunks, list) else []
+    raw = response.get("claims")
     claims: list[GroundedClaim] = []
-    for c in response.get("claims") or []:
+    for c in raw if isinstance(raw, list) else []:
+        if not isinstance(c, dict):
+            raise GroundingUnavailable("malformed claim")  # half-read is not checked
         if c.get("groundingCheckRequired") is False:
             continue
-        facts = sorted({_fact_index(chunks, i) for i in c.get("citationIndices") or []} - {-1})
+        cited = c.get("citationIndices")
+        cited = cited if isinstance(cited, list) else []
+        facts = sorted({_fact_index(chunks, i) for i in cited} - {-1})
         supported = bool(facts) if require_fact is None else require_fact in facts
         score = c.get("score")
         claims.append(
@@ -108,7 +115,9 @@ def parse(response: dict[str, Any], *, require_fact: int | None) -> GroundingRes
         )
     if not claims:
         raise GroundingUnavailable("no claim was checked")
-    return GroundingResult(float(response.get("supportScore", 0.0)), tuple(claims))
+    support = response.get("supportScore")
+    support = float(support) if isinstance(support, int | float) else 0.0
+    return GroundingResult(support, tuple(claims))
 
 
 def _fact_index(chunks: list[dict[str, Any]], citation: Any) -> int:
@@ -211,24 +220,27 @@ class CheckGroundingClient:
             "/locations/global/groundingConfigs/default_grounding_config:check"
         )
 
-    def _token(self) -> str:
+    def _auth(self) -> dict[str, str]:
+        """Bearer token from ADC. A person's own credentials (a laptop) must also name the
+        project to bill; a service account (Cloud Run) bills its own project, and sending the
+        header there would need an extra permission (serviceusage.services.use)."""
         import google.auth
         import google.auth.transport.requests
+        from google.oauth2.credentials import Credentials as UserCredentials
 
         if self._credentials is None:
             self._credentials, _ = google.auth.default(scopes=[_SCOPE])
         if not self._credentials.valid:
             self._credentials.refresh(google.auth.transport.requests.Request())
-        return str(self._credentials.token)
+        headers = {"Authorization": f"Bearer {self._credentials.token}"}
+        if isinstance(self._credentials, UserCredentials):
+            headers["X-Goog-User-Project"] = self._project
+        return headers
 
     async def __call__(self, body: dict[str, Any]) -> dict[str, Any]:
         try:
             async with asyncio.timeout(DEADLINE_S):
-                token = await asyncio.to_thread(self._token)
-                headers = {
-                    "Authorization": f"Bearer {token}",
-                    "X-Goog-User-Project": self._project,
-                }
+                headers = await asyncio.to_thread(self._auth)
                 for attempt in range(2):
                     response = await self._http.post(self.url, json=body, headers=headers)
                     retryable = response.status_code == 429 or response.status_code >= 500
@@ -242,7 +254,10 @@ class CheckGroundingClient:
             raise GroundingUnavailable(type(exc).__name__) from exc
         if response.status_code != 200:
             raise GroundingUnavailable(f"http {response.status_code}")
-        data = response.json()
+        try:
+            data = response.json()
+        except ValueError as exc:
+            raise GroundingUnavailable("unreadable response") from exc
         if not isinstance(data, dict):
             raise GroundingUnavailable("unexpected response")
         return data
@@ -272,21 +287,30 @@ async def check(
     transport: Transport | None = None,
 ) -> GroundingResult:
     """One Check Grounding call, inside the daily budget and written to the spend ledger.
-    Raises GroundingUnavailable; the log line carries a reason code only, never any text."""
+    The ONLY exception it raises is GroundingUnavailable: a bad response, a ledger failure, a
+    timeout or anything unforeseen all mean "not checked", so the caller's judge still decides.
+    The log line carries a reason code only, never any text."""
     settings = settings or get_settings()
-    store = llm.get_spend_store()
     started = time.perf_counter()
     try:
-        if await store.get_today() >= settings.llm_daily_budget_usd:
-            raise GroundingUnavailable("budget")
-        if not answer.strip() or not facts:
-            raise GroundingUnavailable("nothing to check")
-        response = await (transport or get_transport())(build_request(answer, facts))
-        cost = cost_of(answer)
-        await store.add(cost, 0, 0)
-        parsed = parse(response, require_fact=require_fact)
+        async with asyncio.timeout(TOTAL_DEADLINE_S):
+            store = llm.get_spend_store()
+            if await store.get_today() >= settings.llm_daily_budget_usd:
+                raise GroundingUnavailable("budget")
+            if not answer.strip() or not facts:
+                raise GroundingUnavailable("nothing to check")
+            response = await (transport or get_transport())(build_request(answer, facts))
+            cost = cost_of(answer)
+            await store.add(cost, 0, 0)  # billed once answered, whatever the answer holds
+            if not isinstance(response, dict):
+                raise GroundingUnavailable("unexpected response")
+            parsed = parse(response, require_fact=require_fact)
     except GroundingUnavailable as exc:
         log.warning("check grounding unavailable", extra={"reason": str(exc)})
         raise
+    except Exception as exc:  # never the judge's problem: a class name, no message text
+        reason = "timeout" if isinstance(exc, TimeoutError) else type(exc).__name__
+        log.warning("check grounding unavailable", extra={"reason": reason})
+        raise GroundingUnavailable(reason) from exc
     latency = round((time.perf_counter() - started) * 1000, 1)
     return GroundingResult(parsed.support_score, parsed.claims, cost, latency)

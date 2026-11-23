@@ -16,10 +16,13 @@ until that run has been made.
    (trial credit ended or account needs upgrading are the usual causes). When it works, run the
    command under "Live run" below; it takes about three minutes and under $1.
 2. **Check Grounding on the Background is recorded, not a gate.** Against the glossary
-   definitions only 7 of 25 good Backgrounds come back fully supported (first sentence alone: about
-   two thirds). As a gate it would replace most Backgrounds with the bare definition and miss the
-   "accept 24 of 25" target. So the result is stored with the cached Background and never rejects
-   it. Demo copy must not say the Background is grounding-checked. Say if you want it gated anyway.
+   definitions only 6 of 25 good Backgrounds come back fully supported, and the first sentence
+   alone in only 14 of 25. As a gate it would replace most Backgrounds with the bare definition
+   and miss the "accept 24 of 25" target. So the result is stored with the cached Background and
+   never rejects it. A second difference from the brief: the brief says to check "the factual
+   sentence" and not analogies; there is no reliable way to tell which sentence is the analogy
+   without a model call, so the whole Background is sent and each sentence's result is recorded.
+   Demo copy must not say the Background is grounding-checked. Say if you want it gated anyway.
 3. **If Check Grounding is unreachable, the existing judge decides alone.** The note is shown
    without the "From the article" line and is not cached, so the next person to open it gets the
    full check. The alternative (no note at all) would blank every new note during a Google outage
@@ -50,9 +53,17 @@ Not edited: `app/llm.py`, `app/content/router.py`, `app/scoring/`, `deploy.env.y
 
 ## What changed
 
-**1. Check Grounding** (`app/explain/grounding.py`, `service.py`). Behind
-`GROUNDING_CHECK_ENABLED`, default false. With it off, behaviour, cache keys and prompt versions
-are exactly production's (pinned by tests).
+**What the flag gates, and what it does not.** `GROUNDING_CHECK_ENABLED` (default false) gates
+Check Grounding and therefore the evidence block. With it off, the verifier's behaviour, the cache
+keys and the prompt versions are exactly production's (pinned by tests). These ship whatever the
+flag says, so merging this branch changes the page and the card:
+- every `/v1/explain` response computes and returns `why` (cache hits included; a note on a
+  reference to recent news also reads the catalog, which is cached in memory), plus an `evidence`
+  field that stays empty while the flag is off;
+- the card gains the "Why am I seeing this?" disclosure;
+- the article page makes one new request, `GET /v1/explain/coverage`, and shows the coverage line.
+
+**1. Check Grounding** (`app/explain/grounding.py`, `service.py`).
 - Restatement: after the word checks pass, the Gemini judge and Check Grounding run at the same
   time. Sent: the restatement as the answer; the whole paragraph plus each of its sentences as
   facts. A claim (one sentence of the restatement) is supported only when the whole paragraph is
@@ -64,10 +75,14 @@ are exactly production's (pinned by tests).
   recorded with the cached entry, never a reject reason. Skipped when a paragraph has no linked
   concept. The graph holds a Wikidata id per concept but no Wikidata description, so there is
   nothing more to ground on without a new network fetch.
-- REST through `google-auth` and `httpx`, both already installed: no new dependency. One overall
-  4-second deadline including one retry on 429/5xx. Each call is written to the daily spend ledger
+- REST through `google-auth` and `httpx`, both already installed: no new dependency. The HTTP
+  call has a 4-second deadline including one retry on 429/5xx; with the budget read and the ledger
+  write the whole check is cut off at 5 seconds. Each call is written to the daily spend ledger
   and skipped once the daily budget is reached. The client is outside `app/llm.py` on purpose (not
   a generation call, and `llm.py` belongs to w1-models); it adds to the ledger's `calls` count.
+- Any failure of the check (HTTP error, timeout, unreadable or malformed answer, ledger failure,
+  anything unforeseen) means "not checked", never an error for the reader: the judge decides.
+  Found by the milestone review and fixed; each case has a test, at the function and at the route.
 
 **2. Evidence trail** (`card.ts`). Under "What the author is saying", a small "From the article"
 block quotes the source sentences Check Grounding cited, at most three, text only. A transcript
@@ -89,8 +104,8 @@ Screenshot (real card and page line, sample data): `tools/finals/reports/w1-veri
 
 ## Tests and evidence
 
-- API: `uv run pytest -q` 1472 passed, 5 skipped (finals baseline 1407 / 5); `ruff check` and
-  `ruff format --check` clean. New: `test_grounding.py` (27), `test_explain_grounding.py` (23),
+- API: `uv run pytest -q` 1489 passed, 5 skipped (finals baseline 1407 / 5); `ruff check` and
+  `ruff format --check` clean. New: `test_grounding.py` (38), `test_explain_grounding.py` (29),
   `test_why.py` (14).
 - `pnpm -r typecheck` clean. Annotator 91 passed (9 new). Web 308 passed (4 new). Web and extension
   builds pass.
@@ -107,7 +122,7 @@ Screenshot (real card and page line, sample data): `tools/finals/reports/w1-veri
 | Good restatements accepted | 25 of 25 |
 | Misleading restatements caught by Check Grounding alone | 7 of 15: changed number 3/3, flipped negation 3/3, opinion as fact 1/3, dropped hedge 0/3, dropped attribution 0/3 |
 | Good cards that get at least one evidence sentence | 24 of 25 (2 of those only for one of their two claims) |
-| Good Backgrounds fully supported by the glossary | 7 of 25 |
+| Good Backgrounds fully supported by the glossary | 6 of 25 (first sentence alone: 14 of 25) |
 
 For comparison, the last saved full run (16 Oct, Gemini 3.8 Flash judge): word checks caught 12 of
 15, the judge 15 of 15, good accepted 25 of 25, pipeline 24 verified first time and 1 on retry.
@@ -116,6 +131,11 @@ and blind to hedges and attribution, which the word checks cover.
 
 These numbers are Check Grounding on its own. The rule and threshold were chosen on these same 40
 cards, so they are not an independent test; the live run below is what measures the pipeline.
+
+Evidence: `tools/finals/reports/w1-verifier/probe_results.json` holds every case's verdict, scores
+and cited facts for all three fact layouts and for the Backgrounds (ids and numbers only, no
+article text), and the two probe scripts are beside it (`probe_grounding.py`, `probe2.py`; run
+from `apps/api` with `PYTHONPATH=.`, about $0.03).
 
 ## Live run (owed)
 
@@ -162,9 +182,16 @@ Total about **$0.02** of the $5 stream limit.
 
 ## Open risks
 
-- The live gate is unmeasured (above).
-- Latency: Check Grounding runs beside the judge, so it should add little, but a grounding-only
-  rejection costs a second draft. The live run reports how often.
+- The live gate is unmeasured (above). Until it is, keep the flag off on staging and do not claim
+  a measured second verifier in demo copy.
+- Latency: a new note waits for the slower of the judge and Check Grounding (cut off at 5 s), and
+  a grounding-only rejection costs a second draft. The live run reports p50, p95 and how often.
+  Warm the demo articles before turning the flag on.
+- Cost bookkeeping: an answer in which nothing could be checked is still billed and written to the
+  ledger, but is not in that note's own `cost_usd`; and the eval's printed total counts model
+  calls only (Check Grounding is in the ledger, about $0.02 for a full run).
+- No phone-width screenshot: headless Chrome would not go narrower than 500 px. The card's sheet
+  layout is unchanged; the new blocks sit in its scrolling body. Check on a phone in rehearsal.
 - A fail-open note is not cached, so during a Check Grounding outage each open of an uncached note
   regenerates it (cost, and it counts against the daily explain cap).
 - The extension does not pass `evidence` or `why` through yet, so its cards simply don't show the
@@ -174,16 +201,21 @@ Total about **$0.02** of the $5 stream limit.
 
 ## For the integrator
 
-1. Wait for the live run, or merge with the flag left off (off is identical to production).
+1. Wait for the live run, or merge with the flag left off. Off leaves the verifier and the cache
+   as production has them; the why line and the coverage line ship either way (see "What the flag
+   gates").
 2. To turn it on in staging, add `GROUNDING_CHECK_ENABLED: "true"` to
    `tools/finals/deploy.finals.env.yaml` (owned by w1-models, so not edited here), then warm the
    demo articles.
 3. The staging service account needs permission `discoveryengine.groundingConfigs.check`
    (for example role Discovery Engine Viewer). I could not check its roles from here. Without it
    every check is "unavailable" and notes are served unchecked and uncached: look for the log
-   line `check grounding unavailable` with `reason: http 403`.
+   line `check grounding unavailable` with `reason: http 403`. The billing-project header is sent
+   only with a person's credentials (a laptop), never from a service account, so Cloud Run does
+   not need `serviceusage.services.use`.
 4. Rebuild `apps/api/evals/report.md` once after both w1-models and this branch are merged.
 5. `card.ts` and `service.py` changed: tell w1-learning and w2-languages to merge `finals`.
+6. The annotator changed, so the staging deploy needs `--ext`.
 
 ## Text for DESIGN (not edited on this branch; other streams touch the file)
 

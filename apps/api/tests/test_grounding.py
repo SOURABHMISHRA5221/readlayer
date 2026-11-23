@@ -202,7 +202,8 @@ async def test_an_empty_answer_is_never_sent(spend):
 def client_for(handler) -> grounding.CheckGroundingClient:
     http = httpx.AsyncClient(transport=httpx.MockTransport(handler))
     client = grounding.CheckGroundingClient("test-project", http=http)
-    client._token = lambda: "token"  # no ADC in tests
+    # No ADC in tests: a person's credentials, which also name the project to bill.
+    client._auth = lambda: {"Authorization": "Bearer token", "X-Goog-User-Project": "test-project"}
     return client
 
 
@@ -248,6 +249,112 @@ async def test_a_network_error_becomes_unavailable():
 
     with pytest.raises(GroundingUnavailable, match="ConnectError"):
         await client_for(handler)({})
+
+
+async def test_a_200_that_is_not_json_becomes_unavailable():
+    def handler(_: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, text="<html>proxy error</html>")
+
+    with pytest.raises(GroundingUnavailable, match="unreadable response"):
+        await client_for(handler)({})
+
+
+@pytest.mark.parametrize(
+    ("service_account", "billed"),
+    [(False, True), (True, False)],
+    ids=["a person's credentials", "a service account"],
+)
+def test_only_a_persons_credentials_name_the_project_to_bill(monkeypatch, service_account, billed):
+    import google.auth
+    from google.oauth2 import credentials
+    from google.oauth2 import service_account as sa
+
+    kind = sa.Credentials if service_account else credentials.Credentials
+    creds = kind.__new__(kind)
+    creds.token, creds.expiry = "t", None
+    monkeypatch.setattr(kind, "valid", property(lambda self: True))
+    monkeypatch.setattr(google.auth, "default", lambda scopes: (creds, "p"))
+    headers = grounding.CheckGroundingClient("test-project")._auth()
+    assert headers["Authorization"] == "Bearer t"
+    assert ("X-Goog-User-Project" in headers) is billed
+
+
+# ---------------------------------------------------------------- nothing but "unavailable"
+
+
+class BrokenLedger:
+    def __init__(self, fail_on: str) -> None:
+        self.fail_on = fail_on
+
+    async def get_today(self) -> float:
+        if self.fail_on == "read":
+            raise RuntimeError("firestore down: SECRET DETAIL")
+        return 0.0
+
+    async def add(self, *_args, **_kwargs) -> None:
+        if self.fail_on == "write":
+            raise RuntimeError("firestore down: SECRET DETAIL")
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        ValueError("boom SECRET DETAIL"),
+        "not a dict",
+        {"supportScore": "high", "claims": ["not an object"]},
+    ],
+    ids=["transport raises", "not an object", "malformed claim"],
+)
+async def test_any_failure_of_the_call_is_only_ever_unavailable(spend, caplog, answer):
+    transport = Transport(answer)
+    with (
+        caplog.at_level(logging.WARNING, logger="app.explain.grounding"),
+        pytest.raises(GroundingUnavailable) as exc,
+    ):
+        await grounding.check("answer", FACTS, require_fact=0, transport=transport)
+    assert "SECRET DETAIL" not in str(exc.value)
+    assert "SECRET DETAIL" not in repr([r.__dict__ for r in caplog.records])
+
+
+def test_unreadable_citations_support_nothing():
+    answer = {"claims": [{"claimText": "c", "citationIndices": "oops"}], "citedChunks": "oops"}
+    result = grounding.parse(answer, require_fact=0)
+    assert not result.passed and result.claims[0].facts == ()
+
+
+async def test_a_non_numeric_support_score_is_read_as_zero_not_an_error():
+    answer = response(("claim", [0]))
+    answer["supportScore"] = "high"
+    assert grounding.parse(answer, require_fact=0).support_score == 0.0
+
+
+@pytest.mark.parametrize("fail_on", ["read", "write"])
+async def test_a_ledger_failure_is_unavailable_too(caplog, fail_on):
+    from app import llm
+
+    llm.set_spend_store(BrokenLedger(fail_on))
+    try:
+        with (
+            caplog.at_level(logging.WARNING, logger="app.explain.grounding"),
+            pytest.raises(GroundingUnavailable, match="RuntimeError"),
+        ):
+            transport = Transport(response(("claim", [0])))
+            await grounding.check("answer", FACTS, require_fact=0, transport=transport)
+    finally:
+        llm.set_spend_store(None)
+    assert "SECRET DETAIL" not in repr([r.__dict__ for r in caplog.records])
+
+
+async def test_a_call_that_outlasts_the_deadline_is_unavailable(spend, monkeypatch):
+    import asyncio
+
+    async def slow(_body: dict) -> dict:
+        await asyncio.sleep(1)
+        return response(("claim", [0]))
+
+    monkeypatch.setattr(grounding, "TOTAL_DEADLINE_S", 0.01)
+    with pytest.raises(GroundingUnavailable, match="timeout"):
+        await grounding.check("answer", FACTS, require_fact=0, transport=slow)
 
 
 def test_the_setting_is_off_unless_asked_for(monkeypatch):

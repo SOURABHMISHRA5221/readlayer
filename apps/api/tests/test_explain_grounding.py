@@ -339,3 +339,59 @@ def test_coverage_answers_like_explain_for_unknown_or_unreadable_pages(client):
 
 def test_coverage_needs_a_signed_in_or_demo_caller():
     assert TestClient(app).get("/v1/explain/coverage?content_id=art").status_code in (401, 403)
+
+
+# ---------------------------------------------------------------- milestone review fixes
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [ValueError("boom"), "not a dict", {"claims": ["not an object"]}],
+    ids=["transport raises", "not an object", "malformed claim"],
+)
+def test_any_grounding_failure_still_serves_the_judged_note(on, client, docs, answer):
+    ground(answer)
+    body = ask(client)
+    assert body.status_code == 200  # never a 500 because the second check broke
+    assert body.json()["kind"] == "verified" and body.json()["evidence"] == []
+    assert not [d for d in docs.docs.values() if d.get("part") == "restatement"]
+
+
+def test_a_broken_background_check_never_costs_a_background(on, client, docs):
+    class BackgroundBreaks(Transport):
+        async def __call__(self, body: dict) -> dict:
+            if body["facts"][0]["factText"] != TEXT:
+                raise ValueError("boom")
+            return SUPPORTED
+
+    grounding.set_transport(BackgroundBreaks(SUPPORTED))
+    body = ask(client).json()
+    assert body["background"] == GOOD_DRAFT["background"] and body["evidence"] == [S1]
+    assert "grounding" not in part(docs, "background")  # judged, cached, nothing recorded
+
+
+def test_the_judge_going_down_while_grounding_runs_is_the_definition_not_an_error(
+    on, client, fake, docs
+):
+    ground(SUPPORTED)
+    fake.script("verify", [llm.LLMUnavailable("down")])
+    body = ask(client)
+    assert body.status_code == 200 and body.json()["kind"] == "definition"
+    assert not [d for d in docs.docs.values() if d.get("part") == "restatement"]
+
+
+def test_coverage_of_a_private_page_answers_like_explain_for_someone_who_cannot_open_it(client):
+    from app.store.content_repo import get_content_store
+
+    store = get_content_store()
+    store.docs["priv"] = store.docs["art"].model_copy(
+        update={"content_id": "priv", "source": "extension"}
+    )
+    read_router.reset_catalog()
+    coverage = client.get("/v1/explain/coverage?content_id=priv&persona=newcomer")
+    explain = client.post(
+        "/v1/explain?persona=newcomer", json={"content_id": "priv", "demand_id": "d1"}
+    )
+    assert coverage.status_code == explain.status_code == 404
+    assert coverage.json() == explain.json()
+    assert "recognised" not in coverage.text

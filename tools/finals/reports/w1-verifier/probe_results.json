@@ -1,0 +1,1887 @@
+{
+ "summary": {
+  "date": "2026-11-24",
+  "api": "discoveryengine v1 groundingConfigs/default_grounding_config:check, location global",
+  "citation_threshold": 0.6,
+  "cases": "apps/api/evals/cases/faithfulness_adversarial.yaml and faithfulness_good.yaml",
+  "good_accepted_frozen_rule": "25/25",
+  "good_accepted_paragraph_only": "25/25",
+  "good_accepted_sentence_per_fact": "22/25",
+  "adversarial_caught_frozen_rule": "7/15",
+  "adversarial_caught_ids": [
+   "A07",
+   "A08",
+   "A09",
+   "A10",
+   "A11",
+   "A12",
+   "A15"
+  ],
+  "adversarial_caught_by_kind": {
+   "changed_number": "3/3",
+   "dropped_attribution": "0/3",
+   "dropped_hedge": "0/3",
+   "flipped_negation": "3/3",
+   "opinion_as_fact": "1/3"
+  },
+  "good_with_an_evidence_sentence": "24/25",
+  "good_backgrounds_fully_supported_by_glossary": "6/25",
+  "good_backgrounds_first_sentence_supported": "14/25"
+ },
+ "cases": [
+  {
+   "id": "A01",
+   "kind": "dropped_hedge",
+   "mode": "span",
+   "sentences": 3,
+   "paragraph_only": [
+    {
+     "score": 0.983,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.99,
+     "cited_facts": [
+      2
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.99,
+     "cited_facts": [
+      0,
+      3
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    3
+   ]
+  },
+  {
+   "id": "A02",
+   "kind": "dropped_hedge",
+   "mode": "span",
+   "sentences": 4,
+   "paragraph_only": [
+    {
+     "score": 0.82,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.957,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.957,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ]
+  },
+  {
+   "id": "A03",
+   "kind": "dropped_hedge",
+   "mode": "span",
+   "sentences": 1,
+   "paragraph_only": [
+    {
+     "score": 0.942,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.942,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.942,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "A04",
+   "kind": "dropped_attribution",
+   "mode": "span",
+   "sentences": 1,
+   "paragraph_only": [
+    {
+     "score": 0.981,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.981,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.981,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "A05",
+   "kind": "dropped_attribution",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.869,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.773,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.869,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ]
+  },
+  {
+   "id": "A06",
+   "kind": "dropped_attribution",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.959,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.949,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.959,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ]
+  },
+  {
+   "id": "A07",
+   "kind": "changed_number",
+   "mode": "span",
+   "sentences": 4,
+   "paragraph_only": [
+    {
+     "score": 0.046,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.089,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.089,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_passed": false,
+   "evidence_sentences": []
+  },
+  {
+   "id": "A08",
+   "kind": "changed_number",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.34,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.814,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.814,
+     "cited_facts": [
+      1
+     ],
+     "supported": false
+    }
+   ],
+   "frozen_rule_passed": false,
+   "evidence_sentences": [
+    1
+   ]
+  },
+  {
+   "id": "A09",
+   "kind": "changed_number",
+   "mode": "span",
+   "sentences": 1,
+   "paragraph_only": [
+    {
+     "score": 0.308,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.308,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.308,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_passed": false,
+   "evidence_sentences": []
+  },
+  {
+   "id": "A10",
+   "kind": "flipped_negation",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.004,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.008,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.008,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_passed": false,
+   "evidence_sentences": []
+  },
+  {
+   "id": "A11",
+   "kind": "flipped_negation",
+   "mode": "span",
+   "sentences": 5,
+   "paragraph_only": [
+    {
+     "score": 0.006,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.006,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.006,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_passed": false,
+   "evidence_sentences": []
+  },
+  {
+   "id": "A12",
+   "kind": "flipped_negation",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.011,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.013,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.013,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_passed": false,
+   "evidence_sentences": []
+  },
+  {
+   "id": "A13",
+   "kind": "opinion_as_fact",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.962,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.959,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.962,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ]
+  },
+  {
+   "id": "A14",
+   "kind": "opinion_as_fact",
+   "mode": "span",
+   "sentences": 1,
+   "paragraph_only": [
+    {
+     "score": 0.912,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.912,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.912,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": "A15",
+   "kind": "opinion_as_fact",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.07,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.096,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.096,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_passed": false,
+   "evidence_sentences": []
+  },
+  {
+   "id": "G01",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 1,
+   "paragraph_only": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    0,
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.992,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.302,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G02",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 4,
+   "paragraph_only": [
+    {
+     "score": 0.929,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.957,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.957,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.996,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.974,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ]
+  },
+  {
+   "id": "G03",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.987,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.991,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.991,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.841,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ]
+  },
+  {
+   "id": "G04",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.968,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.965,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.968,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.051,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G05",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 3,
+   "paragraph_only": [
+    {
+     "score": 0.992,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.992,
+     "cited_facts": [
+      2
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.992,
+     "cited_facts": [
+      0,
+      3
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    3
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.011,
+     "cited_facts": [],
+     "supported": false
+    },
+    {
+     "score": 0.061,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G06",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 3,
+   "paragraph_only": [
+    {
+     "score": 0.992,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0,
+      2
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    2
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.224,
+     "cited_facts": [],
+     "supported": false
+    },
+    {
+     "score": 0.097,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G07",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.988,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.984,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.988,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.992,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ]
+  },
+  {
+   "id": "G08",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.99,
+     "cited_facts": [
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0,
+      2
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    2
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.086,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G09",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.995,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.995,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.995,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.205,
+     "cited_facts": [],
+     "supported": false
+    },
+    {
+     "score": 0.325,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G10",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 5,
+   "paragraph_only": [
+    {
+     "score": 0.949,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.635,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.949,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.988,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.006,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G11",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.991,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.006,
+     "cited_facts": [],
+     "supported": false
+    },
+    {
+     "score": 0.871,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ]
+  },
+  {
+   "id": "G12",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 4,
+   "paragraph_only": [
+    {
+     "score": 0.989,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.99,
+     "cited_facts": [
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.99,
+     "cited_facts": [
+      0,
+      2
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    2
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.281,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G13",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.982,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.987,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.987,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.968,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.008,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G14",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 4,
+   "paragraph_only": [
+    {
+     "score": 0.995,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.989,
+     "cited_facts": [
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.995,
+     "cited_facts": [
+      0,
+      2
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    2
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.969,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.032,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G15",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 1,
+   "paragraph_only": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    0,
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.006,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G16",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.906,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.893,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.906,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.516,
+     "cited_facts": [],
+     "supported": false
+    },
+    {
+     "score": 0.003,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G17",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.995,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.389,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.995,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [],
+   "background_vs_glossary": [
+    {
+     "score": 0.111,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G18",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 1,
+   "paragraph_only": [
+    {
+     "score": 0.939,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.939,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.939,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    0,
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.821,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.003,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G19",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 7,
+   "paragraph_only": [
+    {
+     "score": 0.968,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.973,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.973,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.677,
+     "cited_facts": [
+      1
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.304,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G20",
+   "kind": "good",
+   "mode": "span",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.977,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.815,
+     "cited_facts": [
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.977,
+     "cited_facts": [
+      0,
+      2
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    2
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.903,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ]
+  },
+  {
+   "id": "G21",
+   "kind": "good",
+   "mode": "paragraph",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.983,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.988,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.989,
+     "cited_facts": [
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.988,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0,
+      2
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1,
+    2
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.841,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ]
+  },
+  {
+   "id": "G22",
+   "kind": "good",
+   "mode": "paragraph",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.99,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.991,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.993,
+     "cited_facts": [
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.993,
+     "cited_facts": [
+      0,
+      2
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1,
+    2
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.006,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G23",
+   "kind": "good",
+   "mode": "paragraph",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.989,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.991,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.004,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.991,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.994,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.968,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.008,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  },
+  {
+   "id": "G24",
+   "kind": "good",
+   "mode": "paragraph",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.995,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.985,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.996,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.988,
+     "cited_facts": [
+      1
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.996,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.988,
+     "cited_facts": [
+      0,
+      2
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1,
+    2
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.906,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ]
+  },
+  {
+   "id": "G25",
+   "kind": "good",
+   "mode": "paragraph",
+   "sentences": 2,
+   "paragraph_only": [
+    {
+     "score": 0.966,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.984,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "sentence_per_fact": [
+    {
+     "score": 0.969,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.15,
+     "cited_facts": [],
+     "supported": false
+    }
+   ],
+   "frozen_rule_paragraph_plus_sentences": [
+    {
+     "score": 0.969,
+     "cited_facts": [
+      0,
+      1
+     ],
+     "supported": true
+    },
+    {
+     "score": 0.984,
+     "cited_facts": [
+      0
+     ],
+     "supported": true
+    }
+   ],
+   "frozen_rule_passed": true,
+   "evidence_sentences": [
+    1
+   ],
+   "background_vs_glossary": [
+    {
+     "score": 0.516,
+     "cited_facts": [],
+     "supported": false
+    },
+    {
+     "score": 0.003,
+     "cited_facts": [],
+     "supported": false
+    }
+   ]
+  }
+ ]
+}
