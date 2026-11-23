@@ -2,7 +2,7 @@
   "lighthouse": "11.7.1",
   "chrome": "Chrome/158.0.0.0",
   "url": "http://localhost:4173/",
-  "fetched": "2026-11-23T20:17:05.754Z",
+  "fetched": "2026-11-23T20:32:22.252Z",
   "pwa_category_score": 1,
   "audits": {
     "installable-manifest": {

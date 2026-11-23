@@ -1,12 +1,21 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { useSession } from "../../lib/auth";
 import { digestApi, type PushState } from "../../lib/digestApi";
-import { enablePush, forgetLocalPush, localPushToken, PushError, pushSupport, type PushSupport } from "../../lib/push";
+import {
+  clearLocalPushToken,
+  enablePush,
+  forgetLocalPush,
+  localPushToken,
+  PushError,
+  pushSupport,
+  type PushSupport,
+} from "../../lib/push";
 import { isIos } from "../../lib/share";
 
 /**
  * "Get this every week": the opt-in web push for the digest (finals w1-reach). Off until the
- * reader turns it on; the notification only says "Your week in Gloss" and opens this page.
+ * consumer turns it on; the notification only says "Your week in Gloss" and opens this page.
  */
 
 const IOS_LINE = "On iPhone, notifications work only after you add Gloss to your Home Screen.";
@@ -33,23 +42,34 @@ const BLOCKED: Record<Exclude<PushSupport, "ok">, { title: string; body: string 
 type Busy = "on" | "off" | "send" | null;
 
 export function NotifyPanel() {
+  const session = useSession();
+  const uid = session.status === "signed_in" ? session.uid : null;
   const [support, setSupport] = useState<PushSupport>(() => pushSupport());
   const [state, setState] = useState<PushState | null>(null);
-  const [here, setHere] = useState<boolean>(() => localPushToken() !== null);
+  const [here, setHere] = useState<boolean>(() => localPushToken(uid) !== null);
   const [busy, setBusy] = useState<Busy>(null);
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
   const refresh = useCallback(async () => {
+    let next: PushState;
     try {
-      setState(await digestApi.pushState());
+      next = await digestApi.pushState();
     } catch {
-      setState({ enabled: false, devices: 0 });
+      next = { enabled: false, devices: 0 };
     }
-  }, []);
+    // The server is the record: with no device for this account, a stored address is stale
+    // (the push service dropped it, or the account was deleted and recreated).
+    if (next.devices === 0 && localPushToken(uid) !== null) {
+      clearLocalPushToken();
+      setHere(false);
+    }
+    setState(next);
+  }, [uid]);
 
   useEffect(() => {
+    setHere(localPushToken(uid) !== null);
     void refresh();
-  }, [refresh]);
+  }, [uid, refresh]);
 
   const run = async (kind: Exclude<Busy, null>, action: () => Promise<string>, failure: string) => {
     setBusy(kind);
@@ -69,7 +89,8 @@ export function NotifyPanel() {
     run(
       "on",
       async () => {
-        await digestApi.pushOn(await enablePush());
+        if (!uid) throw new Error("signed out");
+        await digestApi.pushOn(await enablePush(uid));
         setHere(true);
         return "On. You'll get one notification a week, and nothing else.";
       },
@@ -80,7 +101,7 @@ export function NotifyPanel() {
     run(
       "off",
       async () => {
-        const token = localPushToken();
+        const token = localPushToken(uid);
         await digestApi.pushOff(here ? token : null);
         if (here) await forgetLocalPush();
         setHere(false);
@@ -102,6 +123,8 @@ export function NotifyPanel() {
 
   const elsewhere = state ? state.devices - (here ? 1 : 0) : 0;
   const blocked = support === "ok" ? null : BLOCKED[support];
+  // iPhone readers hear the Home Screen rule in every state but the one that already says it.
+  const iosLine = isIos() && support !== "ios_needs_install";
 
   return (
     <section className="digest__notify" aria-labelledby="digest-notify" aria-busy={busy !== null || state === null}>
@@ -115,13 +138,14 @@ export function NotifyPanel() {
         <div className="digest__notify-state">
           <p className="digest__notify-status">{blocked.title}</p>
           <p className="digest__note">{blocked.body}</p>
+          {iosLine && <p className="digest__note">{IOS_LINE}</p>}
         </div>
       ) : (
         <div className="digest__notify-state">
           <p className="digest__notify-status">
             {here ? "On for this device" : elsewhere > 0 ? "On, but not on this device" : "Off"}
           </p>
-          {isIos() && <p className="digest__note">{IOS_LINE}</p>}
+          {iosLine && <p className="digest__note">{IOS_LINE}</p>}
           {elsewhere > 0 && (
             <p className="digest__note">
               {here ? "Also on" : "On"} for {elsewhere} other {elsewhere === 1 ? "device" : "devices"}.

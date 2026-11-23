@@ -62,19 +62,33 @@ export function pushSupport(): PushSupport {
   });
 }
 
-/** This device's push address, if the reader turned the notification on here. */
-export function localPushToken(): string | null {
+/**
+ * This device's push address, if this account turned the notification on here. Kept with the
+ * account id it was registered for: after End demo or a switch of account the old entry is
+ * ignored, so the panel never claims "On" for someone the server has no device for.
+ */
+export function localPushToken(uid: string | null): string | null {
+  if (!uid) return null;
   try {
-    return localStorage.getItem(TOKEN_KEY);
+    const saved = JSON.parse(localStorage.getItem(TOKEN_KEY) ?? "null") as { uid?: unknown; token?: unknown } | null;
+    return saved && saved.uid === uid && typeof saved.token === "string" ? saved.token : null;
   } catch {
-    return null;
+    return null; // blocked storage, or an older plain-string entry: treated as not on here
   }
 }
 
-function remember(token: string | null): void {
+/** Forget the stored address here only (the push service is not told). */
+export function clearLocalPushToken(): void {
   try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // Storage blocked: nothing was stored.
+  }
+}
+
+function remember(uid: string, token: string): void {
+  try {
+    localStorage.setItem(TOKEN_KEY, JSON.stringify({ uid, token }));
   } catch {
     // Storage blocked: "Turn off" then turns off every device, which still turns off this one.
   }
@@ -104,7 +118,7 @@ async function messaging() {
  * registration is handed to the SDK so it uses Gloss's own worker and never looks for its
  * default `/firebase-messaging-sw.js`.
  */
-export async function enablePush(): Promise<string> {
+export async function enablePush(uid: string): Promise<string> {
   if ((await Notification.requestPermission()) !== "granted") throw new PushError("denied");
   const registration = await registerServiceWorker();
   if (!registration) throw new PushError("unsupported");
@@ -113,7 +127,7 @@ export async function enablePush(): Promise<string> {
     const { sdk, instance } = await messaging();
     const token = await sdk.getToken(instance, { vapidKey: VAPID_KEY, serviceWorkerRegistration: registration });
     if (!token) throw new PushError("failed");
-    remember(token);
+    remember(uid, token);
     return token;
   } catch (error) {
     throw error instanceof PushError ? error : new PushError("failed");
@@ -122,7 +136,7 @@ export async function enablePush(): Promise<string> {
 
 /** Forget this device's push address here and at the push service (best effort). */
 export async function forgetLocalPush(): Promise<void> {
-  remember(null);
+  clearLocalPushToken();
   try {
     const { sdk, instance } = await messaging();
     await sdk.deleteToken(instance);

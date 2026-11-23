@@ -87,9 +87,10 @@ async def build_digest(ctx: ReaderContext, now: datetime) -> build.Digest:
         d.content_id: d for d in all_docs if d.content_id in saved and d.content_id not in hidden
     }
     graph = get_graph()
-    # This week's events only (one indexed query); the wrong guesses among them, if any.
-    recent = await store.list_since(f"{user_path(ctx.uid)}/events", "received_at", now - build.WEEK)
-    guessed_wrong = build.wrong_guesses(doc for _, doc in recent)
+    # Guess events only (one equality query, bounded by the 90-day event TTL, never the whole
+    # week's dwell and note events); wrong_guesses keeps the wrong ones and revisit the last 7 days.
+    guesses = await store.list_where(f"{user_path(ctx.uid)}/events", "type", "guess")
+    guessed_wrong = build.wrong_guesses(doc for _, doc in guesses)
     return build.Digest(
         saved=build.saved_ready(saved, docs, graph, ctx.state, now),
         revisit=build.revisit(ctx.state.edges, graph, now, guessed_wrong=guessed_wrong),

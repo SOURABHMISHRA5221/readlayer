@@ -9,7 +9,10 @@ const push = vi.hoisted(() => ({
   enable: async (): Promise<string> => "device-token-1",
 }));
 
-vi.mock("../src/lib/auth", () => ({ idToken: async () => "token" }));
+vi.mock("../src/lib/auth", () => ({
+  idToken: async () => "token",
+  useSession: () => ({ status: "signed_in", uid: "demo-1", isDemo: true, name: null }),
+}));
 vi.mock("../src/components/TopBar", () => ({ TopBar: () => null }));
 vi.mock("../src/lib/push", async (original) => {
   const real = await original<typeof import("../src/lib/push")>();
@@ -17,6 +20,9 @@ vi.mock("../src/lib/push", async (original) => {
     ...real,
     pushSupport: () => push.support,
     localPushToken: () => push.token,
+    clearLocalPushToken: () => {
+      push.token = null;
+    },
     enablePush: async () => {
       push.token = await push.enable();
       return push.token;
@@ -262,6 +268,33 @@ describe("the weekly notification", () => {
     expect(button(/Turn on/)).toBeUndefined();
   });
 
+  it("a stored address the server doesn't know (after End demo) shows Off, not On", async () => {
+    push.token = "device-token-from-an-ended-demo";
+    devices = 0;
+    await mount();
+    expect(notify()).toMatch(/Off/);
+    expect(notify()).not.toMatch(/On for this device/);
+    expect(button(/Turn on for this device/)).toBeDefined();
+    expect(button(/Send it to me now/)).toBeUndefined();
+    expect(push.token).toBeNull(); // forgotten here, without telling the push service
+    expect(calls.some((c) => c.method === "DELETE")).toBe(false);
+  });
+
+  it("tells iPhone consumers about the Home Screen even when push isn't set up in this build", async () => {
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0)", platform: "iPhone", maxTouchPoints: 5 });
+    push.support = "not_configured";
+    await mount();
+    expect(notify()).toMatch(/aren't set up in this build/);
+    expect(notify()).toMatch(/On iPhone, notifications work only after you add Gloss to your Home Screen\./);
+  });
+
+  it("says the Home Screen rule once, not twice, when that is the reason push is unavailable", async () => {
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0)", platform: "iPhone", maxTouchPoints: 5 });
+    push.support = "ios_needs_install";
+    await mount();
+    expect(notify().match(/On iPhone, notifications work only/g)).toHaveLength(1);
+  });
+
   it("explains a build without a push key and a browser without push", async () => {
     push.support = "not_configured";
     await mount();
@@ -271,6 +304,22 @@ describe("the weekly notification", () => {
     push.support = "unsupported";
     await mount();
     expect(notify()).toMatch(/can't show notifications from Gloss/);
+  });
+});
+
+describe("the stored device address", () => {
+  it("belongs to the account that turned it on, and an old plain entry counts as off", async () => {
+    const real = await vi.importActual<typeof import("../src/lib/push")>("../src/lib/push");
+    localStorage.clear();
+    localStorage.setItem("gloss:push-token", JSON.stringify({ uid: "demo-1", token: "t1" }));
+    expect(real.localPushToken("demo-1")).toBe("t1");
+    expect(real.localPushToken("demo-2")).toBeNull(); // a new demo after End demo
+    expect(real.localPushToken(null)).toBeNull();
+    real.clearLocalPushToken();
+    expect(real.localPushToken("demo-1")).toBeNull();
+    localStorage.setItem("gloss:push-token", "t-from-an-older-build");
+    expect(real.localPushToken("demo-1")).toBeNull();
+    localStorage.clear();
   });
 });
 

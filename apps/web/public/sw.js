@@ -1,12 +1,12 @@
 // Gloss service worker (finals w1-reach). It does two things: makes the app installable (which
 // is what gives Android "Share to Gloss") and shows the weekly digest notification.
 //
-// It caches nothing and answers no request. The listener below never responds, so every page,
-// API call and podcast audio request goes to the network exactly as it does without a worker:
-// Hosting's cache rules (decision 69 E) keep deciding what is fresh.
+// It caches nothing and has no fetch listener at all, so the browser never starts it for a page
+// load: every page, API call and podcast audio request goes to the network exactly as it does
+// without a worker, and Hosting's cache rules (decision 69 E) keep deciding what is fresh.
+// Chrome no longer needs a fetch handler to offer install (checked: no installability errors).
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => event.waitUntil(self.clients.claim()));
-self.addEventListener("fetch", () => {});
 
 var DIGEST_URL = "/digest";
 var TITLE = "Your week in Gloss";

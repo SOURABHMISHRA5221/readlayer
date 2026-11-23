@@ -26,8 +26,12 @@ no production or staging read or write.
 - **Web**: `/digest` page (`pages/DigestPage.tsx`, `components/digest/NotifyPanel.tsx`,
   `lib/digestApi.ts`, `lib/push.ts`, `styles/digest.css`). "Build it again" rebuilds on demand.
   The Firebase messaging SDK loads only when a reader turns the notification on (its own 8 kB
-  gzip chunk). iPhone copy is on the page: "On iPhone, notifications work only after you add
-  Gloss to your Home Screen."
+  gzip chunk). On an iPhone the page always says "On iPhone, notifications work only after you
+  add Gloss to your Home Screen.", including in the "not set up in this build" state staging
+  ships in until the Web Push key exists (`digest-iphone-390.png`).
+- The device's token is stored in the browser together with the account it was registered for,
+  and dropped when the server reports no device for this account. So after End demo and a new
+  demo, the panel says "Off", not "On for this device".
 - **No schedule**: as the brief says, there is no Scheduler job. A weekly send for everyone is not
   built; it would be an OIDC-guarded internal route like `feeds/collect` that walks
   `push_tokens` and calls `send_digest_push`.
@@ -35,9 +39,10 @@ no production or staging read or write.
 ### 2. Phone share target
 - `apps/web/public/manifest.webmanifest` (installable, with `share_target` → `/share`),
   `public/sw.js`, icons in `public/icons/` (192, 512, maskable 512, apple-touch 180).
-- The service worker caches nothing and answers no request (no `respondWith`), so pages, API
-  calls and podcast audio reach the network exactly as before. It only shows the digest
-  notification and opens `/digest` on a tap.
+- The service worker caches nothing and has no fetch listener at all, so the browser never
+  starts it for a page load, landing included, and pages, API calls and podcast audio reach the
+  network exactly as before. Chrome 158 and Lighthouse 11 still report it installable without
+  one. It only shows the digest notification and opens `/digest` on a tap.
 - `/share` (`pages/SharePage.tsx`, `lib/share.ts`): takes the link from `url`, else from `text`,
   else from `title`; http(s) only; then calls the same `POST /v1/recs/open` as Open any link and
   lands in the reader. The other app's title and text are removed from the address before any
@@ -80,7 +85,7 @@ worker after load (production builds only).
   emulators). `ruff check` and `ruff format --check` clean.
 - `make test-emulator` → **5 passed**: the token is written by a real transaction, appears in
   `GET /v1/me/export`, and `DELETE /v1/me` leaves no document.
-- Web: `pnpm -r test` → web **355** (baseline 304), extension **139** (136), annotator 82.
+- Web: `pnpm -r test` → web **359** (baseline 304), extension **139** (136), annotator 82.
   New: `share.test.ts`, `sharePage.test.tsx`, `shareFlow.test.tsx`, `pwa.test.ts`,
   `digest.test.tsx`, and `apps/extension/test/storeManifest.test.ts`. `pnpm -r typecheck`,
   `pnpm --filter web build`, `pnpm --filter extension build` all green.
@@ -94,7 +99,14 @@ worker after load (production builds only).
   real route and says "Not really" through the real route; the digest returns 2 ready, 1 fuzzy,
   1 guessed wrong, 4.2 against 8.5 notes per 1,000 words. A link shared with a private-looking
   title and text lands on `/read/{id}` with neither in the address. axe finds no serious or
-  critical issue on `/digest` at 320, 768, 1024 and 1440 in both themes, or on `/share`.
+  critical issue on `/digest` at 320, 768, 1024 and 1440 in both themes, or on `/share`. (The
+  script's last call, deleting the throwaway emulator reader, got a 429 from the demo rate limit
+  after about 60 requests in a minute; emulator data only.)
+- **milestone-reviewer**: the first pass said FIX with two items, both fixed: the stale token
+  after End demo (test: "a stored address the server doesn't know (after End demo) shows Off")
+  and the iPhone line hidden in the not-set-up state (test plus a new `digest-iphone-390.png`).
+  From its follow-ups, also done: the digest reads only `type == "guess"` events (one equality
+  query) instead of every event of the week, and the service worker's empty fetch listener is gone.
 - Screenshots in `reports/w1-reach/`: digest light 1440 and 320, dark 1440 and 768, digest and
   share with an iPhone user agent, share with nothing shared, share landed in the reader.
 
@@ -121,7 +133,8 @@ No Cloud Build, no deploy. One npm download (Lighthouse 11) to the scratchpad.
 
 ## For the integrator
 - **w1-learning's contract** (your relay) is implemented for wrong guesses: the digest reads
-  `users/{uid}/events` documents with type `guess` and `correct` false from the last 7 days
+  `users/{uid}/events` documents with type `guess` (an equality query on `type`) and keeps those
+  with `correct` false from the last 7 days
   (`build.wrong_guesses`), and also a negative `guess` evidence entry on the map. No such events
   means zero, not an error. Tested with a seeded event.
 - **"Ready for you now"**: `app/reader/saves.py` did not exist on `finals` at hand-over, so the
@@ -161,6 +174,9 @@ No Cloud Build, no deploy. One npm download (Lighthouse 11) to the scratchpad.
   and `/profile` (measured). The digest's own content ends at 304 px. Not fixed here: the top bar
   is not this stream's file.
 - Store screenshot 4 is an October capture; one word in its headline has changed since.
+- The store reviewer's test steps include Connect, which can't work until the new extension id is
+  trusted in production, so a reviewer could reject on that. Submitting early still starts the
+  clock; waiting until production may change avoids that risk. Your call (`CHECKLIST.md`).
 - Android share target and the iPhone Home Screen flow were checked by Chrome's installability
   tooling and by tests, not on a physical phone. Worth two minutes on a real Android device at
   rehearsal: install from the staging preview, share a link from Chrome.

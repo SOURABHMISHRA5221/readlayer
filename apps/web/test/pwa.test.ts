@@ -59,6 +59,8 @@ describe("web app manifest", () => {
 describe("service worker", () => {
   it("never answers a request, so pages, the API and podcast audio go to the network as before", () => {
     expect(sw).not.toMatch(/respondWith/);
+    // No fetch listener at all: the browser never starts the worker for a page load.
+    expect(sw).not.toMatch(/addEventListener\("fetch"/);
     expect(sw).not.toMatch(/caches\./);
     expect(sw).not.toMatch(/importScripts/);
   });

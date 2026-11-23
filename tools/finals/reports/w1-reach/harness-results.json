@@ -12,7 +12,7 @@
     "status": 200,
     "body": {
       "week": "2026-W48",
-      "built_at": "2026-11-23T20:11:39.977865Z",
+      "built_at": "2026-11-23T20:33:19.840576Z",
       "headline": "2 saved pieces are ready for you, 2 ideas are worth another look, and you needed fewer notes than last week.",
       "saved_ready": {
         "count": 2,
@@ -61,6 +61,9 @@
       "devices": 0
     }
   },
+  "hscroll at 320 on / (not this stream's page)": 17,
+  "hscroll at 320 on /profile (not this stream's page)": 17,
+  "digest content right edge at 320": 304,
   "digest:light:320": {
     "rendered": true
   },
@@ -137,33 +140,11 @@
     "small": []
   },
   "share iphone": "iPhone can't share straight to Gloss. Add Gloss to your Home Screen (Share, then Add to Home Screen), then paste a link here.",
-  "digest iphone": "Get this every weekOne notification, \u201cYour week in Gloss\u201d, that opens this page. It never says what you opened.Notifications aren't set up in this buildThe digest is always here on this page.",
+  "digest iphone": "Get this every weekOne notification, \u201cYour week in Gloss\u201d, that opens this page. It never says what you opened.Notifications aren't set up in this buildThe digest is always here on this page.On iPhone, notifications work only after you add Gloss to your Home Screen.",
   "share opens": {
     "landed": "/read/d441d16e754f260e6c4daa5c608ffb5b",
     "expected": "/read/d441d16e754f260e6c4daa5c608ffb5b",
     "title": "Why prices keep rising faster than wages"
   },
-  "end demo": 204,
-  "hscroll at 320 on / (not this stream's page)": 17,
-  "hscroll at 320 on /profile (not this stream's page)": 17,
-  "digest content right edge at 320": 304,
-  "manifest url": "http://localhost:4173/manifest.webmanifest",
-  "manifest errors": [],
-  "manifest share_target": {
-    "action": "/share",
-    "method": "GET",
-    "enctype": "application/x-www-form-urlencoded",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  },
-  "installability errors": [],
-  "service worker": {
-    "scope": "http://localhost:4173/",
-    "script": "http://localhost:4173/sw.js",
-    "state": "activated"
-  },
-  "controlled fetch still works": 200
+  "end demo": 429
 }
