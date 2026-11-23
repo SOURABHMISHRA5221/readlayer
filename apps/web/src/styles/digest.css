@@ -1,0 +1,184 @@
+/* /digest and /share (finals w1-reach). The digest is one editorial sheet: a sentence for a
+   headline, the week's one number set large in the left column, two ruled lists beside it, and
+   the notification as a washed band at the foot. Tokens only (styles/tokens.css). */
+
+/* ---------- /digest ---------- */
+.digest { min-height: 100dvh; background: var(--paper); }
+.digest__main {
+  width: min(100% - 2 * var(--gutter), 1040px);
+  margin: 0 auto;
+  padding: var(--s12) 0 var(--s24);
+}
+.digest__head { max-width: 46rem; }
+.digest__title {
+  margin: var(--s3) 0 0;
+  font: 800 var(--text-headline) / 1.1 var(--font-head);
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+}
+.digest__built {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s4);
+  margin-top: var(--s6);
+  color: var(--muted);
+  font: 400 var(--text-ui-sm) / 1.4 var(--font-ui);
+}
+
+.digest__grid {
+  display: grid;
+  gap: var(--s12) var(--col-gap);
+  margin-top: var(--section-gap);
+}
+.digest__block {
+  padding-top: var(--s4);
+  border-top: 2px solid var(--ink);
+}
+.digest__h {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
+  margin: 0;
+  font: 700 19px / 1.3 var(--font-head);
+}
+.digest__count {
+  min-width: 1.6em;
+  padding: 2px var(--s2);
+  border-radius: var(--radius-pill);
+  background: var(--accent-wash);
+  color: var(--accent-ink);
+  font: 700 var(--text-ui-sm) / 1.3 var(--font-ui);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.digest__sub,
+.digest__empty {
+  margin: var(--s2) 0 0;
+  color: var(--muted);
+  font: 400 var(--text-ui) / 1.5 var(--font-ui);
+}
+.digest__empty { color: var(--ink-soft); font: 400 17px / 1.6 var(--font-read); }
+
+/* The week's number: large, tabular, the accent only on "this week". */
+.digest__rates {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s8);
+  margin: var(--s5) 0 0;
+}
+.digest__rate { display: grid; gap: var(--s1); }
+.digest__rate dt {
+  color: var(--muted);
+  font: 600 var(--text-micro) / 1 var(--font-ui);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+.digest__rate dd {
+  margin: 0;
+  color: var(--muted);
+  font: 800 44px / 1 var(--font-head);
+  letter-spacing: -0.04em;
+}
+.digest__rate--now dd { color: var(--accent-ink); font-size: clamp(72px, 14vw, 112px); }
+.digest__unit {
+  margin: var(--s3) 0 0;
+  color: var(--muted);
+  font: 500 var(--text-ui-sm) / 1.4 var(--font-ui);
+}
+.digest__reading {
+  margin: var(--s4) 0 0;
+  max-width: 24rem;
+  color: var(--ink-soft);
+  font: 400 19px / 1.5 var(--font-read);
+}
+
+.digest__list,
+.digest__ideas { margin: var(--s3) 0 0; padding: 0; list-style: none; }
+.digest__list li,
+.digest__idea { border-bottom: 1px solid var(--hairline); }
+.digest__piece {
+  display: grid;
+  gap: 2px;
+  padding: var(--s3) 0;
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform var(--dur-fast) var(--ease);
+}
+.digest__piece-title { font: 600 19px / 1.3 var(--font-read); text-wrap: pretty; }
+.digest__piece-site { color: var(--muted); font: 500 var(--text-ui-sm) / 1.3 var(--font-ui); }
+.digest__piece:hover { transform: translateX(var(--s1)); }
+.digest__piece:hover .digest__piece-title { text-decoration: underline; text-underline-offset: 3px; }
+.digest__piece:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-sm); }
+.digest__idea {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s1) var(--s4);
+  padding: var(--s3) 0;
+}
+.digest__idea-label { font: 600 17px / 1.35 var(--font-ui); }
+.digest__idea-meta { color: var(--muted); font: 400 var(--text-ui-sm) / 1.35 var(--font-ui); }
+
+/* The notification: a washed band, set apart from the week itself. */
+.digest__notify {
+  display: grid;
+  gap: var(--s3);
+  margin-top: var(--section-gap);
+  padding: var(--s6);
+  border-radius: var(--radius);
+  background: var(--wash);
+}
+.digest__notify-title { margin: 0; font: 700 24px / 1.2 var(--font-head); letter-spacing: var(--tracking-tight); }
+.digest__notify-lede { margin: 0; max-width: 34rem; color: var(--ink-soft); font: 400 17px / 1.55 var(--font-read); }
+.digest__notify-state { display: grid; gap: var(--s2); justify-items: start; margin-top: var(--s2); }
+.digest__notify-status { margin: 0; font: 700 var(--text-ui) / 1.3 var(--font-ui); }
+.digest__note { margin: 0; max-width: 34rem; color: var(--ink-soft); font: 400 var(--text-ui) / 1.5 var(--font-ui); }
+.digest__note:empty { display: none; }
+.digest__note--error { color: var(--danger); }
+.digest__actions { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s2); }
+.digest__quiet { border-color: transparent; color: var(--muted); }
+.digest__quiet:hover { color: var(--ink); }
+.digest .btn { min-height: 44px; } /* a full touch target on the phone this page is opened on */
+.digest .btn:disabled { opacity: 0.55; cursor: default; }
+
+@media (min-width: 860px) {
+  .digest__title { font-size: 52px; }
+  .digest__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
+  .digest__block--notes { grid-row: span 2; position: sticky; top: calc(var(--bar-h) + var(--s6)); }
+  .digest__notify { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--col-gap); padding: var(--s10); }
+  .digest__notify-title, .digest__notify-lede { grid-column: 1; }
+  .digest__notify-state { grid-column: 2; grid-row: 1 / span 2; margin-top: 0; }
+  .digest__notify > .digest__note { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .digest__piece { transition: none; }
+  .digest__piece:hover { transform: none; }
+}
+
+/* ---------- /share ---------- */
+.share { min-height: 100dvh; background: var(--paper); }
+.share__main {
+  display: grid;
+  gap: var(--s4);
+  width: min(100% - 2 * var(--gutter), 40rem);
+  margin: 0 auto;
+  padding: var(--s12) 0 var(--s24);
+}
+.share__title {
+  margin: 0;
+  font: 800 var(--text-headline) / 1.1 var(--font-head);
+  letter-spacing: -0.026em;
+  text-wrap: balance;
+}
+.share__lede { margin: 0; color: var(--ink-soft); font: 400 19px / 1.55 var(--font-read); }
+.share__note {
+  margin: var(--s2) 0 0;
+  padding: var(--s4);
+  border-radius: var(--radius);
+  background: var(--wash);
+  color: var(--ink-soft);
+  font: 400 var(--text-ui) / 1.5 var(--font-ui);
+}

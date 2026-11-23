@@ -5,6 +5,8 @@ import { HeroStatic } from "./landing/Hero";
 import { useSession } from "./lib/auth";
 import { bootsToLanding } from "./lib/boot";
 import { profileApi } from "./lib/profileApi";
+import { registerWhenLoaded } from "./lib/pwa";
+import { sharedUrl, sharePath, stashSharedUrl, takeSharedUrl } from "./lib/share";
 import { LibraryPage } from "./pages/LibraryPage";
 import {
   matchRoute,
@@ -23,6 +25,9 @@ const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const LandingPage = lazy(() => import("./pages/LandingPage"));
 const PrivacyPage = lazy(() => import("./pages/PrivacyPage"));
 const ConnectPage = lazy(() => import("./pages/ConnectPage"));
+// Finals w1-reach: "Share to Gloss" lands on /share; the weekly digest lives on /digest.
+const SharePage = lazy(() => import("./pages/SharePage"));
+const DigestPage = lazy(() => import("./pages/DigestPage"));
 // The reader and its annotator (decision 67): the landing never needs them, and the main bundle
 // stays inside its budget.
 const loadReader = () => import("./pages/ReaderPage");
@@ -76,6 +81,16 @@ const loading = (
 export function App() {
   const url = useUrl();
   const session = useSession();
+  useEffect(() => registerWhenLoaded(), []); // installable app + the digest notification
+  // A link shared to Gloss while signed out waits in this tab (the link only, never the other
+  // app's title or text) and opens once the reader is in.
+  const sharedWhileOut = session.status === "signed_out" && matchRoute(url.pathname).name === "share";
+  useEffect(() => {
+    if (!sharedWhileOut) return;
+    const link = sharedUrl(new URLSearchParams(window.location.search));
+    if (link) stashSharedUrl(link);
+    navigate("/", { replace: true });
+  }, [sharedWhileOut]);
   // Public for everyone, signed in or not, and never gated by onboarding.
   if (matchRoute(url.pathname).name === "privacy") {
     return (
@@ -113,11 +128,21 @@ function SignedIn({ url, uid, isDemo }: { url: URL; uid: string; isDemo: boolean
     const to = onboardingRedirect(done, route.name);
     if (!to) return;
     if (returnsAfterOnboarding(route.name)) rememberReturn(window.location.pathname);
+    if (route.name === "share") {
+      const link = sharedUrl(new URLSearchParams(window.location.search));
+      if (link) stashSharedUrl(link); // opens after the two onboarding screens
+    }
     navigate(to, { replace: true });
   }, [done, route.name]);
   // A signed-out deep link opens once the reader is in (and through onboarding, if new).
   useEffect(() => {
     if (done !== true) return;
+    const shared = takeSharedUrl();
+    if (shared) {
+      takeReturn(); // the shared link wins over an older remembered page
+      navigate(sharePath(shared), { replace: true });
+      return;
+    }
     const back = takeReturn();
     if (back && back !== window.location.pathname) navigate(back + window.location.search, { replace: true });
   }, [done]);
@@ -138,6 +163,18 @@ function SignedIn({ url, uid, isDemo }: { url: URL; uid: string; isDemo: boolean
     return (
       <Suspense fallback={loading}>
         <ConnectPage url={url} isDemo={isDemo} />
+      </Suspense>
+    );
+  if (route.name === "share")
+    return (
+      <Suspense fallback={loading}>
+        <SharePage url={url} isDemo={isDemo} />
+      </Suspense>
+    );
+  if (route.name === "digest")
+    return (
+      <Suspense fallback={loading}>
+        <DigestPage url={url} isDemo={isDemo} />
       </Suspense>
     );
   if (route.name === "library" || route.name === "feed") return <LibraryPage url={url} />;

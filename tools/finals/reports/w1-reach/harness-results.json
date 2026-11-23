@@ -1,0 +1,169 @@
+{
+  "demo started": true,
+  "library": true,
+  "saved": [
+    204,
+    204,
+    204,
+    204
+  ],
+  "not really": 200,
+  "GET /v1/me/digest": {
+    "status": 200,
+    "body": {
+      "week": "2026-W48",
+      "built_at": "2026-11-23T20:11:39.977865Z",
+      "headline": "2 saved pieces are ready for you, 2 ideas are worth another look, and you needed fewer notes than last week.",
+      "saved_ready": {
+        "count": 2,
+        "items": [
+          {
+            "id": "bf69a596affd3e3a44967bc6450c1e54",
+            "title": "Centre holds its fiscal deficit target for the year",
+            "site": "The Economic Times"
+          },
+          {
+            "id": "263929769f836fd27a7cee528011695a",
+            "title": "What a 25 basis point cut means for your loan",
+            "site": "The Hindu"
+          }
+        ]
+      },
+      "revisit": {
+        "fuzzy": 1,
+        "guess_wrong": 1,
+        "ideas": [
+          {
+            "concept_id": "c_yield",
+            "label": "Bond yield",
+            "domain": "finance",
+            "reason": "guess_wrong"
+          },
+          {
+            "concept_id": "c_repo",
+            "label": "Repo rate",
+            "domain": "policy",
+            "reason": "fuzzy"
+          }
+        ]
+      },
+      "notes": {
+        "this_week": 4.2,
+        "last_week": 8.5,
+        "direction": "fewer"
+      }
+    }
+  },
+  "GET /v1/me/push": {
+    "status": 200,
+    "body": {
+      "enabled": false,
+      "devices": 0
+    }
+  },
+  "digest:light:320": {
+    "rendered": true
+  },
+  "audit:digest:light:320": {
+    "axe": [],
+    "hscroll": 17,
+    "small": []
+  },
+  "digest:light:768": {
+    "rendered": true
+  },
+  "audit:digest:light:768": {
+    "axe": [],
+    "hscroll": 0,
+    "small": []
+  },
+  "digest:light:1024": {
+    "rendered": true
+  },
+  "audit:digest:light:1024": {
+    "axe": [],
+    "hscroll": 0,
+    "small": []
+  },
+  "digest:light:1440": {
+    "rendered": true
+  },
+  "audit:digest:light:1440": {
+    "axe": [],
+    "hscroll": 0,
+    "small": []
+  },
+  "digest:dark:320": {
+    "rendered": true
+  },
+  "audit:digest:dark:320": {
+    "axe": [],
+    "hscroll": 17,
+    "small": []
+  },
+  "digest:dark:768": {
+    "rendered": true
+  },
+  "audit:digest:dark:768": {
+    "axe": [],
+    "hscroll": 0,
+    "small": []
+  },
+  "digest:dark:1024": {
+    "rendered": true
+  },
+  "audit:digest:dark:1024": {
+    "axe": [],
+    "hscroll": 0,
+    "small": []
+  },
+  "digest:dark:1440": {
+    "rendered": true
+  },
+  "audit:digest:dark:1440": {
+    "axe": [],
+    "hscroll": 0,
+    "small": []
+  },
+  "digest focus order": [
+    "Build it again:0",
+    "Centre holds its fiscal deficit target f:0",
+    "What a 25 basis point cut means for your:0"
+  ],
+  "share empty": "Paste a link to open it here",
+  "audit:share:390": {
+    "axe": [],
+    "hscroll": 0,
+    "small": []
+  },
+  "share iphone": "iPhone can't share straight to Gloss. Add Gloss to your Home Screen (Share, then Add to Home Screen), then paste a link here.",
+  "digest iphone": "Get this every weekOne notification, \u201cYour week in Gloss\u201d, that opens this page. It never says what you opened.Notifications aren't set up in this buildThe digest is always here on this page.",
+  "share opens": {
+    "landed": "/read/d441d16e754f260e6c4daa5c608ffb5b",
+    "expected": "/read/d441d16e754f260e6c4daa5c608ffb5b",
+    "title": "Why prices keep rising faster than wages"
+  },
+  "end demo": 204,
+  "hscroll at 320 on / (not this stream's page)": 17,
+  "hscroll at 320 on /profile (not this stream's page)": 17,
+  "digest content right edge at 320": 304,
+  "manifest url": "http://localhost:4173/manifest.webmanifest",
+  "manifest errors": [],
+  "manifest share_target": {
+    "action": "/share",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "installability errors": [],
+  "service worker": {
+    "scope": "http://localhost:4173/",
+    "script": "http://localhost:4173/sw.js",
+    "state": "activated"
+  },
+  "controlled fetch still works": 200
+}

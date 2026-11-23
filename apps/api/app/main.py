@@ -13,6 +13,7 @@ from app import llm, ratelimit, warm
 from app.auth import get_auth_admin
 from app.config import get_settings
 from app.content.router import router as read_router
+from app.digest.router import router as digest_router
 from app.explain.router import router as explain_router
 from app.graph.loader import get_graph, load_serving_graph
 from app.ingest.router import router as content_router
@@ -114,6 +115,7 @@ v1.include_router(recs_router)
 v1.include_router(feed_router)
 v1.include_router(goals_router)
 v1.include_router(saved_router)
+v1.include_router(digest_router)
 v1.include_router(explain_router)
 v1.include_router(me_router)
 v1.include_router(onboarding_router)
