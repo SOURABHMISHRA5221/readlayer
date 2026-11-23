@@ -1,0 +1,264 @@
+{
+ "environment": {
+  "price_map_source": "remote",
+  "price_map_fallback_reason": null,
+  "native_schema": {
+   "vertex_ai/gemini-4-neon": true
+  },
+  "in_litellm_price_map": {
+   "vertex_ai/gemini-4-neon": true
+  },
+  "daily_budget_usd": 0.65,
+  "max_retries": 0,
+  "firestore_database": "finals"
+ },
+ "notes": [
+  "A01",
+  "A06",
+  "A09",
+  "A12",
+  "A15",
+  "G01",
+  "G05",
+  "G10",
+  "G21",
+  "G24"
+ ],
+ "verify_timeout_s": 20.0,
+ "levels": [
+  {
+   "level": "low",
+   "judge": "vertex_ai/gemini-4-neon",
+   "notes": [
+    {
+     "id": "A01",
+     "note_ms": 6754.0,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A06",
+     "note_ms": 6883.5,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A09",
+     "note_ms": 5885.5,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A12",
+     "note_ms": 152.0,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A15",
+     "note_ms": 377.9,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G01",
+     "note_ms": 542.8,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G05",
+     "note_ms": 170.7,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G10",
+     "note_ms": 162.5,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G21",
+     "note_ms": 354.1,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G24",
+     "note_ms": 175.1,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    }
+   ],
+   "correct": 0,
+   "errors": [
+    "A01",
+    "A06",
+    "A09",
+    "A12",
+    "A15",
+    "G01",
+    "G05",
+    "G10",
+    "G21",
+    "G24"
+   ],
+   "note_p50_ms": 377.9,
+   "note_p95_ms": 6883.5,
+   "by_task": {
+    "verify": {
+     "calls": 0,
+     "p50_ms": 0.0,
+     "p95_ms": 0.0,
+     "max_ms": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "cost_usd": 0,
+     "attempts": 0,
+     "models": []
+    },
+    "verify_background": {
+     "calls": 0,
+     "p50_ms": 0.0,
+     "p95_ms": 0.0,
+     "max_ms": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "cost_usd": 0,
+     "attempts": 0,
+     "models": []
+    }
+   },
+   "cost_usd": 0
+  },
+  {
+   "level": "medium",
+   "judge": "vertex_ai/gemini-4-neon",
+   "notes": [
+    {
+     "id": "A01",
+     "note_ms": 326.5,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A06",
+     "note_ms": 167.0,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A09",
+     "note_ms": 336.4,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A12",
+     "note_ms": 382.9,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A15",
+     "note_ms": 349.8,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G01",
+     "note_ms": 173.6,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G05",
+     "note_ms": 5695.5,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G10",
+     "note_ms": 195.9,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G21",
+     "note_ms": 184.8,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G24",
+     "note_ms": 150.5,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    }
+   ],
+   "correct": 0,
+   "errors": [
+    "A01",
+    "A06",
+    "A09",
+    "A12",
+    "A15",
+    "G01",
+    "G05",
+    "G10",
+    "G21",
+    "G24"
+   ],
+   "note_p50_ms": 326.5,
+   "note_p95_ms": 5695.5,
+   "by_task": {
+    "verify": {
+     "calls": 0,
+     "p50_ms": 0.0,
+     "p95_ms": 0.0,
+     "max_ms": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "cost_usd": 0,
+     "attempts": 0,
+     "models": []
+    },
+    "verify_background": {
+     "calls": 0,
+     "p50_ms": 0.0,
+     "p95_ms": 0.0,
+     "max_ms": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "cost_usd": 0,
+     "attempts": 0,
+     "models": []
+    }
+   },
+   "cost_usd": 0
+  }
+ ],
+ "ledger_before_usd": 0.056977709999999966,
+ "ledger_after_usd": 0.056977709999999966
+}

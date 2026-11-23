@@ -1,14 +1,33 @@
 # w1-models: off Flash, onto Gemini 4
 
-**Status: BLOCKED, not ready for integration (2026-11-23 20:10 UTC).** Vertex refuses every Gemini
-model for this project since about 20:06 UTC. Steps 1 and 2 of the brief are done; steps 3 to 6
-need Gemini calls and have not produced a gate result. `tools/finals/deploy.finals.env.yaml` is
-unchanged: no route has passed a gate, so none goes in.
+**Status: PAUSED for the night by Sourabh, not ready for integration (2026-11-23 20:45 UTC,
+02:15 IST on the 24th). No model call is to be made until Sourabh says so.** Steps 1 and 2 of the
+brief are done; steps 3 to 6 have produced no gate result. `tools/finals/deploy.finals.env.yaml`
+is unchanged: no route has passed a gate, so none goes in.
 
-## The blocker (needs Sourabh)
+## Where I stopped
+
+- Vertex refused every Gemini model for this project from about 20:06 UTC (details below).
+- Sourabh upgraded billing to a full paid account at 20:32 UTC (02:02 IST). After that:
+  - 20:33: Hydrogen and `gemini-3.8-flash` still 403.
+  - 20:38 to 20:42: **Hydrogen answered every call** (about 10, at default, low and medium).
+    `gemini-3.8-flash` answered most calls but still returned the same 403 on some (1 of 2 at
+    `low` in one probe, and the first `link_confirm` batch of the linker suite three times in a
+    row), with no pattern by thinking level. `gemini-3.5-flash-lite` answered (3 calls).
+    **Neon was refused every time** (about 25 calls).
+  - Reading: the billing change was still spreading ten minutes in. Not confirmed; Neon may also
+    simply not be open to this account.
+- Runs attempted after the upgrade, none usable: the judge timing on Neon
+  (`judge-levels-20261123T203857.json`, 20 of 20 notes refused, $0) and the linker suite on
+  today's models (stopped on a refused call before it saved anything; three tries).
+- First thing to do on resume: about 20 small calls each on Hydrogen, Neon and `gemini-3.8-flash`
+  (a few cents). The suites count a refusal as a failure, so they wait until none is refused.
+  If Neon is still refused then, the brief's fallback applies: Hydrogen is the judge.
+
+## The refusals before the billing upgrade (20:06 to 20:32 UTC)
 
 Every Gemini call from this machine (project `readlayer-sourabh-26`, location `global`, the
-project's ADC) now fails with:
+project's ADC) failed with:
 
 > 403 PERMISSION_DENIED: "Access requires an eligible paid billing account in a supported region,
 > subject to our terms and policies."
@@ -30,14 +49,14 @@ project's ADC) now fails with:
   can't tell from logs. If the refusal applies to the service account too, every uncached card
   falls back to the definition, and new articles are analysed by Gemma (the fast-group fallback)
   or fail (`link_confirm`, `transcribe`, the judges).
-- I don't know the cause, and I can't look: billing commands are denied to this session on purpose.
-  Two readings fit the message: the billing account's state changed (credit used up or expired),
-  or Gemini 4 use on a credits-only account triggered an eligibility check that now covers all
-  Gemini models. The first Gemini 4 call ever made from this project was 11 minutes before the
-  refusals began; that is a coincidence in time, not proof.
-- What I did not do: retry in a loop, switch account or credentials, or touch any setting.
-- **Ask:** open Billing for the project in the console (credit left, account status, any notice
-  about Gemini or "paid account" eligibility), then tell this session what you see.
+- Cause not established. Billing commands are denied to this session on purpose, so I could not
+  look. The refusals began 11 minutes after the first Gemini 4 call ever made from this project,
+  and eased after the account became a full paid one; that fits an eligibility check on a
+  credits-only account, but it is timing, not proof.
+- What I did not do: switch account or credentials, or touch any setting. A background check
+  (one small call every 10 minutes) ran from 20:12 and was stopped at Sourabh's request at 20:39.
+- **Still worth a look by Sourabh:** whether production's cards were affected between 20:06 and
+  the upgrade, and that the upgraded billing account is the one linked to this project.
 
 ## Done so far
 
@@ -76,7 +95,7 @@ project's ADC) now fails with:
 
 ### Step 4 (partial): judge thinking level
 `apps/api/evals/results/w1-models/judge_levels.py`, ten fixed notes, one at a time, retries off.
-Result file `judge-levels-20261123T200708.json`: **1 of 20 notes ran** (A01 at `low` on Neon:
+Result file `judge-levels-20261123T200708.json` (before the upgrade): **1 of 20 notes ran** (A01 at `low` on Neon:
 rejected correctly, `verify` 15.7 s and $0.0156, `verify_background` 6.7 s and $0.0076); the other
 19 are the 403 above. One note is not a measurement; the run has to be repeated.
 
@@ -86,16 +105,25 @@ rejected correctly, `verify` 15.7 s and $0.0156, `verify_background` 6.7 s and $
 |---|---|---|
 | Smoke, Hydrogen and Neon | < $0.05 | $0.0095 |
 | Judge levels (20 notes) | $0.32, ceiling $0.60 | $0.0308 (1 note ran) |
-| Access probes (Gemma answered once; refused calls are not billed) | — | < $0.0001 |
-| **Stream total** | under $5 | **$0.04** |
+| Judge levels again, after the upgrade | $0.32, ceiling $0.60 | $0 (all refused) |
+| Linker suite, today's models, three tries | $0.10 | about $0 (stopped on the first batch) |
+| Access probes: about 45 small calls, 2 judge calls (refused calls are not billed) | — | about $0.03 |
+| **Stream total** | under $5 | **about $0.07** (ledger read $0.057 at 20:38, before the last probes) |
+
+The total is my sum of the logged call costs, not a ledger read: reading the ledger again needs
+no model call, but I left it for the resume.
 
 All spend is on the `finals` database ledger (`FIRESTORE_DATABASE=finals` on every command); a
 local run without it would write production's ledger.
 
-## Not done (all need Gemini access back)
+## Not done (all need steady Gemini access and Sourabh's go-ahead)
 
-Plan and pass rules were reviewed by plan-reviewer (REVISE, 12 items, all applied) and are fixed:
-1. Judge level on Neon, 10 notes at `low` and `medium` (rerun).
+Plan and pass rules were reviewed by plan-reviewer (REVISE, 12 items) and are fixed. The items
+that concern code and run design are applied; those that concern runs not yet made (price
+overrides and the env-file test, T05, the profile_edit suite, named article ids, the $2 per UTC
+day limit) are carried in the list below.
+0. Steadiness check (see "Where I stopped").
+1. Judge level, 10 notes at `low` and `medium`: on Neon, or on Hydrogen if Neon is still refused.
 2. Safety suite on the new routing: adversarial 15/15 (judge-caught ≥ 14), good ≥ 24/25, injection
    10/10, Background suite 3/3 and 2/2, no judge errors.
 3. Linker suite, today's model and Hydrogen on the same graph. The brief's "95% on the M2 alias
@@ -104,7 +132,11 @@ Plan and pass rules were reviewed by plan-reviewer (REVISE, 12 items, all applie
    if Hydrogen is no worse than today's model but under 95%, does `link_confirm` move?
 4. `transcribe`: frozen case T05 (8-minute video, one call), today's model and Hydrogen.
 5. `profile_edit` suite on Hydrogen; cost per new article on five stored articles.
-6. The result table, the env file, milestone-reviewer.
+6. The env file for the routes that pass, with `MODEL_PRICE_OVERRIDES` and the audio override
+   for every Gemini 4 id it names, and a test that checks exactly that.
+7. The result table (old vs new), milestone-reviewer, the final `Fw1-models` commit.
+
+Expected spend for all of it: about $3, in runs of under $2 each.
 
 ## Open risks and notes for the integrator
 
