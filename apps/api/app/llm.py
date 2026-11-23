@@ -38,7 +38,8 @@ SYSTEM_PREAMBLE = (
 
 # Vertex reports an unknown model as a 500 whose message carries the real 501/404.
 _MODEL_NOT_FOUND = re.compile(r"\b501\b|status: 404")
-_GEMINI_3 = re.compile(r"gemini-3")
+# Gemini 3 and 4: they take a thinking level and native JSON schemas. Gemma takes neither.
+_GEMINI_THINKING = re.compile(r"gemini-[34]")
 # Patched to tenacity.wait_none() in tests.
 retry_wait = wait_exponential(multiplier=0.5, max=4)
 
@@ -103,8 +104,8 @@ class Route:
     primary: str
     fallback: str | None
     timeout_s: float | None = None  # overrides LLM_TIMEOUT_S for this task
-    # Gemini 3 thinking level via LiteLLM's reasoning_effort ("low", "medium", "high"); sent
-    # only to Gemini 3 models (the Gemma fallback rejects it). None = the model's default.
+    # Gemini thinking level via LiteLLM's reasoning_effort ("low", "medium", "high"); sent
+    # only to Gemini 3 and 4 models (the Gemma fallback rejects it). None = the model's default.
     reasoning_effort: str | None = None
 
 
@@ -658,7 +659,7 @@ async def transcribe[T: BaseModel](
         "timeout": route.timeout_s or settings.llm_timeout_s,
         "num_retries": 0,
     }
-    if route.reasoning_effort and _GEMINI_3.search(model):
+    if route.reasoning_effort and _GEMINI_THINKING.search(model):
         kwargs["reasoning_effort"] = route.reasoning_effort
     if model.startswith("vertex_ai/"):
         kwargs |= {
@@ -920,7 +921,7 @@ async def _run_on_model[T: BaseModel](
     """One model: call, validate, and on invalid output one repair attempt."""
     native_schema = _supports_schema(model)
     convo = messages if native_schema else _with_inline_schema(messages, schema)
-    extra = {"reasoning_effort": effort} if effort and _GEMINI_3.search(model) else {}
+    extra = {"reasoning_effort": effort} if effort and _GEMINI_THINKING.search(model) else {}
     content = await _call(
         model, schema, convo, native_schema, prompt, settings, store, ledger, extra
     )
@@ -1015,10 +1016,14 @@ def _cost(response: Any, model: str, tokens_in: int, tokens_out: int, settings: 
 
 
 def _supports_schema(model: str) -> bool:
+    """LiteLLM answers from the price map it downloads at import; when that download fails its
+    bundled map may not know a new Gemini id, and the reply format must not change with it."""
     try:
-        return bool(_litellm().supports_response_schema(model=model))
+        if _litellm().supports_response_schema(model=model):
+            return True
     except Exception:
-        return False
+        pass
+    return bool(_GEMINI_THINKING.search(model))
 
 
 def _with_inline_schema(

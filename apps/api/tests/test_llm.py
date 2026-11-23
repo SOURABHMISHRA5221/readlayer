@@ -304,7 +304,57 @@ async def test_route_timeout_overrides_default(monkeypatch, settings, spend):
     assert fake.calls[0]["timeout"] == 45.0
 
 
-async def test_reasoning_effort_is_sent_only_to_gemini_3(monkeypatch, settings, spend, tmp_path):
+GEMINI_4 = ("vertex_ai/gemini-4-hydrogen", "vertex_ai/gemini-4-neon")
+# What tools/finals/deploy.finals.env.yaml sets (per token, input and output).
+GEMINI_4_PRICES = {GEMINI_4[0]: (1.5e-6, 7.5e-6), GEMINI_4[1]: (3e-6, 1.5e-5)}
+
+
+def _forget_gemini_4(monkeypatch) -> None:
+    """LiteLLM as it is when its price-map download failed: the bundled map has no Gemini 4."""
+    for model in GEMINI_4:
+        for key in (model, model.split("/", 1)[-1]):
+            monkeypatch.delitem(litellm.model_cost, key, raising=False)
+
+
+def test_gemini_4_call_is_priced_above_zero_without_litellm_prices(monkeypatch, settings):
+    """Finals w1-models: a cost of 0 would blind the daily budget guard."""
+    _forget_gemini_4(monkeypatch)
+    priced = settings.model_copy(update={"model_price_overrides": GEMINI_4_PRICES})
+    for model, (price_in, price_out) in GEMINI_4_PRICES.items():
+        cost = llm._cost(response(VALID, 1000, 400), model, 1000, 400, priced)
+        assert cost == pytest.approx(1000 * price_in + 400 * price_out)
+        assert cost > 0
+    assert llm._cost(response(VALID, 1000, 400), GEMINI_4[0], 1000, 400, settings) == 0.0
+
+
+def test_gemini_4_media_prices_come_from_overrides(monkeypatch, settings):
+    _forget_gemini_4(monkeypatch)
+    hydrogen = GEMINI_4[0]
+    priced = settings.model_copy(
+        update={
+            "model_price_overrides": GEMINI_4_PRICES,
+            "model_audio_price_overrides": {hydrogen: 1.5e-6},
+        }
+    )
+    assert llm._media_prices(hydrogen, priced) == (1.5e-6, 7.5e-6, 1.5e-6)
+    with pytest.raises(llm.LLMRejected):  # text prices alone: a recording is still refused
+        llm._media_prices(
+            hydrogen, settings.model_copy(update={"model_price_overrides": GEMINI_4_PRICES})
+        )
+
+
+def test_gemini_keeps_native_schema_when_litellm_does_not_know_the_model(monkeypatch):
+    """Without the downloaded map LiteLLM calls a new Gemini id schema-less; the reply format
+    must not change with a failed download."""
+    _forget_gemini_4(monkeypatch)
+    for model in (*GEMINI_4, "vertex_ai/gemini-3.8-flash"):
+        assert llm._supports_schema(model)
+    assert not llm._supports_schema("vertex_ai/google/not-a-real-model-maas")
+
+
+async def test_reasoning_effort_is_sent_only_to_gemini_3_and_4(
+    monkeypatch, settings, spend, tmp_path
+):
     (tmp_path / "smoke.md").write_text("---\nversion: v-test\n---\n# user\n{{text}}\n")
     monkeypatch.setattr(llm, "PROMPTS_DIR", tmp_path)
     llm.load_prompt.cache_clear()
@@ -326,7 +376,14 @@ async def test_reasoning_effort_is_sent_only_to_gemini_3(monkeypatch, settings, 
     class Out(BaseModel):
         ok: bool
 
-    for model, sent in (("vertex_ai/gemini-3.8-flash", True), ("vertex_ai/gemma-4", False)):
+    cases = (
+        ("vertex_ai/gemini-3.8-flash", True),
+        ("vertex_ai/gemini-4-hydrogen", True),
+        ("vertex_ai/gemini-4-neon", True),
+        ("vertex_ai/gemma-4", False),
+        ("vertex_ai/google/gemma-4-26b-a4b-it-maas", False),
+    )
+    for model, sent in cases:
         s = settings.model_copy(update={"model_quality": model})
         await llm.run_with_meta("smoke", Out, {"text": "x"}, settings=s)
         assert ("reasoning_effort" in seen[-1]) is sent
