@@ -1,0 +1,23 @@
+{
+  "manifest url": "http://localhost:4173/manifest.webmanifest",
+  "manifest errors": [],
+  "manifest share_target": {
+    "action": "/share",
+    "method": "GET",
+    "enctype": "application/x-www-form-urlencoded",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
+  },
+  "installability errors": [],
+  "service worker": {
+    "scope": "http://localhost:4173/",
+    "script": "http://localhost:4173/sw.js",
+    "state": "activated"
+  },
+  "controlled fetch still works": 200,
+  "checked_at": "2026-11-23T20:37Z",
+  "build": "pnpm --filter web build, served by vite preview on localhost:4173"
+}

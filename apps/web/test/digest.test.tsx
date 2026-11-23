@@ -280,6 +280,19 @@ describe("the weekly notification", () => {
     expect(calls.some((c) => c.method === "DELETE")).toBe(false);
   });
 
+  it("a failed status check keeps this device's stored address", async () => {
+    push.token = "device-token-1";
+    const working = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) =>
+      new URL(url, "http://localhost").pathname === "/v1/me/push" && (init.method ?? "GET") === "GET"
+        ? new Response("{}", { status: 503 })
+        : working(url, init),
+    );
+    await mount();
+    expect(push.token).toBe("device-token-1");
+    expect(notify()).toMatch(/On for this device/);
+  });
+
   it("tells iPhone consumers about the Home Screen even when push isn't set up in this build", async () => {
     vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0)", platform: "iPhone", maxTouchPoints: 5 });
     push.support = "not_configured";

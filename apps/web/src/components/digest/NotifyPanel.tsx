@@ -51,19 +51,19 @@ export function NotifyPanel() {
   const [message, setMessage] = useState<{ text: string; error: boolean } | null>(null);
 
   const refresh = useCallback(async () => {
-    let next: PushState;
     try {
-      next = await digestApi.pushState();
+      const next = await digestApi.pushState();
+      // The server is the record: with no device for this account, a stored address is stale
+      // (the push service dropped it, or the account was deleted and recreated). Only an
+      // answer clears it; a failed check never makes the panel forget a working device.
+      if (next.devices === 0 && localPushToken(uid) !== null) {
+        clearLocalPushToken();
+        setHere(false);
+      }
+      setState(next);
     } catch {
-      next = { enabled: false, devices: 0 };
+      setState({ enabled: false, devices: 0 });
     }
-    // The server is the record: with no device for this account, a stored address is stale
-    // (the push service dropped it, or the account was deleted and recreated).
-    if (next.devices === 0 && localPushToken(uid) !== null) {
-      clearLocalPushToken();
-      setHere(false);
-    }
-    setState(next);
   }, [uid]);
 
   useEffect(() => {

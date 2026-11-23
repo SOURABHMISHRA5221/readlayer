@@ -85,15 +85,16 @@ worker after load (production builds only).
   emulators). `ruff check` and `ruff format --check` clean.
 - `make test-emulator` → **5 passed**: the token is written by a real transaction, appears in
   `GET /v1/me/export`, and `DELETE /v1/me` leaves no document.
-- Web: `pnpm -r test` → web **359** (baseline 304), extension **139** (136), annotator 82.
+- Web: `pnpm -r test` → web **360** (baseline 304), extension **139** (136), annotator 82.
   New: `share.test.ts`, `sharePage.test.tsx`, `shareFlow.test.tsx`, `pwa.test.ts`,
   `digest.test.tsx`, and `apps/extension/test/storeManifest.test.ts`. `pnpm -r typecheck`,
   `pnpm --filter web build`, `pnpm --filter extension build` all green.
 - **Lighthouse PWA** (`reports/w1-reach/lighthouse-pwa-summary.json`): Lighthouse 11.7.1, Chrome
   158, production build on `vite preview`: PWA category **1.0**, `installable-manifest` **pass**,
   maskable icon, splash screen and theme colour pass. Lighthouse 12 removed the PWA category, so
-  version 11 was used on purpose. Chrome's own check agrees: `Page.getInstallabilityErrors` is
-  empty, the manifest parses with no errors, `sw.js` is activated.
+  version 11 was used on purpose. Chrome's own check agrees
+  (`reports/w1-reach/install-results.json`, taken after the review fixes):
+  `Page.getInstallabilityErrors` is empty, the manifest parses with no errors, `sw.js` is activated.
 - **End to end on a local rig** (emulators + the real API + the web app; `tools/finals/w1_reach_shots.py`,
   results in `reports/w1-reach/harness-results.json`): a demo reader saves four pieces through the
   real route and says "Not really" through the real route; the digest returns 2 ready, 1 fuzzy,
@@ -107,6 +108,9 @@ worker after load (production builds only).
   and the iPhone line hidden in the not-set-up state (test plus a new `digest-iphone-390.png`).
   From its follow-ups, also done: the digest reads only `type == "guess"` events (one equality
   query) instead of every event of the week, and the service worker's empty fetch listener is gone.
+  Second pass: **SHIP**. Its two follow-ups are also done: a failed status check no longer makes
+  the panel forget this device (test added), and Chrome's installability result has its own
+  evidence file again.
 - Screenshots in `reports/w1-reach/`: digest light 1440 and 320, dark 1440 and 768, digest and
   share with an iPhone user agent, share with nothing shared, share landed in the reader.
 
