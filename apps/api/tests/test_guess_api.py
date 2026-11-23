@@ -65,9 +65,53 @@ def partway(client, *concepts, persona=None):
     assert client.post("/v1/events", json=body).json()["events_applied"] == len(batch)
 
 
-def spans(client, query=""):
-    body = client.get(f"/v1/content/a1/annotations{query}").json()
+def spans(client, query="", article="a1", guess="guess=1"):
+    """As the web reader asks: `guess=1` says this client can show "Guess first?"."""
+    params = "&".join(p for p in (query.lstrip("?"), guess) if p)
+    body = client.get(f"/v1/content/{article}/annotations?{params}").json()
     return body, {a["concept_id"]: a for a in body["annotations"] if a["kind"] == "span"}
+
+
+def test_a_client_that_does_not_ask_gets_exactly_what_it_got_before(env):
+    """Milestone review item 2: the extension calls this route without `guess=1`. It must not
+    be handed extra marks on terms the scorer chose not to annotate."""
+    client = signed_in()
+    partway(client, "c_bond", "c_equity")
+    asking, with_guess = spans(client)
+    plain, without = spans(client, guess="")
+    assert any(a["guess"] for a in with_guess.values())
+    assert all(a["guess"] is None for a in without.values())
+    assert len(without) == plain["count"] < len(with_guess)  # no extras: only the reader's notes
+    assert set(without) == {c for c, a in with_guess.items() if not (a["guess"] or {}).get("extra")}
+    assert asking["count"] == plain["count"]
+
+
+def test_an_answered_guess_does_not_mark_the_term_in_another_article(env):
+    """Milestone review item 3, as reproduced: a3 names c_bond faintly and has no notes."""
+    from app.store.content_repo import get_content_store
+
+    get_content_store().docs["a3"] = article(
+        "a3", "Elsewhere", "mint", [demand("d_bond3", "c_bond", salience=0.2)]
+    )
+    read_router.reset_catalog()
+    client = signed_in()
+    partway(client, "c_bond")
+    answer = event("g1", "guess", "c_bond", content_id="a1", choice="c_coupon")
+    assert client.post("/v1/events", json={"events": [answer]}).json()["events_applied"] == 1
+    _, here = spans(client, "refresh=1")
+    assert "c_bond" in here and here["c_bond"]["guess"] is None  # kept on its own page
+    body, there = spans(client, article="a3")
+    assert "c_bond" not in there and body["count"] == 0
+
+
+def test_a_second_guess_on_the_same_idea_is_not_counted(env):
+    client = signed_in()
+    partway(client, "c_bond")
+    first = event("g1", "guess", "c_bond", content_id="a1", choice="c_coupon")
+    again = event("g2", "guess", "c_bond", content_id="a1", choice="c_bond")
+    assert client.post("/v1/events", json={"events": [first]}).json()["events_applied"] == 1
+    out = client.post("/v1/events", json={"events": [again]}).json()
+    assert out["events_applied"] == 0 and "users/g1/events/g2" not in get_doc_store().docs
 
 
 def test_a_partway_concept_gets_a_guess_as_an_extra_mark(env):

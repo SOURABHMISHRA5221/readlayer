@@ -100,7 +100,8 @@ describe("Guess first?", () => {
     expect(panel().querySelector(".rl-guess__status")!.textContent).toBe(GUESS_RIGHT);
     expect(optionButtons()[1]!.dataset.state).toBe("right");
     expect(optionButtons()[1]!.textContent).toContain("Right answer");
-    expect(optionButtons().every((b) => b.disabled)).toBe(true);
+    // Still reachable (a screen reader can read which was right), but no longer pressable.
+    expect(optionButtons().every((b) => b.getAttribute("aria-disabled") === "true" && !b.disabled)).toBe(true);
     expect(chip()).toBeNull();
     optionButtons()[0]!.click(); // a second pick does nothing
     expect(events).toHaveLength(1);

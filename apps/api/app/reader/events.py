@@ -7,7 +7,7 @@ are filtered out by the repository before this runs, so replaying a batch change
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 
 from app.reader import model
@@ -59,6 +59,15 @@ class EventOutcome:
     ignored: tuple[str, ...] = ()
     applied_types: tuple[str, ...] = ()  # in order; drives threshold_offset (scoring.rules)
     content_ids: frozenset[str] = frozenset()  # contents engaged with (context rule)
+
+
+def _guessed_lately(edge: Edge | None, now: datetime) -> bool:
+    """A guess on this concept already counted within the rest period: one answer per question,
+    whatever a client sends."""
+    rest = timedelta(days=model.GUESS_REST_DAYS)
+    return edge is not None and any(
+        e.type in model.GUESS_EVIDENCE and now - e.at <= rest for e in edge.evidence
+    )
 
 
 def apply_events(
@@ -113,8 +122,13 @@ def apply_events(
         if ev.type not in CONCEPT_EVENTS or ref is None:
             ignored.append(ev.id)
             continue
-        if ev.type == "guess" and ev.correct is None:
-            ignored.append(ev.id)  # ungraded: not one of the options we offered
+        if ev.type == "guess" and (
+            ev.correct is None  # ungraded: not one of the options we offered
+            or _guessed_lately(
+                new_edges.get(ev.concept_id or "") or edges.get(ev.concept_id or ""), now
+            )
+        ):
+            ignored.append(ev.id)
             continue
         applied.append(ev.id)
         types.append(ev.type)

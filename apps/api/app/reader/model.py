@@ -36,6 +36,10 @@ EVIDENCE_WEIGHTS: dict[str, float] = {
     "guess_correct": 1.0,
     "guess_wrong": -1.0,
 }
+GUESS_EVIDENCE = frozenset({"guess_correct", "guess_wrong"})
+# One answer per question: a concept is not asked again, and a second guess on it is not
+# counted, for this many days.
+GUESS_REST_DAYS = 7
 # Calibration answers, quizzes and explicit corrections ("I know this" / "I don't").
 STRONG_EVIDENCE = 3.0
 

@@ -141,6 +141,51 @@ def test_a_near_duplicate_neighbour_is_skipped():
     assert ids(guess.options(g, get("c_bond", g))) == {"c_bond", "c_coupon", "c_duration"}
 
 
+@pytest.mark.parametrize(
+    ("label", "aliases", "definition"),
+    [
+        ("Short positions", (), "A short position is a trading strategy."),  # plural label
+        ("Balance sheet", (), "Balance sheets list what a company owns."),  # plural in the text
+        ("Secondary-market", (), "The secondary market is where shares trade."),  # hyphen
+        ("Security (finance)", (), "A security is a tradable asset."),  # bracketed qualifier
+        ("earnings per share (EPS)", (), "Earnings per share represents profit per share."),
+        ("earnings per share (EPS)", (), "Profit divided by shares; EPS for short."),  # the acronym
+        ("Central bank digital currencies", (), "A central bank digital currency is state money."),
+        ("Machine learning", ("ML",), "Systems that learn from data, also called ML."),  # 2 letters
+    ],
+)
+def test_a_definition_that_names_itself_in_another_form_is_never_asked(label, aliases, definition):
+    """Milestone review item 1: 70 questions on the production graph gave the answer away
+    through a plural, a hyphen or a bracket."""
+    g = graph_of(
+        concept("c_x", 0, definition, label=label, aliases=aliases),
+        concept("c_coupon", 25),
+        concept("c_duration", 50),
+    )
+    assert guess.askable(g, "c_x") is False
+    # The same wording can't be a wrong option either: it would rule itself out.
+    h = graph_of(
+        concept("c_bond", 0, "A loan an investor makes."),
+        concept("c_x", 20, definition, label=label, aliases=aliases),
+        concept("c_coupon", 40),
+        concept("c_duration", 60),
+    )
+    assert "c_x" not in {o.id for o in guess.options(h, get("c_bond", h))}
+
+
+def test_whole_words_only_so_a_short_name_inside_another_word_is_not_a_mention():
+    g = graph_of(
+        concept("c_ai", 0, "Software that is said to learn and plan.", label="AI"),  # "sAId"
+        concept("c_cat", 20, "A way to group dedicated servers.", label="Cat"),  # "dediCATed"
+        concept("c_duration", 45),
+        concept("c_equity", 70),
+    )
+    assert guess.askable(g, "c_ai") is True
+    assert "c_cat" in {o.id for o in guess.options(g, get("c_ai", g))}
+    # A different word is not folded into the name by the plural rule.
+    assert guess._words("class glasses basis") == ("class", "glass", "basis")
+
+
 def test_fewer_than_two_fair_neighbours_means_no_question():
     g = graph_of(concept("c_bond", 0, "A loan."), concept("c_coupon", 20))
     assert guess.options(g, get("c_bond", g)) is None
@@ -161,7 +206,10 @@ def test_grade_is_the_servers_and_ignores_made_up_choices():
 # ---------------------------------------------------------------- picking
 
 
-def edge(p, conf=4.0, at=NOW, evidence=()):
+MET = (Evidence("explain_opened", -1.0, NOW - timedelta(days=30)),)  # the reader met the term
+
+
+def edge(p, conf=4.0, at=NOW, evidence=MET):
     return Edge(p * conf, (1 - p) * conf, at, model.band_of(p), tuple(evidence))
 
 
@@ -192,6 +240,17 @@ def test_only_the_partway_band_is_asked(p, asked):
 def test_a_brand_new_concept_is_never_asked():
     # No edge: the IRT prior (θ 0, b 0 → 0.5) is partway, but we have no evidence on it.
     assert picked([cand("c_bond")], reader({})) == []
+
+
+@pytest.mark.parametrize("kind", ["seed", "home_country", "liked_article_mention"])
+def test_an_edge_the_reader_never_met_is_still_brand_new(kind):
+    """A persona's seed or an onboarding nudge puts an edge there without the reader ever
+    seeing the term: that is not "partway", it is a guess of ours."""
+    passive = edge(0.5, evidence=[Evidence(kind, 0.2, NOW - timedelta(days=3))])
+    assert picked([cand("c_bond")], reader({"c_bond": passive})) == []
+    assert picked([cand("c_bond")], reader({"c_bond": edge(0.5, evidence=())})) == []
+    opened = (*passive.evidence, Evidence("explain_opened", -1.0, NOW - timedelta(days=2)))
+    assert len(picked([cand("c_bond")], reader({"c_bond": edge(0.5, evidence=opened)}))) == 1
 
 
 def test_never_on_the_first_article():
@@ -276,12 +335,33 @@ def test_an_answer_keeps_its_slot_and_its_mark_on_a_refetch():
     first = picked(candidates, reader(before))
     assert [p.concept_id for p in first] == ["c_bond", "c_coupon"]
     # p moved out of the band by the answer: it is kept for its recent guess, not its band.
-    after = before | {"c_bond": guessed(0.3, timedelta(minutes=2))}
-    again = picked(candidates, reader(after))
+    ago = timedelta(minutes=2)
+    after = before | {"c_bond": guessed(0.3, ago)}
+    here = SEEN | {"x": NOW - ago}  # the guess engaged this article when it was applied
+    again = picked(candidates, reader(after, engaged=here))
     assert {p.concept_id for p in again} == {"c_bond", "c_coupon"}
     by_id = {p.concept_id: p for p in again}
     assert by_id["c_bond"].options == () and by_id["c_bond"].extra
     assert by_id["c_coupon"].options
+
+
+def test_an_answer_does_not_follow_the_reader_into_another_article():
+    """Milestone review item 3: the keep is for the page the guess was made on. Another article
+    that shares the term gets no stray mark and loses no question slot."""
+    ago = timedelta(minutes=2)
+    edges = {"c_bond": guessed(0.3, ago), "c_coupon": edge(0.5), "c_duration": edge(0.5)}
+    candidates = [cand("c_bond", 0), cand("c_coupon", 1), cand("c_duration", 2)]
+    elsewhere = reader(edges, engaged=SEEN | {"x": NOW - ago})  # the guess was on "x"
+    out = guess.pick(candidates, GRAPH, elsewhere, NOW, "few", "y")
+    assert [p.concept_id for p in out] == ["c_coupon", "c_duration"] and all(p.options for p in out)
+    # Read before the guess, not since: still not this article's answer.
+    earlier = reader(edges, engaged=SEEN | {"x": NOW - ago, "y": NOW - timedelta(hours=1)})
+    assert "c_bond" not in {
+        p.concept_id for p in guess.pick(candidates, GRAPH, earlier, NOW, "few", "y")
+    }
+    # And never below the salience floor, even on the same page.
+    faint = [cand("c_bond", 0, salience=0.2)]
+    assert picked(faint, reader(edges, engaged=SEEN | {"x": NOW - ago})) == []
 
 
 # ---------------------------------------------------------------- through the scorer
@@ -347,7 +427,9 @@ def test_a_guess_weighs_half_a_knew_this_and_is_not_the_quiz_row():
 def test_a_guess_moves_neither_theta_nor_the_threshold_offset():
     from app.scoring.rules import next_offset
 
-    out = reader_events.apply_events([ev("e1", True), ev("e2", False)], {}, {}, REFS, NOW)
+    refs = REFS | {"c_coupon": ConceptRef("finance", 0.0)}
+    batch = [ev("e1", True), ev("e2", False, "c_coupon")]
+    out = reader_events.apply_events(batch, {}, {}, refs, NOW)
     assert out.theta == {}
     assert out.applied_types == ("guess", "guess") and next_offset(0.0, out.applied_types) == 0.0
 
@@ -358,3 +440,19 @@ def test_an_ungraded_guess_is_ignored_and_a_repeat_counts_once():
     )
     assert out.applied == ("e2",) and out.ignored == ("e1", "e2")
     assert out.edges["c_bond"].evidence[-1].w == 1.0 and len(out.edges["c_bond"].evidence) == 1
+
+
+def test_one_answer_per_question_whatever_a_client_sends():
+    """A concept that was guessed rests for a week on the server too: five guesses in a batch,
+    or another one tomorrow, count once."""
+    batch = [ev(f"e{i}", True) for i in range(5)]
+    out = reader_events.apply_events(batch, {}, {}, REFS, NOW)
+    assert out.applied == ("e0",) and len(out.ignored) == 4
+    assert out.edges["c_bond"].alpha == pytest.approx(1.0 + 1.0)  # prior 0.5·2, then one +1.0
+    stored = {"c_bond": out.edges["c_bond"]}
+    next_day = reader_events.apply_events(
+        [ev("f1", True)], stored, {}, REFS, NOW + timedelta(days=1)
+    )
+    assert next_day.applied == () and next_day.edges == {}
+    later = reader_events.apply_events([ev("f2", False)], stored, {}, REFS, NOW + timedelta(days=8))
+    assert later.applied == ("f2",)

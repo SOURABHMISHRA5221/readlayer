@@ -205,7 +205,9 @@ export function createGuesses(doc: Document, hooks: GuessHooks): Guesses {
     a.guess?.options.forEach((o, i) => {
       const b = buttons[i];
       if (!b) return;
-      b.disabled = true;
+      // aria-disabled, not disabled: the options stay reachable, so a screen reader user can
+      // read which one was right ("Right answer …") and not only the status line.
+      b.setAttribute("aria-disabled", "true");
       if (o.id === a.concept_id) mark(b, "right", "Right answer");
       else if (b === pressed) mark(b, "wrong", "Your pick");
     });
@@ -426,9 +428,9 @@ export const GUESS_CSS = `
   color: var(--rl-muted, #6b675f);
   font-weight: 600;
 }
-.${G}__option:hover:not(:disabled) { background: var(--rl-accent-wash, #e6f0ee); border-color: var(--rl-accent-line, var(--rl-accent, #1f5f5b)); }
-.${G}__option:active:not(:disabled) { transform: translateY(1px); }
-.${G}__option:disabled { cursor: default; color: var(--rl-muted, #6b675f); }
+.${G}__option:hover:not([aria-disabled="true"]) { background: var(--rl-accent-wash, #e6f0ee); border-color: var(--rl-accent-line, var(--rl-accent, #1f5f5b)); }
+.${G}__option:active:not([aria-disabled="true"]) { transform: translateY(1px); }
+.${G}__option[aria-disabled="true"] { cursor: default; color: var(--rl-muted, #6b675f); }
 .${G}__option[data-state] { color: var(--rl-ink, #1c1b19); }
 .${G}__option[data-state="right"] { border: 2px solid var(--rl-accent, #1f5f5b); background: var(--rl-accent-wash, #e6f0ee); }
 .${G}__option[data-state="right"]::before { content: "✓"; color: var(--rl-accent, #1f5f5b); }

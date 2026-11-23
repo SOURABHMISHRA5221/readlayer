@@ -23,6 +23,7 @@ and the nearest same-domain neighbour's cosine is 0.92 at the median, 0.97 at p9
 """
 
 import hashlib
+import re
 import weakref
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -33,6 +34,7 @@ import numpy as np
 
 from app.graph.graph import ConceptGraph
 from app.graph.models import Concept
+from app.reader import model
 from app.reader.state import ReaderState
 from app.scoring import rules
 
@@ -41,12 +43,14 @@ GUESS_P_RANGE = (0.35, 0.65)
 GUESS_MIN_SALIENCE = 0.5
 GUESS_FEW = 2
 GUESS_MAX_EXTRAS = 2
-GUESS_REST = timedelta(days=7)
+GUESS_REST = timedelta(days=model.GUESS_REST_DAYS)
 GUESS_KEEP = timedelta(hours=24)
 GUESS_MAX_SIMILARITY = 0.97
 DISTRACTORS = 2
-MIN_NAME_CHARS = 3  # shorter aliases ("it", "AI" inside "said") match by accident
-GUESS_EVIDENCE = frozenset({"guess_correct", "guess_wrong"})
+GUESS_EVIDENCE = model.GUESS_EVIDENCE
+# Evidence that says nothing about the reader having met the term: a persona's seed and the two
+# onboarding nudges. An edge made only of these is still a brand-new concept to the reader.
+PASSIVE_EVIDENCE = frozenset({"seed", "home_country", "liked_article_mention"})
 
 
 @dataclass(frozen=True)
@@ -75,14 +79,49 @@ class Pick:
 # ---------------------------------------------------------------- options
 
 
-def _names(concept: Concept) -> tuple[str, ...]:
-    names = (concept.label, *concept.aliases)
-    return tuple(n.casefold().strip() for n in names if len(n.strip()) >= MIN_NAME_CHARS)
+_WORD = re.compile(r"\w+", re.UNICODE)
+_PAREN = re.compile(r"\(([^)]*)\)")
+_ES_ENDINGS = ("ses", "xes", "zes", "ches", "shes")
+Words = tuple[str, ...]
 
 
-def _mentions(text: str, names: Sequence[str]) -> bool:
-    low = text.casefold()
-    return any(n in low for n in names)
+def _stem(word: str) -> str:
+    """Singular and plural read as one word ("positions" = "position", "currencies" =
+    "currency"); nothing cleverer, so two different words are never folded together."""
+    if len(word) > 3 and word.endswith("ies"):
+        return word[:-3] + "y"
+    if len(word) > 3 and word.endswith(_ES_ENDINGS):
+        return word[:-2]
+    if len(word) > 2 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
+        return word[:-1]
+    return word
+
+
+def _words(text: str) -> Words:
+    """Whole words, casefolded and stemmed; a hyphen or an apostrophe splits a word."""
+    return tuple(_stem(w) for w in _WORD.findall(text.casefold().replace("’", "'")))
+
+
+def _names(concept: Concept) -> tuple[Words, ...]:
+    """Every way the concept is named, as word sequences: its label and aliases without their
+    brackets ("Security (finance)" → security), and a bracketed abbreviation on its own
+    ("earnings per share (EPS)" → earnings per share, eps)."""
+    forms: set[Words] = set()
+    for name in (concept.label, *concept.aliases):
+        forms.add(_words(_PAREN.sub(" ", name)))
+        forms.update(_words(inner) for inner in _PAREN.findall(name) if inner.isupper())
+    return tuple(sorted(f for f in forms if f))
+
+
+def _mentions(text: str, names: Sequence[Words]) -> bool:
+    """Whether the text names any of them as whole words, in order (word boundaries make even a
+    two-letter abbreviation safe to look for)."""
+    words = _words(text)
+    return any(
+        words[i : i + len(name)] == name
+        for name in names
+        for i in range(len(words) - len(name) + 1)
+    )
 
 
 def _wording(text: str) -> str:
@@ -170,6 +209,14 @@ def _last_guess(state: ReaderState, concept_id: str) -> datetime | None:
     return max(times) if times else None
 
 
+def met(state: ReaderState, concept_id: str) -> bool:
+    """Not brand-new: the reader has an edge with at least one piece of evidence that came from
+    them meeting the term (a note opened, an answer, a correction), not only a seed or an
+    onboarding nudge."""
+    edge = state.edges.get(concept_id)
+    return edge is not None and any(e.type not in PASSIVE_EVIDENCE for e in edge.evidence)
+
+
 def is_first_article(state: ReaderState, content_id: str) -> bool:
     return not any(cid != content_id for cid in state.engaged)
 
@@ -193,14 +240,23 @@ def pick(
         return []
     kept: list[Candidate] = []
     fresh: list[tuple[float, int, str, Candidate]] = []
+    # A guess engages its article at the moment it is applied, so "this article was engaged at
+    # or after the guess" tells this page from another one that merely shares the term.
+    here = state.engaged.get(content_id)
     for cand in candidates:
         c = cand.concept
         last = _last_guess(state, c.id)
-        if last is not None and now - last <= GUESS_KEEP:
+        if (
+            last is not None
+            and now - last <= GUESS_KEEP
+            and cand.salience >= GUESS_MIN_SALIENCE
+            and here is not None
+            and here >= last
+        ):
             kept.append(cand)
             continue
         if (
-            c.id not in state.edges
+            not met(state, c.id)
             or cand.salience < GUESS_MIN_SALIENCE
             or (last is not None and now - last <= GUESS_REST)
             or rules.explicitly_known(state, c.id)

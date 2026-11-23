@@ -1,46 +1,65 @@
 # w1-learning: guess its meaning, and saves that shape interests
 
-Branch `worktree-w1-learning`, on top of `finals` at d203833. Two commits, as the integrator asked:
-owned files first, shared-file wiring second. Both features are deterministic: **no model call was
-added and none was made. Cost spent: $0.**
+Branch `worktree-w1-learning`, on top of `finals` at d203833. Commits, in order: owned files; the
+shared-file wiring; report and screenshots; then the fixes from the milestone review (again split
+into owned files and wiring). Both features are deterministic: **no model call was added and none
+was made. Cost spent: $0.**
 
-Status: built, tested, reviewed. One thing is still owed before the merge: `finals` has to be merged
-into this branch **after w1-verifier lands** (integrator's condition 3). When this report was written
-`finals` was still at d203833, so there was nothing to merge yet.
+Status: built, tested, reviewed twice (plan-reviewer REVISE applied before coding; milestone-reviewer
+FIX applied, list at the end). **One thing is still owed before the merge:** `finals` has to be
+merged into this branch after w1-verifier lands (integrator's condition 3). `finals` was still at
+d203833 when this was written, so there was nothing to merge yet.
 
 ## What changed
 
 ### 1. Guess its meaning
 - **Who is asked** (`apps/api/app/scoring/guess.py`, pure). A concept the reader is partway on:
-  p_know 0.35 to 0.65 (the edge with forgetting, the same p the band and "Know this?" use), an edge
-  exists (never a brand-new concept), salience at least 0.5, not one they said they know, not guessed
-  in the last 7 days. Never on the reader's first article. Nothing while learning is paused or before
-  consent.
+  p_know 0.35 to 0.65 (the edge with forgetting, the same p the band and "Know this?" use), salience
+  at least 0.5, not one they said they know, not guessed in the last 7 days. Never on the reader's
+  first article. Nothing while learning is paused or before consent.
+- **Never brand-new** means the reader has met it: an edge with at least one piece of evidence that
+  came from them (a note opened, an answer, a correction). An edge made only of a persona seed or an
+  onboarding nudge doesn't count.
 - **How many.** "A few" (default): at most 2 per article. "Always": every eligible concept that
   already has a note, plus at most 2 that don't. "Off": none.
 - **A call I made:** a partway concept usually scores under the note threshold, so "notes only" would
   almost never fire. A pick without a note of its own is an **extra**: the page shows only the
   "Guess first?" chip on the term, with no highlight, until the reader answers or skips. Extras are
-  not counted in `count` or in the weekly annotation trend.
+  not in `count` or the weekly annotation trend.
+- **Only for clients that ask.** The annotations route returns guesses only with `?guess=1`, which
+  the web reader sends. Without it the response is exactly what it was, so the extension never shows
+  an extra mark.
 - **Options.** The concept's stored definition and the stored definitions of its two nearest concepts
   in the same domain (cosine on the graph's embeddings), in an order fixed per concept. Nothing is
-  rewritten. Fairness is by leaving things out, checked on the production graph (5,206 concepts): 1,203
-  definitions name their own label, so those concepts are never asked and never used as a wrong
-  option; a neighbour that names the target, a near-duplicate (cosine ≥ 0.97) or one with the same
-  wording is skipped too. Fewer than two fair neighbours: no question.
+  rewritten; fairness is by leaving things out. A definition that names its own label or an alias is
+  never an option, right or wrong. Names are compared as whole words with plurals, hyphens and
+  brackets folded ("Short positions" / "A short position is…", "Secondary-market", "Security
+  (finance)", "earnings per share (EPS)"). A neighbour that names the target, a near-duplicate
+  (cosine ≥ 0.97) or one with the same wording is skipped too. Fewer than two fair neighbours: no
+  question.
+- **Counts on the production graph snapshot (5,206 concepts):** 3,873 can be asked. By the matcher
+  above, 0 questions name their own answer and 0 wrong options name themselves or the target; the
+  eight examples the milestone reviewer found are all refused now. The right answer sits first,
+  second or third 1273 / 1316 / 1284 times. Limit: this is my own matcher checking itself; it cannot
+  catch a definition that names its term through a synonym.
 - **Evidence** (`reader/model.py`, `reader/events.py`). New event `guess`. The server grades it
   (`guess.grade`): the client sends only the id of the option picked. Weights set by hand:
   `guess_correct` +1.0, `guess_wrong` −1.0. A right pick of three is right a third of the time by luck,
   so it counts half a "knew this"; a wrong pick counts like opening the explanation. No θ move, no
-  threshold change. The note opened after a guess sends no `explain_opened` for the rest of that page
-  view, so a right guess can't net to zero, and closing it is not a dismissal.
+  threshold change. One answer per question on the server too: a second guess on the same concept
+  within 7 days is ignored, in the same batch or later. The note opened after a guess sends no
+  `explain_opened` for the rest of that page view, and closing it is not a dismissal.
+- **After an answer** the term keeps its mark (now without a question) and its slot on that page for
+  24 hours, so a refetch neither drops it nor promotes a third. This is tied to the article the guess
+  was made on (that article engaged at or after the guess) and to the salience floor.
 - **Stored.** `events/{id}` gains `choice` (a concept id, never text; a non-id is refused with 422) and
   `correct`; the edge's evidence list gains `guess_correct` / `guess_wrong`; `users/{uid}` gains
   `guess_first`. No new collection, so export and delete already cover all of it.
 - **Reader UI** (`packages/annotator/src/guess.ts`). Chip after the term, a panel under it (a bottom
   sheet on phones) with the three definitions and "Just show me the note"; then which was right, by a
   tick or cross and the words "Right answer" / "Your pick" as well as colour, and "See the note". No
-  score, no streak. Keyboard: the chip is the one stop, focus goes into the panel, Escape returns it.
+  score, no streak. Keyboard: the chip is the one stop, focus goes into the panel, Escape returns it;
+  answered options stay reachable (`aria-disabled`) so a screen reader can read which was right.
 - **Setting.** Profile, "Guess first": Off / A few / Always (`components/profile/LearningPrefs.tsx`).
 
 ### 2. Saves shape interests
@@ -60,26 +79,31 @@ into this branch **after w1-verifier lands** (integrator's condition 3). When th
 - **Profile line.** "Your saves lean toward law and technology." above the plain-words box, with
   "Change this", which fills the box with "Show me less law" for the reader to edit and preview through
   the existing edit flow. The line names only topics that are in the feed, so after "less law" it stops
-  saying law.
+  saying law. Demo readers see the line without the button (feed topics are fixed in the demo).
 - **Ready for you now.** A save records the piece's readiness then (an enum, `saved/{id}.readiness`).
   When it was a stretch and is ready today, the Saved tab shows "Ready for you now".
 - New route: `GET /v1/me/saved/shape`. `GET /v1/me/saved` rows gain `ready_now`.
+- **One behaviour change in `PUT /v1/me/saved/{id}`:** saving a piece that is already saved now
+  returns without rewriting it, so its first save time and readiness are kept. Before, a repeat save
+  refreshed `at` and moved the piece to the top of the list.
 
 ## Tests and evidence
-- API: `uv run pytest -q` → **1490 passed, 6 skipped** (baseline 1407 / 5). `ruff check` and
+- API: `uv run pytest -q` → **1507 passed, 6 skipped** (baseline 1407 / 5). `ruff check` and
   `ruff format --check` clean.
-- New pure tests: `tests/test_guess.py` (33: nearest same-domain, never the concept itself,
-  deterministic order, the fairness filters, the band edges, brand-new, first article, rest period, the
-  caps, grading, the evidence update) and `tests/test_saves.py` (29: step and cap, saves never change
-  the topic list, the unboosted topic, the line, the goal offer, ready-now).
-- New API tests: `tests/test_guess_api.py` (9) and `tests/test_saves_api.py` (11).
-- Emulator: `make test-emulator` → **5 passed**. The new one,
+- New pure tests: `tests/test_guess.py` (47: nearest same-domain, never the concept itself,
+  deterministic order, the fairness filters including plural / hyphen / bracket / abbreviation forms,
+  the band edges, brand-new, first article, rest period, the caps, the keep and its article scope,
+  grading, the evidence update, one answer per question) and `tests/test_saves.py` (29: step and cap,
+  saves never change the topic list, the unboosted topic, the line, the goal offer, ready-now).
+- New API tests: `tests/test_guess_api.py` (12) and `tests/test_saves_api.py` (11).
+- Emulator: `make test-emulator`, re-run after the review fixes →
+  `5 passed, 1508 deselected, 1 warning in 2.37s`. The new one,
   `test_guess_events_and_saved_readiness_are_exported_and_deleted`, shows on real Firestore that a
   guess event's `choice` and `correct`, the `guess_first` setting and a save's `readiness` come back in
   the export and are gone after delete.
 - Annotator: 94 passed (12 new in `test/guess.test.ts`, including axe checks asking and answered).
   Web 304 passed, extension 136 passed. `pnpm -r typecheck`, web build and extension build green.
-- Screenshots, in `tools/finals/reports/w1-learning-shots/`:
+- Screenshots, in `tools/finals/reports/w1-learning-shots/`, retaken after the review fixes:
   - `guess-1-chip-desktop.png`, `guess-2-question-desktop.png`, `guess-3-answered-desktop.png`,
     `guess-4-note-desktop.png`, `guess-5-setting.png`
   - `guess-6-phone-question.png`, `guess-7-phone-answered.png` (375 px, bottom sheet, wrong answer)
@@ -95,81 +119,110 @@ into this branch **after w1-verifier lands** (integrator's condition 3). When th
   pieces, then "knew this" plus a note-open on two ideas of one article. No edge or flag was written by
   hand. Because the model budget was zero, the note in `guess-4` shows the stored definition only.
 
-## Files outside the brief's owned list (commit 2, all additive)
-| File | Lines | What |
+## Files outside the brief's owned list (the two wiring commits, all additive)
+| File | Change | What |
 |---|---|---|
-| `apps/api/app/me/saved.py` | +164 −… (rewritten, same routes) | readiness on save, `ready_now`, `/me/saved/shape`, `save_counts_for` |
-| `apps/api/app/content/router.py` | +31 | optional `AnnotationOut.guess`; `score_for(..., guess_mode)`; extras appended |
+| `apps/api/app/me/saved.py` | +164 (same routes, one new) | readiness on save, `ready_now`, `/me/saved/shape`, `save_counts_for`; a repeat save no longer refreshes `at` |
+| `apps/api/app/content/router.py` | +38 | optional `AnnotationOut.guess`; `?guess=1` opt-in; `score_for(..., guess_mode)`; extras appended |
 | `packages/annotator/src/index.ts` | +25 | `guessFirst` option (off by default) and the hook calls |
 | `packages/annotator/src/types.ts` | +20 | `Guess`, `GuessOption`, event type `guess`, `AnnotatorEvent.choice` |
 | `apps/api/app/me/router.py` | +14 | `EventIn.choice`, grading, `SettingsIn.guess_first`, settings output |
 | `apps/web/src/hooks/useAnnotator.ts` | +8 | `guessFirst: true`, pass `choice`, skip prefetch for guess-only terms |
+| `apps/web/src/lib/api.ts` | +8 | event type `guess`, `ReaderEvent.choice`, `&guess=1` on the annotations request |
 | `apps/api/app/recs/feed_router.py` | +6 | saves weight the ranking |
 | `apps/api/app/store/reader_repo.py` | +6 | `UserProfile.guess_first`; `choice`/`correct` on guess event docs |
 | `apps/web/src/lib/profileApi.ts` | +6 | `GuessFirst` type on settings |
-| `apps/web/src/lib/api.ts` | +5 | event type `guess`, `ReaderEvent.choice` |
 | `apps/web/src/pages/ProfilePage.tsx` | +2 | mount `LearningPrefs` |
 | `apps/web/src/lib/events.ts` | +1 | `EventDetail.choice` |
 
-Totals from `git diff --stat`: 12 files, 253 insertions, 35 deletions. Also changed, as tests of the
-routes above: `tests/test_me_api.py` (two exact-dict assertions gained `guess_first`) and
+Totals from `git diff --stat d203833`: 12 files, 261 insertions, 37 deletions. Also changed, as
+tests of the routes above: `tests/test_me_api.py` (two exact-dict assertions gained `guess_first`) and
 `tests/test_emulator.py` (one new test). **Not touched:** `card.ts`, `mark.ts`, `styles.ts` (the guess
 styles are injected from `guess.ts`), the extension, `explain/`, `llm.py`, deploy files, `docs/`.
+
+Every new field is optional and defaults to today's behaviour: a request without `guess=1` gets the
+old response; an annotator without `guessFirst` never creates the guess controller; `guess_first`
+defaults to "few" but has no effect unless the client asks.
 
 ## For the integrator
 1. **Merge order.** After w1-verifier lands, tell me and I'll merge `finals` here and resolve
    `content/router.py` (`AnnotationOut`), `types.ts`, `index.ts` and `useAnnotator.ts`. Same for
    `SettingsIn` in `me/router.py` if w1-reach lands first.
-2. **Extension.** Guess-first is off there (`guessFirst` is not set), so a span with a guess shows as
-   an ordinary note. To turn it on: set `guessFirst: true` in `apps/extension/src/content.ts`, add
-   `choice?: string` to `ReaderEvent` in `messages.ts`, and append `GUESS_CSS` (exported from the
-   annotator) to the extension's stylesheet, since it applies styles itself.
+2. **Extension.** Guess-first is off there and it gets no guess data, because it doesn't send
+   `guess=1`. To turn it on: send `guess=1` on its annotations request, set `guessFirst: true` in
+   `apps/extension/src/content.ts`, add `choice?: string` to `ReaderEvent` in `messages.ts`, and append
+   `GUESS_CSS` (exported from the annotator) to the extension's stylesheet, since it applies styles
+   itself.
 3. **Reader page (w1-verifier's).** Guess-only terms arrive as ordinary `kind: "span"` rows with
-   `guess.extra: true`. The concept rail and the recap list them, which reads fine ("…, a quick
-   refresher") but names the term before the reader guesses; filter on `guess?.extra` there if that
-   matters. The "no notes" notice keys on `count === 0`, which can be true while an extra chip is on
-   the page. "Why am I seeing this?" needs a line for a guess-only note, since "capped at" won't apply:
-   suggest "You've met this before and seemed partway there, so we asked first."
+   `guess.extra: true`, so the page's own totals and rail include them: in `guess-2-question-desktop.png`
+   the rail says "7 notes for you" and lists both guess terms, while the API's `count` leaves them
+   out. Filter on `guess?.extra` in the rail, the spine count and the recap if the numbers should
+   match, and so the term isn't named before the reader guesses. The "no notes" notice keys on
+   `count === 0`, which can be true while a chip is on the page. "Why am I seeing this?" needs a line
+   for a guess-only note, since "capped at" won't apply: suggest "You've met this before and seemed
+   partway there, so we asked first."
 4. **DESIGN §4** (I did not edit `docs/`). New row for the evidence table:
-   `| guess (one of three stored definitions; server-graded) | ± | 1.0 (not the quiz row: a third right by luck; no θ move) |`
+   `| guess (one of three stored definitions; server-graded; once per concept per 7 days) | ± | 1.0 (not the quiz row: a third right by luck; no θ move) |`
    and under the Firestore layout: `events/{id}` may carry `choice`, `correct`; `saved/{id}` carries
    `readiness`; `users/{uid}` carries `guess_first`.
 5. **Profile layout.** "Guess first" sits in the same grid as Preferences, so for a signed-in reader it
-   starts a new row with an empty cell beside it. Moving the control into `Preferences` is a
-   four-line change in `ProfilePage.tsx` if you want it tighter.
+   starts a new row with an empty cell beside it (visible in `guess-5-setting.png`). Moving the control
+   into `Preferences` is a four-line change in `ProfilePage.tsx` if you want it tighter.
 
 ## For w1-reach (digest)
 - Wrong guesses: `users/{uid}/events` docs with `type == "guess"` and `correct == false` (stored for
-  demo readers too, 90-day TTL). The idea is `concept_id`.
+  demo readers too, 90-day TTL). The idea is `concept_id`. At most one per concept per 7 days.
 - "Ready for you": `app.reader.saves.ready_now(saved_doc.get("readiness"),
   saves.piece_readiness(doc, graph, state, now))`. Pure; the Saved tab uses the same call.
 
 ## For w2-seed (demo reader)
-- **A stock persona never gets a guess.** Template edges sit at 0.15, 0.2, 0.8, 0.85 and nothing is
-  engaged. The smallest delta, shown in `test_the_smallest_demo_persona_recipe_that_fires_a_guess`:
-  real events on one **other** article that leave an askable concept partway, with the latest word on
-  it not "knew this". For the newcomer on a finance idea: one `knew_this` then one `explain_opened`
-  gives 0.51. Check candidates with `app.scoring.guess.askable(graph, concept_id)` and salience ≥ 0.5 in
-  the demo article; keep at least three per demo-path article.
+- **A stock persona never gets a guess.** Template edges sit at 0.15, 0.2, 0.8, 0.85, carry only
+  "seed" evidence and nothing is engaged. The smallest delta, shown in
+  `test_the_smallest_demo_persona_recipe_that_fires_a_guess`: real events on one **other** article
+  that leave an askable concept partway, with the latest word on it not "knew this". For the newcomer
+  on a finance idea: one `knew_this` then one `explain_opened` gives 0.51. A seed must go through
+  events (or write the same evidence types): an edge with only "seed" evidence is treated as never met.
+- Check candidates with `app.scoring.guess.askable(graph, concept_id)` and salience ≥ 0.5 in the demo
+  article; keep at least three per demo-path article, and look at the three options once by eye.
 - **A guess rests the concept for 7 days**, so re-apply the seed after the 29 Nov rehearsal.
+- **After an answer the term stays marked on that article for 24 hours.** Other articles that share
+  the term are not affected.
 - **Warm the guess-only note** with the others: it is generated when the reader presses "See the
   note", not before.
-- **Goal offer on a demo persona.** It shows (three saves on one topic) with the draft, but the button
-  is "Sign in with Google to keep goals": goals are signed-in only (DESIGN §18). Letting a demo reader
-  save a goal would change that rule and needs Sourabh's yes.
+- **Goal offer on a demo persona.** It shows (three saves on one topic) with the draft, but in place of
+  the save button it says "Sign in with Google to keep goals": goals are signed-in only (DESIGN §18).
+  Letting a demo reader save a goal would change that rule and needs Sourabh's yes.
 - **The save boost is visible in a demo feed only for the persona's own two topics** (newcomer:
   technology, economics; trader: finance, business; policy student: policy, politics).
 
 ## Open risks
-- **Thin eligibility.** A guess needs an existing edge in a narrow band, a fair question and a second
+- **Thin eligibility.** A guess needs a met concept in a narrow band, a fair question and a second
   article. New readers will not see one for a while, by the brief's own rules. On the five sampled
   production articles one reader got two guesses on one article after the seeded events.
 - **Distractor quality is only as good as the stored definitions.** The filters catch a definition
-  that names its own label or an alias. They cannot catch one that names itself in other words: in
-  `guess-7-phone-answered.png` a wrong option begins "A short position is…" for a concept whose label
-  is worded differently. It is still a fair wrong answer, just an easier one to rule out.
+  that names its own label or an alias in any plural, hyphen or bracket form. They cannot catch a
+  synonym, and two neighbours can be close enough that the question is hard.
 - **Weights are set by hand** (+1.0 / −1.0), like the rest of the table, and not calibrated.
+- **A guess sent by a client for a concept we never offered** is still counted if it names a real
+  concept of the same domain (once per concept per 7 days). That is no stronger than a "knew this"
+  tap, which any client can already send.
 - **"Ready for you now" only for saves made from now on.** Older saves have no recorded readiness.
 - **Shared-file conflicts** with w1-verifier are likely in `content/router.py`, `types.ts`, `index.ts`
   and `useAnnotator.ts`; all my edits there are additive.
 - **Screenshots are from the local harness**, not staging. Staging needs the integrator's deploy.
+
+## Milestone review: what it found and what was done
+1. 70 askable questions named their own answer through a plural, hyphen or bracket; 94 had a wrong
+   option that ruled itself out. **Fixed:** whole-word matching with those forms folded; tests for each
+   form; re-count above.
+2. Guess-only extras went to every client, so the extension would have shown extra notes. **Fixed:**
+   `?guess=1` opt-in, with a test that a plain request gets the old span list.
+3. An answered guess marked the term in other articles for 24 hours. **Fixed:** the keep is scoped to
+   the article the guess was made on and to the salience floor; pure and API tests for a second
+   article.
+4. Emulator check not verified by the reviewer (ports busy). **Done:** re-run after the fixes, output
+   line above.
+5. Report corrections (commit count, the phone screenshot's wording, the repeat-save change, the rail
+   count, the w2-seed notes). **Done.**
+6. Non-blocking, also done: one answer per question enforced on the server; "never brand-new" now
+   needs evidence from the reader, not just an edge; answered options use `aria-disabled`.
