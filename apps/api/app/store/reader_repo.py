@@ -107,6 +107,8 @@ class UserProfile(BaseModel):
     country: Country | None = None
     # Decision 68 F1: how the reader likes to take things in (read / watch / listen).
     formats: list[str] = Field(default_factory=list)
+    # Finals w1-learning: "Guess first?" on partway concepts (app/scoring/guess.py).
+    guess_first: Literal["off", "few", "always"] = "few"
 
     @property
     def onboarding_open(self) -> bool:
@@ -185,7 +187,9 @@ def _domain_from_doc(doc: Doc | None) -> DomainState:
 
 
 def _event_doc(ev: ReaderEvent, now: datetime) -> Doc:
-    return {
+    # A guess also keeps the option picked (a concept id, never text) and the server's verdict.
+    guess = {"choice": ev.choice, "correct": ev.correct} if ev.type == "guess" else {}
+    return guess | {
         "type": ev.type,
         "at": ev.at,
         "received_at": now,

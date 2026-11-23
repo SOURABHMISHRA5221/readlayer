@@ -19,6 +19,7 @@ export interface EventDetail {
   paragraph_id?: string;
   words?: number;
   ms?: number;
+  choice?: string;
 }
 
 let queue: Queued[] = [];

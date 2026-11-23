@@ -147,7 +147,8 @@ export type ReaderEventType =
   | "explain_helpful"
   | "annotation_dismissed"
   | "text_searched"
-  | "paragraph_dwell";
+  | "paragraph_dwell"
+  | "guess";
 
 /** POST /v1/explain (DESIGN §7): a verified two-part card, or the definition only. */
 export interface ExplanationResponse {
@@ -178,6 +179,8 @@ export interface ReaderEvent {
   paragraph_id?: string;
   words?: number;
   ms?: number;
+  /** guess only: the id of the option picked; the API decides whether it was right. */
+  choice?: string;
 }
 
 /** What POST /v1/explain explains: a span (demand) or a whole paragraph. */

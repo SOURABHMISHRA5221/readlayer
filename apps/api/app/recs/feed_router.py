@@ -13,6 +13,7 @@ from app.graph.loader import get_graph
 from app.graph.taxonomy import BY_ID
 from app.ingest.models import ContentDoc
 from app.media.openable import open_here
+from app.reader import saves
 from app.recs import feed_rank as fr
 from app.recs.feed import (
     PERSONA_COUNTRY,
@@ -123,6 +124,11 @@ async def get_feed(ctx: Annotated[ReaderContext, Depends(reader_context)]) -> Fe
         candidates = [c for cs in by_topic.values() for c in cs]
         candidates += offered(gathered.candidates, country)
         pending, prepared_at = gathered.pending, None
+    # Finals w1-learning: saves weight the ranking among these topics, never which topics there
+    # are, and one topic always stays unboosted (app/reader/saves.py).
+    from app.me.saved import save_counts_for
+
+    interest = saves.shape_feed(interest, await save_counts_for(ctx), topics).interest
     signals = await get_rec_signals().signals(ctx.uid, ctx.rec_key)
     # "Not interested" (and finished items) stay gone for this reader.
     gone = ("dismissed", "completed")

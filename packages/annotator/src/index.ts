@@ -7,6 +7,7 @@
 import { indexText, resolveInText, type TextRange } from "./anchor";
 import { createAsk, type AnswerFn, type Ask } from "./ask";
 import { Card, SHEET_QUERY, type CardLabels, type CardMode, type SidenoteBox } from "./card";
+import { createGuesses } from "./guess";
 import { MARK_CLASS, markId, unwrap, wrapRange } from "./mark";
 import { createMarker, paragraphCard, PMARK_CLASS } from "./paragraph";
 import { watchSelection, type SelectionAsk } from "./select";
@@ -42,6 +43,7 @@ export { ASK_DONE, ASK_QUESTION, type AnswerFn } from "./ask";
 export { PARAGRAPH_TITLE, paragraphCard } from "./paragraph";
 export { SELECT_CLASS, type SelectionAsk } from "./select";
 export { PREREAD_HEADING, renderPreread, type PrereadHandle, type PrereadOptions } from "./preread";
+export { GUESS_CHIP, GUESS_CSS } from "./guess";
 
 export { ANNOTATOR_CSS, type StyleMode } from "./styles";
 
@@ -117,6 +119,11 @@ export interface AnnotatorOptions {
    * the host paragraph offsets (never the text). Off unless set.
    */
   onSelectionExplain?: (ask: SelectionAsk) => void;
+  /**
+   * "Guess first?" (guess.ts) on spans that carry a `guess`. Off unless set: a host that doesn't
+   * send `choice` with its events (the extension, for now) shows such spans as ordinary notes.
+   */
+  guessFirst?: boolean;
   hoverDelayMs?: number;
   closeDelayMs?: number;
   /** Fade-out time for removed marks; 0 under prefers-reduced-motion. */
@@ -275,6 +282,9 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     return null;
   }
   const primary = (id: string) => lookup(id)?.anchor;
+  const guesses = options.guessFirst && !inline
+    ? createGuesses(doc, { emit, openNote: (id, focus) => openCard(id, true, focus), externalStyles: options.styles === "external" })
+    : null;
 
   const selection = options.onSelectionExplain ? watchSelection(root, attr, options.onSelectionExplain) : null;
   const signals = new Signals(root, {
@@ -321,8 +331,11 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
       dismissed(active); // moved on to another note without acting on this one
     }
     pressed.set(id, pressed.get(id) ?? new Set());
+    // A term the reader just guessed has said what they knew: for the rest of this page view its
+    // note opens without explain_opened, and closing it is not a dismissal.
+    const guessed = guesses?.answered(id) ?? false;
     active = changed || !active
-      ? { id, pinned, acted: false }
+      ? { id, pinned, acted: guessed }
       : { ...active, pinned: pinned || active.pinned };
     if (changed || !card.isOpen) {
       card.setQuiet(quiet);
@@ -334,7 +347,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
       // rec_shown when the chip row is actually seen (DESIGN §16.4–16.6), not on open.
       if (chips.length) card.watchNextUp(() => options.onNextUpShown?.(chips));
       mark.setAttribute("aria-expanded", "true");
-      emit(event("explain_opened", annotation));
+      if (!guessed) emit(event("explain_opened", annotation));
       selection?.hide();
       options.onActive?.(id);
     }
@@ -400,7 +413,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     const id = markId(e.target as Element);
     if (!id || !entries.has(id)) return;
     setHovered(id);
-    if (inline || pointerType(e) === "touch") return;
+    if (inline || pointerType(e) === "touch" || guesses?.pending(id)) return; // no peek before a guess
     clearTimeout(closeTimer);
     if (active?.id === id) return;
     clearTimeout(openTimer);
@@ -438,6 +451,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     const id = markId(target);
     if (!id || !entries.has(id)) return;
     e.preventDefault();
+    if (guesses?.pending(id)) return guesses.open(id);
     if (active?.id === id && active.pinned) {
       if (!inline) close(false, true);
     } else openCard(id, true);
@@ -448,6 +462,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     if (!id || !entries.has(id) || (e.key !== "Enter" && e.key !== " ")) return;
     e.preventDefault();
     lastPointer = "keyboard";
+    if (guesses?.pending(id)) return guesses.open(id, true);
     openCard(id, true, true);
   };
 
@@ -549,6 +564,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
       for (const set of pressed.values()) set.clear();
       shown.clear();
       answered.clear();
+      guesses?.reset();
       for (const entry of entries.values()) {
         entry.segments.forEach((m) => m.classList.remove(KNOWN_CLASS));
       }
@@ -631,6 +647,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
         }
       });
     syncPrompts(annotations.filter((a): a is PromptAnnotation => a.kind === "prompt"));
+    guesses?.sync(entries.values());
     return snapshot(annotations);
   }
 
@@ -729,6 +746,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     if (!mark) return;
     if (!inline) mark.scrollIntoView?.({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
     if (focus) lastPointer = "keyboard";
+    if (guesses?.pending(id)) return guesses.open(id, focus);
     openCard(id, true, focus, Boolean(inline) && !focus);
   }
 
@@ -749,6 +767,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     destroy() {
       generation++;
       close();
+      guesses?.destroy();
       selection?.destroy();
       signals.destroy();
       root.removeEventListener("pointerover", onPointerOver);
