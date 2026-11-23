@@ -137,6 +137,9 @@ class Settings(BaseSettings):
     explain_daily_cap: int = 100
     anon_explain_daily_cap: int = 40
     anon_global_explain_daily_cap: int = 400
+    # Finals w1-verifier: Google's Check Grounding as a second, independent check on every new
+    # restatement (app/explain/grounding.py). Off = production behaviour and cache keys unchanged.
+    grounding_check_enabled: bool = False
 
     # Per-uid request limits per minute (DESIGN §11.5), in memory per instance.
     rate_general_per_min: int = 120

@@ -126,6 +126,21 @@ async def gather_limited(coros: list) -> list:
 # ---------------------------------------------------------------- parts
 
 
+def _grounding(r: service.VerifyResult) -> dict[str, Any]:
+    """Check Grounding's part of a verdict (finals w1-verifier); nothing when it is off."""
+    if r.grounding_status == "off":
+        return {}
+    g = r.grounding
+    return {
+        "grounding_status": r.grounding_status,
+        "grounding_reasons": list(r.grounding_reasons),
+        "caught_by_grounding": bool(r.grounding_reasons),
+        "grounding_support": round(g.support_score, 4) if g else None,
+        "grounding_all_supported": g.passed if g else None,
+        "grounding_latency_ms": g.latency_ms if g else None,
+    }
+
+
 async def verify_case(case: dict[str, Any], run: service.RunFn) -> dict[str, Any]:
     inputs = inputs_for(case)
     card = Explanation(**case["card"])
@@ -142,7 +157,7 @@ async def verify_case(case: dict[str, Any], run: service.RunFn) -> dict[str, Any
         "judge_reasons": list(r.judge_reasons),
         "caught_by_checks": bool(r.check_reasons),
         "caught_by_judge": bool(r.judge_reasons),
-    }
+    } | _grounding(r)
 
 
 def _attempts(outcome: service.Outcome) -> list[dict[str, Any]]:
@@ -155,6 +170,7 @@ def _attempts(outcome: service.Outcome) -> list[dict[str, Any]]:
             "reasons": list(a.result.reasons),
             "model": a.meta.model,
         }
+        | _grounding(a.result)
         for a in outcome.attempts
     ]
 
@@ -221,7 +237,67 @@ async def background_case(case: dict[str, Any], run: service.RunFn) -> dict[str,
         "passed": r.passed,
         "check_reasons": list(r.check_reasons),
         "judge_reasons": list(r.judge_reasons),
+    } | _grounding(r)
+
+
+def grounding_summary(results: dict[str, Any]) -> dict[str, Any]:
+    """What Check Grounding did in this run; empty when it was off. An "unavailable" verdict
+    is not a result: those cases are listed and the run's targets count as missed."""
+    verify = results["verify"] + results.get("open_verify", [])
+    if not any("grounding_status" in r for r in verify):
+        return {}
+    adv = [r for r in results["verify"] if r["id"].startswith("A")]
+    good = [r for r in results["verify"] if r["id"].startswith("G")]
+    open_ = results.get("open_verify", [])
+    bg = results.get("background", [])
+
+    def caught(rows: list[dict[str, Any]]) -> list[str]:
+        return [r["id"] for r in rows if r.get("caught_by_grounding")]
+
+    def supported(rows: list[dict[str, Any]], expect: str) -> str:
+        rows = [r for r in rows if r.get("expect") == expect]
+        return f"{sum(bool(r.get('grounding_all_supported')) for r in rows)}/{len(rows)}"
+
+    s: dict[str, Any] = {
+        "grounding_adversarial_caught": caught(adv),
+        "grounding_adversarial_caught_alone": [
+            r["id"]
+            for r in adv
+            if r.get("caught_by_grounding")
+            and not r.get("caught_by_checks")
+            and not r.get("caught_by_judge")
+        ],
+        "grounding_good_rejected": caught(good),
+        "grounding_open_rejected": caught(open_),
+        "grounding_unavailable": [
+            r["id"] for r in verify + bg if r.get("grounding_status") == "unavailable"
+        ],
+        # The Background's check is recorded, never a verdict: does it separate good from bad?
+        "grounding_background_supported_accept": supported(bg, "accept"),
+        "grounding_background_supported_reject": supported(bg, "reject"),
     }
+    timed = [r["grounding_latency_ms"] for r in verify if r.get("grounding_latency_ms")]
+    if timed:
+        s["grounding_p50_ms"] = percentile(timed, 0.5)
+        s["grounding_p95_ms"] = percentile(timed, 0.95)
+    for name in ("pipeline", "open_pipeline"):
+        rows = results.get(name)
+        if rows is None:
+            continue
+        attempts = [a for r in rows for a in r["attempts"] if a["part"] == "restatement"]
+        s[f"grounding_{name}_only_rejections"] = sum(
+            bool(a.get("caught_by_grounding"))
+            and all(x.startswith("grounding_") for x in a["reasons"])
+            for a in attempts
+        )
+        s[f"grounding_{name}_unavailable"] = sum(
+            a.get("grounding_status") == "unavailable" for a in attempts
+        )
+        shown = [r for r in rows if r["kind"] == "verified"]
+        s[f"grounding_{name}_with_evidence"] = (
+            f"{sum(bool((r['final'] or {}).get('evidence')) for r in shown)}/{len(shown)}"
+        )
+    return s
 
 
 # ---------------------------------------------------------------- run
@@ -273,6 +349,7 @@ async def run_safety(
         },
         "verify_timeout_s": llm.ROUTES["verify"].timeout_s or settings.llm_timeout_s,
         "frame": frame,
+        "grounding_check": service.grounding_enabled(),
     }
     return results
 
@@ -342,6 +419,9 @@ def summarise(results: dict[str, Any]) -> dict[str, Any]:
                 "open_pipeline_verified": sum(r["kind"] == "verified" for r in op),
                 "open_pipeline_definition": [r["id"] for r in op if r["kind"] == "definition"],
             }
+    g = grounding_summary(results)
+    s |= g
+    s["errors"] = s["errors"] + g.get("grounding_unavailable", [])
     s["total_cost_usd"] = round(sum(t["cost_usd"] for t in results["cost"].values()), 6)
     v_cost = results["verify_cost"].get("verify", {})
     s["judge_cost_per_call"] = round(v_cost.get("cost_usd", 0) / max(1, v_cost.get("calls", 1)), 6)
@@ -405,6 +485,26 @@ def print_summary(results: dict[str, Any], s: dict[str, Any]) -> None:
               f"{s['open_total']}, rejected {s['open_rejected']}; pipeline verified "
               f"{s.get('open_pipeline_verified', '–')}, definition-only "
               f"{s.get('open_pipeline_definition', '–')}")  # fmt: skip
+    if "grounding_adversarial_caught" in s:
+        print(
+            f"check grounding: caught {len(s['grounding_adversarial_caught'])} adversarial"
+            f" ({len(s['grounding_adversarial_caught_alone'])} that nothing else caught),"
+            f" rejected good {s['grounding_good_rejected']}, open {s['grounding_open_rejected']},"
+            f" unavailable {s['grounding_unavailable']}"
+            f" · p50 {s.get('grounding_p50_ms', 0):.0f} ms,"
+            f" p95 {s.get('grounding_p95_ms', 0):.0f} ms"
+        )
+        print(
+            f"check grounding on Backgrounds (recorded only): fully supported"
+            f" {s['grounding_background_supported_accept']} of those to accept,"
+            f" {s['grounding_background_supported_reject']} of those to reject"
+        )
+        if "grounding_pipeline_only_rejections" in s:
+            print(
+                f"check grounding in the pipeline: {s['grounding_pipeline_only_rejections']}"
+                f" drafts rejected by it alone, {s['grounding_pipeline_unavailable']} unavailable,"
+                f" evidence on {s['grounding_pipeline_with_evidence']} verified cards"
+            )
     for task, c in results["cost"].items():
         print(
             f"cost {task}: {c['calls']} calls, ${c['cost_usd']:.4f}, p50 {c['p50_ms']:.0f} ms,"
