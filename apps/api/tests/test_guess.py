@@ -152,6 +152,9 @@ def test_a_near_duplicate_neighbour_is_skipped():
         ("earnings per share (EPS)", (), "Profit divided by shares; EPS for short."),  # the acronym
         ("Central bank digital currencies", (), "A central bank digital currency is state money."),
         ("Machine learning", ("ML",), "Systems that learn from data, also called ML."),  # 2 letters
+        ("Short squeezes", (), "A short squeeze is a rapid increase in price."),  # singular in -e
+        ("Lease", (), "A contract to use an asset. Leases are common for equipment."),
+        ("Taxes", (), "A tax is a compulsory payment to the state."),
     ],
 )
 def test_a_definition_that_names_itself_in_another_form_is_never_asked(label, aliases, definition):

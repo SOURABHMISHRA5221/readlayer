@@ -81,20 +81,19 @@ class Pick:
 
 _WORD = re.compile(r"\w+", re.UNICODE)
 _PAREN = re.compile(r"\(([^)]*)\)")
-_ES_ENDINGS = ("ses", "xes", "zes", "ches", "shes")
 Words = tuple[str, ...]
 
 
 def _stem(word: str) -> str:
-    """Singular and plural read as one word ("positions" = "position", "currencies" =
-    "currency"); nothing cleverer, so two different words are never folded together."""
+    """Singular and plural read as one word: "positions" = "position", "currencies" =
+    "currency", "taxes" = "tax", "squeezes" = "squeeze". The plural "s" goes, then a final "e",
+    so both forms land on the same stem whichever way the plural is spelled. Crude on purpose:
+    the cost of folding too much is a question we don't ask, never an unfair one."""
     if len(word) > 3 and word.endswith("ies"):
         return word[:-3] + "y"
-    if len(word) > 3 and word.endswith(_ES_ENDINGS):
-        return word[:-2]
     if len(word) > 2 and word.endswith("s") and not word.endswith(("ss", "us", "is")):
-        return word[:-1]
-    return word
+        word = word[:-1]
+    return word[:-1] if len(word) > 3 and word.endswith("e") else word
 
 
 def _words(text: str) -> Words:

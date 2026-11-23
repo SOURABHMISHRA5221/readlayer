@@ -5,10 +5,30 @@ shared-file wiring; report and screenshots; then the fixes from the milestone re
 into owned files and wiring). Both features are deterministic: **no model call was added and none
 was made. Cost spent: $0.**
 
-Status: built, tested, reviewed twice (plan-reviewer REVISE applied before coding; milestone-reviewer
-FIX applied, list at the end). **One thing is still owed before the merge:** `finals` has to be
-merged into this branch after w1-verifier lands (integrator's condition 3). `finals` was still at
-d203833 when this was written, so there was nothing to merge yet.
+## Where this stopped (paused by Sourabh for the night, 24 Nov)
+
+**Not yet "READY FOR INTEGRATION".** Everything is committed; the working tree is clean. No model
+call has been made by this stream, and none is to be made until Sourabh says so.
+
+Done: both features built; plan-reviewer REVISE applied before coding; milestone-reviewer run twice.
+Its first FIX list (three defects) and its second (one stemming gap, one report line) are both
+applied, tested and committed.
+
+Left, in order:
+1. **A final milestone-reviewer pass to get SHIP.** The second review's only code item (words whose
+   singular ends in "e", such as "squeeze" and "lease") was fixed after that review, so the fix
+   itself has not been seen by the reviewer. Its own independent probe
+   (`scratchpad/rev/probe2.py`, run by me after the fix) now reports 0 self-naming right answers and
+   0 self-naming wrong options over 3,871 askable concepts. Running the reviewer is a model call, so
+   it waits for Sourabh's go-ahead.
+2. **Merge `finals` into this branch after w1-verifier lands** (integrator's condition 3) and resolve
+   `content/router.py`, `types.ts`, `index.ts`, `useAnnotator.ts`; then re-run every gate and
+   `make test-emulator`. `finals` was still at d203833 when this was written.
+3. Say "READY FOR INTEGRATION".
+
+Decisions waiting on Sourabh (none blocks the above): whether a guess may appear on a term with no
+note of its own; whether saves should be able to add a feed topic (today they only re-order); whether
+demo readers may save goals (today they see the offer but must sign in).
 
 ## What changed
 
@@ -37,10 +57,10 @@ d203833 when this was written, so there was nothing to merge yet.
   (finance)", "earnings per share (EPS)"). A neighbour that names the target, a near-duplicate
   (cosine ≥ 0.97) or one with the same wording is skipped too. Fewer than two fair neighbours: no
   question.
-- **Counts on the production graph snapshot (5,206 concepts):** 3,873 can be asked. By the matcher
-  above, 0 questions name their own answer and 0 wrong options name themselves or the target; the
-  eight examples the milestone reviewer found are all refused now. The right answer sits first,
-  second or third 1273 / 1316 / 1284 times. Limit: this is my own matcher checking itself; it cannot
+- **Counts on the production graph snapshot (5,206 concepts):** 3,871 can be asked. 0 questions name
+  their own answer and 0 wrong options name themselves or the target, by my matcher and by the
+  milestone reviewer's separate probe; every example the reviewer found (ten in all) is refused now.
+  The right answer sits first, second or third 1272 / 1315 / 1284 times. Limit: neither check can
   catch a definition that names its term through a synonym.
 - **Evidence** (`reader/model.py`, `reader/events.py`). New event `guess`. The server grades it
   (`guess.grade`): the client sends only the id of the option picked. Weights set by hand:
@@ -88,9 +108,9 @@ d203833 when this was written, so there was nothing to merge yet.
   refreshed `at` and moved the piece to the top of the list.
 
 ## Tests and evidence
-- API: `uv run pytest -q` → **1507 passed, 6 skipped** (baseline 1407 / 5). `ruff check` and
+- API: `uv run pytest -q` → **1510 passed, 6 skipped** (baseline 1407 / 5). `ruff check` and
   `ruff format --check` clean.
-- New pure tests: `tests/test_guess.py` (47: nearest same-domain, never the concept itself,
+- New pure tests: `tests/test_guess.py` (50: nearest same-domain, never the concept itself,
   deterministic order, the fairness filters including plural / hyphen / bracket / abbreviation forms,
   the band edges, brand-new, first article, rest period, the caps, the keep and its article scope,
   grading, the evidence update, one answer per question) and `tests/test_saves.py` (29: step and cap,
@@ -185,8 +205,11 @@ defaults to "few" but has no effect unless the client asks.
 - Check candidates with `app.scoring.guess.askable(graph, concept_id)` and salience ≥ 0.5 in the demo
   article; keep at least three per demo-path article, and look at the three options once by eye.
 - **A guess rests the concept for 7 days**, so re-apply the seed after the 29 Nov rehearsal.
-- **After an answer the term stays marked on that article for 24 hours.** Other articles that share
-  the term are not affected.
+- **After an answer the term stays marked on that article for 24 hours.** An article the reader has
+  not touched since the guess is not affected. One edge remains: an article the reader engages with
+  **after** the guess, and that names the same term at salience ≥ 0.5, shows it as a plain mark (no
+  question) for those 24 hours. It matters for a rehearsal that walks two demo articles back to back:
+  pick guess concepts that the next demo article doesn't share.
 - **Warm the guess-only note** with the others: it is generated when the reader presses "See the
   note", not before.
 - **Goal offer on a demo persona.** It shows (three saves on one topic) with the draft, but in place of
@@ -226,3 +249,11 @@ defaults to "few" but has no effect unless the client asks.
    count, the w2-seed notes). **Done.**
 6. Non-blocking, also done: one answer per question enforced on the server; "never brand-new" now
    needs evidence from the reader, not just an edge; answered options use `aria-disabled`.
+
+Second pass (FIX, one code item): the first three fixes, the emulator run and the report were
+verified; two self-naming definitions still got through because a singular ending in "e" stemmed
+differently from its plural ("squeeze" / "squeezes", "lease" / "leases"). **Fixed after that pass:**
+the stem drops the plural "s" and then a final "e"; tests for "Short squeezes", "Lease" and "Taxes".
+Gates after this fix: pytest 1510 passed / 6 skipped, ruff clean. The JS packages were not changed by
+it. The emulator suite was last run before it (5 passed) and the fix touches no Firestore code. A
+third reviewer pass has not been run.
