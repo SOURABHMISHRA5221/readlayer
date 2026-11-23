@@ -17,18 +17,22 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app import ratelimit
 from app.auth import Caller, current_caller
 from app.config import Settings, get_settings
+from app.content import catalog
 from app.content.access import require_readable
 from app.context import ReaderContext, reader_context, scope_persona
-from app.explain import service
+from app.explain import coverage as page_coverage
+from app.explain import service, why
 from app.explain.inputs import ExplainInputs, paragraph_inputs, span_inputs
 from app.explain.models import Mode
 from app.graph.loader import get_graph
+from app.ingest.models import ContentDoc, Demand
 from app.reader import frames
 from app.reader.events import ConceptRef, ReaderEvent
 from app.reader.frames import Frame
 from app.reader.model import BANDS, Band
 from app.reader.personas import PERSONA_THINKS_IN
 from app.reader.state import THINKS_IN, ExplanationStyle, PersonaKey, ThinksIn
+from app.scoring import scorer
 from app.store.content_repo import get_content_store
 from app.store.docstore import get_doc_store
 from app.store.explain_repo import ExplainRepo
@@ -93,6 +97,19 @@ class ExplainResponse(BaseModel):
         False  # the daily explain cap stopped a generation (definition or shared part only)
     )
     prompt_version: str
+    # Finals w1-verifier. `evidence`: the source sentences Check Grounding cited for
+    # `author_says` (empty when the check is off). `why`: one line on why this reader sees this
+    # note, from their own profile; made per request, never cached or logged.
+    evidence: list[str] = Field(default_factory=list)
+    why: str | None = None
+
+
+class CoverageResponse(BaseModel):
+    """How many of the terms found on a page can get a note. About the page, not the reader."""
+
+    content_id: str
+    recognised: int
+    found: int
 
 
 class ReportRequest(BaseModel):
@@ -130,24 +147,48 @@ def shifted(band: Band, shift: int) -> Band:
     return BANDS[max(0, min(len(BANDS) - 1, BANDS.index(band) + shift))]
 
 
-async def _inputs(body: ExplainRequest, ctx: ReaderContext, now: datetime) -> ExplainInputs:
-    doc = await get_content_store().get(body.content_id)
+async def _readable_doc(content_id: str, ctx: ReaderContext) -> ContentDoc:
+    doc = await get_content_store().get(content_id)
     if doc is None:
         raise HTTPException(status_code=404, detail="content not found")
     await require_readable(doc, ctx.uid, ctx.ingested)
+    return doc
+
+
+async def _inputs(
+    body: ExplainRequest, ctx: ReaderContext, now: datetime
+) -> tuple[ExplainInputs, str | None]:
+    """What the card is built from, and the reader's "Why am I seeing this?" line."""
+    doc = await _readable_doc(body.content_id, ctx)
+    graph = get_graph()
     frame, style = frame_for(ctx), ctx.user.explanation_style
     if body.paragraph_id is not None:
-        inputs = paragraph_inputs(doc, body.paragraph_id, get_graph(), ctx.state, frame, style)
+        inputs = paragraph_inputs(doc, body.paragraph_id, graph, ctx.state, frame, style)
         if inputs is None:
             raise HTTPException(status_code=404, detail="paragraph not found")
-        return inputs
+        concepts = [c for b in inputs.concepts if (c := graph.get(b.concept_id)) is not None]
+        return inputs, why.paragraph_reason(concepts, graph, ctx.state, now)
     demand = next((d for d in doc.demands if d.id == body.demand_id), None)
     if demand is None:
         raise HTTPException(status_code=404, detail="annotation not found")
-    inputs = span_inputs(doc, demand, get_graph(), ctx.state, now, frame, style)
+    inputs = span_inputs(doc, demand, graph, ctx.state, now, frame, style)
     if inputs is None:
         raise HTTPException(status_code=422, detail="this phrase has no glossary entry")
-    return inputs
+    return inputs, await _span_why(doc, demand, ctx, now)
+
+
+async def _span_why(
+    doc: ContentDoc, demand: Demand, ctx: ReaderContext, now: datetime
+) -> str | None:
+    graph = get_graph()
+    concept = graph.get(demand.target_id) if demand.target_id else None
+    if concept is None:
+        return None
+    engaged = None
+    if demand.type == "context":  # the scorer's own context rule needs the reader's recent reads
+        by_id = {d.content_id: d for d in await catalog.all_docs()}
+        engaged = scorer.engaged_entities(by_id, ctx.state.recent_contents(now), doc.content_id)
+    return why.span_reason(demand, concept, graph, ctx.state, now, engaged)
 
 
 Quota = tuple[Callable[[], Awaitable[bool]], Callable[[], Awaitable[None]]]
@@ -180,7 +221,7 @@ async def explain(
     ctx: Annotated[ReaderContext, Depends(reader_context)],
 ) -> ExplainResponse:
     timer = service.Timer()
-    base = await _inputs(body, ctx, datetime.now(UTC))
+    base, why_line = await _inputs(body, ctx, datetime.now(UTC))
     own = BANDS.index(base.band)  # the reader's own band; a shift moves only the Background's
     inputs = replace(base, band=shifted(base.band, body.shift)) if body.shift else base
     for_you = frames.for_you(ctx.state, get_graph(), _note_domain(base), datetime.now(UTC))
@@ -228,6 +269,25 @@ async def explain(
         cached=served.cached,
         capped=served.reason == "capped",
         prompt_version=service.prompt_version(),
+        evidence=e.evidence if e else [],
+        why=why_line,
+    )
+
+
+@router.get(
+    "/explain/coverage",
+    response_model=CoverageResponse,
+    dependencies=[Depends(ratelimit.general)],
+)
+async def coverage(
+    content_id: Annotated[str, Query(min_length=1, max_length=120, pattern=ID_PATTERN)],
+    ctx: Annotated[ReaderContext, Depends(reader_context)],
+) -> CoverageResponse:
+    """The page-level line "12 of 14 terms recognised": linked against extracted terms."""
+    doc = await _readable_doc(content_id, ctx)
+    result = page_coverage.coverage(doc, get_graph())
+    return CoverageResponse(
+        content_id=doc.content_id, recognised=result.recognised, found=result.found
     )
 
 
