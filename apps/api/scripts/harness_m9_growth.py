@@ -46,9 +46,9 @@ def main(a: argparse.Namespace) -> int:
     settings = get_settings()
     assert settings.db_project == "demo-readlayer", settings.db_project
     capped = settings.model_copy(update={"growth_per_uid_day": 0})
-    from google.cloud import firestore
+    from app.store.firestore_client import sync_client
 
-    db = firestore.Client(project=settings.db_project)
+    db = sync_client(settings.db_project)
 
     def slots(uid: str) -> int:
         snap = db.document(f"users/{uid}/growth_counts/{today_utc()}").get()

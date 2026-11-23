@@ -3,7 +3,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -152,6 +152,9 @@ class Settings(BaseSettings):
     # Firestore project; defaults to gcp_project. The emulator harness sets it to its demo
     # project while Vertex AI and Cloud Storage keep using gcp_project.
     firestore_project: str = ""
+    # Firestore database id (finals staging: "finals"). Unset = "(default)", which is what
+    # production runs. Every client is built by app/store/firestore_client.py with this value.
+    firestore_database: str = "(default)"
     # Browser origins allowed by CORS, comma-separated (the Hosting origins in prod).
     cors_origins: str = ""
 
@@ -165,6 +168,16 @@ class Settings(BaseSettings):
     # firebase-admin accepts unsigned emulator tokens, so these are refused on Cloud Run too.
     firebase_auth_emulator_host: str = ""
     firestore_emulator_host: str = ""
+
+    @field_validator("firestore_database")
+    @classmethod
+    def _database_id(cls, value: str) -> str:
+        """An id, never empty and never a resource path: a blank env var or a pasted
+        `projects/.../databases/x` must stop the start, not pick a database by accident."""
+        value = value.strip()
+        if not value or "/" in value:
+            raise ValueError("FIRESTORE_DATABASE must be a database id such as (default) or finals")
+        return value
 
     @model_validator(mode="after")
     def _no_auth_bypass_when_deployed(self) -> "Settings":

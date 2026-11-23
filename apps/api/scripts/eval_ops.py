@@ -330,11 +330,10 @@ def collect(db, logs=_logs) -> dict:  # noqa: ANN001 (a Firestore client or a fa
 
 
 def main() -> int:
-    from google.cloud import firestore
-
     from app.config import get_settings
+    from app.store.firestore_client import sync_client
 
-    db = firestore.Client(project=get_settings().db_project or None)
+    db = sync_client(get_settings().db_project)
     out = report(collect(db))
     (EVALS / "ops_report.md").write_text(out, encoding="utf-8")
     print(out)

@@ -14,6 +14,7 @@ from google.cloud import firestore
 
 from app.config import get_settings
 from app.ingest.models import ContentDoc, Demand, LLMCall
+from app.store.firestore_client import async_client
 
 COLLECTION = "contents"
 
@@ -95,7 +96,7 @@ class ContentStore(Protocol):
 
 class FirestoreContentStore:
     def __init__(self, project: str) -> None:
-        self._db = firestore.AsyncClient(project=project or None)
+        self._db = async_client(project)
 
     async def get(self, content_id: str) -> ContentDoc | None:
         snap = await self._db.collection(COLLECTION).document(content_id).get()

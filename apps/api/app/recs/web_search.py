@@ -28,6 +28,7 @@ from google.cloud import firestore
 
 from app.config import Settings, get_settings
 from app.recs.models import PODCAST_DOMAINS, Format, WebResult
+from app.store.firestore_client import async_client
 from app.store.spend_repo import today_utc
 
 log = logging.getLogger("app.recs.web")
@@ -434,7 +435,7 @@ class FirestoreRecCache:
     COLLECTION = "rec_cache"
 
     def __init__(self, project: str) -> None:
-        self._db = firestore.AsyncClient(project=project or None)
+        self._db = async_client(project)
 
     def _doc(self, concept_id: str, fmt: Format) -> firestore.AsyncDocumentReference:
         return self._db.collection(self.COLLECTION).document(f"{concept_id}__{fmt}")
@@ -467,7 +468,7 @@ class FirestoreSearchCalls:
     anonymous readers (UTC)."""
 
     def __init__(self, project: str) -> None:
-        self._db = firestore.AsyncClient(project=project or None)
+        self._db = async_client(project)
 
     def _doc(self) -> firestore.AsyncDocumentReference:
         return (
