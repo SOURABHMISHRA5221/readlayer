@@ -327,7 +327,8 @@ export const api = {
     id: string, persona: PersonaKey | null, density: Density, debug: boolean, signal?: AbortSignal, refresh = false,
   ) =>
     get<RawAnnotations>(
-      `/v1/content/${encodeURIComponent(id)}/annotations?density=${density}${personaParam(persona)}${debug ? "&debug=1" : ""}${refresh ? "&refresh=1" : ""}`,
+      // guess=1: this client can ask "Guess first?" (the annotator runs with `guessFirst`).
+      `/v1/content/${encodeURIComponent(id)}/annotations?density=${density}&guess=1${personaParam(persona)}${debug ? "&debug=1" : ""}${refresh ? "&refresh=1" : ""}`,
       signal,
     ).then(splitAnnotations),
   /** Decision 70: the term under a selection (paragraph offsets only, never the text), or null. */

@@ -429,15 +429,20 @@ async def get_annotations(
     density: Density | None = None,
     debug: bool = False,
     refresh: bool = False,
+    guess: bool = False,
 ) -> AnnotationsResponse:
     """`refresh=1`: the reader refetching after a "Know this?" answer (decision 46d), not a new
-    page view: no new prompt (one per article view, DESIGN §6.5) and nothing recorded."""
+    page view: no new prompt (one per article view, DESIGN §6.5) and nothing recorded.
+    `guess=1`: the client can show "Guess first?" (finals w1-learning). Without it the response
+    is what it always was: no guess field and no extra marks, so a client that can't ask (the
+    extension, for now) never shows a term the scorer chose not to annotate."""
     await refresh_growth()
     doc = await doc_or_error(content_id, ctx)
     await refresh_growth(doc)
     density = density or ctx.density
     now = datetime.now(UTC)
-    mode = mode_for(ctx.user.guess_first, ctx.user.learning_paused, ctx.user.may_record)
+    setting = ctx.user.guess_first if guess else "off"
+    mode = mode_for(setting, ctx.user.learning_paused, ctx.user.may_record)
     result = await score_for(ctx, doc, density, now, mode)
     with_debug = debug and settings.env == "dev"
     # "Guess first?": on a note the reader gets anyway, or as an extra mark after the notes.
