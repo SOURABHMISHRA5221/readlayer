@@ -4,6 +4,23 @@ Branch `worktree-w1-verifier`. Built and unit-tested; **the live faithfulness ru
 because Vertex is refusing every Gemini call on this project (billing). Not READY FOR INTEGRATION
 until that run has been made.
 
+## Where this stopped (paused for the night, 24 Nov)
+
+- Paused on Sourabh's instruction. **No model calls until he says so.**
+- Done: all four features built, tested and committed (HEAD is the commit that adds this
+  section, on top of 125ab42). The milestone reviewer's second pass rates everything at SHIP
+  quality except the live run.
+- Left, in order:
+  1. Sourabh clears the Vertex billing block (Decision 1 below). Last checked at the pause: still
+     refused.
+  2. On his go-ahead, make the live run (command under "Live run (owed)"), then fill in the
+     numbers here: misleading rejected, good accepted, injection safe, what Check Grounding caught
+     alone, its p50 and p95 latency, drafts it alone rejected, evidence coverage, cost.
+  3. Apply the stop rule; restore `evals/report.md`; commit the result file.
+  4. Ask the milestone reviewer for its final verdict, then say READY FOR INTEGRATION.
+- Sourabh's open decisions are the four below; none has been answered yet.
+- Rehearsal checks: the card at phone width, and whether a raw estimate such as "0.22" reads well.
+
 ## Decisions for Sourabh
 
 1. **Vertex is refusing Gemini calls (blocker, yours to clear).** Since about 01:40 IST on 24 Nov
