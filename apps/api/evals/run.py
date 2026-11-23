@@ -422,6 +422,9 @@ def summarise(results: dict[str, Any]) -> dict[str, Any]:
     g = grounding_summary(results)
     s |= g
     s["errors"] = s["errors"] + g.get("grounding_unavailable", [])
+    for name in ("pipeline", "open_pipeline"):  # a draft judged without the second check
+        if g.get(f"grounding_{name}_unavailable"):
+            s["errors"] = s["errors"] + [f"{name}: check grounding unavailable"]
     s["total_cost_usd"] = round(sum(t["cost_usd"] for t in results["cost"].values()), 6)
     v_cost = results["verify_cost"].get("verify", {})
     s["judge_cost_per_call"] = round(v_cost.get("cost_usd", 0) / max(1, v_cost.get("calls", 1)), 6)
