@@ -9,6 +9,8 @@ from typing import Protocol
 
 from google.cloud import firestore
 
+from app.store.firestore_client import async_client
+
 
 def today_utc() -> str:
     return datetime.now(UTC).strftime("%Y-%m-%d")
@@ -28,7 +30,7 @@ class SpendStore(Protocol):
 
 class FirestoreSpendStore:
     def __init__(self, project: str) -> None:
-        self._db = firestore.AsyncClient(project=project or None)
+        self._db = async_client(project)
 
     def _doc(self) -> firestore.AsyncDocumentReference:
         return self._db.collection("ops").document("spend").collection("days").document(today_utc())

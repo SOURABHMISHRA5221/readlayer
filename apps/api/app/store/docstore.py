@@ -19,6 +19,8 @@ from typing import Any, Protocol, TypeVar
 from google.api_core.exceptions import Aborted
 from google.cloud import firestore
 
+from app.store.firestore_client import async_client
+
 log = logging.getLogger(__name__)
 
 T = TypeVar("T")
@@ -119,7 +121,7 @@ class _FirestoreTxn:
 
 class FirestoreDocStore:
     def __init__(self, project: str) -> None:
-        self._db = firestore.AsyncClient(project=project or None)
+        self._db = async_client(project)
 
     async def get(self, path: str) -> Doc | None:
         snap = await self._db.document(path).get()

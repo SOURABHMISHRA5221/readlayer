@@ -27,6 +27,7 @@ os.environ["FIRESTORE_EMULATOR_HOST"] = "127.0.0.1:8085"
 import httpx  # noqa: E402
 from google.cloud import firestore  # noqa: E402
 
+from app.store.firestore_client import async_client  # noqa: E402
 from app.store.spend_repo import today_utc  # noqa: E402
 
 API = "http://127.0.0.1:8000"
@@ -63,7 +64,7 @@ def emu() -> firestore.AsyncClient:
     """Created inside the running loop: an aio gRPC client made at import time can hang."""
     global _db
     if _db is None:
-        _db = firestore.AsyncClient(project="demo-readlayer")
+        _db = async_client("demo-readlayer")
     return _db
 
 

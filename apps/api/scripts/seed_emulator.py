@@ -7,9 +7,11 @@ Copies a few library articles, the three persona templates and today's LLM spend
 budget guard sees the real day's spend) from production into the emulator's demo project, then
 prints the harness budget: today's production spend + min(1, cap − that spend), since the
 emulator ledger starts from the copied spend. Two separate clients: the
-production one is built with the emulator variable removed from the environment; the emulator
-one is built for project `demo-readlayer` with the emulator host asserted. Refuses to run if
-both would point at the same target.
+production one is built with the emulator variable removed from the environment and always reads
+database `(default)`, whatever FIRESTORE_DATABASE says (the real day's spend lives there); the
+emulator one follows FIRESTORE_DATABASE like the API it seeds and is built for project
+`demo-readlayer` with the emulator host asserted. Refuses to run if both would point at the same
+target.
 """
 
 import asyncio
@@ -18,6 +20,7 @@ from typing import Any
 
 from google.cloud import firestore
 
+from app.store.firestore_client import DEFAULT_DATABASE, async_client
 from app.store.spend_repo import today_utc
 
 PROD_PROJECT = "readlayer-sourabh-26"
@@ -40,10 +43,10 @@ def _clients() -> tuple[firestore.AsyncClient, firestore.AsyncClient]:
         raise SystemExit("FIRESTORE_EMULATOR_HOST must point at a local emulator")
     del os.environ["FIRESTORE_EMULATOR_HOST"]
     try:
-        prod = firestore.AsyncClient(project=PROD_PROJECT)
+        prod = async_client(PROD_PROJECT, database=DEFAULT_DATABASE)
     finally:
         os.environ["FIRESTORE_EMULATOR_HOST"] = host
-    emulator = firestore.AsyncClient(project=EMULATOR_PROJECT)
+    emulator = async_client(EMULATOR_PROJECT)
     if prod.project == emulator.project or getattr(prod, "_emulator_host", None):
         raise SystemExit("refusing: production and emulator clients point at the same target")
     if not getattr(emulator, "_emulator_host", None):

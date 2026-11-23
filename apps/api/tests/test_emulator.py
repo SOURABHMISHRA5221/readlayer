@@ -10,7 +10,6 @@ import uuid
 import httpx
 import pytest
 from fastapi.testclient import TestClient
-from google.cloud import firestore
 
 from app import auth
 from app.content import router as read_router
@@ -20,6 +19,7 @@ from app.recs import router as recs_router
 from app.recs import web_search as ws
 from app.store import docstore
 from app.store.content_repo import InMemoryContentStore, set_content_store
+from app.store.firestore_client import sync_client
 from app.store.reader_repo import USER_SUBCOLLECTIONS
 from tests.test_me_api import event
 from tests.test_recs_api import FakeProvider
@@ -57,7 +57,7 @@ def auth_user_exists(uid: str) -> bool:
 
 def all_user_docs(uid: str) -> list[str]:
     """Straight from the emulator with the sync client, independent of the API's store."""
-    db = firestore.Client(project=PROJECT)
+    db = sync_client(PROJECT)
     paths = []
     user = db.document(f"users/{uid}")
     if user.get().exists:
@@ -176,3 +176,43 @@ async def test_growth_claim_and_finish_are_transactions_on_the_content_doc():
     later = now + timedelta(seconds=120)
     assert (await store.claim_growth(cid, later, later + timedelta(seconds=60)))[0] == "claimed"
     assert await store.claim_growth("m9-absent-doc", now, now) == ("absent", None)
+
+
+async def test_a_named_database_is_isolated_from_the_default_one(monkeypatch):
+    """Finals w0: FIRESTORE_DATABASE=finals reads and writes its own database. This is the guard
+    on the emulator itself: one that ignored the database id would fail here, in both directions
+    (verified on cloud-firestore-emulator v1.19.8, firebase-tools 14.27.0)."""
+    from app import config
+
+    monkeypatch.setenv("FIRESTORE_DATABASE", "finals")
+    config.get_settings.cache_clear()
+    named = docstore.FirestoreDocStore(PROJECT)
+    monkeypatch.delenv("FIRESTORE_DATABASE")
+    config.get_settings.cache_clear()
+    default = docstore.FirestoreDocStore(PROJECT)
+    assert (named._db._database, default._db._database) == ("finals", "(default)")
+
+    named_id, default_id = uuid.uuid4().hex, uuid.uuid4().hex
+    in_named, in_default = f"w0_isolation/{named_id}", f"w0_isolation/{default_id}"
+
+    async def write_named(t: docstore.Txn) -> None:
+        t.set(in_named, {"where": "finals"})
+
+    async def write_default(t: docstore.Txn) -> None:
+        t.set(in_default, {"where": "default"})
+
+    try:
+        await named.run(write_named)  # transactions, as the repositories write
+        await default.run(write_default)
+
+        assert await named.get(in_named) == {"where": "finals"}
+        assert await default.get(in_named) is None
+        assert await default.get(in_default) == {"where": "default"}
+        assert await named.get(in_default) is None
+        found = await named.list_where("w0_isolation", "where", "finals")
+        assert [doc_id for doc_id, _ in found] == [named_id]
+        assert await default.list_where("w0_isolation", "where", "finals") == []
+    finally:
+        await named.delete_tree(in_named)
+        await default.delete_tree(in_default)
+    assert await named.get(in_named) is None and await default.get(in_default) is None
