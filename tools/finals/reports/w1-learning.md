@@ -5,30 +5,25 @@ shared-file wiring; report and screenshots; then the fixes from the milestone re
 into owned files and wiring). Both features are deterministic: **no model call was added and none
 was made. Cost spent: $0.**
 
-## Where this stopped (paused by Sourabh for the night, 24 Nov)
+## Status
 
-**Not yet "READY FOR INTEGRATION".** Everything is committed; the working tree is clean. No model
-call has been made by this stream, and none is to be made until Sourabh says so.
+**milestone-reviewer: SHIP at 020e3dc** (third pass). The reviewer ran every gate at that commit
+itself, `make test-emulator` included (5 passed), and its own probe, which folds more word forms than
+the code does, found no plural, hyphen or bracket give-away. The stream makes no model calls.
 
-Done: both features built; plan-reviewer REVISE applied before coding; milestone-reviewer run twice.
-Its first FIX list (three defects) and its second (one stemming gap, one report line) are both
-applied, tested and committed.
+**Not yet "READY FOR INTEGRATION"**, for one reason: the integrator's merge order is w1-models, then
+w1-verifier, then this stream. When w1-verifier is on `finals`:
+1. Merge `finals` into this branch. Expected conflicts: `AnnotationOut` in `content/router.py`,
+   `types.ts`, `index.ts`, `useAnnotator.ts` (w1-verifier), and `SettingsIn` in `me/router.py` plus
+   `USER_SUBCOLLECTIONS` in `store/reader_repo.py` (w1-reach, already on `finals` at f269c91).
+2. At the integrator's request, point w1-reach's `digest/build.saved_ready` at
+   `app.reader.saves.ready_now`, so the digest and the Saved tab use one rule. That is a small edit
+   in a file w1-reach owns; it will be listed in the outside-files table.
+3. Re-run every gate and `make test-emulator`, then say "READY FOR INTEGRATION" with the head commit.
 
-Left, in order:
-1. **A final milestone-reviewer pass to get SHIP.** The second review's only code item (words whose
-   singular ends in "e", such as "squeeze" and "lease") was fixed after that review, so the fix
-   itself has not been seen by the reviewer. Its own independent probe
-   (`scratchpad/rev/probe2.py`, run by me after the fix) now reports 0 self-naming right answers and
-   0 self-naming wrong options over 3,871 askable concepts. Running the reviewer is a model call, so
-   it waits for Sourabh's go-ahead.
-2. **Merge `finals` into this branch after w1-verifier lands** (integrator's condition 3) and resolve
-   `content/router.py`, `types.ts`, `index.ts`, `useAnnotator.ts`; then re-run every gate and
-   `make test-emulator`. `finals` was still at d203833 when this was written.
-3. Say "READY FOR INTEGRATION".
-
-Decisions waiting on Sourabh (none blocks the above): whether a guess may appear on a term with no
-note of its own; whether saves should be able to add a feed topic (today they only re-order); whether
-demo readers may save goals (today they see the offer but must sign in).
+**Sourabh's decisions (25 Nov): all three judgment calls stay as built.** A guess may appear on a
+term with no note of its own; saves re-order the reader's feed topics but never add one; demo readers
+see the goal offer but must sign in to keep a goal.
 
 ## What changed
 
@@ -254,6 +249,10 @@ Second pass (FIX, one code item): the first three fixes, the emulator run and th
 verified; two self-naming definitions still got through because a singular ending in "e" stemmed
 differently from its plural ("squeeze" / "squeezes", "lease" / "leases"). **Fixed after that pass:**
 the stem drops the plural "s" and then a final "e"; tests for "Short squeezes", "Lease" and "Taxes".
-Gates after this fix: pytest 1510 passed / 6 skipped, ruff clean. The JS packages were not changed by
-it. The emulator suite was last run before it (5 passed) and the fix touches no Firestore code. A
-third reviewer pass has not been run.
+Gates after this fix: pytest 1510 passed / 6 skipped, ruff clean.
+
+Third pass: **SHIP.** All gates re-run by the reviewer at 020e3dc, `make test-emulator` 5 passed.
+Dropping a final "e" can only add matches, so its worst case is a question not asked, never an unfair
+one; it cost 2 askable concepts (3,873 to 3,871). Known gap, no concept affected today: irregular
+plurals ("crisis" / "crises", "index" / "indices", "movie" / "movies") are not folded, so a graph
+refresh could add a give-away; w2-seed should read the three options of each demo question by eye.
