@@ -17,6 +17,12 @@ cached with the note and shown as "From the article". If the service cannot be r
 alone decides: that note is served but not cached, so the next reader gets the full check. On the
 Background it is recorded with the cached entry and never rejects: a Background is general
 knowledge, and a glossary definition supports only a small part of a good one (measured).
+
+With TRANSLATE_ENABLED (finals w2-languages) `localise` runs after `serve`: each verified part of
+the English card is translated into the reader's language and shown only if the translation
+passed its own checks (app/explain/translate.py); otherwise that part stays English. Translations
+are cached next to the notes, keyed by the English part's key, the English text, the language and
+the translate version.
 """
 
 import asyncio
