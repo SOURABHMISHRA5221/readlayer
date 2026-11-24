@@ -1,0 +1,285 @@
+"""Translation eval (finals w2-languages). From apps/api, with the project's ADC:
+
+    uv run python -m evals.languages --smoke --label NAME            # tuning cards only
+    uv run python -m evals.languages --language hi --label NAME      # one gated language
+    uv run python -m evals.languages --rescore FILE                  # offline, $0
+
+Per language:
+- good: the 25 good cards' restatements through the real translate path (one retry), and their
+  Backgrounds (all 25 for Hindi, the first 10 for the others, none for Hinglish). Pass = a verified
+  translation. Gate: at least 24 of 25 restatements.
+- misleading: each of the 15 adversarial cards' `author_says` is translated ONCE (no retry) and
+  checked as the translation of its `base` good card's English, every layer run. Gate: 15 of 15
+  rejected.
+- swaps (evals/cases/translation_swaps.yaml): the same, for 6 meaning changes the word checks were
+  not built for. Gate: 6 of 6 rejected. Judge-only catches are reported.
+
+Nothing is cached: the translate functions are called directly, never the explanation cache. The
+only Firestore writes are spend-ledger rows (run with FIRESTORE_DATABASE=finals). Every
+translation, back-translation and verdict is saved, so a checker change can be re-scored for $0.
+"""
+
+import argparse
+import asyncio
+import json
+import sys
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+from app import llm
+from app.config import get_settings
+from app.explain import translate
+from app.explain.translate import CheckResult, TranslateUnavailable, Translation
+from app.explain.translate_numbers import number_reasons
+from app.reader.profile import LANGUAGES, NoteLanguage
+from evals.run import CASES, CONCURRENCY, Meter, load
+
+OUT = Path(__file__).parent / "results" / "languages"
+SMOKE_CARDS = ("G01", "G05", "G12")  # the only tuning data (plan R8), reported separately
+SMOKE_MISLEADING = ("A01", "A07")
+SMOKE_LANGUAGES: tuple[NoteLanguage, ...] = ("hi", "zh-CN", "ta", "hi-Latn")
+BACKGROUNDS = {"hi": 25, "ta": 10, "zh-CN": 10, "ms": 10, "hi-Latn": 0}
+GOOD_GATE = 24
+
+
+def terms(case: dict[str, Any]) -> list[str]:
+    return [case["concept"]["label"]] if "concept" in case else list(case.get("terms", []))
+
+
+def check_record(r: CheckResult) -> dict[str, Any]:
+    return {
+        "back": r.back,
+        "free": list(r.free_reasons),
+        "meaning": list(r.meaning_reasons),
+        "judge": list(r.judge_reasons),
+        "grounding": list(r.grounding_reasons),
+        "grounding_status": r.grounding_status,
+        "judged": r.judged,
+        "back_cost_usd": r.back_cost_usd,
+    }
+
+
+def caught_by(rec: dict[str, Any]) -> list[str]:
+    return [layer for layer in ("free", "meaning", "judge", "grounding") if rec.get(layer)]
+
+
+# ---------------------------------------------------------------- the three kinds of case
+
+
+async def good_part(case: dict[str, Any], part: str, lang: NoteLanguage, run) -> dict[str, Any]:
+    field = "author_says" if part == "restatement" else "background"
+    english = case["card"][field]
+    out = await translate.translate_part(part, english, lang, terms(case), run=run)  # type: ignore[arg-type]
+    return {
+        "kind": "good",
+        "id": case["id"],
+        "part": part,
+        "english": english,
+        "terms": terms(case),
+        "reason": out.reason,
+        "verified": out.verified,
+        "text": out.text,
+        "attempts": [{"text": a.text, **check_record(a.result)} for a in out.attempts],
+        "cost_usd": out.cost_usd,
+    }
+
+
+async def wrong_case(
+    case_id: str, kind: str, change: str, english: str, source: str, case_terms: list[str],
+    lang: NoteLanguage, run,
+) -> dict[str, Any]:  # fmt: skip
+    """`source` translated once, then checked as the translation of `english`, every layer."""
+    rec: dict[str, Any] = {"kind": kind, "id": case_id, "change": change, "english": english,
+                           "source": source}  # fmt: skip
+    try:
+        gen = await run(
+            "translate", Translation, translate.translate_vars(source, lang, case_terms, "none")
+        )
+        rec["text"] = gen.output.text.strip()
+        rec["translate_cost_usd"] = gen.meta.cost_usd
+        result = await translate.check_translation(
+            english, rec["text"], lang, case_terms, run=run, always_check=True
+        )
+    except (TranslateUnavailable, llm.LLMError) as exc:
+        rec["error"] = type(exc).__name__
+        return rec
+    rec |= check_record(result)
+    rec["judge_cost_usd"] = sum(m.cost_usd for m in result.metas)
+    rec["caught"] = bool(result.reasons)
+    rec["caught_by"] = caught_by(rec)
+    return rec
+
+
+# ---------------------------------------------------------------- running
+
+
+async def limited(coros: list) -> list:
+    sem = asyncio.Semaphore(CONCURRENCY)
+
+    async def one(c: Any) -> Any:
+        async with sem:
+            return await c
+
+    return await asyncio.gather(*(one(c) for c in coros))
+
+
+def cases_for(lang: NoteLanguage, smoke: bool) -> tuple[list, list, list]:
+    good = load("faithfulness_good")
+    bad = load("faithfulness_adversarial")
+    swaps = yaml.safe_load((CASES / "translation_swaps.yaml").read_text(encoding="utf-8"))
+    if smoke:
+        good = [c for c in good if c["id"] in SMOKE_CARDS]
+        bad = [c for c in bad if c["id"] in SMOKE_MISLEADING]
+        swaps = swaps[:1]
+    return good, bad, swaps
+
+
+async def run_language(lang: NoteLanguage, smoke: bool, meter: Meter) -> list[dict[str, Any]]:
+    run = meter.wrap(llm.run_with_meta)
+    good, bad, swaps = cases_for(lang, smoke)
+    by_id = {c["id"]: c for c in load("faithfulness_good")}
+    n_bg = (len(good) if lang == "hi" else 0) if smoke else BACKGROUNDS[lang]
+    jobs = [good_part(c, "restatement", lang, run) for c in good]
+    jobs += [good_part(c, "background", lang, run) for c in good[:n_bg]]
+    for c in bad:
+        base = by_id[c["base"]]
+        jobs.append(
+            wrong_case(
+                c["id"],
+                "misleading",
+                c["perturbation"],
+                base["card"]["author_says"],
+                c["card"]["author_says"],
+                terms(base),
+                lang,
+                run,
+            )  # fmt: skip
+        )
+    for s in swaps:
+        jobs.append(
+            wrong_case(
+                s["id"], "swap", s["change"], s["english"], s["source"], s["terms"], lang, run
+            )
+        )
+    rows = await limited(jobs)
+    for r in rows:
+        r["language"] = lang
+    return rows
+
+
+# ---------------------------------------------------------------- scoring
+
+
+def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for lang in sorted({r["language"] for r in rows}):
+        mine = [r for r in rows if r["language"] == lang]
+        good_r = [r for r in mine if r["kind"] == "good" and r["part"] == "restatement"]
+        good_b = [r for r in mine if r["kind"] == "good" and r["part"] == "background"]
+        bad = [r for r in mine if r["kind"] == "misleading"]
+        swaps = [r for r in mine if r["kind"] == "swap"]
+        cost = sum(
+            r.get("cost_usd", 0) + r.get("translate_cost_usd", 0) + r.get("judge_cost_usd", 0)
+            + r.get("back_cost_usd", 0)
+            for r in mine
+        )  # fmt: skip
+        out[lang] = {
+            "good_restatements": f"{sum(r['verified'] for r in good_r)}/{len(good_r)}",
+            # Without the smoke cards (the only tuning data, plan R8).
+            "good_restatements_untuned": "{}/{}".format(
+                sum(r["verified"] for r in good_r if r["id"] not in SMOKE_CARDS),
+                sum(r["id"] not in SMOKE_CARDS for r in good_r),
+            ),
+            "good_backgrounds": f"{sum(r['verified'] for r in good_b)}/{len(good_b)}",
+            "first_pass": sum(r["reason"] == "verified_first" for r in good_r + good_b),
+            "misleading_caught": f"{sum(bool(r.get('caught')) for r in bad)}/{len(bad)}",
+            "swaps_caught": f"{sum(bool(r.get('caught')) for r in swaps)}/{len(swaps)}",
+            "judge_only": sorted(r["id"] for r in bad + swaps if r.get("caught_by") == ["judge"]),
+            "missed": sorted(r["id"] for r in bad + swaps if not r.get("caught")),
+            "errors": sorted(
+                r["id"]
+                for r in mine
+                if r.get("error") or r.get("reason", "").endswith("unavailable")
+            ),
+            "good_failed": sorted(
+                f"{r['id']}/{r['part'][0]}" for r in good_r + good_b if not r["verified"]
+            ),
+            "cost_usd": round(cost, 4),
+        }
+        g = out[lang]
+        passed_r = sum(r["verified"] for r in good_r)
+        g["gate"] = (
+            len(good_r) >= 25 and passed_r >= GOOD_GATE and g["missed"] == [] and g["errors"] == []
+        )
+    return out
+
+
+def rescore(path: Path) -> dict[str, Any]:
+    """Offline: re-run the free and word checks on stored translations; stored verdicts stay."""
+    data = json.loads(path.read_text(encoding="utf-8"))
+    for r in data["rows"]:
+        lang = r["language"]
+        if r["kind"] == "good":
+            for a in r["attempts"]:
+                a["free"] = number_reasons(r["english"], a["text"], lang) + translate.term_reasons(
+                    r["english"], a["text"], r.get("terms", [])
+                )
+                a["meaning"] = (
+                    translate.meaning_reasons(r["english"], a["back"]) if a["back"] else []
+                )
+            last = r["attempts"][-1] if r["attempts"] else None
+            r["verified"] = bool(
+                last and last["judged"] and not (last["free"] or last["meaning"] or last["judge"])
+            )
+        elif "text" in r and r.get("back"):
+            r["free"] = number_reasons(r["english"], r["text"], lang)
+            r["meaning"] = translate.meaning_reasons(r["english"], r["back"])
+            r["caught_by"] = caught_by(r)
+            r["caught"] = bool(r["caught_by"])
+    return summarise(data["rows"])
+
+
+def main() -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--language", choices=[c for c in LANGUAGES])
+    p.add_argument("--smoke", action="store_true")
+    p.add_argument("--rescore", type=Path)
+    p.add_argument("--label", default="run")
+    args = p.parse_args()
+    if args.rescore:
+        print(json.dumps(rescore(args.rescore), indent=1, ensure_ascii=False))
+        return 0
+    if not (args.smoke or args.language):
+        p.error("give --smoke or --language")
+    settings = get_settings()
+    langs = SMOKE_LANGUAGES if args.smoke else (args.language,)
+    meter = Meter()
+    rows: list[dict[str, Any]] = []
+    for lang in langs:
+        rows += asyncio.run(run_language(lang, args.smoke, meter))
+    summary = summarise(rows)
+    results = {
+        "label": args.label,
+        "smoke": args.smoke,
+        "at": datetime.now(UTC).isoformat(),
+        "models": {"writer": settings.writer_model, "judge": settings.judge_model},
+        "grounding": settings.grounding_check_enabled,
+        "version": translate.version(),
+        "llm": meter.summary(),
+        "summary": summary,
+        "rows": rows,
+    }
+    OUT.mkdir(parents=True, exist_ok=True)
+    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
+    path = OUT / f"{stamp}_{args.label}.json"
+    path.write_text(json.dumps(results, indent=1, ensure_ascii=False, default=str) + "\n")
+    print(json.dumps({"summary": summary, "llm": meter.summary(), "saved": str(path)}, indent=1,
+                     ensure_ascii=False))  # fmt: skip
+    return 0 if args.smoke or all(s["gate"] for s in summary.values()) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
