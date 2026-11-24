@@ -59,6 +59,22 @@ sha="$(git rev-parse --short=12 HEAD)"
 image="$REGION-docker.pkg.dev/$PROJECT/cloud-run-source-deploy/$SERVICE:$sha"
 echo "staging deploy of commit $sha"
 
+# The env file's CORS_ORIGINS names the production web origin, and every deploy below re-applies
+# that file. A plain deploy then adds the preview origin (step 4); --api-only has no web step, so
+# read the preview origin the running service allows now and re-apply it after the deploy.
+# Without this, an --api-only deploy cuts the preview web app off from the API.
+preview_origin() {
+  gcloud run services describe "$SERVICE" --region "$REGION" --project "$PROJECT" \
+    --format='value(spec.template.spec.containers[0].env)' 2>/dev/null \
+    | grep -oE "https://$PROJECT--$CHANNEL-[a-z0-9]+\.web\.app" | head -1
+}
+kept_web=""
+if [ "$WEB" = "0" ]; then
+  kept_web="$(preview_origin)"
+  [ -n "$kept_web" ] || die "--api-only: the running service allows no '$CHANNEL' preview origin to keep; run a plain deploy"
+  echo "  keeping preview origin: $kept_web"
+fi
+
 # 2. Build the API image from this commit (production's image is not touched).
 gcloud builds submit apps/api --tag "$image" --project "$PROJECT" --region "$REGION" --quiet
 
@@ -90,10 +106,13 @@ for site in data.get("result", {}).values():
   [ -n "$web" ] || die "couldn't read the preview channel URL from firebase output"
   echo "  web preview: $web"
 
+fi
+cors_web="${web:-$kept_web}"
+if [ -n "$cors_web" ]; then
   # Let the preview origin call the staging API. ^@^ switches gcloud's list separator so the
   # commas stay inside the one value.
   gcloud run services update "$SERVICE" --region "$REGION" --project "$PROJECT" --quiet \
-    --update-env-vars "^@^CORS_ORIGINS=$web,$EXT_ORIGIN"
+    --update-env-vars "^@^CORS_ORIGINS=$cors_web,$EXT_ORIGIN"
 fi
 
 # 5. Optional: an extension build that talks to staging.
