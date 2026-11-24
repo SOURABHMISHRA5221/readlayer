@@ -62,6 +62,11 @@ def check_record(r: CheckResult) -> dict[str, Any]:
     }
 
 
+def call_record(m: llm.CallMeta) -> dict[str, Any]:
+    """Which model wrote the translation, how long it took, and whether it fell back."""
+    return {"model": m.model, "fell_back": m.fell_back, "latency_ms": m.latency_ms}
+
+
 def caught_by(rec: dict[str, Any]) -> list[str]:
     return [layer for layer in ("free", "meaning", "judge", "grounding") if rec.get(layer)]
 
@@ -82,7 +87,9 @@ async def good_part(case: dict[str, Any], part: str, lang: NoteLanguage, run) ->
         "reason": out.reason,
         "verified": out.verified,
         "text": out.text,
-        "attempts": [{"text": a.text, **check_record(a.result)} for a in out.attempts],
+        "attempts": [
+            {"text": a.text, **call_record(a.meta), **check_record(a.result)} for a in out.attempts
+        ],
         "cost_usd": out.cost_usd,
     }
 
@@ -100,6 +107,7 @@ async def wrong_case(
         )
         rec["text"] = gen.output.text.strip()
         rec["translate_cost_usd"] = gen.meta.cost_usd
+        rec |= call_record(gen.meta)
         result = await translate.check_translation(
             english, rec["text"], lang, case_terms, run=run, always_check=True
         )
@@ -248,6 +256,7 @@ def main() -> int:
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--rescore", type=Path)
     p.add_argument("--label", default="run")
+    p.add_argument("--only", nargs="+", choices=list(LANGUAGES), help="smoke: these languages")
     args = p.parse_args()
     if args.rescore:
         print(json.dumps(rescore(args.rescore), indent=1, ensure_ascii=False))
@@ -255,27 +264,38 @@ def main() -> int:
     if not (args.smoke or args.language):
         p.error("give --smoke or --language")
     settings = get_settings()
-    langs = SMOKE_LANGUAGES if args.smoke else (args.language,)
+    langs = (tuple(args.only) if args.only else SMOKE_LANGUAGES) if args.smoke else (args.language,)
     meter = Meter()
-    rows: list[dict[str, Any]] = []
-    for lang in langs:
-        rows += asyncio.run(run_language(lang, args.smoke, meter))
-    summary = summarise(rows)
-    results = {
-        "label": args.label,
-        "smoke": args.smoke,
-        "at": datetime.now(UTC).isoformat(),
-        "models": {"writer": settings.writer_model, "judge": settings.judge_model},
-        "grounding": settings.grounding_check_enabled,
-        "version": translate.version(),
-        "llm": meter.summary(),
-        "summary": summary,
-        "rows": rows,
-    }
     OUT.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%S")
     path = OUT / f"{stamp}_{args.label}.json"
-    path.write_text(json.dumps(results, indent=1, ensure_ascii=False, default=str) + "\n")
+
+    def save(rows: list[dict[str, Any]]) -> dict[str, Any]:
+        """Rewritten after every language, so a crash never loses paid work."""
+        summary = summarise(rows)
+        results = {
+            "label": args.label,
+            "smoke": args.smoke,
+            "at": datetime.now(UTC).isoformat(),
+            "models": {"writer": settings.writer_model, "judge": settings.judge_model},
+            "grounding": settings.grounding_check_enabled,
+            "version": translate.version(),
+            "llm": meter.summary(),
+            "summary": summary,
+            "rows": rows,
+        }
+        path.write_text(json.dumps(results, indent=1, ensure_ascii=False, default=str) + "\n")
+        return summary
+
+    async def run_all() -> list[dict[str, Any]]:
+        # One event loop for every language: the Firestore spend client is bound to its loop.
+        rows: list[dict[str, Any]] = []
+        for lang in langs:
+            rows += await run_language(lang, args.smoke, meter)
+            save(rows)
+        return rows
+
+    summary = save(asyncio.run(run_all()))
     print(json.dumps({"summary": summary, "llm": meter.summary(), "saved": str(path)}, indent=1,
                      ensure_ascii=False))  # fmt: skip
     return 0 if args.smoke or all(s["gate"] for s in summary.values()) else 1

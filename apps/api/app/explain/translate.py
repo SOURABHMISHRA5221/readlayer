@@ -24,6 +24,7 @@ translation. Never a uid, a band, a frame or reading history. Logs carry reason 
 import asyncio
 import hashlib
 import logging
+import threading
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
@@ -47,7 +48,8 @@ log = logging.getLogger(__name__)
 RULE_VERSION = "tr1"  # the deterministic checks and their order; part of every translation key
 USD_PER_CHAR = 20 / 1_000_000  # Cloud Translation NMT list price ($20 per 1M characters)
 DEADLINE_S = 4.0  # the HTTP call, its one retry included
-TOTAL_DEADLINE_S = 5.0  # with the budget read and the ledger write
+AUTH_DEADLINE_S = 8.0  # loading or refreshing the credentials (once per instance, then cached)
+TOTAL_DEADLINE_S = 14.0  # all of it, with the budget read and the ledger write
 MAX_CHARS = 3000
 _SCOPE = "https://www.googleapis.com/auth/cloud-platform"
 # Cloud Translation's source code per note language. Hinglish has no code of its own: the API
@@ -193,6 +195,10 @@ class CloudTranslateClient:
         self._project = project
         self._http = http or httpx.AsyncClient(timeout=DEADLINE_S)
         self._credentials: Any = None
+        # One thread loads or refreshes the credentials; the others wait for it. Without this,
+        # the first calls on a fresh instance (busy loading LiteLLM) each load ADC at once and
+        # ran past the HTTP deadline (measured in the eval: three cold calls, all "timeout").
+        self._auth_lock = threading.Lock()
 
     @property
     def url(self) -> str:
@@ -208,10 +214,11 @@ class CloudTranslateClient:
         import google.auth.transport.requests
         from google.oauth2.credentials import Credentials as UserCredentials
 
-        if self._credentials is None:
-            self._credentials, _ = google.auth.default(scopes=[_SCOPE])
-        if not self._credentials.valid:
-            self._credentials.refresh(google.auth.transport.requests.Request())
+        with self._auth_lock:
+            if self._credentials is None:
+                self._credentials, _ = google.auth.default(scopes=[_SCOPE])
+            if not self._credentials.valid:
+                self._credentials.refresh(google.auth.transport.requests.Request())
         headers = {"Authorization": f"Bearer {self._credentials.token}"}
         if isinstance(self._credentials, UserCredentials):
             headers["X-Goog-User-Project"] = self._project
@@ -219,8 +226,14 @@ class CloudTranslateClient:
 
     async def __call__(self, body: dict[str, Any]) -> dict[str, Any]:
         try:
-            async with asyncio.timeout(DEADLINE_S):
+            async with asyncio.timeout(AUTH_DEADLINE_S):
                 headers = await asyncio.to_thread(self._auth)
+        except TimeoutError as exc:
+            raise TranslateUnavailable("auth timeout") from exc
+        except Exception as exc:  # never the credentials' text
+            raise TranslateUnavailable(type(exc).__name__) from exc
+        try:
+            async with asyncio.timeout(DEADLINE_S):
                 for attempt in range(2):
                     response = await self._http.post(self.url, json=body, headers=headers)
                     retryable = response.status_code == 429 or response.status_code >= 500

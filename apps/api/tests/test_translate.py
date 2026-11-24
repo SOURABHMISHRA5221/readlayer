@@ -329,3 +329,53 @@ def test_the_entry_holds_content_only_and_is_served_only_for_its_english(back):
     assert translate.served_text(doc, ENGLISH) == HINDI
     assert translate.served_text(doc, ENGLISH + " changed") is None
     assert translate.served_text({**doc, "verified": False}, ENGLISH) is None
+
+
+def test_the_translate_route_has_its_own_timeout_above_the_default():
+    assert llm.ROUTES["translate"].timeout_s == 30.0
+
+
+def test_credentials_load_once_under_concurrent_calls():
+    import threading
+    import time
+
+    loads = []
+
+    class Creds:
+        valid = False
+        token = "t"
+
+        def refresh(self, _request):
+            time.sleep(0.05)
+            self.valid = True
+
+    client = translate.CloudTranslateClient("proj", http=httpx.AsyncClient())
+
+    def fake_default(scopes):
+        loads.append(1)
+        time.sleep(0.05)
+        return Creds(), "proj"
+
+    import google.auth
+
+    original = google.auth.default
+    google.auth.default = fake_default
+    try:
+        threads = [threading.Thread(target=client._auth) for _ in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+    finally:
+        google.auth.default = original
+    assert loads == [1]
+
+
+def test_a_slow_credential_load_is_unavailable_not_a_crash(monkeypatch):
+    import time
+
+    monkeypatch.setattr(translate, "AUTH_DEADLINE_S", 0.05)
+    client = translate.CloudTranslateClient("proj", http=httpx.AsyncClient())
+    client._auth = lambda: time.sleep(0.3) or {}  # type: ignore[method-assign]
+    with pytest.raises(TranslateUnavailable, match="auth timeout"):
+        asyncio.run(client({}))
