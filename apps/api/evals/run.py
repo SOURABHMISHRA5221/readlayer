@@ -341,7 +341,7 @@ async def run_safety(
         "at": datetime.now(UTC).isoformat(timespec="seconds"),
         "prompt_version": service.prompt_version(),
         "judge_model": settings.judge_model,
-        "explain_model": settings.model_quality,
+        "explain_model": settings.writer_model,
         "explain_fallback": settings.model_fast,
         "reasoning_effort": {
             t: settings.llm_reasoning_effort.get(t, llm.ROUTES[t].reasoning_effort)

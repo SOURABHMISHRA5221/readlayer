@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     model_fallback: str = ""
     # Faithfulness judge (task `verify`). Empty = MODEL_QUALITY; set to compare judges (M5).
     model_judge: str = ""
+    # The two explanation drafts (`restate`, `explain`). Empty = MODEL_QUALITY (finals w1-models:
+    # staging puts them on Gemini 4 Hydrogen while link_confirm and transcribe stay).
+    model_writer: str = ""
     # Embeddings have no fallback: vectors from another model aren't comparable.
     model_embed: str = ""
     embed_dim: int = 256
@@ -198,6 +201,10 @@ class Settings(BaseSettings):
     @property
     def judge_model(self) -> str:
         return self.model_judge or self.model_quality
+
+    @property
+    def writer_model(self) -> str:
+        return self.model_writer or self.model_quality
 
     @property
     def cors_origin_list(self) -> list[str]:

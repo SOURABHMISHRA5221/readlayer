@@ -16,7 +16,14 @@ from app.config import Settings
 
 ROOT = Path(__file__).resolve().parents[3]
 FINALS_ENV = ROOT / "tools/finals/deploy.finals.env.yaml"
-MODEL_KEYS = ("MODEL_FAST", "MODEL_QUALITY", "MODEL_JUDGE", "MODEL_FALLBACK", "MODEL_IMAGE")
+MODEL_KEYS = (
+    "MODEL_FAST",
+    "MODEL_QUALITY",
+    "MODEL_WRITER",
+    "MODEL_JUDGE",
+    "MODEL_FALLBACK",
+    "MODEL_IMAGE",
+)
 
 
 def _env() -> dict[str, str]:
@@ -54,3 +61,15 @@ def test_transcribe_model_has_an_audio_price_in_the_finals_env():
 
 def test_finals_thinking_levels_are_valid():
     llm.check_effort_overrides(_settings(_env()))
+
+
+def test_finals_routing_is_what_was_decided():
+    """Sourabh, 2026-11-24: drafts on Hydrogen at low with MODEL_FAST as fallback; judges,
+    link_confirm and transcribe on today's quality model."""
+    settings = _settings(_env())
+    hydrogen, flash = "vertex_ai/gemini-4-hydrogen", "vertex_ai/gemini-3.8-flash"
+    for task in ("restate", "explain"):
+        assert llm._model_chain(llm.ROUTES[task], settings) == [hydrogen, settings.model_fast]
+        assert settings.llm_reasoning_effort[task] == "low"
+    for task in ("verify", "verify_background", "link_confirm", "transcribe"):
+        assert llm._model_chain(llm.ROUTES[task], settings)[0] == flash

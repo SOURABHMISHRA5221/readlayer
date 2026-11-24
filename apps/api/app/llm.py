@@ -123,8 +123,9 @@ ROUTES: dict[str, Route] = {
     "profile_edit": Route("model_fast", "model_fallback"),  # DESIGN §15.3
     # Explanation cards come in two parts (DESIGN §7): the restatement of the author, made once
     # per (span, style) and shared by every reader, and the reader's own Background.
-    "restate": Route("model_quality", "model_fast"),
-    "explain": Route("model_quality", "model_fast"),
+    # writer_model = MODEL_WRITER, or MODEL_QUALITY when that is empty.
+    "restate": Route("writer_model", "model_fast"),
+    "explain": Route("writer_model", "model_fast"),
     # No fallback: if a judge is down, callers show the definition gloss only.
     # judge_model = MODEL_JUDGE, or MODEL_QUALITY when that is empty.
     # Landing illustrations (decision 44 V3), via generate_image. No fallback: the Gemma

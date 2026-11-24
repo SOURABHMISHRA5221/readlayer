@@ -282,7 +282,7 @@ async def test_concurrent_requests_for_one_key_share_one_generation(docs):
 
 
 def test_restate_route_and_both_judges(settings):
-    assert llm.ROUTES["restate"].primary == "model_quality"
+    assert llm.ROUTES["restate"].primary == "writer_model"
     assert llm.ROUTES["restate"].fallback == "model_fast"
     assert llm.ROUTES["verify_background"].primary == "judge_model"
     assert llm.ROUTES["verify_background"].fallback is None
@@ -293,6 +293,19 @@ def test_verify_route_uses_the_judge_model_setting(settings):
     assert llm._model_chain(llm.ROUTES["verify"], settings) == ["vertex_ai/quality"]
     pro = settings.model_copy(update={"model_judge": "vertex_ai/pro"})
     assert llm._model_chain(llm.ROUTES["verify"], pro) == ["vertex_ai/pro"]
+
+
+def test_draft_routes_use_the_writer_model_setting(settings):
+    """Finals w1-models: MODEL_WRITER moves only the two drafts; empty = MODEL_QUALITY, so
+    production is unchanged. link_confirm and transcribe stay on MODEL_QUALITY."""
+    for task in ("restate", "explain"):
+        route = llm.ROUTES[task]
+        assert llm._model_chain(route, settings) == ["vertex_ai/quality", "vertex_ai/fast"]
+        writer = settings.model_copy(update={"model_writer": "vertex_ai/gemini-4-hydrogen"})
+        assert llm._model_chain(route, writer) == ["vertex_ai/gemini-4-hydrogen", "vertex_ai/fast"]
+    writer = settings.model_copy(update={"model_writer": "vertex_ai/gemini-4-hydrogen"})
+    for task in ("link_confirm", "transcribe", "verify", "verify_background"):
+        assert llm._model_chain(llm.ROUTES[task], writer)[0] == "vertex_ai/quality"
 
 
 async def test_two_personas_loading_cold_at_once_share_one_restatement(docs):
