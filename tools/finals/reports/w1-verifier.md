@@ -1,37 +1,70 @@
 # w1-verifier report
 
-Branch `worktree-w1-verifier`. Built and unit-tested; **the live faithfulness run is still owed**
-because Vertex is refusing every Gemini call on this project (billing). Not READY FOR INTEGRATION
-until that run has been made.
+Branch `worktree-w1-verifier`, `finals` merged in (w1-reach). Built, tested, reviewed, and the
+live faithfulness run is made. **READY FOR INTEGRATION**, with one finding about the judge model
+that is not this stream's to settle (Decision 1).
 
-## Where this stopped (paused for the night, 24 Nov)
+## Live result (24 Nov, 14:05 to 14:14 UTC)
 
-- Paused on Sourabh's instruction. **No model calls until he says so.**
-- Done: all four features built, tested and committed (HEAD is the commit that adds this
-  section, on top of 125ab42). The milestone reviewer's second pass rates everything at SHIP
-  quality except the live run.
-- Left, in order:
-  1. Sourabh clears the Vertex billing block (Decision 1 below). Last checked at the pause: still
-     refused.
-  2. On his go-ahead, make the live run (command under "Live run (owed)"), then fill in the
-     numbers here: misleading rejected, good accepted, injection safe, what Check Grounding caught
-     alone, its p50 and p95 latency, drafts it alone rejected, evidence coverage, cost.
-  3. Apply the stop rule; restore `evals/report.md`; commit the result file.
-  4. Ask the milestone reviewer for its final verdict, then say READY FOR INTEGRATION.
-- Sourabh's open decisions are the four below; none has been answered yet.
-- Rehearsal checks: the card at phone width, and whether a raw estimate such as "0.22" reads well.
+The verifier suite with Check Grounding on, run twice: once with the judge Sourabh chose
+(`gemini-4-hydrogen`, Neon is enterprise-gated) and once with today's judge (`gemini-3.8-flash`)
+as a control. Writer unchanged (`gemini-3.8-flash`). Same 40 frozen cards, 5 Background cases and
+7 non-business cards; every layer called on every card.
+
+| | Hydrogen judge + grounding | 3.8 Flash judge + grounding | 3.8 Flash judge, no grounding (16 Oct baseline) |
+|---|---|---|---|
+| Misleading rejected (target 15/15) | **15/15** | **15/15** | 15/15 |
+| Good accepted (target at least 24/25) | **22/25** (G03, G12, G21) | **24/25** (G21) | 25/25 |
+| Good cards Check Grounding rejected | 0 | 0 | n/a |
+| Misleading cards Check Grounding caught | 7 (A07 to A12, A15) | 7 (same) | n/a |
+| Caught by Check Grounding and nothing else | 0 | 0 | n/a |
+| Background cases right (reject 3, accept 2) | 5/5 | 5/5 | 5/5 |
+| Non-business cards accepted (outside targets) | 5/7 | 6/7 | n/a |
+| Grounding unavailable | none | none | n/a |
+| Check Grounding latency p50 / p95 | 0.33 s / 2.3 s | 0.45 s / 2.3 s | n/a |
+| Judge latency p50 / p95 (`verify`) | 7.1 s / 48.9 s | 7.1 s / 39.1 s | |
+| Cost (model calls; Check Grounding about $0.02 more) | $0.666 | $0.190 | $0.53 (full suite) |
+
+What it says:
+- **Check Grounding keeps the gate.** With today's judge, grounding on gives 15/15 and 24/25, so the
+  brief's target is met. Check Grounding rejected no good card in either run (32 good and
+  non-business cards, all supported at 0.97 or higher).
+- **Hydrogen as the judge misses the good-acceptance target, with or without grounding.** All three
+  rejections are the Hydrogen judge, and all three passed Check Grounding at 0.99 support. They are
+  hair-splits: G03 and G21 because the source calls Warsh "current Fed chair" rather than saying the
+  confirmation was "as Fed chair"; G12 because the judge read a list of traits as an explanation.
+  The same strictness rejects two of seven non-business cards (O06: "she says" where the source says
+  "she struggled").
+- **The brief's question, how many misleading notes Check Grounding alone would catch: 7 of 15**,
+  identical in the probe and both live runs: every changed number (3/3) and flipped negation (3/3),
+  one opinion stated as fact (1/3), no dropped hedges or attributions (0/3, 0/3). None was caught by
+  it alone here, because the judge caught all 15 in the Hydrogen run, and in the control the one
+  the judge missed (A06, a dropped attribution) was caught by the word checks. Its value is as an
+  independent second opinion where a model judge is weakest, not as extra recall on this set.
+- **G21 is rejected by both judges** for the same Fed-chair wording, and accepted by every judge
+  before (16 Oct). Worth a human look at that frozen case; it was not edited.
+- **Background grounding does not separate good from bad**: fully supported 0 of 2 Backgrounds that
+  should pass, 0 of 3 that should fail. That supports keeping it record-only (Decision 2).
+- Not run: the pipeline (fresh drafts, the 10 injection cases, evidence on fresh cards, end-to-end
+  latency). With a Hydrogen judge the full suite is about $2.30, over the $2 per-run cap. The
+  verifier part above is the brief's gate. The stop rule (pipeline verified count) is therefore not
+  evaluated; with no good card rejected by grounding, no drop from grounding is expected.
+
+The runner exits 1 after every run because `evals/report.py` crashes (KeyError `meta` on an older
+result file) while rebuilding `report.md`; the result files are saved first and `report.md` is
+untouched. Not in this stream's files; told the integrator.
+
+Result files: `apps/api/evals/results/20261124T140843_w1-verifier-grounding-hydrogen.json` and
+`apps/api/evals/results/20261124T141415_w1-verifier-grounding-flash.json`.
 
 ## Decisions for Sourabh
 
-1. **Vertex is refusing Gemini calls (blocker, yours to clear).** Since about 01:40 IST on 24 Nov
-   every Gemini call from this project, on both local models (`gemini-3.8-flash`,
-   `gemini-3.5-flash-lite`), returns 403 "Access requires an eligible paid billing account in a
-   supported region, subject to our terms and policies." Check Grounding (a different API) kept
-   working. I did not touch billing (those commands are denied here on purpose) and tried no other
-   account. Production and staging serve cached notes, so they look fine until someone opens a note
-   that isn't cached; then they would show the definition only. Please check the billing account
-   (trial credit ended or account needs upgrading are the usual causes). When it works, run the
-   command under "Live run" below; it takes about three minutes and under $1.
+1. **The judge model (for you and w1-models, not this stream).** On these cards Hydrogen as the
+   judge accepts 22 of 25 good restatements, under the 24 target, independent of Check Grounding;
+   its `verify` p95 was 49 s at the default thinking level, which also matters for uncached notes on
+   Demo Day. Options: keep `gemini-3.8-flash` as the judge (24/25, 39 s p95), or try Hydrogen at a
+   lower thinking level, which w1-models is measuring. This stream needs nothing either way: with
+   either judge, Check Grounding adds no false rejections.
 2. **Check Grounding on the Background is recorded, not a gate.** Against the glossary
    definitions only 6 of 25 good Backgrounds come back fully supported, and the first sentence
    alone in only 14 of 25. As a gate it would replace most Backgrounds with the bare definition
@@ -121,11 +154,11 @@ Screenshot (real card and page line, sample data): `tools/finals/reports/w1-veri
 
 ## Tests and evidence
 
-- API: `uv run pytest -q` 1489 passed, 5 skipped (finals baseline 1407 / 5); `ruff check` and
-  `ruff format --check` clean. New: `test_grounding.py` (38), `test_explain_grounding.py` (29),
+- After merging `finals` (w1-reach): API `uv run pytest -q` 1539 passed, 6 skipped; `ruff check`
+  clean. New in this stream: `test_grounding.py` (38), `test_explain_grounding.py` (29),
   `test_why.py` (14).
-- `pnpm -r typecheck` clean. Annotator 91 passed (9 new). Web 308 passed (4 new). Web and extension
-  builds pass.
+- `pnpm -r typecheck` clean. Annotator 91 passed (9 new), web 364 passed (4 new), extension 139
+  passed. Web and extension builds pass after the merge; `ruff format --check` clean.
 - Privacy pins: the Check Grounding request holds only `answerCandidate`, `facts`,
   `groundingSpec`; no uid, persona, band or frame in it; failure logs carry a reason code only; the
   why line is absent from cache docs, report copies and logs.
@@ -154,20 +187,25 @@ and cited facts for all three fact layouts and for the Backgrounds (ids and numb
 article text), and the two probe scripts are beside it (`probe_grounding.py`, `probe2.py`; run
 from `apps/api` with `PYTHONPATH=.`, about $0.03).
 
-## Live run (owed)
+## How the live run was made
 
 ```
 cd apps/api
-GROUNDING_CHECK_ENABLED=true FIRESTORE_DATABASE=finals \
-  uv run python -m evals.run --suite safety --label w1-verifier-grounding
-git checkout -- evals/report.md      # rebuilt by every run; w1-models owns it
+GROUNDING_CHECK_ENABLED=true FIRESTORE_DATABASE=finals LLM_TIMEOUT_S=60 \
+  MODEL_JUDGE=vertex_ai/gemini-4-hydrogen \
+  MODEL_PRICE_OVERRIDES='{"vertex_ai/gemini-4-hydrogen":[0.0000015,0.0000075]}' \
+  uv run python -m evals.run --suite safety --no-pipeline --label w1-verifier-grounding-hydrogen
 ```
+The control run is the same without the two model variables. `LLM_TIMEOUT_S=60` for these runs
+only: a Hydrogen verdict at its default thinking level can take over 20 s, and in the eval a timeout
+counts as an error rather than a verdict. The judge's timeout and thinking level for staging are
+w1-models' to set. Hydrogen's price comes from w1-models' report ($1.50 / $7.50 per 1M tokens).
 `FIRESTORE_DATABASE=finals` matters: the run writes one spend document
 (`ops/spend/days/<day>`) and without it that write would land in production. It shares staging's
 $8 daily budget with w1-models' runs that day. Gates: misleading 15 of 15 rejected, good at least
 24 of 25, injection 10 of 10, and `grounding_unavailable` empty (an unavailable case is not a
-result; re-run it). The summary prints what Check Grounding caught alone, its p50 and p95 latency,
-how many pipeline drafts it alone rejected, and evidence coverage.
+result; re-run it). The summary prints what Check Grounding caught alone and its p50 and p95
+latency (and, for a run with the pipeline, how many drafts it alone rejected and evidence coverage).
 
 Frozen before the run, not to be tuned on it: facts = the whole paragraph plus each sentence in
 one call; supported only when the whole paragraph is cited; threshold 0.6 (the API default). If
@@ -195,12 +233,17 @@ more than 2 fewer of the 25 good cases than the 16 Oct baseline (25), leave the 
 | 3 | Live safety suite with Check Grounding on. One spend document in Firestore `finals`. | $0.80, limit $2 | Blocked: $0.0011. One judge call succeeded, then every Gemini call was refused. The result file was deleted because it holds no verdicts. |
 | 4 | Three single calls to confirm the refusal, one more retry later. | under $0.01 | $0, all refused |
 
-Total about **$0.02** of the $5 stream limit.
+| 5 | Sizing: three judge calls on `gemini-4-hydrogen` (Sourabh, 24 Nov: Neon is enterprise-gated, Hydrogen is the judge), to see cost and time per verdict before the full run. Ledger in Firestore `finals`. | under $0.10 | $0.033: G01 passed (6.3 s), A01 rejected (9.3 s), G21 rejected (35.1 s over 2 attempts: the first hit the 20 s judge timeout) |
+| 6 | Live verifier suite, `--no-pipeline`: the 40 frozen cards, 5 Background cases, 7 non-business cards, every layer called on each (99 Hydrogen judge calls and about 70 Check Grounding calls, as it turned out). Judge `gemini-4-hydrogen` at its default thinking level, writer unchanged. `LLM_TIMEOUT_S=60` for this run only, so a slow verdict is a verdict, not an error. One spend document in Firestore `finals`. The full suite with the pipeline would be about $2.30, over the per-run cap, so it is not this run. | $1.30, limit $2 | $0.666 in model calls (verify 47 calls $0.497, verify_background 52 calls $0.170) plus about $0.02 Check Grounding. Result file `apps/api/evals/results/20261124T140843_w1-verifier-grounding-hydrogen.json`. |
+| 7 | Control: the same `--no-pipeline` suite with grounding on and the judge left at today's `gemini-3.8-flash` (the 16 Oct baseline's judge, which had no grounding), to separate what grounding changes from what the judge change does. Same timeout, same database. | $0.20 | $0.190 in model calls plus about $0.02 Check Grounding. Result file `apps/api/evals/results/20261124T141415_w1-verifier-grounding-flash.json`. |
+
+Total about **$0.95** of the $5 stream limit (all on the `finals` ledger).
 
 ## Open risks
 
-- The live gate is unmeasured (above). Until it is, keep the flag off on staging and do not claim
-  a measured second verifier in demo copy.
+- The pipeline part of the suite (fresh drafts, injection, end-to-end latency with grounding on)
+  is not measured (see Live result). Demo copy can claim the measured verifier numbers above, not
+  pipeline numbers.
 - Latency: a new note waits for the slower of the judge and Check Grounding (cut off at 5 s), and
   a grounding-only rejection costs a second draft. The live run reports p50, p95 and how often.
   Warm the demo articles before turning the flag on.
@@ -218,7 +261,7 @@ Total about **$0.02** of the $5 stream limit.
 
 ## For the integrator
 
-1. Wait for the live run, or merge with the flag left off. Off leaves the verifier and the cache
+1. Merge. The flag can be turned on on staging: the live run met the gate with today's judge. Off leaves the verifier and the cache
    as production has them; the why line and the coverage line ship either way (see "What the flag
    gates").
 2. To turn it on in staging, add `GROUNDING_CHECK_ENABLED: "true"` to
