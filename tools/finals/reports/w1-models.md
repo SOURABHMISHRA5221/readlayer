@@ -226,7 +226,12 @@ the shared `finals` ledger between 14:07 and 14:13 UTC (not staging, per the int
 
 ## For the integrator
 
-- This branch has `finals` merged in (w1-reach and w1-verifier); merged cleanly.
+- This branch has `finals` merged in (w1-reach, w1-verifier and w1-learning, last at f29d2eb),
+  each merge clean. On the merged tree: `uv run pytest -q` 1652 passed, 6 skipped; ruff check and
+  format clean; `pnpm -r typecheck` clean; `pnpm -r test` annotator 103, extension 139, web 364,
+  all passed. The paid model suites were not re-run after the merges: none of the merged changes
+  touch `llm.py`, `config.py`, the prompts, `explain/` routing or either env file, and a repeat
+  safety run (about $0.75) would pass the $2 daily ceiling.
 - **Files outside the brief's list, changed because the new setting needs them:**
   `apps/api/app/config.py` (+5 lines next to `model_judge`; w1-verifier's
   `grounding_check_enabled` is already merged in), `apps/api/tests/test_explain_api.py` (one
