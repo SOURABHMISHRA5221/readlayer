@@ -1,8 +1,11 @@
 # w2-seed report: a demo reader that shows every feature
 
-Status: built and tested; dry run on staging passes every check. **Not yet applied** to the stage
-session (needs Sourabh's approval and the stage laptop's session uid) and **not yet warmed**
-(needs Sourabh's answers below). Hindi waits for w2-languages.
+Status: built and tested; dry run on staging passes every check. Sourabh's approvals are in (see
+"Sourabh's decisions"). Left: start the stage session in Chrome on this Mac and apply (blocked on
+2026-11-25 only because the Chrome extension wasn't connected); Check Grounding on staging
+(integrator, after Sourabh confirms there); the warm, after grounding and on a UTC day with ledger
+room; the click-through with screenshots; the two open questions (Hydrogen vs cached Flash notes,
+Demo Day date). Hindi waits for w2-languages.
 
 ## What changed (all new files, nothing else touched)
 - `apps/api/scripts/seed_finals_demo.py`: the seed, warm and feed command (998 lines; over the
