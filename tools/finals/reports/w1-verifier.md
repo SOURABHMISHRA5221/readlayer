@@ -27,8 +27,8 @@ as a control. Writer unchanged (`gemini-3.8-flash`). Same 40 frozen cards, 5 Bac
 
 What it says:
 - **Check Grounding keeps the gate.** With today's judge, grounding on gives 15/15 and 24/25, so the
-  brief's target is met. Check Grounding rejected no good card in either run (32 good and
-  non-business cards, all supported at 0.97 or higher).
+  brief's target is met. Check Grounding rejected no good card in either run (all 32 good and
+  non-business cards passed; support 0.72 to 0.99).
 - **Hydrogen as the judge misses the good-acceptance target, with or without grounding.** All three
   rejections are the Hydrogen judge, and all three passed Check Grounding at 0.99 support. They are
   hair-splits: G03 and G21 because the source calls Warsh "current Fed chair" rather than saying the
@@ -261,7 +261,12 @@ Total about **$0.95** of the $5 stream limit (all on the `finals` ledger).
 
 ## For the integrator
 
-1. Merge. The flag can be turned on on staging: the live run met the gate with today's judge. Off leaves the verifier and the cache
+1. Merge with the flag off. Turn it on on staging only after one run of the full suite with the
+   pipeline, on whichever judge staging settles on (Decision 1), has evaluated the two gates set
+   before the live run and not yet measured: injection 10 of 10, and the stop rule (the pipeline
+   verifies no more than 2 fewer of the 25 good cases than the 16 Oct baseline). Expected cost
+   about $0.55 with the 3.8 Flash judge; about $2.30 with Hydrogen, over the per-run cap, so that
+   one needs Sourabh's OK or splitting. Off leaves the verifier and the cache
    as production has them; the why line and the coverage line ship either way (see "What the flag
    gates").
 2. To turn it on in staging, add `GROUNDING_CHECK_ENABLED: "true"` to
