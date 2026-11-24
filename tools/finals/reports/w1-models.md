@@ -1,6 +1,7 @@
 # w1-models: off Flash, onto Gemini 4
 
-**Status: done; milestone-reviewer FIX (report only) applied (2026-11-24).** The two explanation drafts (`restate`,
+**Status: READY FOR INTEGRATION; milestone-reviewer SHIP (second pass, after one FIX round on the
+report) (2026-11-24).** The two explanation drafts (`restate`,
 `explain`) move to Gemini 4 Hydrogen on staging through a new setting, `MODEL_WRITER`; every other
 route stays on today's model, each with its reason below. `tools/finals/deploy.finals.env.yaml`
 carries only that change plus price overrides. Production (`apps/api/deploy.env.yaml`) is
@@ -241,6 +242,11 @@ the shared `finals` ledger between 14:07 and 14:13 UTC (not staging, per the int
   shows `MODEL_WRITER=vertex_ai/gemini-4-hydrogen` and `MODEL_JUDGE=vertex_ai/gemini-3.8-flash`,
   and that one uncached card's log lines show `restate` and `explain` on Hydrogen and `verify` on
   Flash.
+- **Demo latency:** uncached cards on Hydrogen ran at p50 about 17 s in the safety run (October:
+  8.5 s), and a hung Gemini 4 call costs up to 3 × 20 s before the flash-lite fallback. Warm the
+  demo articles' cache ahead of time.
+- `tools/finals/STATUS.md` still says "w1-models: not ready, no eval gate has run"; that's yours
+  to update at merge.
 - **Demo decision for Sourabh:** cached notes on the demo articles stay Flash-written. A Hydrogen
   re-warm needs those cache entries evicted (or a prompt-version bump), at 2.4× per note and about
   17 s per card. Until then, don't claim the demo's existing notes are Gemini 4.
