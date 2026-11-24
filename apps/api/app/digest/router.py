@@ -81,6 +81,7 @@ async def build_digest(ctx: ReaderContext, now: datetime) -> build.Digest:
     store = get_doc_store()
     rows = await store.list(f"{user_path(ctx.uid)}/saved")
     saved = {cid: str(doc.get("at", "")) for cid, doc in rows}
+    readiness = {cid: doc.get("readiness") for cid, doc in rows}  # when saved (w1-learning)
     all_docs = await catalog.all_docs() if saved else []
     hidden = hidden_ids(all_docs, ctx)
     docs = {
@@ -92,7 +93,7 @@ async def build_digest(ctx: ReaderContext, now: datetime) -> build.Digest:
     guesses = await store.list_where(f"{user_path(ctx.uid)}/events", "type", "guess")
     guessed_wrong = build.wrong_guesses(doc for _, doc in guesses)
     return build.Digest(
-        saved=build.saved_ready(saved, docs, graph, ctx.state, now),
+        saved=build.saved_ready(saved, docs, graph, ctx.state, now, readiness=readiness),
         revisit=build.revisit(ctx.state.edges, graph, now, guessed_wrong=guessed_wrong),
         notes=build.notes_trend(await ReaderRepo(store).get_weekly(ctx.uid), now),
     )

@@ -7,7 +7,7 @@ are filtered out by the repository before this runs, so replaying a batch change
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Literal
 
 from app.reader import model
@@ -15,12 +15,12 @@ from app.reader.model import Edge
 
 EventType = Literal[
     "explain_opened", "knew_this", "explain_helpful", "report_wrong", "text_searched",
-    "annotation_dismissed", "paragraph_dwell", "article_helpful",
+    "annotation_dismissed", "paragraph_dwell", "article_helpful", "guess",
 ]  # fmt: skip
 CONCEPT_EVENTS: frozenset[str] = frozenset(
     {
         "explain_opened", "knew_this", "explain_helpful", "report_wrong", "text_searched",
-        "annotation_dismissed",
+        "annotation_dismissed", "guess",
     }
 )  # fmt: skip
 # Graded outcomes for the Elo θ update (DESIGN §4: knew_this, explain_opened; calibration in M7).
@@ -38,6 +38,10 @@ class ReaderEvent:
     paragraph_id: str | None = None
     words: int | None = None
     ms: int | None = None
+    # guess only: the option the reader picked (a concept id, never text) and the server's
+    # verdict (app/scoring/guess.grade). None = not a guess we offered: the event is ignored.
+    choice: str | None = None
+    correct: bool | None = None
 
 
 @dataclass(frozen=True)
@@ -55,6 +59,15 @@ class EventOutcome:
     ignored: tuple[str, ...] = ()
     applied_types: tuple[str, ...] = ()  # in order; drives threshold_offset (scoring.rules)
     content_ids: frozenset[str] = frozenset()  # contents engaged with (context rule)
+
+
+def _guessed_lately(edge: Edge | None, now: datetime) -> bool:
+    """A guess on this concept already counted within the rest period: one answer per question,
+    whatever a client sends."""
+    rest = timedelta(days=model.GUESS_REST_DAYS)
+    return edge is not None and any(
+        e.type in model.GUESS_EVIDENCE and now - e.at <= rest for e in edge.evidence
+    )
 
 
 def apply_events(
@@ -109,18 +122,28 @@ def apply_events(
         if ev.type not in CONCEPT_EVENTS or ref is None:
             ignored.append(ev.id)
             continue
+        if ev.type == "guess" and (
+            ev.correct is None  # ungraded: not one of the options we offered
+            or _guessed_lately(
+                new_edges.get(ev.concept_id or "") or edges.get(ev.concept_id or ""), now
+            )
+        ):
+            ignored.append(ev.id)
+            continue
         applied.append(ev.id)
         types.append(ev.type)
         if ev.content_id:
             contents.add(ev.content_id)
-        w = model.EVIDENCE_WEIGHTS.get(ev.type)
+        # A guess is evidence under its outcome's name (model.EVIDENCE_WEIGHTS); no θ move.
+        kind = ("guess_correct" if ev.correct else "guess_wrong") if ev.type == "guess" else ev.type
+        w = model.EVIDENCE_WEIGHTS.get(kind)
         if w is None:  # report_wrong, annotation_dismissed: stored as events, no evidence
             continue
         th = new_theta.get(ref.domain, theta.get(ref.domain, 0.0))
         p0 = model.prior(th, ref.difficulty)
         cid = ev.concept_id or ""
         edge = new_edges.get(cid) or edges.get(cid) or model.init_edge(p0, now)
-        new_edges[cid] = model.apply_evidence(edge, p0, ev.type, w, now)
+        new_edges[cid] = model.apply_evidence(edge, p0, kind, w, now)
         if ev.type in ELO_OUTCOME:
             new_theta[ref.domain] = model.elo(th, ELO_OUTCOME[ev.type], ref.difficulty, k)
     return EventOutcome(

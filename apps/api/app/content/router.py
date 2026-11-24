@@ -7,6 +7,7 @@ own graph, or the demo persona's. No LLM call on this path.
 import logging
 import time
 from collections import deque
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
@@ -27,6 +28,8 @@ from app.ingest.models import ContentDoc, Media, PendingDoc
 from app.reader.model import Band
 from app.reader.state import Density, PersonaKey
 from app.scoring import scorer
+from app.scoring.guess import GuessMode
+from app.scoring.guess_out import GuessOut, guess_out, mode_for
 from app.scoring.scorer import Annotations, ExplainerRef, ScoringInputs
 from app.store.content_repo import get_content_store
 from app.store.docstore import get_doc_store
@@ -133,6 +136,7 @@ class AnnotationOut(BaseModel):
     band: Band  # the reader's band for the concept (what the explanation is pitched at)
     level: Literal["new", "refresher"]  # highlight style (Design pass A1)
     debug: AnnotationDebug | None = None
+    guess: GuessOut | None = None  # "Guess first?" (finals w1-learning, app/scoring/guess.py)
 
 
 class ParagraphMarkerOut(BaseModel):
@@ -260,10 +264,12 @@ def _record_latency(ms: float) -> None:
 
 
 async def score_for(
-    ctx: ReaderContext, doc: ContentDoc, density: Density, now: datetime
-) -> Annotations:
-    """The reader's annotations for one article (also the recommender's triggers)."""
-    inputs = await _inputs(ctx, doc, now)
+    ctx: ReaderContext, doc: ContentDoc, density: Density, now: datetime,
+    guess_mode: GuessMode = "off",
+) -> Annotations:  # fmt: skip
+    """The reader's annotations for one article (also the recommender's triggers).
+    `guess_mode`: only the annotations route asks for "Guess first?" picks."""
+    inputs = replace(await _inputs(ctx, doc, now), guess_mode=guess_mode)
     started = time.perf_counter()
     result = scorer.annotate(doc, get_graph(), ctx.state, density, now, inputs)
     _record_latency((time.perf_counter() - started) * 1000)
@@ -423,17 +429,35 @@ async def get_annotations(
     density: Density | None = None,
     debug: bool = False,
     refresh: bool = False,
+    guess: bool = False,
 ) -> AnnotationsResponse:
     """`refresh=1`: the reader refetching after a "Know this?" answer (decision 46d), not a new
-    page view: no new prompt (one per article view, DESIGN §6.5) and nothing recorded."""
+    page view: no new prompt (one per article view, DESIGN §6.5) and nothing recorded.
+    `guess=1`: the client can show "Guess first?" (finals w1-learning). Without it the response
+    is what it always was: no guess field and no extra marks, so a client that can't ask (the
+    extension, for now) never shows a term the scorer chose not to annotate."""
     await refresh_growth()
     doc = await doc_or_error(content_id, ctx)
     await refresh_growth(doc)
     density = density or ctx.density
     now = datetime.now(UTC)
-    result = await score_for(ctx, doc, density, now)
+    setting = ctx.user.guess_first if guess else "off"
+    mode = mode_for(setting, ctx.user.learning_paused, ctx.user.may_record)
+    result = await score_for(ctx, doc, density, now, mode)
     with_debug = debug and settings.env == "dev"
-    items: list[AnyAnnotation] = [_annotation_out(s, with_debug) for s in result.spans]
+    # "Guess first?": on a note the reader gets anyway, or as an extra mark after the notes.
+    guesses = {g.span.concept_id: g for g in result.guesses}
+    items: list[AnyAnnotation] = [
+        _annotation_out(s, with_debug).model_copy(
+            update={"guess": guess_out(g) if (g := guesses.get(s.concept_id)) else None}
+        )
+        for s in result.spans
+    ]
+    items += [
+        _annotation_out(g.span, with_debug).model_copy(update={"guess": guess_out(g)})
+        for g in result.guesses
+        if g.extra
+    ]
     items += [_paragraph_out(m) for m in result.paragraphs]
     if result.preread is not None:
         items.append(_preread_out(result.preread))

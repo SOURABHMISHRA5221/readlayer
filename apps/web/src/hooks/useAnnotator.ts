@@ -157,10 +157,12 @@ export function useAnnotator(
         ...(event.paragraph_id ? { paragraph_id: event.paragraph_id } : {}),
         ...(event.words !== undefined ? { words: event.words } : {}),
         ...(event.ms !== undefined ? { ms: event.ms } : {}),
+        ...(event.choice ? { choice: event.choice } : {}), // guess: the option's id, graded by the API
       });
     };
     const annotator = createAnnotator(el, {
       onEvent,
+      guessFirst: true,
       // "Know this?": the reader's own word goes straight to their graph (DESIGN §6.5).
       onAnswer: (prompt, known) => {
         // The refresh for this view: ReaderPage's callback changes with article, persona or density.
@@ -216,7 +218,9 @@ export function useAnnotator(
     const annotator = annotatorRef.current;
     if (!annotator || !annotations) return;
     let cancelled = false;
-    if (articleKey) prefetchExplanations(articleKey, personaRef.current, annotations, frameRef.current);
+    // A guess-only term has no note until the reader answers: nothing is generated for it ahead.
+    const notes = annotations.filter((a) => !a.guess?.extra);
+    if (articleKey) prefetchExplanations(articleKey, personaRef.current, notes, frameRef.current);
     // The persona is the reader: switching it reloads an open card and resets its actions.
     let stopPrefetch = () => {};
     const ids = new Set(annotations.map((a) => a.id));
@@ -257,7 +261,7 @@ export function useAnnotator(
       import("../lib/prefetchInView")
         .then(({ prefetchInView }) => {
           if (cancelled) return;
-          stopPrefetch = prefetchInView(el, articleKey, personaRef.current, annotations, seen, () => frameRef.current);
+          stopPrefetch = prefetchInView(el, articleKey, personaRef.current, notes, seen, () => frameRef.current);
         })
         .catch(() => undefined); // a stale chunk after a deploy: no prefetch, nothing breaks
     });

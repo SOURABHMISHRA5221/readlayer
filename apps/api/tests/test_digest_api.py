@@ -65,13 +65,16 @@ def test_a_new_reader_gets_a_quiet_digest(env):  # noqa: F811
 
 
 def test_the_digest_counts_saves_not_really_answers_and_the_notes_trend(env):  # noqa: F811
-    # Inflation is easy (b = -1): new to a fresh reader only after they say so, with no
-    # prerequisite, so an article about it alone is "Ready for you".
-    env[3].docs[READY] = doc(READY, "Why prices rise", "Mint", [demand("1", "c_inflation")])
+    # "Ready for you now" is the Saved tab's rule (w1-learning): a stretch when saved, ready
+    # since. Bond yield needs Bond, which a fresh reader doesn't know: saved as a stretch. Once
+    # the reader says they know Bond, the piece is within reach. Inflation is marked fuzzy for
+    # the revisit part.
+    env[3].docs[READY] = doc(READY, "Why prices rise", "Mint", [demand("1", "c_yield")])
     read_router.reset_catalog()
     c = google()
-    assert c.patch("/v1/me/graph/c_inflation", json={"state": "unknown"}).status_code == 200
     assert c.put(f"/v1/me/saved/{READY}").status_code == 204
+    assert c.patch("/v1/me/graph/c_bond", json={"state": "known"}).status_code == 200
+    assert c.patch("/v1/me/graph/c_inflation", json={"state": "unknown"}).status_code == 200
     now = datetime.now(UTC)
     weeks = {
         iso_week(now): {"words_read": 2000, "annotations_shown": 8},

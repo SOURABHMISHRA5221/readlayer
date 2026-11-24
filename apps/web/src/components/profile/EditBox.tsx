@@ -1,6 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ApiError } from "../../lib/api";
+import { savesApi, type SavesShape } from "../library/savesApi";
+import "./saves-lean.css";
 import { markFeedStale } from "../../lib/feedStale";
 import type { PersonaKey } from "../../lib/personas";
 import { profileApi, type EditPreview, type EditSummary } from "../../lib/profileApi";
@@ -31,15 +33,26 @@ export function EditBox({ persona, personaName, onChanged }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
+  // Saves shape interests (finals w1-learning): what the saved list leans toward, said in plain
+  // words here because this box is where the reader changes it.
+  const [lean, setLean] = useState<SavesShape | null>(null);
+  const boxRef = useRef<HTMLTextAreaElement>(null);
+
   const loadEdits = () =>
     profileApi
       .edits(persona)
       .then((r) => setEdits(r.edits))
       .catch(() => undefined);
+  const loadLean = () =>
+    savesApi
+      .shape(persona)
+      .then(setLean)
+      .catch(() => setLean(null)); // the line is extra: the box works without it
 
   useEffect(() => {
     setPreview(null);
     void loadEdits();
+    void loadLean();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [persona]);
 
@@ -78,7 +91,31 @@ export function EditBox({ persona, personaName, onChanged }: Props) {
         <label htmlFor="editbox-text" className="visually-hidden">
           Describe yourself as a consumer
         </label>
+        {lean?.line && (
+          <div className="saveslean">
+            <p className="saveslean__line">{lean.line}.</p>
+            <p className="saveslean__note">
+              {lean.editable
+                ? "For you shows a little more of them. Say it in your own words to change that."
+                : "For you shows a little more of them. Feed topics are fixed in the demo."}
+            </p>
+            {lean.editable && lean.lean[0] && (
+              <button
+                type="button"
+                className="btn btn--sm"
+                onClick={() => {
+                  setText(`Show me less ${lean.lean[0]?.label.toLowerCase()}`);
+                  setPreview(null);
+                  boxRef.current?.focus();
+                }}
+              >
+                Change this
+              </button>
+            )}
+          </div>
+        )}
         <textarea
+          ref={boxRef}
           id="editbox-text"
           rows={3}
           maxLength={500}
@@ -140,7 +177,7 @@ export function EditBox({ persona, personaName, onChanged }: Props) {
                     setPreview(null);
                     setText("");
                     setMessage("Applied. Your next notes and explanations use it.");
-                    await loadEdits();
+                    await Promise.all([loadEdits(), loadLean()]);
                     onChanged();
                   })
                 }
@@ -177,7 +214,7 @@ export function EditBox({ persona, personaName, onChanged }: Props) {
                       run(async () => {
                         await profileApi.undoEdit(e.edit_id, persona);
                         markFeedStale();
-                        await loadEdits();
+                        await Promise.all([loadEdits(), loadLean()]);
                         onChanged();
                       })
                     }

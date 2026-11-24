@@ -244,7 +244,7 @@ def test_profile_is_deterministic_and_never_calls_an_llm(env, monkeypatch):
     assert a == b
     assert "You think in software." in a["summary"]["text"]
     assert a["settings"] == {"density": "balanced", "explanation_style": "normal",
-                             "country": None}  # fmt: skip
+                             "country": None, "guess_first": "few"}  # fmt: skip
     assert a["persona"] is None
     assert all("known" in d for d in a["domains"])  # Design pass: per-domain known count
     client.patch("/v1/me/graph/c_curve", json={"state": "known"})
@@ -261,7 +261,7 @@ def test_settings_validation(env):
     )  # fmt: skip
     assert ok.json() == {"thinks_in": ["cricket", "software"], "density": "guided",
                          "explanation_style": "short", "learning_paused": False,
-                         "country": None}  # fmt: skip
+                         "country": None, "guess_first": "few"}  # fmt: skip
     too_many = {"thinks_in": ["software", "cricket", "music", "law"]}
     assert client.patch("/v1/me/settings", json=too_many).status_code == 422
     assert client.patch("/v1/me/settings", json={"thinks_in": ["astrology"]}).status_code == 422

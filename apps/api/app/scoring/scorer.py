@@ -17,7 +17,7 @@ from app.graph.models import Concept
 from app.ingest.models import Anchor, ContentDoc, Demand, is_corpus
 from app.reader import model
 from app.reader.state import Density, ReaderState
-from app.scoring import rules
+from app.scoring import guess, rules
 
 WORDS_PER_SPAN = 80
 MAX_SPANS_PER_PARAGRAPH = 2
@@ -50,6 +50,9 @@ class ScoringInputs:
     explainers: Mapping[str, ExplainerRef] = field(default_factory=dict)
     prompted_today: tuple[str, ...] = ()  # content ids that already got a prompt today
     prompts_allowed: bool = True  # no prompts while learning is paused: answers wouldn't count
+    # "Guess first?" (app/scoring/guess.py). Off unless the annotations route sets it, so
+    # library rows, look-ups and recommendations never build options.
+    guess_mode: guess.GuessMode = "off"
 
 
 @dataclass(frozen=True)
@@ -121,11 +124,23 @@ class UncertaintyPrompt:
 
 
 @dataclass(frozen=True)
+class GuessSpan:
+    """A concept that gets "Guess first?" (app/scoring/guess.py). `extra`: it has no note of
+    its own, so `span` is listed only for the guess. Empty `options`: answered a moment ago, the
+    mark stays without a question."""
+
+    span: SpanAnnotation
+    options: tuple[guess.GuessOption, ...]
+    extra: bool
+
+
+@dataclass(frozen=True)
 class Annotations:
     spans: tuple[SpanAnnotation, ...]
     paragraphs: tuple[ParagraphMarker, ...]
     preread: Preread | None
     prompt: UncertaintyPrompt | None
+    guesses: tuple[GuessSpan, ...] = ()
 
 
 def word_count(doc: ContentDoc) -> int:
@@ -369,12 +384,40 @@ def annotate(
         rules.threshold(density, "preread", offset),
     )
     shown = {s.concept.id for s in spans if s.concept is not None}
-    prompt = uncertainty_prompt(firsts, shown, state, now, inputs, doc.content_id)
+    guesses = guess_spans(firsts, shown, graph, state, now, inputs.guess_mode, doc.content_id)
+    # Guesses first: the prompt wants the same partway band, and a term gets one question.
+    asked = shown | {g.span.concept_id for g in guesses}
+    prompt = uncertainty_prompt(firsts, asked, state, now, inputs, doc.content_id)
     return Annotations(
         spans=tuple(_span(s, graph, state, now) for s in spans),
         paragraphs=tuple(paragraphs),
         preread=preread,
         prompt=prompt,
+        guesses=guesses,
+    )
+
+
+def guess_spans(
+    firsts: Sequence[Scored],
+    shown: set[str],
+    graph: ConceptGraph,
+    state: ReaderState,
+    now: datetime,
+    mode: guess.GuessMode,
+    doc_id: str,
+) -> tuple[GuessSpan, ...]:
+    """This article's "Guess first?" concepts (rules in app/scoring/guess.py), each with the
+    span the page marks. Empty when the mode is off."""
+    if mode == "off":
+        return ()
+    by_id = {s.concept.id: s for s in firsts if s.concept is not None}
+    candidates = [
+        guess.Candidate(s.concept, s.demand.salience, s.order, s.concept.id in shown)  # type: ignore[arg-type]
+        for s in by_id.values()
+    ]
+    return tuple(
+        GuessSpan(_span(by_id[p.concept_id], graph, state, now), p.options, p.extra)
+        for p in guess.pick(candidates, graph, state, now, mode, doc_id)
     )
 
 
