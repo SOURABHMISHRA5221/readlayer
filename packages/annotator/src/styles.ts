@@ -346,6 +346,14 @@ const CSS = `
 
 /* The "Know this?" term: no underline; the chip after it does the asking. */
 .rl-mark--ask { text-decoration-line: none; cursor: auto; }
+/* Not a control (clicking the term does nothing; the chip asks), so no hover or focus look either.
+   Two classes, so this outranks the generic .rl-mark:hover above. */
+.rl-mark.rl-mark--ask:hover,
+.rl-mark.rl-mark--ask:focus-visible {
+  background-color: transparent;
+  text-decoration-line: none;
+  outline: none;
+}
 .rl-ask {
   display: inline-flex;
   align-items: center;
