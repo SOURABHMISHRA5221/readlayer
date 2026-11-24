@@ -2,7 +2,8 @@
 
 Status: built and tested; dry run on staging passes every check. Sourabh's approvals are in (see
 "Sourabh's decisions"). Left: start the stage session in Chrome on this Mac and apply (blocked on
-2026-11-25 only because the Chrome extension wasn't connected); Check Grounding on staging
+2026-11-25 only because the "Claude in Chrome" browser extension, the tool I drive Chrome with,
+wasn't connected; not the Gloss extension); Check Grounding on staging
 (integrator, after Sourabh confirms there); the warm, after grounding and on a UTC day with ledger
 room; the click-through with screenshots; the two open questions (Hydrogen vs cached Flash notes,
 Demo Day date). Hindi waits for w2-languages.
@@ -11,7 +12,7 @@ Demo Day date). Hindi waits for w2-languages.
 - `apps/api/scripts/seed_finals_demo.py`: the seed, warm and feed command (998 lines; over the
   global 800-line guideline, kept in one file because it's the one file the brief gives me, and the
   repo has larger modules, e.g. `app/llm.py` at 1,048).
-- `apps/api/tests/test_seed_finals_demo.py`: 25 tests plus 1 emulator test.
+- `apps/api/tests/test_seed_finals_demo.py`: 26 tests plus 1 emulator test.
 - `tools/finals/demo_script.md`: setup and the 3-minute click path.
 - this report.
 
@@ -55,10 +56,19 @@ Demo Day date). Hindi waits for w2-languages.
   `PATCH /v1/me/settings {"language": ...}`), prints cache hits per pass, deletes the temporary
   reader in `finally`. The dry run builds the request list in memory and writes nothing.
 - **Feed** (`--feed [--apply]`): the outlet collection in-process against `finals` (feeds only, no
-  model, no search API); with `--apply` it also rebuilds `persona_feeds/newcomer`, which makes paid
-  web searches (newcomer: technology and economics × video and podcast, plus article fallbacks for
-  thin topics; topic labels only, never reader data). Writes allowed only under `rec_cache`,
-  `persona_feeds/newcomer`, `ops`.
+  model, no search API); with `--apply` it also rebuilds `persona_feeds/newcomer`, which makes web
+  searches (topic labels only, never reader data). Writes allowed only under `rec_cache`,
+  `persona_feeds/newcomer`, `ops`. **Cost:** at most 6 searches, well under the 60-a-day
+  `feed_search_daily_cap`: newcomer's 2 topics × (video, podcast) plus up to 2 article fallbacks
+  for thin topics. Podcasts and articles go to Tavily (1 credit per basic search, so at most 4
+  credits on its free Researcher plan; the last balance on record was 324 of 1,000 in October, so
+  check it), videos to YouTube search (2 searches, inside YouTube's free 100-a-day search quota).
+  $0 billed to GCP; nothing paid unless the Tavily plan has run out.
+- **Hindi check and warm:** Hindi counts only when the reader's profile says `hi` **and**
+  staging's `TRANSLATE_ENABLED` is on (read from the staging env file); otherwise readers get
+  English (w2-languages gates languages on the flag). The warm skips the Hindi pass and fails when
+  the flag is off, and fails its Hindi pass when no note comes back `translation: "translated"`,
+  so cache hits alone never count as warm.
 
 ## Demo articles (chosen from a read-only survey of the staging library as a stock newcomer)
 | Article | Coverage | Notes for the seeded reader |
@@ -120,7 +130,7 @@ events (mostly paragraph dwell: the two Wikipedia reads have many paragraphs).
 (economics 31 items, technology 71, ...). Nothing written; snapshot rebuild skipped in dry run.
 
 ### Tests
-- `uv run pytest -q`: 1676 passed, 8 skipped (finals before: 1651 / 7; +25 and the emulator test
+- `uv run pytest -q`: 1677 passed, 8 skipped (finals before: 1651 / 7; +26 and the emulator test
   skipped outside the emulator). `ruff check .` clean.
 - The end-to-end test seeds at the real clock (the routes read it, and the digest counts 7 days),
   so it doesn't expire; the warm loop is tested with a fake staging client.
@@ -166,7 +176,8 @@ events (mostly paragraph dwell: the two Wikipedia reads have many paragraphs).
   ingest.
 
 ## For the integrator
-- After w2-languages merges: rerun the dry run; the Hindi check must PASS; warm adds the Hindi
-  pass by itself.
+- After w2-languages merges: put `TRANSLATE_ENABLED: "true"` in the staging env file (and grant
+  the translate role) before the dry run; the Hindi check must PASS; warm adds the Hindi pass by
+  itself. The demo script's dates (29 and 30 Nov) are provisional until Sourabh confirms.
 - `--warm` and `--feed --apply` cost money and need Sourabh's yes; both are separate commands.
 - No deploy needed for this stream (script and docs only).

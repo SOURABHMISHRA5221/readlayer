@@ -457,17 +457,27 @@ class FakeExplainClient:
     """Stands in for httpx.AsyncClient against staging: the first request for a note generates,
     later ones are cache hits, except `stuck` notes, which never get cached."""
 
-    def __init__(self, stuck=()):
-        self.seen: set[str] = set()
+    def __init__(self, stuck=(), translates=True):
+        self.seen: set[tuple[str, str]] = set()
         self.stuck = set(stuck)
+        self.translates = translates
+        self.lang = "en"
         self.posts: list[str] = []
+
+    async def patch(self, url, json, **_):
+        self.lang = json["language"]
+        return FakeResponse({})
 
     async def post(self, url, json, **_):
         aid = json["demand_id"]
         self.posts.append(aid)
-        cached = aid in self.seen and aid not in self.stuck
-        self.seen.add(aid)
-        return FakeResponse({"cached": cached, "kind": "verified", "capped": False})
+        key = (self.lang, aid)
+        cached = key in self.seen and aid not in self.stuck
+        self.seen.add(key)
+        body = {"cached": cached, "kind": "verified", "capped": False}
+        if self.lang != "en":
+            body["translation"] = "translated" if self.translates else "english_fallback"
+        return FakeResponse(body)
 
 
 async def test_warm_passes_succeed_only_when_the_second_pass_is_all_hits(capsys, monkeypatch):
@@ -487,3 +497,27 @@ async def test_warm_passes_succeed_only_when_the_second_pass_is_all_hits(capsys,
     assert "en pass 2: 2 notes, 2 cache hits" in out
     stuck = FakeExplainClient(stuck={"a_rate"})
     assert await sd.warm_passes(stuck, api, "newcomer", notes) == 1
+
+
+async def test_the_hindi_pass_needs_translated_notes_and_the_staging_flag(capsys, monkeypatch):
+    """Once w2-languages is merged: cache hits alone don't prove Hindi, and with
+    TRANSLATE_ENABLED off the readers get English, so neither counts as warm."""
+    from scripts import warm_demo
+
+    async def no_wait(self, n):
+        return None
+
+    monkeypatch.setattr(warm_demo.Pace, "wait", no_wait)
+    api = "https://readlayer-api-finals-x.a.run.app"
+    notes = [("demo_a", "a_cpi")]
+    assert sd.hindi_state() == "unmerged"  # this branch: no language field yet
+    monkeypatch.setattr(sd, "hindi_state", lambda: "on")
+    assert await sd.warm_passes(FakeExplainClient(), api, "newcomer", notes) == 0
+    assert "hi pass 2: 1 notes, 1 cache hits, capped 0, translation {'translated': 1}" in (
+        capsys.readouterr().out
+    )
+    english = FakeExplainClient(translates=False)
+    assert await sd.warm_passes(english, api, "newcomer", notes) == 1
+    monkeypatch.setattr(sd, "hindi_state", lambda: "off")
+    assert await sd.warm_passes(FakeExplainClient(), api, "newcomer", notes) == 1
+    assert "TRANSLATE_ENABLED is off" in capsys.readouterr().out

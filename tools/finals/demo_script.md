@@ -7,12 +7,18 @@ meeting economics) with two weeks of reading behind them. Seed script:
 `apps/api/scripts/seed_finals_demo.py`; how the history is built is in its docstring and in
 `tools/finals/reports/w2-seed.md`.
 
-Marked **(after merge)**: needs w2-languages on staging. Marked **(flag)**: needs
+Marked **(after merge)**: needs w2-languages on staging **and** `TRANSLATE_ENABLED=true` in the
+staging env (plus `roles/cloudtranslate.user` for its service account); without the flag every
+note stays English. The seed's Hindi check fails until both hold. Marked **(flag)**: needs
 `GROUNDING_CHECK_ENABLED` on staging, Sourabh's call.
+
+**Dates are provisional** until Sourabh confirms Demo Day: the headings below assume rehearsal on
+Sunday 29 Nov and Demo Day on Monday 30 Nov. What matters for the seed is that the morning run
+happens in the demo's own ISO week (UTC), the same day as the demo.
 
 ## Setup
 
-### The day before (29 Nov, rehearsal)
+### The day before (29 Nov, provisional: rehearsal)
 1. On the demo laptop, in the Chrome profile you'll present from, open the staging web URL and
    click **Try the demo**. Don't open an article.
 2. Read the session's uid: DevTools > Application > IndexedDB > `firebaseLocalStorageDb` >
@@ -25,7 +31,7 @@ Marked **(after merge)**: needs w2-languages on staging. Marked **(flag)**: need
 5. Rehearse the path below. Rehearsing uses up the guess (a guessed idea rests 7 days) and adds
    this week's notes, so the morning step reseeds.
 
-### Demo Day morning (Monday 30 Nov, after 05:30 IST, when the UTC week turns)
+### Demo Day morning (Monday 30 Nov, provisional; after 05:30 IST, when the UTC week turns)
 6. Close the staging tab first (page requests mid-replay would land in the history), then
    `… --uid <uid> --apply --reset`, then `… --uid <uid>` again: every check PASS.
 7. `… --warm --uid <uid> --api … --apply`: pass 1 shows how many notes were already warm and

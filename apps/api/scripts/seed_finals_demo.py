@@ -87,6 +87,7 @@ ENV_KEYS = (
     "CONCEPTS_URI",
     "GROWTH_ENABLED",
     "VERTEX_LOCATION",
+    "TRANSLATE_ENABLED",  # w2-languages: Hindi notes only appear with it on
 )
 STAGING_API = re.compile(r"^https://readlayer-api-finals-[a-z0-9-]+\.a\.run\.app$")
 FRESH_FOR = timedelta(hours=48)
@@ -626,12 +627,13 @@ async def feature_checks(
         result = await score_for(ctx, docs[cid], ctx.density, anchor)
         await repo.record_view(uid, cid, len(result.spans), False, anchor)
     checks += await _digest_checks(uid, recipe, anchor)
-    user = await repo.get_user(uid)
-    if HINDI[0] in UserProfile.model_fields:
-        value = getattr(user, HINDI[0])
-        checks.append(Check("Hindi switched on", value == HINDI[1], str(value)))
-    else:
+    state = hindi_state()
+    if state == "unmerged":
         checks.append(Check("Hindi switched on", None, "waiting for w2-languages"))
+    else:
+        value = getattr(await repo.get_user(uid), HINDI[0])
+        detail = f"profile {HINDI[0]}={value}; staging TRANSLATE_ENABLED {state}"
+        checks.append(Check("Hindi switched on", value == HINDI[1] and state == "on", detail))
     return checks
 
 
@@ -882,7 +884,13 @@ async def warm_passes(client: Any, api: str, persona: str, notes: Sequence[tuple
     from scripts.warm_demo import Pace
 
     pace, failed = Pace(), 0
-    hindi = HINDI[0] in UserProfile.model_fields
+    state = hindi_state()
+    hindi = state == "on"
+    if state == "off":
+        print(
+            "Hindi pass skipped: TRANSLATE_ENABLED is off in the staging env, so notes stay English"
+        )
+        failed += 1
     for lang in ("en", HINDI[1]) if hindi else ("en",):
         if hindi:
             url = f"{api}/v1/me/settings?persona={persona}"
@@ -895,12 +903,22 @@ async def warm_passes(client: Any, api: str, persona: str, notes: Sequence[tuple
             hits = sum(bool(r.get("cached")) for r in rows)
             capped = sum(bool(r.get("capped")) for r in rows)
             line = f"{lang} pass {pass_no}: {len(rows)} notes, {hits} cache hits, capped {capped}"
+            kinds = Counter(str(r.get("translation")) for r in rows)
             if lang != "en":
-                kinds = Counter(str(r.get("translation")) for r in rows)
                 line += f", translation {dict(kinds)}"
             print(f"{line}, slowest {max((r['ms'] for r in rows), default=0)} ms")
         failed += hits != len(notes) or capped > 0
+        # Cache hits alone don't prove Hindi: at least one note must come back translated.
+        failed += lang != "en" and kinds.get("translated", 0) == 0
     return failed
+
+
+def hindi_state() -> str:
+    """ "unmerged": w2-languages isn't in this code; "off": merged, but staging's
+    TRANSLATE_ENABLED (read from the env file) is off, so readers get English; "on"."""
+    if HINDI[0] not in UserProfile.model_fields:
+        return "unmerged"
+    return "on" if getattr(get_settings(), "translate_enabled", False) else "off"
 
 
 # ---------------------------------------------------------------- feed
