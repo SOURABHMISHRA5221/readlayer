@@ -168,6 +168,10 @@ export interface ExplanationResponse {
   frames?: { pick: string | null; for_you: string | null; used: "pick" | "for_you" };
   /** The daily explanation cap was reached: a definition card, not a verdict on the note. */
   capped?: boolean;
+  /** The source sentences a grounding check cited for `author_says` (finals w1-verifier). */
+  evidence?: string[];
+  /** One line on why this consumer sees this note. */
+  why?: string | null;
 }
 
 export interface ReaderEvent {

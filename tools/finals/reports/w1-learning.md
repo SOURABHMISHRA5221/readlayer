@@ -11,15 +11,22 @@ was made. Cost spent: $0.**
 itself, `make test-emulator` included (5 passed), and its own probe, which folds more word forms than
 the code does, found no plural, hyphen or bracket give-away. The stream makes no model calls.
 
-**Not yet "READY FOR INTEGRATION"**, for one reason: the integrator's merge order is w1-models, then
-w1-verifier, then this stream. When w1-verifier is on `finals`:
-1. Merge `finals` into this branch. Expected conflicts: `AnnotationOut` in `content/router.py`,
-   `types.ts`, `index.ts`, `useAnnotator.ts` (w1-verifier), and `SettingsIn` in `me/router.py` plus
-   `USER_SUBCOLLECTIONS` in `store/reader_repo.py` (w1-reach, already on `finals` at f269c91).
-2. At the integrator's request, point w1-reach's `digest/build.saved_ready` at
-   `app.reader.saves.ready_now`, so the digest and the Saved tab use one rule. That is a small edit
-   in a file w1-reach owns; it will be listed in the outside-files table.
-3. Re-run every gate and `make test-emulator`, then say "READY FOR INTEGRATION" with the head commit.
+**READY FOR INTEGRATION.** `finals` at 205e141 (w1-reach and w1-verifier merged) is merged into this
+branch. Git merged every file on its own with no conflict; I checked the places where the streams
+meet and found nothing to change: `USER_SUBCOLLECTIONS` keeps both `push_tokens` and the existing
+collections, `SettingsIn` and `AnnotationOut` carry each stream's fields side by side, and
+w1-verifier's coverage line has its own endpoint, so guess-only marks don't change its count.
+
+At the integrator's request, w1-reach's digest now uses the Saved tab's rule:
+`digest/build.is_ready` calls `app.reader.saves.ready_now`, and the digest route passes each save's
+stored readiness. **This changes what the digest counts:** before, any saved piece that was ready
+today; now, only one that was a stretch when saved and is ready today. A save made before readiness
+was recorded no longer counts. w1-reach's digest tests are updated to match, with one new test for
+the rule.
+
+Gates on the merged tree: pytest **1643 passed, 7 skipped**; ruff check and format clean;
+`pnpm -r typecheck` clean; annotator 103, web 364, extension 139; web and extension builds green;
+`make test-emulator` **6 passed**.
 
 **Sourabh's decisions (25 Nov): all three judgment calls stay as built.** A guess may appear on a
 term with no note of its own; saves re-order the reader's feed topics but never add one; demo readers
@@ -149,6 +156,9 @@ see the goal offer but must sign in to keep a goal.
 | `apps/web/src/lib/profileApi.ts` | +6 | `GuessFirst` type on settings |
 | `apps/web/src/pages/ProfilePage.tsx` | +2 | mount `LearningPrefs` |
 | `apps/web/src/lib/events.ts` | +1 | `EventDetail.choice` |
+| `apps/api/app/digest/build.py` (w1-reach's) | small | `is_ready` / `saved_ready` use `saves.ready_now` and the stored readiness (integrator's request, in the merge commit) |
+| `apps/api/app/digest/router.py` (w1-reach's) | +2 | passes each save's stored readiness |
+| `apps/api/tests/test_digest.py`, `test_digest_api.py` (w1-reach's) | updated | the digest's ready count follows the shared rule; one new test |
 
 Totals from `git diff --stat d203833`: 12 files, 261 insertions, 37 deletions. Also changed, as
 tests of the routes above: `tests/test_me_api.py` (two exact-dict assertions gained `guess_first`) and
