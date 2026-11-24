@@ -9,6 +9,8 @@ export type Route =
   | { name: "feed" }
   | { name: "privacy" }
   | { name: "connect" }
+  | { name: "share" }
+  | { name: "digest" }
   | { name: "missing" };
 
 const NAV_EVENT = "rl:navigate";
@@ -37,6 +39,8 @@ export function matchRoute(pathname: string): Route {
   if (pathname === "/for-you") return { name: "feed" };
   if (pathname === "/privacy") return { name: "privacy" };
   if (pathname === "/connect") return { name: "connect" };
+  if (pathname === "/share") return { name: "share" };
+  if (pathname === "/digest") return { name: "digest" };
   const reader = /^\/read\/([A-Za-z0-9_-]+)$/.exec(pathname);
   if (reader?.[1]) return { name: "reader", id: reader[1] };
   return { name: "missing" };
@@ -49,7 +53,9 @@ export function onboardingRedirect(done: boolean | null, route: Route["name"]): 
 
 const RETURN_KEY = "readlayer:return-to";
 /** Routes worth coming back to after sign-in (a signed-out deep link shows the landing). */
-const RETURNABLE: readonly Route["name"][] = ["reader", "profile", "feed", "connect"];
+// "digest": the weekly notification opens it. "/share" is not here: its link is the query, which
+// is never kept by this path; lib/share.ts holds the link itself for this tab instead.
+const RETURNABLE: readonly Route["name"][] = ["reader", "profile", "feed", "connect", "digest"];
 
 /**
  * Routes the onboarding gate brings a reader back to after the 2 screens (M8 §D): only the

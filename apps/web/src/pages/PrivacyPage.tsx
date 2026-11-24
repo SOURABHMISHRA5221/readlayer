@@ -41,6 +41,7 @@ const GROUPS: { id: string; title: string; items: string[] }[] = [
       "What you opened or dismissed in your feed, your saved articles and the pages you brought in.",
       "Goals: their type, numbers and target topics, never the goal as you wrote it.",
       "Daily counters that keep usage within limits (links added, videos opened, explanations made, edits, goals, onboarding matches).",
+      "If you turn on the weekly notification: this device's push address, so the “Your week in Gloss” notification can reach it. The notification never says what you opened. Turning it off, or deleting your data, removes the address.",
     ],
   },
   {
