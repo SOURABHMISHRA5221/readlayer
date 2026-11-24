@@ -172,6 +172,11 @@ export interface ExplanationResponse {
   evidence?: string[];
   /** One line on why this consumer sees this note. */
   why?: string | null;
+  /** Finals w2-languages: each part's language, how the language went, the English behind it. */
+  author_says_language?: string;
+  background_language?: string;
+  translation?: "none" | "translated" | "partial" | "english_fallback" | "capped";
+  original?: { author_says?: string | null; background?: string | null } | null;
 }
 
 export interface ReaderEvent {

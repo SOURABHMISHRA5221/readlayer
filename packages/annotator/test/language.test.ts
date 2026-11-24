@@ -1,0 +1,119 @@
+// Finals w2-languages: notes in the reader's language on the card.
+import { afterEach, describe, expect, it } from "vitest";
+
+import { createAnnotator, type CardAnnotation, type Explanation } from "../src/index";
+import { AUTHOR_LABEL, BACKGROUND_LABEL } from "../src/card";
+import { languageLine, view } from "../src/language";
+
+const HTML = `<article id="root"><p data-rl-paragraph="p0">Analysts said the yield curve may invert soon.</p></article>`;
+const SPAN: CardAnnotation = {
+  id: "yc", kind: "span", anchor: { exact: "yield curve", prefix: "", suffix: "" }, paragraph_id: "p0", score: 0.7,
+  concept_id: "c_yc", label: "Yield curve", definition: "Yield curve defined.", domain: "finance", prerequisites: [],
+};  // prettier-ignore
+
+const SAYS = "Analysts said the curve may invert.";
+const BG = "A yield curve plots rates by maturity.";
+const SAYS_HI = "विश्लेषकों ने कहा कि curve उलट सकता है।";
+const BG_HI = "Yield curve (यील्ड कर्व) दरें दिखाता है।";
+
+const english = (extra: Partial<Explanation> = {}): Explanation => ({
+  id: "x", kind: "verified", background: BG, author_says: SAYS, ...extra,
+});  // prettier-ignore
+const hindi = (extra: Partial<Explanation> = {}): Explanation =>
+  english({
+    background: BG_HI, author_says: SAYS_HI, author_says_language: "hi", background_language: "hi",
+    translation: "translated", original: { author_says: SAYS, background: BG }, ...extra,
+  });  // prettier-ignore
+
+const card = () => document.querySelector<HTMLElement>(".rl-card")!;
+const texts = () => [...card().querySelectorAll<HTMLElement>(".rl-card__text")];
+const labels = () => [...card().querySelectorAll<HTMLElement>(".rl-card__section-label")].map((l) => l.textContent);
+const line = () => card().querySelector<HTMLElement>(".rl-card__lang")!;
+const toggle = () => card().querySelector<HTMLButtonElement>(".rl-card__lang-toggle")!;
+const tick = () => new Promise((r) => setTimeout(r, 0));
+
+async function open(explanation: Explanation) {
+  document.body.innerHTML = HTML;
+  const a = createAnnotator(document.getElementById("root")!, { loadExplanation: () => Promise.resolve(explanation) });
+  await a.update([SPAN]);
+  a.open("yc");
+  await tick();
+  return a;
+}
+
+afterEach(() => {
+  document.body.innerHTML = "";
+});
+
+describe("view and line (pure)", () => {
+  it("shows translated parts, or their English when asked", () => {
+    expect(view(hindi(), false).author).toEqual({ text: SAYS_HI, lang: "hi" });
+    expect(view(hindi(), true).author).toEqual({ text: SAYS, lang: "en" });
+    expect(view(hindi(), false).language).toBe("hi");
+  });
+
+  it("keeps an untranslated part English either way", () => {
+    const partial = hindi({ background: BG, background_language: "en", translation: "partial", original: { author_says: SAYS } });
+    expect(view(partial, false).background).toEqual({ text: BG, lang: "en" });
+    expect(view(partial, true).background).toEqual({ text: BG, lang: "en" });
+  });
+
+  it("an English card has no language and no line", () => {
+    expect(view(english(), false).language).toBeNull();
+    expect(languageLine(english(), false)).toEqual({ note: "", toggle: null });
+  });
+
+  it("says why English is shown, without a toggle", () => {
+    expect(languageLine(english({ translation: "english_fallback" }), false).toggle).toBeNull();
+    expect(languageLine(english({ translation: "capped" }), false).note).toMatch(/limit/);
+  });
+});
+
+describe("the card", () => {
+  it("an English card is unchanged: no lang attribute, English headings, no line", async () => {
+    await open(english());
+    expect(texts().every((t) => !t.hasAttribute("lang"))).toBe(true);
+    expect(labels()).toContain(BACKGROUND_LABEL);
+    expect(labels()).toContain(AUTHOR_LABEL);
+    expect(line().hidden).toBe(true);
+  });
+
+  it("a translated card marks each part's language and uses the language's headings", async () => {
+    await open(hindi());
+    const [bg, says] = texts();
+    expect([bg!.textContent, bg!.getAttribute("lang")]).toEqual([BG_HI, "hi"]);
+    expect([says!.textContent, says!.getAttribute("lang")]).toEqual([SAYS_HI, "hi"]);
+    expect(labels()).toContain("पृष्ठभूमि");
+    expect(labels()).toContain("लेखक क्या कह रहे हैं");
+    expect(line().hidden).toBe(false);
+    expect(toggle().textContent).toBe("Show English");
+  });
+
+  it("Show English swaps every translated part back, then returns", async () => {
+    await open(hindi());
+    toggle().click();
+    const [bg, says] = texts();
+    expect([bg!.textContent, bg!.getAttribute("lang")]).toEqual([BG, "en"]);
+    expect(says!.textContent).toBe(SAYS);
+    expect(labels()).toContain(AUTHOR_LABEL);
+    expect(toggle().textContent).toBe("Show in हिन्दी");
+    toggle().click();
+    expect(texts()[1]!.textContent).toBe(SAYS_HI);
+  });
+
+  it("a partial card marks the English part as English", async () => {
+    await open(hindi({ background: BG, background_language: "en", translation: "partial", original: { author_says: SAYS } }));
+    const [bg, says] = texts();
+    expect(bg!.getAttribute("lang")).toBe("en");
+    expect(says!.getAttribute("lang")).toBe("hi");
+    expect(labels()).toContain(BACKGROUND_LABEL);
+    expect(line().textContent).toMatch(/हिन्दी didn't pass/);
+  });
+
+  it("an English fallback says so and offers no toggle", async () => {
+    await open(english({ translation: "english_fallback" }));
+    expect(line().hidden).toBe(false);
+    expect(toggle().hidden).toBe(true);
+    expect(texts()[1]!.getAttribute("lang")).toBe("en");
+  });
+});

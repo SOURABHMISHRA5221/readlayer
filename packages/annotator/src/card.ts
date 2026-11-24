@@ -25,6 +25,7 @@ import type {
   NextUpChip,
   NextUpFormat,
 } from "./types";
+import { heading, isLocalised, languageLine, view, type NoteView } from "./language";
 
 export const CARD_LABEL = "Explanation — not the author's words";
 export const BACKGROUND_LABEL = "Background";
@@ -123,6 +124,14 @@ export class Card {
   private readonly whySummary: HTMLElement;
   private readonly whyText: HTMLParagraphElement;
   private readonly status: HTMLParagraphElement;
+  // Finals w2-languages: the line under a localised note and its "Show English" toggle.
+  private readonly langLine: HTMLParagraphElement;
+  private readonly langNote: HTMLSpanElement;
+  private readonly langToggle: HTMLButtonElement;
+  private readonly saysLabel: HTMLElement;
+  private readonly authorLabel: string;
+  private showOriginal = false;
+  private lastNote: Explanation | null = null;
   private readonly pitch: HTMLDivElement;
   private readonly meter: HTMLSpanElement;
   private readonly pitchText: HTMLSpanElement;
@@ -271,6 +280,20 @@ export class Card {
     this.evidence.hidden = true;
     says.append(this.evidence);
     this.explain.append(bg, this.depth, says);
+    // Finals w2-languages: what happened to the reader's language, and "Show English".
+    this.saysLabel = says.querySelector<HTMLElement>(`.${C}__section-label`)!;
+    this.authorLabel = this.saysLabel.textContent ?? AUTHOR_LABEL;
+    this.langLine = el(doc, "p", `${C}__lang`);
+    this.langNote = el(doc, "span", `${C}__lang-note`);
+    this.langToggle = el(doc, "button", `${C}__lang-toggle`);
+    this.langToggle.type = "button";
+    this.langToggle.addEventListener("click", () => {
+      this.showOriginal = !this.showOriginal;
+      if (this.lastNote) this.setExplanation(this.lastNote);
+    });
+    this.langLine.append(this.langNote, this.langToggle);
+    this.langLine.hidden = true;
+    this.explain.append(this.langLine);
     // "Why am I seeing this?": a native disclosure, closed until asked.
     this.why = el(doc, "details", `${C}__why`);
     this.whySummary = el(doc, "summary", `${C}__why-summary`);
@@ -502,13 +525,19 @@ export class Card {
     this.explain.hidden = !verified && !loading && !this.definitionText;
     // A verified card may come without a Background (it failed its own check): the definition
     // stays in that panel, labelled as such.
-    const background = verified ? state.background : null;
+    const note = verified ? state : null;
+    if (note && note.id !== this.lastNote?.id) this.showOriginal = false;
+    this.lastNote = note;
+    const shown = note ? view(note, this.showOriginal) : null;
+    const background = shown ? shown.background.text : null;
+    const bgHeading = note && background && isLocalised(note) ? heading(shown!.background.lang, "background") : null;
     this.bgLabel.textContent =
-      background || (loading && this.definitionText) ? BACKGROUND_LABEL : DEFINITION_LABEL;
+      background || (loading && this.definitionText) ? (bgHeading ?? BACKGROUND_LABEL) : DEFINITION_LABEL;
     this.background.textContent = background ?? this.definitionText;
     this.bgSection.hidden = !this.background.textContent;
     this.says.hidden = !(verified || loading);
-    this.authorSays.textContent = verified ? (state.author_says ?? "") : "";
+    this.authorSays.textContent = shown ? (shown.author.text ?? "") : "";
+    this.fillLanguage(note, shown);
     this.fillEvidence(verified ? (state.evidence ?? []) : []);
     // The reason comes with any settled explanation, verified or definition only.
     const why = typeof state === "object" ? (state.why ?? "") : "";
@@ -544,6 +573,19 @@ export class Card {
     this.markOverflow();
     // A capped card doesn't resize when its content arrives, so check for room here too.
     if (!this.el.hidden) this.maybeMakeRoom();
+  }
+
+  /** `lang` on each part, the restatement's heading, and the line under a localised note. */
+  private fillLanguage(note: Explanation | null, shown: NoteView | null): void {
+    const local = note && shown && isLocalised(note) ? shown : null;
+    setLang(this.background, local && local.background.text ? local.background.lang : null);
+    setLang(this.authorSays, local ? local.author.lang : null);
+    this.saysLabel.textContent = (local && heading(local.author.lang, "author")) || this.authorLabel;
+    const line = local && note ? languageLine(note, this.showOriginal) : { note: "", toggle: null };
+    this.langNote.textContent = line.note;
+    this.langToggle.textContent = line.toggle ?? "";
+    this.langToggle.hidden = !line.toggle;
+    this.langLine.hidden = !line.note && !line.toggle;
   }
 
   /** The cited source sentences as quotes: text only, at most three, or nothing at all. */
@@ -783,6 +825,11 @@ export class Card {
 
 function capitalise(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+function setLang(node: HTMLElement, lang: string | null): void {
+  if (lang) node.setAttribute("lang", lang);
+  else node.removeAttribute("lang");
 }
 
 function section(

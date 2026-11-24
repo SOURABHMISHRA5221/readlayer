@@ -1,6 +1,7 @@
 import type { CardAnnotation, Explanation, FrameChoice } from "@readlayer/annotator";
 
 import { api } from "./api";
+import { loadNoteFont } from "./noteFonts";
 import type { PersonaKey } from "./personas";
 
 /**
@@ -21,19 +22,33 @@ const keyOf = (
   frame: FrameChoice = "pick",
 ) => `${persona ?? "me"}|${contentId}|${annotationId}|${shift}|${frame}`;
 
-const toExplanation = (r: Awaited<ReturnType<typeof api.explain>>): Explanation => ({
-  id: r.id,
-  kind: r.kind,
-  background: r.background,
-  author_says: r.author_says,
-  analogy_domain: r.analogy_domain,
-  band: r.band,
-  can_simpler: r.can_simpler,
-  can_deeper: r.can_deeper,
-  frames: r.frames,
-  evidence: r.evidence,
-  why: r.why,
-});
+const toExplanation = (r: Awaited<ReturnType<typeof api.explain>>): Explanation => {
+  // Finals w2-languages: a translated part brings its script's font, once.
+  loadNoteFont(r.author_says_language);
+  loadNoteFont(r.background_language);
+  return {
+    id: r.id,
+    kind: r.kind,
+    background: r.background,
+    author_says: r.author_says,
+    analogy_domain: r.analogy_domain,
+    band: r.band,
+    can_simpler: r.can_simpler,
+    can_deeper: r.can_deeper,
+    frames: r.frames,
+    evidence: r.evidence,
+    why: r.why,
+    author_says_language: r.author_says_language,
+    background_language: r.background_language,
+    translation: r.translation,
+    original: r.original,
+  };
+};
+
+/** Forget every loaded note (finals w2-languages: after the reader changes their language). */
+export function clearExplanations(): void {
+  cache.clear();
+}
 
 export function loadExplanation(
   contentId: string,

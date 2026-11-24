@@ -77,6 +77,13 @@ export interface Explanation {
   evidence?: string[];
   /** One line on why this reader sees this note, from their own profile. */
   why?: string | null;
+  /** Finals w2-languages: the language each part's text is in ("en" when English is shown). */
+  author_says_language?: string;
+  background_language?: string;
+  /** How the reader's language went for this note. */
+  translation?: "none" | "translated" | "partial" | "english_fallback" | "capped";
+  /** The checked English of the parts shown translated ("Show English"). */
+  original?: { author_says?: string | null; background?: string | null } | null;
 }
 
 /** Decision 67 A: the frame picked in onboarding or the profile, or one from the map. */
