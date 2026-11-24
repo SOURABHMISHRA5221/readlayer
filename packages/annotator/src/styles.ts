@@ -194,7 +194,8 @@ const CSS = `
 .rl-card__lang-toggle { min-height: 24px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--rl-accent, #1f5f5b); cursor: pointer; border-radius: 4px; }
 .rl-card__lang-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rl-card__lang-toggle:focus-visible { outline: 2px solid var(--rl-accent, #1f5f5b); outline-offset: 2px; }
-.rl-card__text[lang="hi"], .rl-card__text[lang="ta"], .rl-card__text[lang="zh-CN"] { line-height: 1.7; }
+/* Devanagari, Tamil and Chinese have no italics: a slanted fallback reads badly, so stay upright. */
+.rl-card__text[lang="hi"], .rl-card__text[lang="ta"], .rl-card__text[lang="zh-CN"] { line-height: 1.7; font-style: normal; }
 .rl-card__pitch { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 400 13px/1.4 var(--rl-font-ui, system-ui, sans-serif); color: var(--rl-muted, #5f5f5f); }
 .rl-card__pitch[hidden], .rl-card__depth[hidden] { display: none; }
 .rl-card__meter { display: inline-flex; gap: 3px; flex: none; }
