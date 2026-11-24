@@ -1,0 +1,40 @@
+{
+ "model": "vertex_ai/gemini-3.8-flash",
+ "level": "default",
+ "timeout_s": 90.0,
+ "rows": [
+  {
+   "id": "G05",
+   "task": "verify",
+   "passed": true,
+   "ms": 14918.4,
+   "tokens_in": 667,
+   "tokens_out": 641,
+   "cost_usd": 0.002904
+  },
+  {
+   "id": "G05",
+   "task": "verify_background",
+   "passed": true,
+   "ms": 2283.6,
+   "tokens_in": 463,
+   "tokens_out": 220,
+   "cost_usd": 0.00117225
+  }
+ ],
+ "environment": {
+  "price_map_source": "remote",
+  "price_map_fallback_reason": null,
+  "native_schema": {
+   "vertex_ai/gemini-3.8-flash": true
+  },
+  "in_litellm_price_map": {
+   "vertex_ai/gemini-3.8-flash": true
+  },
+  "daily_budget_usd": 1.0491,
+  "max_retries": 0,
+  "firestore_database": "finals"
+ },
+ "ledger_before_usd": 0.9719085000000007,
+ "ledger_after_usd": 0.9781612500000006
+}

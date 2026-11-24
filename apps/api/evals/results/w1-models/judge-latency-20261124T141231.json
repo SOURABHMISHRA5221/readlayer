@@ -1,0 +1,40 @@
+{
+ "model": "vertex_ai/gemini-4-hydrogen",
+ "level": "default",
+ "timeout_s": 90.0,
+ "rows": [
+  {
+   "id": "G05",
+   "task": "verify",
+   "passed": true,
+   "ms": 6397.1,
+   "tokens_in": 807,
+   "tokens_out": 574,
+   "cost_usd": 0.0055155
+  },
+  {
+   "id": "G05",
+   "task": "verify_background",
+   "passed": true,
+   "ms": 2612.1,
+   "tokens_in": 604,
+   "tokens_out": 312,
+   "cost_usd": 0.003246
+  }
+ ],
+ "environment": {
+  "price_map_source": "remote",
+  "price_map_fallback_reason": null,
+  "native_schema": {
+   "vertex_ai/gemini-4-hydrogen": true
+  },
+  "in_litellm_price_map": {
+   "vertex_ai/gemini-4-hydrogen": true
+  },
+  "daily_budget_usd": 1.0491,
+  "max_retries": 0,
+  "firestore_database": "finals"
+ },
+ "ledger_before_usd": 0.9781612500000006,
+ "ledger_after_usd": 0.9869227500000006
+}

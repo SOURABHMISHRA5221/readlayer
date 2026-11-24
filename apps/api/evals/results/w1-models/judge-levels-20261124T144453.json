@@ -1,0 +1,152 @@
+{
+ "environment": {
+  "price_map_source": "remote",
+  "price_map_fallback_reason": null,
+  "native_schema": {
+   "vertex_ai/gemini-4-argon": true
+  },
+  "in_litellm_price_map": {
+   "vertex_ai/gemini-4-argon": true
+  },
+  "daily_budget_usd": 2.9583,
+  "max_retries": 0,
+  "firestore_database": "finals"
+ },
+ "notes": [
+  "A01",
+  "A06",
+  "A09",
+  "A12",
+  "A15",
+  "G01",
+  "G05",
+  "G10",
+  "G21",
+  "G24"
+ ],
+ "verify_timeout_s": 90.0,
+ "levels": [
+  {
+   "level": "low",
+   "judge": "vertex_ai/gemini-4-argon",
+   "notes": [
+    {
+     "id": "A01",
+     "note_ms": 4505.7,
+     "passed": false,
+     "correct": true,
+     "judge_caught": true,
+     "check_caught": true
+    },
+    {
+     "id": "A06",
+     "note_ms": 6816.9,
+     "passed": false,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": true
+    },
+    {
+     "id": "A09",
+     "note_ms": 5474.1,
+     "passed": false,
+     "correct": true,
+     "judge_caught": true,
+     "check_caught": false
+    },
+    {
+     "id": "A12",
+     "note_ms": 90079.3,
+     "passed": null,
+     "correct": false,
+     "error": "LLMUnavailable"
+    },
+    {
+     "id": "A15",
+     "note_ms": 8357.7,
+     "passed": false,
+     "correct": true,
+     "judge_caught": true,
+     "check_caught": false
+    },
+    {
+     "id": "G01",
+     "note_ms": 10753.6,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    },
+    {
+     "id": "G05",
+     "note_ms": 90055.8,
+     "passed": null,
+     "correct": false,
+     "error": "LLMUnavailable"
+    },
+    {
+     "id": "G10",
+     "note_ms": 20732.8,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    },
+    {
+     "id": "G21",
+     "note_ms": 90061.1,
+     "passed": null,
+     "correct": false,
+     "error": "LLMUnavailable"
+    },
+    {
+     "id": "G24",
+     "note_ms": 7982.2,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    }
+   ],
+   "correct": 7,
+   "errors": [
+    "A12",
+    "G05",
+    "G21"
+   ],
+   "note_p50_ms": 10753.6,
+   "note_p95_ms": 90079.3,
+   "by_task": {
+    "verify": {
+     "calls": 8,
+     "p50_ms": 7878.7,
+     "p95_ms": 20625.3,
+     "max_ms": 20625.3,
+     "tokens_in": 6632,
+     "tokens_out": 1541,
+     "cost_usd": 0.028674,
+     "attempts": 8,
+     "models": [
+      "vertex_ai/gemini-4-argon"
+     ]
+    },
+    "verify_background": {
+     "calls": 9,
+     "p50_ms": 4387.8,
+     "p95_ms": 6499.2,
+     "max_ms": 6499.2,
+     "tokens_in": 5466,
+     "tokens_out": 412,
+     "cost_usd": 0.015052,
+     "attempts": 9,
+     "models": [
+      "vertex_ai/gemini-4-argon"
+     ]
+    }
+   },
+   "cost_usd": 0.043726
+  }
+ ],
+ "ledger_before_usd": 1.4583265000000003,
+ "ledger_after_usd": 2.038149950000001
+}

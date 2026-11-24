@@ -1,0 +1,268 @@
+{
+ "environment": {
+  "price_map_source": "remote",
+  "price_map_fallback_reason": null,
+  "native_schema": {
+   "vertex_ai/gemini-4-neon": true
+  },
+  "in_litellm_price_map": {
+   "vertex_ai/gemini-4-neon": true
+  },
+  "daily_budget_usd": 0.61,
+  "max_retries": 0,
+  "firestore_database": "finals"
+ },
+ "notes": [
+  "A01",
+  "A06",
+  "A09",
+  "A12",
+  "A15",
+  "G01",
+  "G05",
+  "G10",
+  "G21",
+  "G24"
+ ],
+ "verify_timeout_s": 20.0,
+ "levels": [
+  {
+   "level": "low",
+   "judge": "vertex_ai/gemini-4-neon",
+   "notes": [
+    {
+     "id": "A01",
+     "note_ms": 15846.7,
+     "passed": false,
+     "correct": true,
+     "judge_caught": true,
+     "check_caught": true
+    },
+    {
+     "id": "A06",
+     "note_ms": 5858.3,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A09",
+     "note_ms": 5446.9,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A12",
+     "note_ms": 6511.5,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A15",
+     "note_ms": 5408.4,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G01",
+     "note_ms": 6395.2,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G05",
+     "note_ms": 6115.4,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G10",
+     "note_ms": 6710.6,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G21",
+     "note_ms": 5278.5,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G24",
+     "note_ms": 5471.7,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    }
+   ],
+   "correct": 1,
+   "errors": [
+    "A06",
+    "A09",
+    "A12",
+    "A15",
+    "G01",
+    "G05",
+    "G10",
+    "G21",
+    "G24"
+   ],
+   "note_p50_ms": 6115.4,
+   "note_p95_ms": 15846.7,
+   "by_task": {
+    "verify": {
+     "calls": 1,
+     "p50_ms": 15704.3,
+     "p95_ms": 15704.3,
+     "max_ms": 15704.3,
+     "tokens_in": 809,
+     "tokens_out": 880,
+     "cost_usd": 0.015627,
+     "attempts": 1,
+     "models": [
+      "vertex_ai/gemini-4-neon"
+     ]
+    },
+    "verify_background": {
+     "calls": 2,
+     "p50_ms": 6734.2,
+     "p95_ms": 6734.2,
+     "max_ms": 6734.2,
+     "tokens_in": 1239,
+     "tokens_out": 765,
+     "cost_usd": 0.015192,
+     "attempts": 2,
+     "models": [
+      "vertex_ai/gemini-4-neon"
+     ]
+    }
+   },
+   "cost_usd": 0.030819
+  },
+  {
+   "level": "medium",
+   "judge": "vertex_ai/gemini-4-neon",
+   "notes": [
+    {
+     "id": "A01",
+     "note_ms": 6320.5,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A06",
+     "note_ms": 5515.2,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A09",
+     "note_ms": 5805.5,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A12",
+     "note_ms": 5726.3,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "A15",
+     "note_ms": 6416.8,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G01",
+     "note_ms": 6253.4,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G05",
+     "note_ms": 5586.2,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G10",
+     "note_ms": 6534.2,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G21",
+     "note_ms": 6432.2,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    },
+    {
+     "id": "G24",
+     "note_ms": 5572.3,
+     "passed": null,
+     "correct": false,
+     "error": "LLMRejected"
+    }
+   ],
+   "correct": 0,
+   "errors": [
+    "A01",
+    "A06",
+    "A09",
+    "A12",
+    "A15",
+    "G01",
+    "G05",
+    "G10",
+    "G21",
+    "G24"
+   ],
+   "note_p50_ms": 6253.4,
+   "note_p95_ms": 6534.2,
+   "by_task": {
+    "verify": {
+     "calls": 0,
+     "p50_ms": 0.0,
+     "p95_ms": 0.0,
+     "max_ms": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "cost_usd": 0,
+     "attempts": 0,
+     "models": []
+    },
+    "verify_background": {
+     "calls": 0,
+     "p50_ms": 0.0,
+     "p95_ms": 0.0,
+     "max_ms": 0.0,
+     "tokens_in": 0,
+     "tokens_out": 0,
+     "cost_usd": 0,
+     "attempts": 0,
+     "models": []
+    }
+   },
+   "cost_usd": 0
+  }
+ ],
+ "ledger_before_usd": 0.009487500000000001,
+ "ledger_after_usd": 0.040306499999999995
+}
