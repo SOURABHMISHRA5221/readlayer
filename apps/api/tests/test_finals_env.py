@@ -66,8 +66,10 @@ def test_finals_thinking_levels_are_valid():
 def test_finals_routing_is_what_was_decided():
     """Sourabh, 2026-11-24: drafts on Hydrogen at low with MODEL_FAST as fallback; judges,
     link_confirm and transcribe on today's quality model."""
-    settings = _settings(_env())
+    env = _env()
+    settings = _settings(env)
     hydrogen, flash = "vertex_ai/gemini-4-hydrogen", "vertex_ai/gemini-3.8-flash"
+    assert env["MODEL_JUDGE"] == flash  # pinned, so a MODEL_QUALITY change can't move the judges
     for task in ("restate", "explain"):
         assert llm._model_chain(llm.ROUTES[task], settings) == [hydrogen, settings.model_fast]
         assert settings.llm_reasoning_effort[task] == "low"
