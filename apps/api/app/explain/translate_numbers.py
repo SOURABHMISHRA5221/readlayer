@@ -192,7 +192,6 @@ def ascii_digits(text: str) -> str:
 _CN_DIGITS = {"零": 0, "〇": 0, "一": 1, "二": 2, "两": 2, "三": 3, "四": 4, "五": 5, "六": 6,
               "七": 7, "八": 8, "九": 9}  # fmt: skip
 _CN_SMALL = {"十": 10, "百": 100, "千": 1000}
-_CN_BIG = {"万": 1e4, "亿": 1e8}
 # Idioms whose characters are numerals but which are not quantities ("very", "must", "the
 # common people", "everywhere", weekdays, ordinals in Chinese numerals). Removed before reading.
 _CN_IDIOMS = re.compile(
@@ -210,17 +209,20 @@ _PCT = "\x00"
 def cn_value(run: str) -> float:
     """三千五百 = 3500, 两万 = 20000, 一亿二千万 = 120000000, 三点五 = 3.5."""
     whole, _, frac = run.partition("点")
-    total, section, number = 0.0, 0.0, 0.0
+    yi, wan, section, number = 0.0, 0.0, 0.0, 0.0  # the 亿 level, the 万 level, below 万
     for ch in whole:
         if ch in _CN_DIGITS:
             number = _CN_DIGITS[ch]
         elif ch in _CN_SMALL:
             section += (number or 1) * _CN_SMALL[ch]
             number = 0
-        elif ch in _CN_BIG:
-            total = (total + section + number) * _CN_BIG[ch]
+        elif ch == "万":
+            wan += (section + number or 1) * 1e4
             section = number = 0
-    value = total + section + number
+        elif ch == "亿":  # 三万亿 = 3e12: what came before 亿, 万 level included, times 1e8
+            yi = (yi + wan + section + number or 1) * 1e8
+            wan = section = number = 0
+    value = yi + wan + section + number
     if frac:
         value += float("0." + "".join(str(_CN_DIGITS[c]) for c in frac))
     return value
