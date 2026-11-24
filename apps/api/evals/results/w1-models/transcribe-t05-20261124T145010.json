@@ -1,0 +1,73 @@
+{
+ "case": "T05",
+ "expect": {
+  "language": "en",
+  "words_min": 1074,
+  "words_max": 1312,
+  "last_start_min_s": 420,
+  "times_non_decreasing": true
+ },
+ "timeout_s": 90.0,
+ "effort": "low",
+ "rows": [
+  {
+   "model": "vertex_ai/gemini-3.8-flash",
+   "ok": true,
+   "passed": true,
+   "checks": {
+    "language": true,
+    "words": true,
+    "last_start": true,
+    "times_non_decreasing": true
+   },
+   "words": 1194,
+   "paragraphs": 41,
+   "first_start_s": 0,
+   "last_start_s": 478,
+   "language": "en",
+   "seconds": 27.5,
+   "tokens_in": 15928,
+   "tokens_out": 2449,
+   "attempts": 1,
+   "cost_usd": 0.042744
+  },
+  {
+   "model": "vertex_ai/gemini-4-hydrogen",
+   "ok": true,
+   "passed": true,
+   "checks": {
+    "language": true,
+    "words": true,
+    "last_start": true,
+    "times_non_decreasing": true
+   },
+   "words": 1192,
+   "paragraphs": 38,
+   "first_start_s": 0,
+   "last_start_s": 478,
+   "language": "en",
+   "seconds": 21.6,
+   "tokens_in": 19876,
+   "tokens_out": 2392,
+   "attempts": 1,
+   "cost_usd": 0.047754
+  }
+ ],
+ "environment": {
+  "price_map_source": "remote",
+  "price_map_fallback_reason": null,
+  "native_schema": {
+   "vertex_ai/gemini-3.8-flash": true,
+   "vertex_ai/gemini-4-hydrogen": true
+  },
+  "in_litellm_price_map": {
+   "vertex_ai/gemini-3.8-flash": true,
+   "vertex_ai/gemini-4-hydrogen": true
+  },
+  "daily_budget_usd": 3.2891,
+  "max_retries": 0,
+  "firestore_database": "finals"
+ },
+ "ledger_before_usd": 2.3891360500000003,
+ "ledger_after_usd": 2.47963405
+}

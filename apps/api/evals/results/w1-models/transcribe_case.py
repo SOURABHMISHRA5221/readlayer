@@ -28,8 +28,14 @@ CASE_ID = "T05"
 
 
 def frozen_case() -> dict[str, Any]:
-    cases = yaml.safe_load((CASES / "media_transcripts.yaml").read_text(encoding="utf-8"))
-    return next(c for c in cases if c["id"] == CASE_ID)
+    """T05's own block. The whole file does not parse (an unquoted colon in an earlier case's
+    note, line 77), and frozen cases are never edited, so only this case's lines are loaded."""
+    text = (CASES / "media_transcripts.yaml").read_text(encoding="utf-8")
+    start = text.index(f"- id: {CASE_ID}\n")
+    end = text.find("\n- id: ", start + 1)
+    (case,) = yaml.safe_load(text[start : end if end != -1 else None])
+    assert case["id"] == CASE_ID
+    return case
 
 
 def video_id(url: str) -> str:

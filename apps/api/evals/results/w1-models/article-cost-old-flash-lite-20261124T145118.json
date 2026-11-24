@@ -1,0 +1,179 @@
+{
+ "model_fast": "vertex_ai/gemini-3.5-flash-lite",
+ "effort": null,
+ "rows": [
+  {
+   "id": "008c6be4c89d88beed1ba1834718ca44",
+   "ok": true,
+   "paragraphs": 26,
+   "demands": 29,
+   "stored_demands": 26,
+   "dropped": 0,
+   "calls": 1,
+   "fell_back": 0,
+   "models": [
+    "vertex_ai/gemini-3.5-flash-lite"
+   ],
+   "tokens_in": 2205,
+   "tokens_out": 2541,
+   "cost_usd": 0.007014,
+   "seconds": 13.6,
+   "stored_calls": {
+    "extract_demands": {
+     "calls": 1,
+     "tokens_in": 2154,
+     "tokens_out": 2377,
+     "cost_usd": 0.006589,
+     "models": [
+      "vertex_ai/gemini-3.5-flash-lite"
+     ]
+    }
+   }
+  },
+  {
+   "id": "00cf6b96095217ecd73adc67d9380196",
+   "ok": true,
+   "paragraphs": 16,
+   "demands": 8,
+   "stored_demands": 10,
+   "dropped": 2,
+   "calls": 1,
+   "fell_back": 0,
+   "models": [
+    "vertex_ai/gemini-3.5-flash-lite"
+   ],
+   "tokens_in": 1556,
+   "tokens_out": 770,
+   "cost_usd": 0.002392,
+   "seconds": 2.8,
+   "stored_calls": {
+    "extract_demands": {
+     "calls": 1,
+     "tokens_in": 1556,
+     "tokens_out": 1121,
+     "cost_usd": 0.003269,
+     "models": [
+      "vertex_ai/gemini-3.5-flash-lite"
+     ]
+    },
+    "link_merge": {
+     "calls": 1,
+     "tokens_in": 519,
+     "tokens_out": 12,
+     "cost_usd": 0.000186,
+     "models": [
+      "vertex_ai/gemini-3.5-flash-lite"
+     ]
+    },
+    "concept_define": {
+     "calls": 1,
+     "tokens_in": 1850,
+     "tokens_out": 65,
+     "cost_usd": 0.000718,
+     "models": [
+      "vertex_ai/gemini-3.5-flash-lite"
+     ]
+    }
+   }
+  },
+  {
+   "id": "04208f87a5b929ada31f2113d6798faa",
+   "ok": true,
+   "paragraphs": 10,
+   "demands": 10,
+   "stored_demands": 20,
+   "dropped": 1,
+   "calls": 1,
+   "fell_back": 0,
+   "models": [
+    "vertex_ai/gemini-3.5-flash-lite"
+   ],
+   "tokens_in": 1556,
+   "tokens_out": 969,
+   "cost_usd": 0.002889,
+   "seconds": 3.2,
+   "stored_calls": {
+    "extract_demands": {
+     "calls": 1,
+     "tokens_in": 1505,
+     "tokens_out": 993,
+     "cost_usd": 0.002934,
+     "models": [
+      "vertex_ai/gemini-3.5-flash-lite"
+     ]
+    }
+   }
+  },
+  {
+   "id": "0512a8e696bb239ca03f2280677e04ad",
+   "ok": true,
+   "paragraphs": 17,
+   "demands": 12,
+   "stored_demands": 12,
+   "dropped": 0,
+   "calls": 1,
+   "fell_back": 0,
+   "models": [
+    "vertex_ai/gemini-3.5-flash-lite"
+   ],
+   "tokens_in": 1672,
+   "tokens_out": 1262,
+   "cost_usd": 0.003657,
+   "seconds": 3.7,
+   "stored_calls": {
+    "extract_demands": {
+     "calls": 1,
+     "tokens_in": 1621,
+     "tokens_out": 1263,
+     "cost_usd": 0.003644,
+     "models": [
+      "vertex_ai/gemini-3.5-flash-lite"
+     ]
+    }
+   }
+  },
+  {
+   "id": "055b069f34d2575ecccf24aa28cea385",
+   "ok": true,
+   "paragraphs": 10,
+   "demands": 13,
+   "stored_demands": 14,
+   "dropped": 0,
+   "calls": 1,
+   "fell_back": 0,
+   "models": [
+    "vertex_ai/gemini-3.5-flash-lite"
+   ],
+   "tokens_in": 1308,
+   "tokens_out": 726,
+   "cost_usd": 0.002207,
+   "seconds": 2.8,
+   "stored_calls": {
+    "extract_demands": {
+     "calls": 1,
+     "tokens_in": 1257,
+     "tokens_out": 1128,
+     "cost_usd": 0.003197,
+     "models": [
+      "vertex_ai/gemini-3.5-flash-lite"
+     ]
+    }
+   }
+  }
+ ],
+ "environment": {
+  "price_map_source": "remote",
+  "price_map_fallback_reason": null,
+  "native_schema": {
+   "vertex_ai/gemini-3.5-flash-lite": true
+  },
+  "in_litellm_price_map": {
+   "vertex_ai/gemini-3.5-flash-lite": true
+  },
+  "daily_budget_usd": 3.3796,
+  "max_retries": 2,
+  "firestore_database": "finals"
+ },
+ "ledger_before_usd": 2.47963405,
+ "ledger_after_usd": 2.4977931499999997
+}
