@@ -31,6 +31,11 @@ export const BACKGROUND_LABEL = "Background";
 export const AUTHOR_LABEL = "What the author is saying";
 export const DEFINITION_LABEL = "Definition";
 export const NEXT_UP_LABEL = "Up next";
+export const EVIDENCE_LABEL = "From the article";
+export const WHY_LABEL = "Why am I seeing this?";
+// The why line quotes the reader's own estimate; say what the number means, once.
+export const WHY_SCALE = "0 means new to you, 1 means you know it well.";
+const MAX_EVIDENCE = 3;
 const NEXT_VERB: Record<NextUpFormat, string> = { article: "Read", video: "Watch", podcast: "Listen" };
 const REPORTED_TEXT = "Thanks. We've removed this explanation and will review it.";
 const LOADING_TEXT = "Writing an explanation and checking it against the article…";
@@ -78,6 +83,8 @@ export interface CardHandlers {
 export interface CardLabels {
   author?: string;
   card?: string;
+  /** Heading of the cited source sentences (a transcript: "From the transcript"). */
+  evidence?: string;
 }
 
 const BANDS = ["unaware", "heard of", "understands", "can explain"] as const;
@@ -109,6 +116,12 @@ export class Card {
   private readonly says: HTMLElement;
   private readonly background: HTMLParagraphElement;
   private readonly authorSays: HTMLParagraphElement;
+  // The sentences the restatement was checked against, and why this reader sees the note.
+  private readonly evidence: HTMLDivElement;
+  private readonly evidenceList: HTMLUListElement;
+  private readonly why: HTMLDetailsElement;
+  private readonly whySummary: HTMLElement;
+  private readonly whyText: HTMLParagraphElement;
   private readonly status: HTMLParagraphElement;
   private readonly pitch: HTMLDivElement;
   private readonly meter: HTMLSpanElement;
@@ -247,7 +260,27 @@ export class Card {
     note.textContent = LOADING_TEXT;
     note.setAttribute("aria-hidden", "true"); // the status line announces it
     says.querySelector(`.${C}__skeleton`)?.append(note);
+    // Evidence trail: the article's own sentences behind the restatement, quoted, never ours.
+    this.evidence = el(doc, "div", `${C}__evidence`);
+    const evidenceLabel = el(doc, "p", `${C}__evidence-label`);
+    evidenceLabel.textContent = handlers.labels?.evidence ?? EVIDENCE_LABEL;
+    evidenceLabel.id = `${id}-evidence`;
+    this.evidenceList = el(doc, "ul", `${C}__quotes`);
+    this.evidenceList.setAttribute("aria-labelledby", evidenceLabel.id);
+    this.evidence.append(evidenceLabel, this.evidenceList);
+    this.evidence.hidden = true;
+    says.append(this.evidence);
     this.explain.append(bg, this.depth, says);
+    // "Why am I seeing this?": a native disclosure, closed until asked.
+    this.why = el(doc, "details", `${C}__why`);
+    this.whySummary = el(doc, "summary", `${C}__why-summary`);
+    this.whySummary.textContent = WHY_LABEL;
+    this.whyText = el(doc, "p", `${C}__why-text`);
+    const scale = el(doc, "p", `${C}__why-scale`);
+    scale.textContent = WHY_SCALE;
+    this.why.append(this.whySummary, this.whyText, scale);
+    this.why.hidden = true;
+    this.why.addEventListener("toggle", () => this.markOverflow());
     // Announces loading to screen readers; shows the report confirmation.
     this.status = el(doc, "p", `${C}__status`);
     this.status.setAttribute("role", "status");
@@ -302,7 +335,7 @@ export class Card {
 
     // The body scrolls when the card is taller than the room it has; the actions stay pinned.
     this.body = el(doc, "div", `${C}__body`);
-    this.body.append(this.domain, this.title, this.pitch, this.prereqs, this.explain, this.status, this.debug, this.next);
+    this.body.append(this.domain, this.title, this.pitch, this.prereqs, this.explain, this.why, this.status, this.debug, this.next);
     this.body.addEventListener("scroll", () => this.markOverflow(), { passive: true });
     this.el.append(handle, this.arrowEl, this.body, footer);
     if (inline) inline.append(this.el);
@@ -321,7 +354,8 @@ export class Card {
     const depth = this.depth.hidden ? [] : [this.simpler, this.deeper];
     const frame = this.frameGroup.hidden ? [] : this.frameOptions.filter((b) => b.tabIndex === 0);
     const chips = this.next.hidden ? [] : Array.from(this.nextRow.querySelectorAll<HTMLElement>("a"));
-    return [...frame, ...depth, ...this.buttons, ...chips].filter(
+    const why = this.why.hidden ? [] : [this.whySummary];
+    return [...frame, ...depth, ...why, ...this.buttons, ...chips].filter(
       (b) => !(b as HTMLButtonElement).disabled && !b.hidden,
     );
   }
@@ -425,6 +459,7 @@ export class Card {
     this.kind = a.kind;
     this.shift = 0;
     this.lastFrames = null; // another note: its frames arrive with its explanation
+    this.why.open = false; // and its reason is its own
     this.knew.hidden = a.kind === "paragraph";
     this.domain.textContent = a.domain ?? "";
     this.domain.hidden = !a.domain;
@@ -474,6 +509,12 @@ export class Card {
     this.bgSection.hidden = !this.background.textContent;
     this.says.hidden = !(verified || loading);
     this.authorSays.textContent = verified ? (state.author_says ?? "") : "";
+    this.fillEvidence(verified ? (state.evidence ?? []) : []);
+    // The reason comes with any settled explanation, verified or definition only.
+    const why = typeof state === "object" ? (state.why ?? "") : "";
+    this.whyText.textContent = why;
+    this.why.hidden = !why;
+    if (!why) this.why.open = false;
     if (!loading) this.fillPitch(verified ? state : null); // keep the buttons under focus while loading
     if (verified) this.lastFrames = state.frames ?? null;
     const frames = verified && background ? (state.frames ?? null) : loading ? this.lastFrames : null;
@@ -503,6 +544,21 @@ export class Card {
     this.markOverflow();
     // A capped card doesn't resize when its content arrives, so check for room here too.
     if (!this.el.hidden) this.maybeMakeRoom();
+  }
+
+  /** The cited source sentences as quotes: text only, at most three, or nothing at all. */
+  private fillEvidence(sentences: readonly string[]): void {
+    const shown = sentences.filter((s) => typeof s === "string" && s.trim()).slice(0, MAX_EVIDENCE);
+    this.evidence.hidden = shown.length === 0;
+    this.evidenceList.replaceChildren(
+      ...shown.map((sentence) => {
+        const li = el(this.doc, "li", "");
+        const quote = el(this.doc, "q", "");
+        quote.textContent = sentence;
+        li.append(quote);
+        return li;
+      }),
+    );
   }
 
   /** Level meter, pitch line and depth buttons from the band the Background was written for. */

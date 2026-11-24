@@ -18,6 +18,7 @@ users/{uid}/goals/{id}         reading goals (M7.5): habit targets, or learning 
 users/{uid}/goal_resolve_counts/{d}  learning goals resolved that UTC day (M7.5 cap)
 users/{uid}/onboarding_resolve_counts/{d}   onboarding free-text resolves that UTC day
 users/{uid}/onboarding_discover_counts/{d}  onboarding discover calls that started searches
+users/{uid}/push_tokens/{id}   devices with the weekly notification on (app/digest/push.py)
 users/{uid}/demo_graphs/{p}    a demo reader's graph for persona p: θ, threshold_offset, knows
                                map, engaged contents. Copied from persona_templates/{p} on the
                                first event or correction; until then the template is read as-is.
@@ -62,6 +63,7 @@ USER_SUBCOLLECTIONS = (
     "goal_resolve_counts",
     "onboarding_resolve_counts",
     "onboarding_discover_counts",
+    "push_tokens",
 )
 EVENT_TTL = timedelta(days=90)
 MAX_WEEKLY_CONTENT_IDS = 500

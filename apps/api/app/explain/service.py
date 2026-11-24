@@ -9,6 +9,14 @@ On a miss both run at the same time. A rejected restatement means the definition
 rejected Background means the verified restatement with the definition in the Background panel.
 Nothing unverified is ever returned or cached. Logs carry reason codes, models, cost and
 latency; never drafts or article text.
+
+With GROUNDING_CHECK_ENABLED (finals w1-verifier) Google's Check Grounding runs next to each
+judge (app/explain/grounding.py). On the restatement it is a second verifier: a claim it does not
+find supported by the paragraph rejects the draft like a judge reason, and its citations are
+cached with the note and shown as "From the article". If the service cannot be reached the judge
+alone decides: that note is served but not cached, so the next reader gets the full check. On the
+Background it is recorded with the cached entry and never rejects: a Background is general
+knowledge, and a glossary definition supports only a small part of a good one (measured).
 """
 
 import asyncio
@@ -21,7 +29,10 @@ from datetime import UTC, datetime
 from typing import Any, Literal
 
 from app import llm
-from app.explain import checks
+from app.config import get_settings
+from app.explain import checks, grounding
+from app.explain.grounding import GroundingResult
+from app.explain.grounding import Status as GroundingStatus
 from app.explain.inputs import ExplainInputs
 from app.explain.models import (
     BackgroundDraft,
@@ -47,8 +58,15 @@ LATENCY_WINDOW = 200
 LATENCY_LOG_EVERY = 25
 
 
+def grounding_enabled() -> bool:
+    return get_settings().grounding_check_enabled
+
+
 def restate_version() -> str:
-    return f"{llm.load_prompt('restate').version}+{llm.load_prompt('verify').version}"
+    """With Check Grounding on, its rule version is part of the key: a restatement that never
+    had the second check is not served as if it had. Off: exactly the production version."""
+    base = f"{llm.load_prompt('restate').version}+{llm.load_prompt('verify').version}"
+    return f"{base}+{grounding.RULE_VERSION}" if grounding_enabled() else base
 
 
 def background_version() -> str:
@@ -74,18 +92,45 @@ class VerifyResult:
     judge_reasons: tuple[str, ...]
     judged: bool
     metas: tuple[llm.CallMeta, ...] = ()
+    # Check Grounding: reasons only ever come from the restatement's check.
+    grounding_reasons: tuple[str, ...] = ()
+    grounding: GroundingResult | None = None
+    grounding_status: GroundingStatus = "off"
 
     @property
     def passed(self) -> bool:
-        return self.judged and not self.check_reasons and not self.judge_reasons
+        return self.judged and not self.reasons
 
     @property
     def reasons(self) -> tuple[str, ...]:
-        return self.check_reasons + self.judge_reasons
+        return self.check_reasons + self.judge_reasons + self.grounding_reasons
 
     @property
     def cost_usd(self) -> float:
-        return sum(m.cost_usd for m in self.metas)
+        grounded = self.grounding.cost_usd if self.grounding else 0.0
+        return sum(m.cost_usd for m in self.metas) + grounded
+
+
+Grounded = tuple[GroundingStatus, GroundingResult | None]
+
+
+async def _ground(answer: str, facts: list[str], require_fact: int | None) -> Grounded:
+    """One Check Grounding call; "unavailable" instead of an exception (the judge still
+    decides)."""
+    try:
+        result = await grounding.check(answer, facts, require_fact=require_fact)
+    except grounding.GroundingUnavailable:
+        return "unavailable", None
+    return ("passed" if result.passed else "failed"), result
+
+
+def _background_facts(inputs: ExplainInputs) -> list[str]:
+    """What a Background can be grounded on: the glossary entries the writer was given."""
+    facts: list[str] = []
+    for c in inputs.concepts:
+        facts.append(f"{c.label}: {c.definition}")
+        facts += [f"{label}: {definition}" for label, definition in c.prerequisites]
+    return facts
 
 
 async def verify_restatement(
@@ -96,8 +141,21 @@ async def verify_restatement(
     reasons = tuple(checks.check_restatement(inputs, author_says))
     if reasons and not always_judge:
         return VerifyResult(reasons, (), judged=False)
-    result = await run("verify", Verdict, inputs.verify_vars(author_says))
-    return VerifyResult(reasons, tuple(result.output.reasons()), True, (result.meta,))
+    judge = run("verify", Verdict, inputs.verify_vars(author_says))
+    if not grounding_enabled():
+        result = await judge
+        return VerifyResult(reasons, tuple(result.output.reasons()), True, (result.meta,))
+    facts = grounding.restatement_facts(inputs.paragraph)
+    result, (status, grounded) = await asyncio.gather(judge, _ground(author_says, facts, 0))
+    return VerifyResult(
+        reasons,
+        tuple(result.output.reasons()),
+        True,
+        (result.meta,),
+        grounding.unsupported_reasons(grounded) if grounded else (),
+        grounded,
+        status,
+    )
 
 
 async def verify_background(
@@ -106,10 +164,16 @@ async def verify_background(
     reasons = tuple(checks.check_background(inputs, background))
     if reasons and not always_judge:
         return VerifyResult(reasons, (), judged=False)
-    result = await run(
-        "verify_background", BackgroundVerdict, inputs.verify_background_vars(background)
+    judge = run("verify_background", BackgroundVerdict, inputs.verify_background_vars(background))
+    facts = _background_facts(inputs)
+    if not grounding_enabled() or not facts:
+        result = await judge
+        return VerifyResult(reasons, tuple(result.output.reasons()), True, (result.meta,))
+    # Recorded, never a reject reason (module docstring): no grounding_reasons here.
+    result, (status, grounded) = await asyncio.gather(judge, _ground(background, facts, None))
+    return VerifyResult(
+        reasons, tuple(result.output.reasons()), True, (result.meta,), (), grounded, status
     )
-    return VerifyResult(reasons, tuple(result.output.reasons()), True, (result.meta,))
 
 
 async def verify_draft(
@@ -125,6 +189,9 @@ async def verify_draft(
         r.judge_reasons + b.judge_reasons,
         r.judged and b.judged,
         r.metas + b.metas,
+        r.grounding_reasons,
+        r.grounding,
+        r.grounding_status,
     )
 
 
@@ -143,15 +210,33 @@ class PartOutcome:
     text: str | None = None  # author_says or background, only when verified
     analogy_domain: str | None = None
     attempts: tuple[Attempt, ...] = ()
+    # The source sentences Check Grounding cited for a verified restatement.
+    evidence: tuple[str, ...] = ()
 
     @property
     def verified(self) -> bool:
         return self.reason in ("verified_first", "verified_retry")
 
     @property
+    def _last(self) -> VerifyResult | None:
+        return self.attempts[-1].result if self.attempts else None
+
+    @property
+    def grounding(self) -> GroundingResult | None:
+        """Check Grounding's result on the text that was verified, if it was checked."""
+        return self._last.grounding if self.verified and self._last else None
+
+    @property
+    def grounding_status(self) -> GroundingStatus:
+        return self._last.grounding_status if self._last else "off"
+
+    @property
     def cacheable(self) -> bool:
         """Verified, or rejected twice (stores no draft). Never a transient failure: the judge
-        or budget may be back on the next hover."""
+        or budget may be back on the next hover. The same goes for a restatement verified while
+        Check Grounding was unreachable: served, but the next request gets the full check."""
+        if self.part == "restatement" and self.verified and self.grounding_status == "unavailable":
+            return False
         return self.verified or self.reason == "rejected_twice"
 
     @property
@@ -205,7 +290,11 @@ async def generate_part(part: Part, inputs: ExplainInputs, *, run: RunFn) -> Par
             text = draft.author_says if part == "restatement" else draft.background
             frame = getattr(draft, "analogy_domain", None)
             reason: PartReason = "verified_first" if n == 0 else "verified_retry"
-            return PartOutcome(part, reason, text, frame, tuple(attempts))
+            shown: tuple[str, ...] = ()
+            if part == "restatement" and result.grounding is not None:
+                facts = grounding.restatement_facts(inputs.paragraph)
+                shown = grounding.evidence(result.grounding, facts)
+            return PartOutcome(part, reason, text, frame, tuple(attempts), shown)
         feedback = "\n".join(f"- {r}" for r in result.reasons)
     return PartOutcome(part, "rejected_twice", attempts=tuple(attempts))
 
@@ -254,6 +343,7 @@ def compose(
     reason: Reason,
     restatement: PartOutcome | None = None,
     background_part: PartOutcome | None = None,
+    evidence: tuple[str, ...] | list[str] = (),
 ) -> Outcome:
     """The served card (DESIGN §7): no verified restatement → definition only; a verified
     restatement without a verified Background → the definition stays in that panel."""
@@ -263,6 +353,7 @@ def compose(
         background=background,
         author_says=author_says,
         analogy_domain=analogy if background else None,
+        evidence=list(evidence),
     )
     return Outcome("verified", reason, card, restatement, background_part)
 
@@ -274,7 +365,7 @@ async def generate_verified(inputs: ExplainInputs, *, run: RunFn | None = None) 
         generate_part("restatement", inputs, run=run),
         generate_part("background", inputs, run=run),
     )
-    return compose(r.text, b.text, b.analogy_domain, r.reason, r, b)
+    return compose(r.text, b.text, b.analogy_domain, r.reason, r, b, r.evidence)
 
 
 # ---------------------------------------------------------------- serving with the cache
@@ -320,22 +411,36 @@ def restatement_doc(
     inputs: ExplainInputs, outcome: PartOutcome, version: str, now: datetime
 ) -> dict:
     """Shared by every reader: no band, no frame."""
-    return _base(inputs, outcome, version, now) | {"author_says": outcome.text}
+    doc = _base(inputs, outcome, version, now) | {"author_says": outcome.text}
+    if outcome.grounding is not None:  # the per-claim citations, kept with the note
+        doc["grounding"] = grounding.restatement_record(outcome.grounding, outcome.evidence)
+    return doc
 
 
 def background_doc(
     inputs: ExplainInputs, outcome: PartOutcome, version: str, now: datetime
 ) -> dict:
-    return _base(inputs, outcome, version, now) | {
+    doc = _base(inputs, outcome, version, now) | {
         "background": outcome.text,
         "analogy_domain": outcome.analogy_domain if outcome.text else None,
         "band": inputs.band,
         "thinks_in": inputs.thinks_in,
     }
+    if outcome.grounding is not None:
+        doc["grounding"] = grounding.background_record(outcome.grounding)
+    return doc
 
 
 def _text(entry: dict | None, field_name: str) -> str | None:
     return entry.get(field_name) if entry and entry.get("verified") else None
+
+
+def _cached_evidence(entry: dict | None, inputs: ExplainInputs) -> list[str]:
+    """A cached restatement's evidence, as far as it is still in the paragraph."""
+    if not entry or not entry.get("verified"):
+        return []
+    stored = (entry.get("grounding") or {}).get("evidence")
+    return grounding.servable_evidence(stored, inputs.paragraph)
 
 
 # One generation per part per instance at a time, keyed by the part's cache key: a prefetch and
@@ -394,13 +499,15 @@ async def serve(
             _text(b_entry, "background"),
             (b_entry or {}).get("analogy_domain"),
             "hit",
+            evidence=_cached_evidence(r_entry, inputs),
         )
         return Served(key, out.kind, "hit", out.explanation, cached=True, counts={"hits": 1})
     wanted = [k for k, need in ((rkey, need_r), (bkey, need_b)) if need]
     joining = all(k in _inflight for k in wanted)
     if not joining and not await reserve():
         # Past the cap: a shared restatement still shows; the Background stays the definition.
-        out = compose(_text(r_entry, "author_says"), None, None, "capped")
+        shown = _cached_evidence(r_entry, inputs)
+        out = compose(_text(r_entry, "author_says"), None, None, "capped", evidence=shown)
         return Served(key, out.kind, "capped", out.explanation, cached=False, counts={"capped": 1})
 
     run_ = run or llm.run_with_meta
@@ -426,7 +533,8 @@ async def serve(
     background = b_out.text if b_out is not None else _text(b_entry, "background")
     analogy = b_out.analogy_domain if b_out is not None else (b_entry or {}).get("analogy_domain")
     reason: Reason = (r_out or b_out).reason  # type: ignore[union-attr]
-    out = compose(author_says, background, analogy, reason, r_out, b_out)
+    evidence = r_out.evidence if r_out is not None else _cached_evidence(r_entry, inputs)
+    out = compose(author_says, background, analogy, reason, r_out, b_out, evidence)
     counts = ({"generated": 1} if made else {}) | {f"{p.part}_{p.reason}": 1 for p in made}
     return Served(
         key, out.kind, out.reason, out.explanation, cached=False,
@@ -449,6 +557,7 @@ def _log(inputs: ExplainInputs, outcome: PartOutcome) -> None:
             if outcome.part == "restatement"
             else background_version(),
             "cost_usd": round(outcome.cost_usd, 8),
+            "grounding": outcome.grounding_status,
             "band": inputs.band if outcome.part == "background" else None,
             "thinks_in": inputs.thinks_in if outcome.part == "background" else None,
             "style": inputs.style,

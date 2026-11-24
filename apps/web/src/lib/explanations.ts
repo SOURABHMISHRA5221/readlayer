@@ -31,6 +31,8 @@ const toExplanation = (r: Awaited<ReturnType<typeof api.explain>>): Explanation 
   can_simpler: r.can_simpler,
   can_deeper: r.can_deeper,
   frames: r.frames,
+  evidence: r.evidence,
+  why: r.why,
 });
 
 export function loadExplanation(
