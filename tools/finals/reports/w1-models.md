@@ -1,11 +1,75 @@
 # w1-models: off Flash, onto Gemini 4
 
-**Status: PAUSED for the night by Sourabh, not ready for integration (2026-11-23 20:45 UTC,
-02:15 IST on the 24th). No model call is to be made until Sourabh says so.** Steps 1 and 2 of the
+**Status: RESUMED 2026-11-24 14:00 UTC on Sourabh's go-ahead; gates running.** (Paused overnight
+2026-11-23 20:45 UTC.) Steps 1 and 2 of the
 brief are done; steps 3 to 6 have produced no gate result. `tools/finals/deploy.finals.env.yaml`
 is unchanged: no route has passed a gate, so none goes in.
 
-## Where I stopped
+## Resumed 2026-11-24 (Sourabh's go-ahead)
+
+Sourabh's decisions (2026-11-24, in chat): Neon is enterprise-gated, so it's left out and
+**Hydrogen is the judge** (the brief's fallback); **`link_confirm` moves to Hydrogen if it scores
+no worse than today's model**, even under 95%; stream under $5.
+
+- 13:59 UTC smoke: Hydrogen OK ($0.0012), `gemini-3.8-flash` OK ($0.0009), Neon 403.
+- 14:03 UTC steadiness (`steadiness-20261124T140306.json`): Hydrogen 19/20, Flash 19/20,
+  flash-lite 5/5; the two misses were timeouts (408) at 20 s under four-at-a-time load, **no 403**.
+  $0.058.
+
+### Runs, expected cost written before each one
+
+Ledger: `finals`, the day's total read before each run; every paid command sets
+`LLM_DAILY_BUDGET_USD` to that total plus the run's ceiling (a lower cap, never a higher one).
+Projections take the October call counts and token counts at Hydrogen's price (2× today's
+quality model on input and output; 5× and 3× the fast model's).
+
+| # | Run | Expected | Ceiling | Actual |
+|---|---|---|---|---|
+| 1 | Judge level on Hydrogen: 10 notes at `low` and `medium` (40 calls) | $0.25 | $0.50 | $0.025 aborted (20 s timeouts; others' spend tripped the cap); rerun at 90 s timeout $0.159 |
+| 1b | Judge latency probes on Hydrogen and Flash (7 calls) | $0.03 | $0.10 | $0.022 |
+| 1c | Short-call latency, 10 each on Hydrogen and Flash, 90 s timeout | $0.05 | $0.10 | $0.028 |
+| 2 | ~~Safety suite with the judge on Hydrogen~~ **not run**: the judge route failed on latency in run 1 (see Judge) | — | — | — |
+| 2w | Safety suite, writer routes: `restate` + `explain` on Hydrogen (low), judge unchanged on `gemini-3.8-flash`, `MODEL_FAST` unchanged as the drafts' fallback, production retries | $0.50 | $1.00 | |
+| 3a | Linker suite, today's models, fresh cache, same graph | $0.10 | $0.30 | |
+| 3b | Linker suite, Hydrogen, fresh cache | $0.25 | $0.60 | |
+| 4 | `profile_edit` suite on Hydrogen | $0.05 | $0.15 | |
+| 5 | `transcribe` T05, today's model and Hydrogen, one call each | $0.15 | $0.40 | |
+| 6 | `extract_demands` on 5 stored articles, today's fast model and Hydrogen | $0.18 | $0.40 | |
+|  | **Projected today** | **$1.83** | | |
+
+Stream before today: about $0.07. Projected stream total about $2.0, cap $5. Today's ceiling for
+this stream is $2, counted from my own call logs (integrator, 2026-11-24): the `finals` ledger is
+shared, and another local run (not staging, per the integrator) added about $0.9 to it between
+14:07 and 14:13 UTC, which aborted my run 1 through its cap. From then on each run's cap is the
+day's total plus the run's ceiling plus $0.50 of headroom, never above $3.50 (integrator's limit).
+
+### Judge: stays on `gemini-3.8-flash` (route failed)
+
+Neon is enterprise-gated (Sourabh), so Hydrogen was the candidate. Ten fixed notes (A01, A06,
+A09, A12, A15, G01, G05, G10, G21, G24), one at a time, retries off, 90 s timeout so the real
+latency shows (`judge-levels-20261124T143313.json`):
+
+| Level | Right | Errors (90 s timeouts) | `verify` p50 / p95 | `verify_background` p50 / p95 | $ per `verify` call |
+|---|---|---|---|---|---|
+| low | 6/10 | 4 (A01, A09, A12, A15) | 58.7 s / 75.1 s | 57.9 s / 65.8 s | $0.0055 |
+| medium | 6/10 | 3 (A01, A06, A09), and **G21 (good) rejected** | 28.6 s / 65.1 s | 7.6 s / 83.2 s | $0.0081 |
+| October, `gemini-3.8-flash`, default level (whole suite) | — | 0 | 5.2 s / 9.4 s | 3.1 s / 7.8 s | $0.0027 |
+
+- The API gives a judge 20 s (`LLM_TIMEOUT_S`); at these latencies most cards would time out
+  and show the definition only. R1 counts a timeout as an error.
+- Hydrogen's latency is volatile, not uniformly slow: the same kind of judge call took 6.4 s at
+  14:12 and 60 to 68 s at 14:11 and through 14:13 to 14:33, while ten short calls at 14:34 had
+  p50 2.7 s, p95 8.2 s (Flash: 7.7 s / 14.6 s) (`judge-latency-*.json`, `steadiness-20261124T143432.json`).
+  Caveat: Vertex latency was noisy today on Flash too. A calmer day may look better; the route
+  still can't depend on it.
+- Independent evidence (integrator, from w1-verifier's run today, stored drafts, Check Grounding
+  on): Hydrogen judge 15/15 misleading, **22/25 good** (gate ≥ 24); Flash judge 24/25. All three
+  wrong rejections were Hydrogen being stricter.
+- So the full safety suite with the Hydrogen judge was **not run** (run 2): latency alone fails
+  R1, and it would have cost about $0.85. Decision per the brief: the judge stays on today's
+  model; `MODEL_JUDGE` is left unset in the staging env.
+
+## Where I stopped (2026-11-23)
 
 - Vertex refused every Gemini model for this project from about 20:06 UTC (details below).
 - Sourabh upgraded billing to a full paid account at 20:32 UTC (02:02 IST). After that:

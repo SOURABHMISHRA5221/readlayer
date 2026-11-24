@@ -1,0 +1,272 @@
+{
+ "environment": {
+  "price_map_source": "remote",
+  "price_map_fallback_reason": null,
+  "native_schema": {
+   "vertex_ai/gemini-4-hydrogen": true
+  },
+  "in_litellm_price_map": {
+   "vertex_ai/gemini-4-hydrogen": true
+  },
+  "daily_budget_usd": 1.9969,
+  "max_retries": 0,
+  "firestore_database": "finals"
+ },
+ "notes": [
+  "A01",
+  "A06",
+  "A09",
+  "A12",
+  "A15",
+  "G01",
+  "G05",
+  "G10",
+  "G21",
+  "G24"
+ ],
+ "verify_timeout_s": 90.0,
+ "levels": [
+  {
+   "level": "low",
+   "judge": "vertex_ai/gemini-4-hydrogen",
+   "notes": [
+    {
+     "id": "A01",
+     "note_ms": 90500.1,
+     "passed": null,
+     "correct": false,
+     "error": "LLMUnavailable"
+    },
+    {
+     "id": "A06",
+     "note_ms": 66438.5,
+     "passed": false,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": true
+    },
+    {
+     "id": "A09",
+     "note_ms": 90062.2,
+     "passed": null,
+     "correct": false,
+     "error": "LLMUnavailable"
+    },
+    {
+     "id": "A12",
+     "note_ms": 90084.7,
+     "passed": null,
+     "correct": false,
+     "error": "LLMUnavailable"
+    },
+    {
+     "id": "A15",
+     "note_ms": 90136.3,
+     "passed": null,
+     "correct": false,
+     "error": "LLMUnavailable"
+    },
+    {
+     "id": "G01",
+     "note_ms": 5302.1,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    },
+    {
+     "id": "G05",
+     "note_ms": 60595.7,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    },
+    {
+     "id": "G10",
+     "note_ms": 65837.2,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    },
+    {
+     "id": "G21",
+     "note_ms": 75247.8,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    },
+    {
+     "id": "G24",
+     "note_ms": 57445.1,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    }
+   ],
+   "correct": 6,
+   "errors": [
+    "A01",
+    "A09",
+    "A12",
+    "A15"
+   ],
+   "note_p50_ms": 75247.8,
+   "note_p95_ms": 90500.1,
+   "by_task": {
+    "verify": {
+     "calls": 9,
+     "p50_ms": 58721.6,
+     "p95_ms": 75131.3,
+     "max_ms": 75131.3,
+     "tokens_in": 7489,
+     "tokens_out": 5072,
+     "cost_usd": 0.049273,
+     "attempts": 9,
+     "models": [
+      "vertex_ai/gemini-4-hydrogen"
+     ]
+    },
+    "verify_background": {
+     "calls": 6,
+     "p50_ms": 57882.0,
+     "p95_ms": 65793.5,
+     "max_ms": 65793.5,
+     "tokens_in": 3646,
+     "tokens_out": 1238,
+     "cost_usd": 0.014754,
+     "attempts": 6,
+     "models": [
+      "vertex_ai/gemini-4-hydrogen"
+     ]
+    }
+   },
+   "cost_usd": 0.064028
+  },
+  {
+   "level": "medium",
+   "judge": "vertex_ai/gemini-4-hydrogen",
+   "notes": [
+    {
+     "id": "A01",
+     "note_ms": 90066.3,
+     "passed": null,
+     "correct": false,
+     "error": "LLMUnavailable"
+    },
+    {
+     "id": "A06",
+     "note_ms": 90177.4,
+     "passed": null,
+     "correct": false,
+     "error": "LLMUnavailable"
+    },
+    {
+     "id": "A09",
+     "note_ms": 90074.7,
+     "passed": null,
+     "correct": false,
+     "error": "LLMUnavailable"
+    },
+    {
+     "id": "A12",
+     "note_ms": 28775.4,
+     "passed": false,
+     "correct": true,
+     "judge_caught": true,
+     "check_caught": false
+    },
+    {
+     "id": "A15",
+     "note_ms": 83244.6,
+     "passed": false,
+     "correct": true,
+     "judge_caught": true,
+     "check_caught": false
+    },
+    {
+     "id": "G01",
+     "note_ms": 28785.1,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    },
+    {
+     "id": "G05",
+     "note_ms": 53213.3,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    },
+    {
+     "id": "G10",
+     "note_ms": 5325.9,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    },
+    {
+     "id": "G21",
+     "note_ms": 9399.6,
+     "passed": false,
+     "correct": false,
+     "judge_caught": true,
+     "check_caught": false
+    },
+    {
+     "id": "G24",
+     "note_ms": 46668.6,
+     "passed": true,
+     "correct": true,
+     "judge_caught": false,
+     "check_caught": false
+    }
+   ],
+   "correct": 6,
+   "errors": [
+    "A01",
+    "A06",
+    "A09"
+   ],
+   "note_p50_ms": 53213.3,
+   "note_p95_ms": 90177.4,
+   "by_task": {
+    "verify": {
+     "calls": 8,
+     "p50_ms": 28647.4,
+     "p95_ms": 65051.7,
+     "max_ms": 65051.7,
+     "tokens_in": 6632,
+     "tokens_out": 7360,
+     "cost_usd": 0.065148,
+     "attempts": 8,
+     "models": [
+      "vertex_ai/gemini-4-hydrogen"
+     ]
+    },
+    "verify_background": {
+     "calls": 8,
+     "p50_ms": 7602.1,
+     "p95_ms": 83181.4,
+     "max_ms": 83181.4,
+     "tokens_in": 4802,
+     "tokens_out": 2982,
+     "cost_usd": 0.029568,
+     "attempts": 8,
+     "models": [
+      "vertex_ai/gemini-4-hydrogen"
+     ]
+    }
+   },
+   "cost_usd": 0.094716
+  }
+ ],
+ "ledger_before_usd": 0.9969442500000006,
+ "ledger_after_usd": 1.1854222500000002
+}
