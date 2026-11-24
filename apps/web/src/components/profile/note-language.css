@@ -1,15 +1,32 @@
-/* Finals w2-languages: the "Notes in" chooser. The chips reuse the frame picker's look
-   (.frames__chip in profile.css); this adds the radio state and the beta tag. */
-.note-language__chip[aria-checked="true"] {
-  border-color: var(--accent);
-  background: var(--accent-wash);
-  color: var(--accent);
+/* Finals w2-languages: the "Notes in" chooser, on the profile and on onboarding screen 2. Its own
+   classes (the frame picker's look) so it renders the same wherever profile.css isn't loaded. */
+.note-language { display: grid; gap: var(--s2, 8px); }
+.note-language__title {
+  margin: 0;
+  font: 700 22px / 1.25 var(--font-head);
+  letter-spacing: -0.015em;
+  color: var(--ink);
 }
+.note-language--compact .note-language__title { font-size: 18px; }
+.note-language__chips { display: flex; flex-wrap: wrap; gap: var(--s2, 8px); margin-top: var(--s1, 4px); }
 .note-language__chip {
   display: inline-flex;
   align-items: center;
-  gap: var(--s1, 4px);
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 var(--s4, 16px);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 var(--text-ui, 15px) var(--font-ui);
+  cursor: pointer;
+  transition: border-color var(--duration-fast, 150ms) ease-out, background-color var(--duration-fast, 150ms) ease-out;
 }
+.note-language__chip:hover:not(:disabled) { border-color: var(--accent); }
+.note-language__chip[aria-checked="true"] { border-color: var(--accent); background: var(--accent-wash); color: var(--accent); }
+.note-language__chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.note-language__chip:disabled { opacity: 0.45; cursor: default; }
 .note-language__beta {
   padding: 0 6px;
   border-radius: 999px;
@@ -19,3 +36,6 @@
   text-transform: uppercase;
   opacity: 0.75;
 }
+.note-language__note { margin: 0; color: var(--muted); font: 400 var(--text-ui-sm, 14px) / 1.5 var(--font-ui); }
+.note-language__error { margin: 0; color: var(--danger, #b42318); font: 500 var(--text-ui-sm, 14px) / 1.5 var(--font-ui); }
+@media (prefers-reduced-motion: reduce) { .note-language__chip { transition: none; } }

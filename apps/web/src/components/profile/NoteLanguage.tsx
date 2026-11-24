@@ -7,7 +7,7 @@ import "./note-language.css";
 interface Props {
   value: Code | undefined;
   offered: LanguageOffer[] | undefined;
-  onChanged: () => void;
+  onChanged: (language: Code) => void;
   /** Onboarding shows a shorter line under the title. */
   compact?: boolean;
 }
@@ -27,6 +27,7 @@ export function NoteLanguage({ value, offered, onChanged, compact = false }: Pro
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState<Code | null>(null);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const titleId = compact ? "notelang-title-onboarding" : "notelang-title";
   if (!offered || offered.length === 0) return null;
   const choices: Choice[] = [ENGLISH, ...offered];
   const current = value ?? "en";
@@ -38,7 +39,7 @@ export function NoteLanguage({ value, offered, onChanged, compact = false }: Pro
     try {
       await profileApi.settings({ language });
       clearExplanations(); // notes already loaded were in the old language
-      onChanged();
+      onChanged(language);
     } catch {
       setError("That didn't save. Try again.");
     } finally {
@@ -57,11 +58,11 @@ export function NoteLanguage({ value, offered, onChanged, compact = false }: Pro
   };
 
   return (
-    <section className="prefs note-language" aria-labelledby="notelang-title">
-      <h2 id="notelang-title" className="profile__h2">
+    <section className={`note-language${compact ? " note-language--compact" : ""}`} aria-labelledby={titleId}>
+      <h2 id={titleId} className="note-language__title">
         Notes in
       </h2>
-      <div className="frames__chips" role="radiogroup" aria-labelledby="notelang-title">
+      <div className="note-language__chips" role="radiogroup" aria-labelledby={titleId}>
         {choices.map((c, i) => {
           const on = c.code === current;
           return (
@@ -74,7 +75,7 @@ export function NoteLanguage({ value, offered, onChanged, compact = false }: Pro
               role="radio"
               aria-checked={on}
               tabIndex={on ? 0 : -1}
-              className="frames__chip note-language__chip"
+              className="note-language__chip"
               lang={c.code}
               aria-label={c.code === "en" ? "English" : `${c.native} (${c.name})${c.beta ? ", beta" : ""}`}
               disabled={saving !== null}
@@ -91,13 +92,13 @@ export function NoteLanguage({ value, offered, onChanged, compact = false }: Pro
           );
         })}
       </div>
-      <p className="profile__note">
+      <p className="note-language__note">
         {compact
           ? "Notes only. The article stays as written."
           : "Your notes are written and checked in English, then translated and checked again. The article stays as written. If a translation doesn't pass, you see the English note."}
       </p>
       {error && (
-        <p className="welcome__error" role="alert">
+        <p className="note-language__error" role="alert">
           {error}
         </p>
       )}
