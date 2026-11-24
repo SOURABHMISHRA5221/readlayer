@@ -1,8 +1,9 @@
 # w1-learning: guess its meaning, and saves that shape interests
 
-Branch `worktree-w1-learning`, on top of `finals` at d203833. Commits, in order: owned files; the
-shared-file wiring; report and screenshots; then the fixes from the milestone review (again split
-into owned files and wiring). Both features are deterministic: **no model call was added and none
+Branch `worktree-w1-learning`, started from `finals` at d203833 and now merged with `finals` at
+205e141 (w1-reach and w1-verifier in; merge commit b999e9d). Commits, in order: owned files; the
+shared-file wiring; report and screenshots; the fixes from the milestone review (again split into
+owned files and wiring); the merge, which also holds the digest change. Both features are deterministic: **no model call was added and none
 was made. Cost spent: $0.**
 
 ## Status
@@ -28,9 +29,14 @@ Gates on the merged tree: pytest **1643 passed, 7 skipped**; ruff check and form
 `pnpm -r typecheck` clean; annotator 103, web 364, extension 139; web and extension builds green;
 `make test-emulator` **6 passed**.
 
-**Sourabh's decisions (25 Nov): all three judgment calls stay as built.** A guess may appear on a
-term with no note of its own; saves re-order the reader's feed topics but never add one; demo readers
-see the goal offer but must sign in to keep a goal.
+**Sourabh's decisions: all three judgment calls stay as built.** A guess may appear on a term with
+no note of its own; saves re-order the reader's feed topics but never add one; demo readers see the
+goal offer but must sign in to keep a goal. Where he gave them: typed by Sourabh in this stream's own
+session (the w1-learning window), in the message that resumed work after the overnight pause ("Run
+your final review pass … Keep all three judgment calls as they are"). The session clock reads
+24 Nov 2026 for it; I can't vouch for the hour. An earlier draft of this report said 25 Nov, which was
+wrong. Nothing in STATUS or `docs/` records the decisions; the integrator is confirming them with
+Sourabh directly.
 
 ## What changed
 
@@ -110,21 +116,24 @@ see the goal offer but must sign in to keep a goal.
   refreshed `at` and moved the piece to the top of the list.
 
 ## Tests and evidence
-- API: `uv run pytest -q` → **1510 passed, 6 skipped** (baseline 1407 / 5). `ruff check` and
-  `ruff format --check` clean.
+All counts are on the merged tree (b999e9d, `finals` at 205e141 merged in) unless marked otherwise.
+- API: `uv run pytest -q` → **1643 passed, 7 skipped** (`finals` at 205e141 plus this stream's tests;
+  this stream alone at 020e3dc, before the merge: 1510 / 6 against a baseline of 1407 / 5). `ruff check`
+  and `ruff format --check` clean.
 - New pure tests: `tests/test_guess.py` (50: nearest same-domain, never the concept itself,
   deterministic order, the fairness filters including plural / hyphen / bracket / abbreviation forms,
   the band edges, brand-new, first article, rest period, the caps, the keep and its article scope,
   grading, the evidence update, one answer per question) and `tests/test_saves.py` (29: step and cap,
   saves never change the topic list, the unboosted topic, the line, the goal offer, ready-now).
 - New API tests: `tests/test_guess_api.py` (12) and `tests/test_saves_api.py` (11).
-- Emulator: `make test-emulator`, re-run after the review fixes →
-  `5 passed, 1508 deselected, 1 warning in 2.37s`. The new one,
+- Emulator: `make test-emulator` on the merged tree → `6 passed, 1644 deselected, 1 warning in 7.49s`
+  (the sixth is w1-reach's). This stream's one,
   `test_guess_events_and_saved_readiness_are_exported_and_deleted`, shows on real Firestore that a
   guess event's `choice` and `correct`, the `guess_first` setting and a save's `readiness` come back in
   the export and are gone after delete.
-- Annotator: 94 passed (12 new in `test/guess.test.ts`, including axe checks asking and answered).
-  Web 304 passed, extension 136 passed. `pnpm -r typecheck`, web build and extension build green.
+- Annotator: 103 passed (12 of them this stream's, in `test/guess.test.ts`, including axe checks
+  asking and answered). Web 364 passed, extension 139 passed. `pnpm -r typecheck`, web build and
+  extension build green.
 - Screenshots, in `tools/finals/reports/w1-learning-shots/`, retaken after the review fixes:
   - `guess-1-chip-desktop.png`, `guess-2-question-desktop.png`, `guess-3-answered-desktop.png`,
     `guess-4-note-desktop.png`, `guess-5-setting.png`
@@ -160,7 +169,8 @@ see the goal offer but must sign in to keep a goal.
 | `apps/api/app/digest/router.py` (w1-reach's) | +2 | passes each save's stored readiness |
 | `apps/api/tests/test_digest.py`, `test_digest_api.py` (w1-reach's) | updated | the digest's ready count follows the shared rule; one new test |
 
-Totals from `git diff --stat d203833`: 12 files, 261 insertions, 37 deletions. Also changed, as
+Totals from `git diff --stat 205e141 HEAD` over these files (against the merged `finals`, so the
+digest files count only this stream's edit): 14 files, 283 insertions, 50 deletions. Also changed, as
 tests of the routes above: `tests/test_me_api.py` (two exact-dict assertions gained `guess_first`) and
 `tests/test_emulator.py` (one new test). **Not touched:** `card.ts`, `mark.ts`, `styles.ts` (the guess
 styles are injected from `guess.ts`), the extension, `explain/`, `llm.py`, deploy files, `docs/`.
@@ -259,7 +269,7 @@ Second pass (FIX, one code item): the first three fixes, the emulator run and th
 verified; two self-naming definitions still got through because a singular ending in "e" stemmed
 differently from its plural ("squeeze" / "squeezes", "lease" / "leases"). **Fixed after that pass:**
 the stem drops the plural "s" and then a final "e"; tests for "Short squeezes", "Lease" and "Taxes".
-Gates after this fix: pytest 1510 passed / 6 skipped, ruff clean.
+Gates after this fix (before the merge): pytest 1510 passed / 6 skipped, ruff clean.
 
 Third pass: **SHIP.** All gates re-run by the reviewer at 020e3dc, `make test-emulator` 5 passed.
 Dropping a final "e" can only add matches, so its worst case is a question not asked, never an unfair
