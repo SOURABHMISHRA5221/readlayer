@@ -288,13 +288,19 @@ Asked by Sourabh after the stuck-card report turned out to be a false alarm. Cli
   outranks the generic rule placed above it. `styles.ts` is w1-verifier's file; edited at Sourabh's
   request, additive only, nothing else in it touched. The web app and the extension add no hover of
   their own (the extension applies the same `ANNOTATOR_CSS`), so this one rule covers both.
-- **Tests:** `test/styles.test.ts`, two new: the override comes after the generic hover rule and sets
-  a transparent background; the term has no tab stop and no button role.
-- **Checked in a browser**, the real annotator source served by the web dev server, a Know-this term
-  next to an ordinary note. Computed background of the term:
-  - before: desktop hover `rgb(230, 240, 238)`, phone tap `rgb(230, 240, 238)` (it stuck after the tap);
+- **Tests:** `test/styles.test.ts`, two new. The first is the regression test: the override comes
+  after the generic hover rule and sets a transparent background (it fails without the fix; it reads
+  the CSS text, since jsdom can't hover). The second is a guard that already held before: the term has
+  no tab stop and no button role.
+- **Checked in a browser**, on a plain test page (not the full reader page, so without the web app's
+  colour tokens) loading the real annotator source from the web dev server: a Know-this term next to
+  an ordinary note. Computed background of the term:
+  - before: desktop hover `rgb(230, 240, 238)`, phone tap `rgb(230, 240, 238)` (it stuck after the
+    tap). That is the annotator's built-in fallback colour; on the reader page it would be the web
+    app's own wash, but the fix wins either way.
   - after: desktop hover and phone tap both `rgba(0, 0, 0, 0)`; cursor `auto`.
-  - The ordinary note still lights up on hover and opens on tap.
+  - The ordinary note, measured in the same run: hovered `rgb(228, 242, 239)` with a pointer cursor,
+    and tapping it opened its card. The screenshots show it at rest only.
   - Screenshots: `know-this-hover-desktop-before.png` / `-after.png`,
     `know-this-tap-phone-before.png` / `-after.png` in `w1-learning-shots/`.
 - **Gates** on `finals` at 9a1c5ae plus this change: pytest 1651 passed / 7 skipped; `pnpm -r
