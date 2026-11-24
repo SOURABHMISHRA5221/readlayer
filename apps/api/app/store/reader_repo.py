@@ -33,12 +33,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 from app.reader import events as reader_events
 from app.reader.events import ConceptRef, EventOutcome, ReaderEvent
 from app.reader.model import Edge, Evidence
-from app.reader.profile import iso_week
+from app.reader.profile import NoteLanguage, iso_week, note_language
 from app.reader.state import ExplanationStyle, PersonaKey, ReaderState, touch_engaged
 from app.recs.outlets import Country
 from app.scoring.rules import next_offset
@@ -111,6 +111,14 @@ class UserProfile(BaseModel):
     formats: list[str] = Field(default_factory=list)
     # Finals w1-learning: "Guess first?" on partway concepts (app/scoring/guess.py).
     guess_first: Literal["off", "few", "always"] = "few"
+    # Finals w2-languages: the language notes are shown in (app/explain/translate.py).
+    language: NoteLanguage = "en"
+
+    @field_validator("language", mode="before")
+    @classmethod
+    def _known_language(cls, value: object) -> str:
+        """An unknown stored value reads as English instead of failing the whole profile."""
+        return note_language(value)
 
     @property
     def onboarding_open(self) -> bool:

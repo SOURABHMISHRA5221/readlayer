@@ -133,6 +133,10 @@ ROUTES: dict[str, Route] = {
     "landing_art": Route("model_image", None),
     "verify": Route("judge_model", None),  # the restatement's claims
     "verify_background": Route("judge_model", None),  # the Background
+    # Finals w2-languages: a verified note part in the reader's language, then its own judge
+    # (app/explain/translate.py). The writer translates; the judge never falls back.
+    "translate": Route("writer_model", "model_fast"),
+    "verify_translation": Route("judge_model", None),
     # Media transcripts (DESIGN §21), via transcribe(). Quality model, no fallback: the fast
     # model dropped a third of the speech on a measured window with no error (Media plan).
     "transcribe": Route("model_quality", None, timeout_s=90.0, reasoning_effort="low"),

@@ -44,7 +44,8 @@ router = APIRouter()
 
 ID_PATTERN = r"^[A-Za-z0-9_-]+$"
 # A card id names its two cache entries (restatement-background); a bare key is still accepted.
-KEY_PATTERN = r"^[0-9a-f]{40}(-[0-9a-f]{40})?$"
+# Finals w2-languages: plus the card's translation entries (up to four keys in all).
+KEY_PATTERN = r"^[0-9a-f]{40}(-[0-9a-f]{40}){0,3}$"
 
 
 class ExplainRequest(BaseModel):
@@ -76,6 +77,13 @@ class FramesOut(BaseModel):
     used: Literal["pick", "for_you"]
 
 
+class OriginalText(BaseModel):
+    """The verified English behind a translated card ("Show English")."""
+
+    author_says: str | None = None
+    background: str | None = None
+
+
 class ExplainResponse(BaseModel):
     id: str  # cache key; the report action names it
     kind: Literal["verified", "definition"]
@@ -102,6 +110,12 @@ class ExplainResponse(BaseModel):
     # note, from their own profile; made per request, never cached or logged.
     evidence: list[str] = Field(default_factory=list)
     why: str | None = None
+    # Finals w2-languages: the language each part's text is in ("en" when English was shown),
+    # how the reader's language went, and the English of the parts shown translated.
+    author_says_language: str = "en"
+    background_language: str = "en"
+    translation: service.TranslationState = "none"
+    original: OriginalText | None = None
 
 
 class CoverageResponse(BaseModel):
@@ -234,6 +248,9 @@ async def explain(
     repo = ExplainRepo(get_doc_store())
     reserve, refund = _quota(ctx, settings)
     served = await service.serve(inputs, repo, reserve=reserve, refund=refund)
+    local = await service.localise(
+        served, inputs, ctx.user.language, repo, reserve=reserve, refund=refund
+    )
     ms = timer.ms()
     service.record_latency(served.cached, ms)
     log.info(
@@ -244,14 +261,15 @@ async def explain(
             "reason": served.reason,
             "mode": inputs.mode,
             "latency_ms": ms,
-            "cost_usd": served.cost_usd,
+            "cost_usd": served.cost_usd + local.cost_usd,
+            "translation": local.translation,
         },
     )
-    if served.counts:
-        tasks.add_task(repo.count, today_utc(), served.counts)
-    e = served.explanation
+    if served.counts or local.counts:
+        tasks.add_task(repo.count, today_utc(), served.counts | local.counts)
+    e = local.explanation
     return ExplainResponse(
-        id=served.key,
+        id=local.key,
         kind=served.kind,
         mode=inputs.mode,
         label=inputs.label,
@@ -271,6 +289,10 @@ async def explain(
         prompt_version=service.prompt_version(),
         evidence=e.evidence if e else [],
         why=why_line,
+        author_says_language=local.author_says_language,
+        background_language=local.background_language,
+        translation=local.translation,
+        original=OriginalText(**local.original) if local.original else None,
     )
 
 

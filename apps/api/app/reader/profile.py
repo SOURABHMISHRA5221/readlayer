@@ -5,6 +5,7 @@ and the annotation trend. Pure, and never an LLM call: same inputs give the same
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Literal, get_args
 
 from app.reader.model import BANDS, Edge
 
@@ -115,3 +116,45 @@ def annotation_trend(weekly: Mapping[str, Mapping[str, float]]) -> list[tuple[st
             shown = float(weekly[week].get("annotations_shown", 0) or 0)
             out.append((week, round(shown / words * 1000, 1)))
     return out
+
+
+# ---------------------------------------------------------------- note language (w2-languages)
+
+# The language a reader's notes are written in. The article itself is never translated; only our
+# verified notes are (app/explain/translate.py). "hi-Latn" is Hinglish: Hindi in Roman script.
+NoteLanguage = Literal["en", "hi", "ta", "zh-CN", "ms", "hi-Latn"]
+NOTE_LANGUAGES: tuple[NoteLanguage, ...] = get_args(NoteLanguage)
+
+
+@dataclass(frozen=True)
+class LanguageInfo:
+    code: NoteLanguage
+    name: str  # in English: what the translate prompt names
+    native: str  # what the chooser shows
+    script_rule: str  # one line for the translate prompt
+    beta: bool = False
+
+
+LANGUAGES: Mapping[NoteLanguage, LanguageInfo] = {
+    "hi": LanguageInfo("hi", "Hindi", "हिन्दी", "Devanagari script."),
+    "ta": LanguageInfo("ta", "Tamil", "தமிழ்", "Tamil script."),
+    "zh-CN": LanguageInfo(
+        "zh-CN", "Mandarin Chinese (Simplified)", "中文（简体）", "Simplified Chinese characters."
+    ),
+    "ms": LanguageInfo("ms", "Malay", "Bahasa Melayu", "Latin script, standard Malaysian Malay."),
+    "hi-Latn": LanguageInfo(
+        "hi-Latn",
+        "Hinglish (Hindi in Roman script)",
+        "Hinglish",
+        "Roman (Latin) letters only, never Devanagari: everyday Hindi as Indians type it, with "
+        "common English words where a Hindi speaker would use them.",
+        beta=True,
+    ),
+}
+
+
+def note_language(value: object) -> NoteLanguage:
+    """A stored or requested value as a note language; anything unknown reads as English."""
+    if isinstance(value, str) and value in NOTE_LANGUAGES:
+        return value  # type: ignore[return-value]
+    return "en"

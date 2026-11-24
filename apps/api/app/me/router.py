@@ -16,6 +16,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app import ratelimit
 from app.auth import Caller, current_caller, forget_user, get_auth_admin
+from app.config import get_settings
 from app.context import ReaderContext, reader_context, scope_persona
 from app.graph.graph import ConceptGraph
 from app.graph.loader import get_graph
@@ -408,7 +409,10 @@ async def get_profile(ctx: Annotated[ReaderContext, Depends(reader_context)]) ->
             # Decision 50; demo readers have none (they read as PERSONA_COUNTRY).
             "country": None if ctx.caller.is_anonymous else user.country,
             "guess_first": user.guess_first,
+            "language": user.language,  # finals w2-languages
         },
+        # Finals w2-languages: the note languages on offer; empty while the feature is off.
+        "languages": _languages_on_offer(),
         "persona": ctx.persona,
         "onboarding": {
             "consented": user.may_record,
@@ -422,6 +426,15 @@ async def get_profile(ctx: Annotated[ReaderContext, Depends(reader_context)]) ->
             "consent_version": (user.consent or {}).get("version"),
         },
     }
+
+
+def _languages_on_offer() -> list[dict[str, Any]]:
+    if not get_settings().translate_enabled:
+        return []
+    return [
+        {"code": i.code, "name": i.name, "native": i.native, "beta": i.beta}
+        for i in profile.LANGUAGES.values()
+    ]
 
 
 def _onboarding_step(anonymous: bool, user: Any) -> str:
@@ -441,6 +454,7 @@ class SettingsIn(BaseModel):
     learning_paused: bool | None = None
     country: Country | None = None  # decision 50; "other" is the way to say "not these"
     guess_first: guess.GuessMode | None = None  # finals w1-learning: Off / A few / Always
+    language: profile.NoteLanguage | None = None  # finals w2-languages: notes in this language
 
 
 @router.patch("/me/settings")
@@ -461,6 +475,7 @@ async def patch_settings(
         "learning_paused": user.learning_paused,
         "country": user.country,
         "guess_first": user.guess_first,
+        "language": user.language,
     }
 
 
