@@ -7,6 +7,7 @@ import { Margo } from "../components/Margo";
 import { ProgressBar } from "../components/ProgressBar";
 import { Quiet } from "../components/Quiet";
 import { ActionBar } from "../components/reader/ActionBar";
+import { Coverage } from "../components/reader/Coverage";
 import { PreparingNotice, StopNotice } from "../components/reader/Notices";
 import { PrereadPath } from "../components/reader/PrereadPath";
 import { Recap } from "../components/reader/Recap";
@@ -54,6 +55,7 @@ const TRANSCRIBE_FAILED = "Gloss couldn't transcribe this. Open the original ins
 const SPEAKER_LABELS: CardLabels = {
   author: "What the speaker is saying",
   card: "Explanation — not the speaker's words",
+  evidence: "From the transcript",
 };
 
 const NO_LABELS: Readonly<Record<string, string>> = {};
@@ -391,6 +393,7 @@ export function ReaderPage({ id, url }: { id: string; url: URL }) {
             {notesData?.preread && (
               <PrereadPath item={notesData.preread} persona={persona} heading={media ? PREREAD_HEADING[media.kind] : undefined} />
             )}
+            {notesData && <Coverage contentId={article.id} persona={persona} notes={notesData.count} />}
             <div className="reader__body" ref={bodyRef}>
               {spine && (
                 <Quiet>

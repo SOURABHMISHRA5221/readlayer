@@ -58,6 +58,10 @@ export interface Explanation {
   can_deeper?: boolean;
   /** The analogy frames on offer and which one this Background used (decision 67 A3). */
   frames?: Frames;
+  /** The source sentences an independent grounding check cited for `author_says`. */
+  evidence?: string[];
+  /** One line on why this reader sees this note, from their own profile. */
+  why?: string | null;
 }
 
 /** Decision 67 A: the frame picked in onboarding or the profile, or one from the map. */

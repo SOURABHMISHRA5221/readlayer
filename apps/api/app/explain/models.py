@@ -27,6 +27,9 @@ class Card(BaseModel):
     background: str | None
     author_says: str | None
     analogy_domain: Frame | None = None
+    # Source sentences Check Grounding cited for the restatement ("From the article"); empty
+    # when the check is off or cited no single sentence.
+    evidence: list[str] = Field(default_factory=list)
 
 
 class Restatement(BaseModel):

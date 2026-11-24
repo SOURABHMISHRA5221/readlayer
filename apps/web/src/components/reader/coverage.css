@@ -1,0 +1,32 @@
+/* Page coverage: "12 of 14 terms recognised". A quiet line above the article body, with a thin
+   meter so the share reads at a glance. */
+.coverage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  margin: 0 0 var(--s6);
+  font: 400 var(--text-ui-sm) / 1.45 var(--font-ui);
+  color: var(--muted);
+}
+
+.coverage__meter {
+  flex: none;
+  width: 56px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--hairline);
+}
+
+.coverage__meter span {
+  display: block;
+  height: 100%;
+  background: var(--accent-line);
+  transform-origin: left center;
+}
+
+.coverage__count {
+  font-weight: 500;
+  color: var(--ink-soft);
+}

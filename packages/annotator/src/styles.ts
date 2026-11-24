@@ -171,6 +171,24 @@ const CSS = `
 .rl-card__says { padding-left: 14px; border-left: 2px solid var(--rl-hairline, #ececec); }
 .rl-card__says .rl-card__section-label { color: var(--rl-muted, #5f5f5f); }
 .rl-card__says .rl-card__text { color: var(--rl-ink-soft, var(--rl-ink, #1c1b19)); font-style: italic; font-family: var(--rl-font-read, Georgia, serif); }
+/* Evidence trail: the article's own sentences behind the restatement. Upright and smaller than
+   the restatement above it, so a quote from the source never reads as our words. */
+.rl-card__evidence { margin-top: 10px; padding-top: 9px; border-top: 1px dashed var(--rl-hairline, #ececec); }
+.rl-card__evidence[hidden], .rl-card__why[hidden] { display: none; }
+.rl-card__evidence-label { font: 500 12px/1.2 var(--rl-font-ui, system-ui, sans-serif); color: var(--rl-muted, #5f5f5f); }
+.rl-card__quotes { display: grid; gap: 6px; margin: 6px 0 0; padding: 0; list-style: none; }
+.rl-card__quotes q { font: 400 13px/1.5 var(--rl-font-read, Georgia, serif); color: var(--rl-muted, #5f5f5f); text-wrap: pretty; }
+/* Why am I seeing this? A quiet disclosure under the panels. */
+.rl-card__why { margin-top: 12px; font: 400 13px/1.45 var(--rl-font-ui, system-ui, sans-serif); color: var(--rl-muted, #5f5f5f); }
+.rl-card__why-summary { display: inline-flex; align-items: center; gap: 6px; min-height: 24px; cursor: pointer; border-radius: 4px; color: var(--rl-accent, #1f5f5b); list-style: none; }
+.rl-card__why-summary::-webkit-details-marker { display: none; }
+.rl-card__why-summary::before { content: ""; width: 5px; height: 5px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); transition: transform 150ms var(--rl-ease, ease-out); }
+.rl-card__why[open] .rl-card__why-summary::before { transform: rotate(45deg); }
+.rl-card__why-summary:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rl-card__why-summary:focus-visible { outline: 2px solid var(--rl-accent, #1f5f5b); outline-offset: 2px; }
+.rl-card__why-text { margin-top: 6px !important; color: var(--rl-ink-soft, var(--rl-ink, #1c1b19)); text-wrap: pretty; }
+.rl-card__why-scale { margin-top: 2px !important; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .rl-card__why-summary::before { transition: none; } }
 .rl-card__pitch { display: flex; align-items: center; gap: 10px; margin-top: 8px; font: 400 13px/1.4 var(--rl-font-ui, system-ui, sans-serif); color: var(--rl-muted, #5f5f5f); }
 .rl-card__pitch[hidden], .rl-card__depth[hidden] { display: none; }
 .rl-card__meter { display: inline-flex; gap: 3px; flex: none; }
