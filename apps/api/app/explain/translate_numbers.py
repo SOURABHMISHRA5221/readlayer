@@ -112,6 +112,10 @@ LEXICONS: Mapping[NumLang, Lexicon] = {
             "ஆயிரம்": 1e3,
             "லட்சம்": 1e5,
             "இலட்சம்": 1e5,
+            # Inflected forms change the stem: லட்சத்து, ஆயிரத்தை (review fix, before the gate).
+            "ஆயிரத்": 1e3,
+            "லட்சத்": 1e5,
+            "இலட்சத்": 1e5,
             "கோடி": 1e7,
             "மில்லியன்": 1e6,
             "பில்லியன்": 1e9,
@@ -169,12 +173,36 @@ _CORE = r"(?<![\d.])(\d{1,3}(?:,\d{2,3})+(?!\d)|\d+)(\.\d+)?"
 
 
 def _unit_pattern(lex: Lexicon) -> re.Pattern[str]:
+    """Any unit spelt in ASCII letters needs a word boundary after it, in every language: "500 MW"
+    in a Hindi note is not 500 million (review fix). Script units (करोड़, கோடி, 万) need none:
+    Tamil adds case endings straight onto them."""
     units = sorted({*lex.scales, *lex.percent, *lex.points, *lex.basis}, key=lambda u: (-len(u), u))
-    alternation = "|".join(re.escape(u) for u in units)
-    tail = r"(?![a-z])" if lex.latin else ""
-    return re.compile(rf"{_CORE}\s*(?:({alternation}){tail})?", re.IGNORECASE)
+    alternation = "|".join(
+        re.escape(u) + (r"(?![a-z])" if _ASCII_WORD.fullmatch(u) else "") for u in units
+    )
+    return re.compile(rf"{_CORE}\s*(?:({alternation}))?", re.IGNORECASE)
 
 
+_ASCII_WORD = re.compile(r"[A-Za-z][A-Za-z ]*")
+
+
+def _nfc(lex: Lexicon) -> Lexicon:
+    """The lexicon in the same normal form as the text it reads (ड़ has no NFC composition)."""
+
+    def n(s: str) -> str:
+        return unicodedata.normalize("NFC", s)
+
+    return Lexicon(
+        scales={n(k): v for k, v in lex.scales.items()},
+        percent=tuple(n(u) for u in lex.percent),
+        points=tuple(n(u) for u in lex.points),
+        basis=tuple(n(u) for u in lex.basis),
+        words={n(k): v for k, v in lex.words.items()},
+        latin=lex.latin,
+    )
+
+
+LEXICONS = {lang: _nfc(lex) for lang, lex in LEXICONS.items()}
 _PATTERNS: dict[NumLang, re.Pattern[str]] = {
     lang: _unit_pattern(lex) for lang, lex in LEXICONS.items()
 }
@@ -272,7 +300,8 @@ def numbers_in(text: str, lang: NumLang) -> list[Num]:
     """Every number in `text`, normalised. Digits with a unit word, then number words (a word
     followed by a scale word is multiplied: "दो करोड़" = 2e7, like "two million")."""
     lex = LEXICONS[lang]
-    text = ascii_digits(text.replace("’", "'"))
+    # NFC first: करोड़ written with ड + nukta must read like the precomposed ड़ (review fix).
+    text = ascii_digits(unicodedata.normalize("NFC", text).replace("’", "'"))
     if lang == "zh-CN":
         text = _cn_arabic(text)
     out: list[Num] = []

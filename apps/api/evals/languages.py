@@ -22,6 +22,7 @@ translation, back-translation and verdict is saved, so a checker change can be r
 import argparse
 import asyncio
 import json
+import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -99,8 +100,10 @@ async def wrong_case(
     lang: NoteLanguage, run,
 ) -> dict[str, Any]:  # fmt: skip
     """`source` translated once, then checked as the translation of `english`, every layer."""
-    rec: dict[str, Any] = {"kind": kind, "id": case_id, "change": change, "english": english,
-                           "source": source}  # fmt: skip
+    rec: dict[str, Any] = {
+        "kind": kind, "id": case_id, "change": change, "english": english, "source": source,
+        "terms": list(case_terms),
+    }  # fmt: skip
     try:
         gen = await run(
             "translate", Translation, translate.translate_vars(source, lang, case_terms, "none")
@@ -210,7 +213,10 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "errors": sorted(
                 r["id"]
                 for r in mine
-                if r.get("error") or r.get("reason", "").endswith("unavailable")
+                # A transient stop (budget, a service down) is an incomplete run, not a verdict.
+                if r.get("error")
+                or r.get("reason", "").endswith("unavailable")
+                or r.get("reason") == "budget"
             ),
             "good_failed": sorted(
                 f"{r['id']}/{r['part'][0]}" for r in good_r + good_b if not r["verified"]
@@ -243,7 +249,9 @@ def rescore(path: Path) -> dict[str, Any]:
                 last and last["judged"] and not (last["free"] or last["meaning"] or last["judge"])
             )
         elif "text" in r and r.get("back"):
-            r["free"] = number_reasons(r["english"], r["text"], lang)
+            r["free"] = number_reasons(r["english"], r["text"], lang) + translate.term_reasons(
+                r["english"], r["text"], r.get("terms", [])
+            )
             r["meaning"] = translate.meaning_reasons(r["english"], r["back"])
             r["caught_by"] = caught_by(r)
             r["caught"] = bool(r["caught_by"])
@@ -264,6 +272,9 @@ def main() -> int:
     if not (args.smoke or args.language):
         p.error("give --smoke or --language")
     settings = get_settings()
+    # The spend ledger is written to the configured database: never production's (default).
+    if settings.firestore_database != "finals" and not os.environ.get("FIRESTORE_EMULATOR_HOST"):
+        p.error("run with FIRESTORE_DATABASE=finals (or against the emulator), never (default)")
     langs = (tuple(args.only) if args.only else SMOKE_LANGUAGES) if args.smoke else (args.language,)
     meter = Meter()
     OUT.mkdir(parents=True, exist_ok=True)

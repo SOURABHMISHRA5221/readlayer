@@ -81,17 +81,24 @@ export function languageLine(state: Explanation, showOriginal: boolean, requeste
         note: showOriginal ? "The checked English note." : "Translated from the checked English note.",
         toggle: showOriginal ? (native ? `Show in ${native}` : "Show translation") : "Show English",
       };
-    case "partial":
+    case "partial": {
+      // Name the part left in English: the other one is in the reader's language.
+      const part = v.author.lang === "en" ? "What the author is saying" : "The Background";
       return {
-        note: showOriginal
-          ? "The checked English note."
-          : `Part of this note is in English: its ${native || "translation"} didn't pass our checks.`,
+        note: showOriginal ? "The checked English note." : `${part} is in English: its translation didn't pass our checks.`,
         toggle: showOriginal ? (native ? `Show in ${native}` : "Show translation") : "Show English",
       };
+    }
     case "english_fallback":
       return { note: "Shown in English: the translation didn't pass our checks.", toggle: null };
-    case "capped":
-      return { note: "Shown in English for now: today's limit for new notes is reached.", toggle: null };
+    case "capped": {
+      // A part translated earlier (cached) still shows translated, with its toggle.
+      if (!v.language) return { note: "Shown in English for now: today's limit for new notes is reached.", toggle: null };
+      return {
+        note: showOriginal ? "The checked English note." : "Part of this note is in English for now: today's limit for new notes is reached.",
+        toggle: showOriginal ? (native ? `Show in ${native}` : "Show translation") : "Show English",
+      };
+    }
     default:
       return { note: "", toggle: null };
   }

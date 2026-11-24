@@ -139,3 +139,31 @@ def test_per_cent_and_percentage_points_count_as_one_kind_like_today():
 
 def test_num_shows_compactly():
     assert Num(40.0, "%").shown() == "40%"
+
+
+# ---------------------------------------------------------------- review fixes (before the gate)
+
+
+@pytest.mark.parametrize("lang", ["hi", "ta", "zh-CN", "ms", "hi-Latn", "en"])
+@pytest.mark.parametrize(("text", "value"), [("500 MW", 500.0), ("5 kWh", 5.0), ("12 km", 12.0)])
+def test_latin_unit_letters_are_not_scales_in_any_language(lang, text, value):
+    assert vals(text, lang) == {(value, "")}
+
+
+def test_a_latin_m_after_a_number_in_a_hindi_note_is_not_a_million():
+    assert vals("रेपो दर (repo rate) 5 mm के", "hi") == {(5.0, "")}
+    assert vals("5 m", "hi") == {(5e6, "")}  # alone it is still the abbreviation, as in English
+
+
+def test_composed_and_decomposed_crore_read_the_same():
+    precomposed = "5 करोड़"
+    decomposed = "5 करोड़"
+    assert vals(precomposed, "hi") == vals(decomposed, "hi") == {(5e7, "")}
+
+
+@pytest.mark.parametrize(
+    ("text", "value"),
+    [("5 லட்சத்து", 5e5), ("5 இலட்சத்தை", 5e5), ("3 ஆயிரத்து", 3e3), ("2 கோடியை", 2e7)],
+)
+def test_inflected_tamil_scale_words(text, value):
+    assert vals(text, "ta") == {(value, "")}

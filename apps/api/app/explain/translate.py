@@ -275,6 +275,28 @@ def cost_of(text: str) -> float:
     return round(len(text[:MAX_CHARS]) * USD_PER_CHAR, 8)
 
 
+# After Cloud Translation refuses us (401/403: the service account lacks the role), no writer call
+# is made for a while: each one would cost money and a quota unit only to show English anyway.
+REFUSED_PAUSE_S = 300.0
+_refused_until = 0.0
+
+
+def _refuse_for(seconds: float) -> None:
+    global _refused_until
+    _refused_until = time.monotonic() + seconds
+
+
+def available() -> bool:
+    """False for REFUSED_PAUSE_S after Cloud Translation answered 401 or 403."""
+    return time.monotonic() >= _refused_until
+
+
+def reset_refusal() -> None:
+    """For tests."""
+    global _refused_until
+    _refused_until = 0.0
+
+
 @dataclass(frozen=True)
 class BackTranslation:
     text: str
@@ -290,6 +312,8 @@ async def back_translate(
     settings = settings or get_settings()
     started = time.perf_counter()
     try:
+        if not available():
+            raise TranslateUnavailable("refused recently")
         async with asyncio.timeout(TOTAL_DEADLINE_S):
             store = llm.get_spend_store()
             if await store.get_today() >= settings.llm_daily_budget_usd:
@@ -301,6 +325,8 @@ async def back_translate(
             await store.add(cost, 0, 0)  # billed once answered
             back = parse(response)
     except TranslateUnavailable as exc:
+        if str(exc) in ("http 401", "http 403"):
+            _refuse_for(REFUSED_PAUSE_S)
         log.warning("back-translation unavailable", extra={"reason": str(exc)})
         raise
     except Exception as exc:  # a class name, never text
@@ -416,6 +442,8 @@ class Outcome:
     text: str | None = None  # only when verified
     back: str | None = None
     attempts: tuple[Attempt, ...] = ()
+    # A writer call whose attempt never finished (Cloud Translation or the judge down after it).
+    wasted_usd: float = 0.0
 
     @property
     def verified(self) -> bool:
@@ -434,17 +462,22 @@ class Outcome:
 
     @property
     def nothing_ran(self) -> bool:
-        return not self.attempts and self.reason in ("budget", "translate_unavailable")
+        """No model call was paid for: the reader's quota unit is refunded."""
+        stopped = self.reason in ("budget", "translate_unavailable", "back_unavailable")
+        return not self.attempts and not self.wasted_usd and stopped
 
     @property
     def cost_usd(self) -> float:
-        return round(sum(a.meta.cost_usd + a.result.cost_usd for a in self.attempts), 8)
+        spent = sum(a.meta.cost_usd + a.result.cost_usd for a in self.attempts)
+        return round(spent + self.wasted_usd, 8)
 
 
 async def translate_part(
     part: Part, english: str, language: NoteLanguage, terms: Sequence[str], *, run: RunFn
 ) -> Outcome:
     attempts: list[Attempt] = []
+    if not available():  # Cloud Translation refused us moments ago: don't pay the writer
+        return Outcome(part, language, "back_unavailable")
     feedback = "none"
     for n in range(2):
         try:
@@ -456,14 +489,19 @@ async def translate_part(
         except llm.LLMError:
             return Outcome(part, language, "translate_unavailable", attempts=tuple(attempts))
         text = gen.output.text.strip()
+        stop: Reason | None = None
         try:
             result = await check_translation(english, text, language, terms, run=run)
         except TranslateUnavailable:
-            return Outcome(part, language, "back_unavailable", attempts=tuple(attempts))
+            stop = "back_unavailable"
         except llm.BudgetExceeded:
-            return Outcome(part, language, "budget", attempts=tuple(attempts))
+            stop = "budget"
         except llm.LLMError:
-            return Outcome(part, language, "judge_unavailable", attempts=tuple(attempts))
+            stop = "judge_unavailable"
+        if stop is not None:  # the writer was paid for; its attempt never finished
+            return Outcome(
+                part, language, stop, attempts=tuple(attempts), wasted_usd=gen.meta.cost_usd
+            )
         attempts.append(Attempt(text, gen.meta, result))
         if result.passed:
             reason: Reason = "verified_first" if n == 0 else "verified_retry"

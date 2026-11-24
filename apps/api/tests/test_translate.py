@@ -48,8 +48,10 @@ class Back:
 def back(spend):
     t = Back()
     translate.set_transport(t)
+    translate.reset_refusal()
     yield t
     translate.set_transport(None)
+    translate.reset_refusal()
 
 
 @pytest.fixture
@@ -379,3 +381,24 @@ def test_a_slow_credential_load_is_unavailable_not_a_crash(monkeypatch):
     client._auth = lambda: time.sleep(0.3) or {}  # type: ignore[method-assign]
     with pytest.raises(TranslateUnavailable, match="auth timeout"):
         asyncio.run(client({}))
+
+
+# ---------------------------------------------------------------- refused (no IAM grant yet)
+
+
+def test_a_403_pauses_translation_so_the_writer_is_not_paid_for_nothing(back):
+    back.answers = [TranslateUnavailable("http 403")]
+    fake = TranslateLLM()
+    first = run_part(fake)
+    assert first.reason == "back_unavailable"
+    assert first.wasted_usd > 0 and first.cost_usd > 0 and not first.nothing_ran
+    assert not translate.available()
+    second = run_part(fake)
+    assert second.reason == "back_unavailable" and second.nothing_ran  # refunded upstream
+    assert fake.count("translate") == 1  # no second writer call
+
+
+def test_other_failures_do_not_pause(back):
+    back.answers = [TranslateUnavailable("timeout")]
+    run_part(TranslateLLM())
+    assert translate.available()

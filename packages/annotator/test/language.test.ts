@@ -67,6 +67,14 @@ describe("view and line (pure)", () => {
     expect(languageLine(english({ translation: "english_fallback" }), false).toggle).toBeNull();
     expect(languageLine(english({ translation: "capped" }), false).note).toMatch(/limit/);
   });
+
+  it("a capped card with a part translated earlier keeps its toggle", () => {
+    const capped = hindi({ background: BG, background_language: "en", translation: "capped", original: { author_says: SAYS } });
+    expect(languageLine(capped, false)).toEqual({
+      note: "Part of this note is in English for now: today's limit for new notes is reached.",
+      toggle: "Show English",
+    });
+  });
 });
 
 describe("the card", () => {
@@ -107,7 +115,7 @@ describe("the card", () => {
     expect(bg!.getAttribute("lang")).toBe("en");
     expect(says!.getAttribute("lang")).toBe("hi");
     expect(labels()).toContain(BACKGROUND_LABEL);
-    expect(line().textContent).toMatch(/हिन्दी didn't pass/);
+    expect(line().textContent).toMatch(/The Background is in English/);
   });
 
   it("an English fallback says so and offers no toggle", async () => {

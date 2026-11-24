@@ -61,12 +61,27 @@ the choice. Chinese uses system CJK fonts. The extension gets translated notes f
 (the setting is server side) and renders with system fonts.
 
 ## Tests and evidence
-- API: `uv run pytest -q` 1747 passed, 9 skipped (finals baseline 1651 / 7; +96 new: numbers 42,
-  translate 37, API 17); `ruff check`, `ruff format --check` clean. `make test-emulator`: 8 passed
+- API: `uv run pytest -q` 1776 passed, 9 skipped (finals baseline 1651 / 7; new: numbers 66,
+  translate 41, API 20); `ruff check`, `ruff format --check` clean. `make test-emulator`: 8 passed
   (6 existing + 2 new: language exported and deleted; translation entry content-only, found by
   span, evicted to review).
-- Annotator: 114 passed (new `language.test.ts`). `pnpm -r typecheck`, web and extension builds
+- Annotator: 115 passed (new `language.test.ts`). `pnpm -r typecheck`, web and extension builds
   green; the three font CSS files build as their own chunks.
+- Screenshots (`tools/finals/reports/w2-languages-shots/`, the real annotator in a static harness
+  with stubbed notes, headless Chromium): `hi-desktop-1280.png`, `hi-show-english-desktop-1280.png`,
+  `hi-phone-390.png` (bottom sheet), `ta-desktop-1280.png`, `zh-partial-desktop-1280.png`
+  (restatement in Chinese, Background in English with the line saying so). Indic and Chinese text
+  stays upright (the restatement block is italic in English) and uses the self-hosted fonts.
+- Early milestone-reviewer pass (before the gated runs): FIX, all applied. Checker fixes from it
+  (they only ever caused wrong rejections, never let a changed number through): Latin unit letters
+  ("500 MW", "kWh") need a word boundary in every language; text and lexicon are NFC-normalised
+  (करोड़ in either spelling); inflected Tamil scale stems (லட்சத்து, ஆயிரத்து). Re-scored offline
+  on the smoke file: identical results. Runner fixes: misleading rows store their terms and the
+  re-score uses them; a budget stop counts as an incomplete run; a paid run refuses any database
+  but `finals` (or the emulator). Service fixes: after Cloud Translation answers 401/403, no writer
+  call for 5 minutes (each would cost money and a quota unit only to show English); a writer call
+  whose attempt was cut short is counted in the cost and not refunded. New tests: refund when no
+  model ran, the 403 pause, and no cached translation for a part served but not cached.
 - Live evidence: see "Per-language results" (pending) and the smoke runs below.
 
 ### Smoke runs (tuning data: G01, G05, G12, A01, A07, S01 only)
@@ -79,6 +94,20 @@ language. Cloud Translation detects Hinglish without a source code. ≈ $0.0095 
 ## Per-language results
 Pending: Hindi on UTC 2026-11-25, the others on 2026-11-26 (shared `finals` ledger split agreed
 with w2-evals; staging's $4 daily cap).
+
+## Gated run environment (matches staging)
+From `apps/api`, Sourabh's user ADC (<project account>):
+```
+FIRESTORE_DATABASE=finals LLM_DAILY_BUDGET_USD=3.5 TRANSLATE_ENABLED=true GROUNDING_CHECK_ENABLED=false \
+MODEL_FAST=vertex_ai/gemini-3.5-flash-lite MODEL_QUALITY=vertex_ai/gemini-3.8-flash \
+MODEL_WRITER=vertex_ai/gemini-4-hydrogen MODEL_JUDGE=vertex_ai/gemini-3.8-flash \
+MODEL_FALLBACK=vertex_ai/google/gemma-4-26b-a4b-it-maas VERTEX_LOCATION=global \
+MODEL_PRICE_OVERRIDES='{"vertex_ai/gemini-4-hydrogen": [1.5e-6, 7.5e-6]}' \
+LLM_REASONING_EFFORT='{"translate": "low"}' \
+uv run python -m evals.languages --language hi --label w2-gate-hi
+```
+`translate` runs with its own 30 s route timeout, as on staging. `LLM_DAILY_BUDGET_USD=3.5` keeps
+my runs under staging's $4 cap on the shared ledger.
 
 ## Brief deviations (for Sourabh)
 1. **A judge was added** (`verify_translation`, gemini-3.8-flash on staging). With Check Grounding
@@ -94,6 +123,10 @@ with w2-evals; staging's $4 daily cap).
 5. **Translator model:** the brief's Hydrogen is kept (Sourabh, 2026-11-25), with its own 30 s
    route timeout (measured p50 8 s, p95 11 s; the 20 s default would cut slow ones off).
    gemini-3.8-flash measured 7 s with the same results if this needs revisiting.
+6. **Chinese month numbers are dropped** before comparing (2011年8月4日 keeps 2011 and 4) instead of
+   mapping English month names to numbers as plan R7 said; a changed month is left to the judge.
+7. **Background scope in the eval is cut** (plan R5, for spend): 25 Backgrounds for Hindi, 10 for
+   Tamil, Chinese and Malay, none for Hinglish; restatements are 25 in every language.
 
 ## Files outside the brief's owned list (additive)
 | File | Change | Why |
@@ -116,10 +149,16 @@ Not touched: `apps/api/deploy.env.yaml`, `Makefile`, CI, `docs/`.
 ## For the integrator
 1. Merge, then deploy staging (the env lines are on this branch). Until Sourabh grants
    `roles/cloudtranslate.user` to the staging service account (shared with production), every
-   translation fails safe to English (`translation: "english_fallback"`).
+   translation shows English (`translation: "english_fallback"`), and it is not free: the first
+   uncached part after each 5-minute pause pays one writer call (≈ $0.003) and one quota unit
+   before Cloud Translation's 403 starts the next pause. Either merge with `TRANSLATE_ENABLED`
+   off until the grant, or accept that small cost. **Don't warm in Hindi before the grant** (it
+   would only spend; w2-seed is told).
 2. After the grant: warm the demo articles in Hindi (w2-seed has the plan: English pass, then
    `PATCH /v1/me/settings {"language": "hi"}` and a Hindi pass).
-3. w2-evals: filter the `explanations` cache on `part` when sampling.
+3. w2-evals: filter the `explanations` cache on `part` when sampling. A rejected translation is
+   stored with `part: "translation"`, `kind: "definition"`, `verified: false` (no text), so
+   `scripts/eval_ops.py`-style counts over all explanations must exclude `part == "translation"`.
 4. If grounding is turned on later, translation keys gain `+cg1` like restatements: warm again.
 
 ## Open risks

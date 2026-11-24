@@ -69,8 +69,10 @@ def fake(monkeypatch):
 def back(spend):
     t = KeyedBack()
     translate.set_transport(t)
+    translate.reset_refusal()
     yield t
     translate.set_transport(None)
+    translate.reset_refusal()
 
 
 @pytest.fixture
@@ -318,3 +320,58 @@ def test_single_flight_shares_one_translation(on, fake, back):
     a, b = asyncio.run(both())
     assert a.explanation.author_says == SAYS_HI == b.explanation.author_says
     assert fake.count("translate") == 1
+
+
+def _explain_count(docs) -> int:
+    rows = [d for p, d in docs.docs.items() if "/explain_counts/" in p]
+    return sum(int(d.get("count", 0)) for d in rows)
+
+
+def test_a_translation_that_ran_no_model_is_refunded(on, client, docs, monkeypatch):
+    ask(client)  # English cached: 1 unit
+    assert _explain_count(docs) == 1
+    budget = llm.BudgetExceeded("cap")
+    monkeypatch.setattr(llm, "run_with_meta", by_text({SAYS: budget, BG: budget}))
+    hindi(client)
+    body = ask(client).json()
+    assert body["translation"] == "english_fallback"
+    assert _explain_count(docs) == 1  # reserved, then refunded
+
+
+def test_a_paused_cloud_translation_costs_the_reader_nothing(on, client, docs):
+    ask(client)
+    translate._refuse_for(60)
+    hindi(client)
+    body = ask(client).json()
+    assert body["translation"] == "english_fallback"
+    assert _explain_count(docs) == 1
+
+
+def test_a_part_served_but_not_cached_does_not_cache_its_translation(on, fake, back):
+    from app.explain.inputs import ConceptBrief, ExplainInputs
+    from app.explain.models import Card
+    from app.store.docstore import InMemoryDocStore
+    from app.store.explain_repo import ExplainRepo
+
+    store = InMemoryDocStore()
+    repo = ExplainRepo(store)
+    served = service.Served(
+        "a" * 40 + "-" + "b" * 40, "verified", "verified_first",
+        Card(background=BG, author_says=SAYS), False,
+        counts={"generated": 1}, uncached=frozenset({"restatement"}),
+    )  # fmt: skip
+    concept = ConceptBrief("c_yield_curve", "Yield curve", "Rates by maturity.", ())
+    inputs = ExplainInputs(
+        "span", "art", "p0", "yield_curve", TEXT, TEXT, (concept,), "heard of", None, "normal"
+    )
+
+    async def ok() -> bool:
+        return True
+
+    async def nothing() -> None:
+        return None
+
+    out = asyncio.run(service.localise(served, inputs, "hi", repo, reserve=ok, refund=nothing))
+    assert out.explanation.author_says == SAYS_HI  # served
+    stored = [d for p, d in store.docs.items() if d.get("part") == "translation"]
+    assert [d["of"] for d in stored] == ["background"]  # only the cached part's translation
