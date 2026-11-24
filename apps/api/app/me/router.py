@@ -27,6 +27,7 @@ from app.reader.personas import PERSONA_THINKS_IN
 from app.reader.state import PersonaKey, ThinksIn
 from app.reader.subgraph import knowledge_subgraph
 from app.recs.outlets import Country
+from app.scoring import guess
 from app.store.docstore import get_doc_store
 from app.store.reader_repo import Density, ExplanationStyle, ReaderRepo
 
@@ -73,6 +74,8 @@ class EventIn(BaseModel):
     paragraph_id: str | None = Field(default=None, max_length=32)
     words: int | None = Field(default=None, ge=0, le=100_000)
     ms: int | None = Field(default=None, ge=0, le=3_600_000)
+    # guess only: the option picked, as its concept id. The server grades it (guess.grade).
+    choice: str | None = Field(default=None, max_length=120, pattern=r"^[a-z0-9_]+$")
 
 
 class EventsRequest(BaseModel):
@@ -98,9 +101,13 @@ async def post_events(
         if e.concept_id and (c := graph.get(e.concept_id)) is not None
     }
     events = [
-        ReaderEvent(e.id, e.type, e.at, e.concept_id, e.content_id, e.paragraph_id, e.words, e.ms)
+        ReaderEvent(
+            e.id, e.type, e.at, e.concept_id, e.content_id, e.paragraph_id, e.words, e.ms,
+            choice=e.choice if e.type == "guess" else None,
+            correct=guess.grade(graph, e.concept_id, e.choice) if e.type == "guess" else None,
+        )
         for e in body.events
-    ]
+    ]  # fmt: skip
     result = await _repo().apply_events(
         caller.uid, scope_persona(caller, body.persona), events, refs, datetime.now(UTC)
     )
@@ -400,6 +407,7 @@ async def get_profile(ctx: Annotated[ReaderContext, Depends(reader_context)]) ->
             "explanation_style": user.explanation_style,
             # Decision 50; demo readers have none (they read as PERSONA_COUNTRY).
             "country": None if ctx.caller.is_anonymous else user.country,
+            "guess_first": user.guess_first,
         },
         "persona": ctx.persona,
         "onboarding": {
@@ -432,6 +440,7 @@ class SettingsIn(BaseModel):
     explanation_style: ExplanationStyle | None = None
     learning_paused: bool | None = None
     country: Country | None = None  # decision 50; "other" is the way to say "not these"
+    guess_first: guess.GuessMode | None = None  # finals w1-learning: Off / A few / Always
 
 
 @router.patch("/me/settings")
@@ -451,6 +460,7 @@ async def patch_settings(
         "explanation_style": user.explanation_style,
         "learning_paused": user.learning_paused,
         "country": user.country,
+        "guess_first": user.guess_first,
     }
 
 

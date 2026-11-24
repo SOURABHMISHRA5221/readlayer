@@ -2,8 +2,9 @@
 no I/O, no SDK imports, no model call.
 
 Three parts:
-- saved pieces that are "Ready for you" now: the same readiness the library and For you show
-  (decision 65: the stored article's key ideas against this reader's map);
+- saved pieces that are "Ready for you now": the Saved tab's own rule (`app.reader.saves`), a
+  piece that was a stretch when saved and is ready today, by the readiness the library and For
+  you show (decision 65: the stored article's key ideas against this reader's map);
 - ideas worth another look: ones the reader marked fuzzy (the "Not really" / "I don't" answer,
   stored as a negative `correction`) or got wrong in guess-first (w1-learning's `guess` event
   with `correct` false, or a negative `guess` evidence entry on the map), in the last 7 days;
@@ -19,10 +20,10 @@ from typing import Any, Literal
 
 from app.graph.graph import ConceptGraph
 from app.ingest.models import ContentDoc
+from app.reader import saves
 from app.reader.model import Edge, Evidence
 from app.reader.profile import iso_week
 from app.reader.state import ReaderState
-from app.recs import feed_rank as fr
 
 WEEK = timedelta(days=7)
 MAX_REVISIT = 8
@@ -157,13 +158,12 @@ def revisit(
 # ---------------------------------------------------------------- saved and ready
 
 
-def is_ready(doc: ContentDoc, graph: ConceptGraph, reader: ReaderState, now: datetime) -> bool:
-    """The library's "Ready for you": some key idea is new, at most READY_MAX of them, and none
-    needs a prerequisite that is new too. An article naming nothing on the map is never ready."""
-    ideas, covered = fr.key_ideas(doc, graph)
-    new = [c for c in ideas if fr.is_new(c, reader, now)]
-    first = fr.read_first(new, covered, graph, reader, now)
-    return fr.readiness_level(len(ideas), len(new), first) == "ready"
+def is_ready(
+    doc: ContentDoc, graph: ConceptGraph, reader: ReaderState, now: datetime, then: str | None
+) -> bool:
+    """The Saved tab's "Ready for you now" (finals w1-learning, one rule for both): the piece was
+    a stretch when it was saved (`then`, stored on `saved/{id}.readiness`) and is ready today."""
+    return saves.ready_now(then, saves.piece_readiness(doc, graph, reader, now))
 
 
 def saved_ready(
@@ -173,10 +173,18 @@ def saved_ready(
     reader: ReaderState,
     now: datetime,
     limit: int = MAX_READY,
+    readiness: Mapping[str, str | None] | None = None,
 ) -> SavedReady:
-    """`saved`: content id → when it was saved (ISO). `docs`: only what this reader may see."""
+    """`saved`: content id → when it was saved (ISO). `docs`: only what this reader may see.
+    `readiness`: content id → the piece's readiness when it was saved; a save without one (made
+    before it was recorded) is never "ready now"."""
+    then = readiness or {}
     order = sorted(saved, key=lambda cid: (saved[cid], cid), reverse=True)
-    ready = [docs[cid] for cid in order if cid in docs and is_ready(docs[cid], graph, reader, now)]
+    ready = [
+        docs[cid]
+        for cid in order
+        if cid in docs and is_ready(docs[cid], graph, reader, now, then.get(cid))
+    ]
     items = tuple(ReadyPiece(d.content_id, d.title, d.site) for d in ready[:limit])
     return SavedReady(items, len(ready))
 

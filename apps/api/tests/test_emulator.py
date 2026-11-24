@@ -135,6 +135,49 @@ def test_export_then_delete_against_the_emulators(live, monkeypatch):
     assert not auth_user_exists(uid)
 
 
+def test_guess_events_and_saved_readiness_are_exported_and_deleted(live):
+    """Finals w1-learning: the new event type keeps its choice (a concept id) and verdict on the
+    existing `events` docs, and a save keeps its readiness on the existing `saved` docs. Real
+    Firestore: both come back in the export and are gone after delete."""
+    from app.ingest.urls import url_hash
+    from app.store.content_repo import get_content_store
+
+    saved_id = url_hash("https://corpus.example/saved-piece")
+    main = next(d for d in DOCS if d.content_id == "main")
+    get_content_store().docs[saved_id] = main.model_copy(update={"content_id": saved_id})
+    read_router.reset_catalog()
+    uid, id_token = sign_up_anonymous()
+    with TestClient(app, headers={"Authorization": f"Bearer {id_token}"}) as client:
+        set_graph(GRAPH)
+        assert client.patch("/v1/me/settings", json={"guess_first": "always"}).status_code == 200
+        wrong = event("g-wrong", "guess", "c_yield", content_id="main", choice="c_bond")
+        right = event("g-right", "guess", "c_curve", content_id="main", choice="c_curve")
+        made_up = event("g-none", "guess", "c_yield", content_id="main", choice="c_inflation")
+        out = client.post("/v1/events", json={"events": [wrong, right, made_up]}).json()
+        assert out["events_applied"] == 2 and out["events_ignored"] == 1
+        assert client.put(f"/v1/me/saved/{saved_id}").status_code == 204
+
+        body = client.get("/v1/me/export").json()
+        assert body["user"]["guess_first"] == "always"
+        assert body["events"]["g-wrong"]["choice"] == "c_bond"
+        assert body["events"]["g-wrong"]["correct"] is False
+        assert body["events"]["g-right"]["correct"] is True
+        assert "g-none" not in body["events"]  # never offered: nothing stored
+        knows = next(iter(body["demo_graphs"].values()))["knows"]
+        assert knows["c_yield"]["evidence"][-1]["type"] == "guess_wrong"
+        assert "readiness" in body["saved"][saved_id]
+        stored = all_user_docs(uid)
+        assert f"users/{uid}/events/g-wrong" in stored
+        assert f"users/{uid}/saved/{saved_id}" in stored
+        for path in stored[1:]:
+            _, _, coll, doc_id = path.split("/")
+            assert coll in USER_SUBCOLLECTIONS and doc_id in body[coll], path
+
+        assert client.delete("/v1/me").status_code == 204
+    assert all_user_docs(uid) == []
+    assert not auth_user_exists(uid)
+
+
 def test_rules_deny_all_client_access(live):
     """Unauthenticated REST (what a browser SDK would do) is refused by firestore.rules."""
     base = f"http://{FIRESTORE}/v1/projects/{PROJECT}/databases/(default)/documents"

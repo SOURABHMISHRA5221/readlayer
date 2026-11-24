@@ -1,0 +1,20 @@
+/* "Your saves lean toward law and technology" (finals w1-learning), above the plain-words box
+   that changes it. Tokens only. */
+.saveslean {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--s1) var(--s4);
+  margin-bottom: var(--s3);
+  padding: var(--s3) var(--s4);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: color-mix(in srgb, var(--accent-wash) 45%, var(--surface));
+}
+.saveslean__line { grid-column: 1; margin: 0; font: 600 15px / 1.4 var(--font-ui); color: var(--ink); }
+.saveslean__note { grid-column: 1; margin: 0; font: 400 var(--text-ui-sm) / 1.5 var(--font-ui); color: var(--muted); }
+.saveslean .btn { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; }
+@media (max-width: 520px) {
+  .saveslean { grid-template-columns: 1fr; }
+  .saveslean .btn { grid-column: 1; grid-row: auto; justify-self: start; }
+}

@@ -38,6 +38,21 @@ export interface CardAnnotation extends Annotation {
   /** The reader's band for the concept and the highlight style it gets (Gloss). Missing = new. */
   band?: string;
   level?: "new" | "refresher";
+  /** "Guess first?" on this term (guess.ts); shown only when the host turns `guessFirst` on. */
+  guess?: Guess | null;
+}
+
+export interface GuessOption {
+  /** The option's concept id; the right one is the annotation's own `concept_id`. */
+  id: string;
+  /** That concept's stored definition, shown as written. */
+  text: string;
+}
+
+export interface Guess {
+  options: GuessOption[];
+  /** The term has no note of its own here: only the chip shows until the reader answers. */
+  extra?: boolean;
 }
 
 /**
@@ -136,7 +151,8 @@ export type AnnotatorEventType =
   | "report_wrong"
   | "annotation_dismissed"
   | "text_searched"
-  | "paragraph_dwell";
+  | "paragraph_dwell"
+  | "guess";
 
 export interface AnnotatorEvent {
   type: AnnotatorEventType;
@@ -150,4 +166,6 @@ export interface AnnotatorEvent {
   /** paragraph_dwell: the paragraph's words on its first dwell in a page view, 0 after. */
   words?: number;
   ms?: number;
+  /** guess only: the id of the option picked. The API decides whether it was right. */
+  choice?: string;
 }

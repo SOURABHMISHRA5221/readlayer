@@ -134,17 +134,35 @@ def _docs():
 READER = ReaderState(edges={"c_bond": knows(0.9), "c_inflation": knows(0.9), "c_yield": knows(0.1)})
 
 
-def test_only_saved_pieces_that_are_ready_are_listed():
+STRETCH_THEN = dict.fromkeys(_docs(), "stretch")  # every piece was a stretch when saved
+
+
+def test_only_saved_pieces_that_are_ready_now_are_listed():
     saved = dict.fromkeys(_docs(), "2026-11-20T00:00:00+00:00")
-    out = build.saved_ready(saved, _docs(), GRAPH, READER, NOW)
+    out = build.saved_ready(saved, _docs(), GRAPH, READER, NOW, readiness=STRETCH_THEN)
     assert [p.content_id for p in out.items] == ["ready"] and out.count == 1
     assert (out.items[0].title, out.items[0].site) == ("Yields explained", "Mint")
+
+
+def test_ready_now_is_the_saved_tabs_rule_readiness_rose_since_the_save():
+    """One rule with the Saved tab (w1-learning, `app.reader.saves.ready_now`): a piece already
+    ready when it was saved, or saved before readiness was recorded, isn't news."""
+    saved = {"ready": "2026-11-20T00:00:00+00:00"}
+    docs = _docs()
+    assert (
+        build.saved_ready(saved, docs, GRAPH, READER, NOW, readiness={"ready": "ready"}).count == 0
+    )
+    assert build.saved_ready(saved, docs, GRAPH, READER, NOW).count == 0
+    assert (
+        build.saved_ready(saved, docs, GRAPH, READER, NOW, readiness={"ready": "stretch"}).count
+        == 1
+    )
 
 
 def test_a_saved_piece_the_reader_cannot_see_is_never_listed():
     docs = {k: v for k, v in _docs().items() if k != "ready"}
     saved = {"ready": "2026-11-20T00:00:00+00:00"}
-    assert build.saved_ready(saved, docs, GRAPH, READER, NOW).count == 0
+    assert build.saved_ready(saved, docs, GRAPH, READER, NOW, readiness=STRETCH_THEN).count == 0
 
 
 def test_ready_pieces_are_newest_save_first_and_capped_with_a_full_count():
@@ -152,7 +170,8 @@ def test_ready_pieces_are_newest_save_first_and_capped_with_a_full_count():
         f"r{i}": doc(f"r{i}", f"Yields {i}", "Mint", [demand("1", "c_yield")]) for i in range(4)
     }
     saved = {f"r{i}": f"2026-11-2{i}T00:00:00+00:00" for i in range(4)}
-    out = build.saved_ready(saved, docs, GRAPH, READER, NOW, limit=2)
+    then = dict.fromkeys(docs, "stretch")
+    out = build.saved_ready(saved, docs, GRAPH, READER, NOW, limit=2, readiness=then)
     assert [p.content_id for p in out.items] == ["r3", "r2"] and out.count == 4
 
 
