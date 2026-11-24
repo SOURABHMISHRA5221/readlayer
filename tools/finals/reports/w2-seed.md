@@ -5,10 +5,10 @@ session (needs Sourabh's approval and the stage laptop's session uid) and **not 
 (needs Sourabh's answers below). Hindi waits for w2-languages.
 
 ## What changed (all new files, nothing else touched)
-- `apps/api/scripts/seed_finals_demo.py`: the seed, warm and feed command (965 lines; over the
+- `apps/api/scripts/seed_finals_demo.py`: the seed, warm and feed command (998 lines; over the
   global 800-line guideline, kept in one file because it's the one file the brief gives me, and the
-  repo has larger modules, e.g. `app/llm.py`).
-- `apps/api/tests/test_seed_finals_demo.py`: 24 tests plus 1 emulator test.
+  repo has larger modules, e.g. `app/llm.py` at 1,048).
+- `apps/api/tests/test_seed_finals_demo.py`: 25 tests plus 1 emulator test.
 - `tools/finals/demo_script.md`: setup and the 3-minute click path.
 - this report.
 
@@ -37,8 +37,14 @@ session (needs Sourabh's approval and the stage laptop's session uid) and **not 
 - **Dry run = same replay into an overlay** (reads from Firestore, writes kept in memory), then
   **feature checks** over a further overlay that simulates the stage (each demo article opened,
   no reading time) at the anchor and 12 h later. `--apply` refuses to write when a check fails.
-- **Deviation:** reads dated on the run's UTC day are recorded with `prompted=False`, so the stage
-  day keeps all three "Know this?" prompts.
+- **Deviations from the plan:** (1) reads dated on the run's UTC day are recorded with
+  `prompted=False`, so the stage day keeps all three "Know this?" prompts; (2) plan R7's separate
+  `--warm-check` wasn't built: `--warm` always runs two passes per language, and pass 1's cache
+  hits are the check (what was already warm), pass 2 must be all hits.
+- **Hindi flow:** the language is a profile setting (w2-languages: "Notes in" on Profile; the
+  explain route reads it from the profile; the card offers **Show English**). The seed sets
+  `language: hi`, so on stage the note opens in Hindi and **Show English** shows the verified
+  English it came from.
 - **Warm** (`--warm --api <staging> [--apply]`): refuses any API host but `readlayer-api-finals-…`
   and a stage reader without one seed anchor. Signs up a temporary anonymous reader, seeds it with
   the stage reader's anchor (so its bands, and the Background cache keys, match: tested), asks
@@ -64,7 +70,10 @@ Avoids the weak-coverage tech and business articles (STATUS: 2 of 8, 2 of 9).
 
 ### Dry run on staging (2026-11-24 17:55 UTC; staging rev `readlayer-api-finals-00013-gk5`, branch base `9a1c5ae`)
 Run with a uid that doesn't exist yet, so the dry run simulates a fresh session in memory. Nothing
-was written.
+was written. **Abridged:** the readiness list, `<anchor>`, `[10 ids]` and the shortened check
+details are summaries, not the script's literal lines; the full output is reproducible with the
+same command. The `uid_hash` uses the local salt (staging's is a secret), so it won't match
+staging logs; it only tells sessions apart in this output.
 ```
 project readlayer-sourabh-26 · database finals
 no users/{uid} yet: the dry run simulates a fresh demo session in memory
@@ -108,8 +117,10 @@ events (mostly paragraph dwell: the two Wikipedia reads have many paragraphs).
 (economics 31 items, technology 71, ...). Nothing written; snapshot rebuild skipped in dry run.
 
 ### Tests
-- `uv run pytest -q`: 1675 passed, 8 skipped (finals before: 1651 / 7; +24 and the emulator test
+- `uv run pytest -q`: 1676 passed, 8 skipped (finals before: 1651 / 7; +25 and the emulator test
   skipped outside the emulator). `ruff check .` clean.
+- The end-to-end test seeds at the real clock (the routes read it, and the digest counts 7 days),
+  so it doesn't expire; the warm loop is tested with a fake staging client.
 - `make test-emulator`: 7 passed (6 existing + `test_apply_twice_against_the_emulator_writes_once`).
 - The end-to-end test seeds a fixture library and reads it back through the real routes
   (`/v1/me/digest`, `/v1/me/saved/shape`, `/v1/content/{id}/annotations?guess=1`) with
@@ -117,24 +128,29 @@ events (mostly paragraph dwell: the two Wikipedia reads have many paragraphs).
 
 ## Cost
 - Spent: $0 (no model calls; Firestore reads only).
-- Warm, not run: about 18 English notes on the 3 demo articles, at most 18 × $0.0136 ≈ $0.25 if
-  none is cached (cached notes are free; the copied production cache may already hold some
-  restatements). The Hindi pass roughly doubles it. With Check Grounding on, every restatement
-  misses its cache once (key gains `+cg1`), about $0.002 more per note. One temporary reader stays
-  under the 40-a-day anonymous cap for both languages. The shared `finals` ledger was at $2.67 of
-  $4 on 2026-11-24 (w2-languages), so the warm waits for the next UTC day.
+- Warm, not run: 19 notes on the 3 demo articles (18 notes plus the BSE Sensex guess note), at
+  most 19 × $0.0136 ≈ $0.26 for English if none is cached (cached notes are free; the copied
+  production cache may already hold some restatements). The Hindi pass roughly doubles it, so
+  about $0.52 worst case. With Check Grounding on, every restatement misses its cache once (key
+  gains `+cg1`), about $0.002 more per note. The 40-a-day anonymous cap is tight for one temporary
+  reader: up to 38 uncached generations if nothing is cached and translations count against it;
+  growth adding a note could hit it (the run reports `capped`, and a rerun next day finishes it).
+  The shared `finals` ledger was at $2.67 of $4 on 2026-11-24 (w2-languages), so the warm waits
+  for a UTC day with room, and I tell w2-languages before it runs.
 
-## Open questions for Sourabh
-1. **Approve the `--apply`** on the stage session. I need the stage laptop's demo session uid (or
-   I can start one in your Chrome on this machine and read it, if this is the demo laptop).
-2. **Check Grounding before warming?** The "From the article" evidence line needs
-   `GROUNDING_CHECK_ENABLED` on staging, plus `discoveryengine.groundingConfigs.check` for the staging
-   service account. Warming before the flag goes on would have to be redone.
-3. **Hydrogen or cached Flash notes?** Cache keys hold no model id, so cached restatements on
-   staging are Flash-written; demoing Hydrogen needs eviction or a prompt-version bump.
-4. **Approve the warm cost** (above) and the `--feed --apply` searches.
-5. **Demo Day date**: I assumed Monday 30 Nov (integrator). The seed must run on the morning, in
-   the demo's ISO week.
+## Sourabh's decisions (2026-11-25, in this session)
+1. The stage session is in Chrome on this Mac (it's the demo laptop): I start the demo there, read
+   the uid, and apply the seed.
+2. Check Grounding goes on staging **before** the warm (integrator: the flag plus
+   `discoveryengine.groundingConfigs.check` for the staging service account).
+3. Warm (English, then Hindi once merged) and `--feed --apply` approved, for a UTC day with room
+   on the ledger.
+
+## Still open for Sourabh
+- **Hydrogen or cached Flash notes?** Cache keys hold no model id, so cached restatements on
+  staging are Flash-written; demoing Hydrogen needs eviction or a prompt-version bump.
+- **Demo Day date**: I assumed Monday 30 Nov (integrator). The seed must run on the morning, in
+  the demo's ISO week.
 
 ## Open risks
 - Reseeding on the morning moves the history to that week; if the morning run is skipped, the

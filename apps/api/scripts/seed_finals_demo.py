@@ -47,6 +47,7 @@ import json
 import os
 import re
 import sys
+import time
 from collections import Counter
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -697,8 +698,12 @@ def checks_pass(checks: Sequence[Check]) -> bool:
 # ---------------------------------------------------------------- printing
 
 
-def collection_of(path: str, uid: str) -> str:
-    return path.replace(uid, "{uid}").rsplit("/", 1)[0] if "/" in path else path
+def mask(path: str, uid: str | None) -> str:
+    return path.replace(uid, "{uid}") if uid else path
+
+
+def collection_of(path: str, uid: str | None) -> str:
+    return mask(path, uid).rsplit("/", 1)[0] if "/" in path else path
 
 
 def describe(doc: Doc | None, full: bool) -> str:
@@ -710,13 +715,13 @@ def describe(doc: Doc | None, full: bool) -> str:
     return text if full or len(text) <= 260 else text[:257] + "..."
 
 
-def print_writes(writes: Mapping[str, Doc | None], uid: str, full: bool) -> None:
+def print_writes(writes: Mapping[str, Doc | None], uid: str | None, full: bool) -> None:
     counts = Counter(collection_of(p, uid) for p in writes)
     print("documents per collection:")
     for name, n in sorted(counts.items()):
         print(f"  {n:4}  {name}")
     for path, doc in sorted(writes.items()):
-        print(f"  {path.replace(uid, '{uid}')}  {describe(doc, full)}")
+        print(f"  {mask(path, uid)}  {describe(doc, full)}")
 
 
 def print_checks(checks: Sequence[Check]) -> None:
@@ -751,7 +756,9 @@ async def seed(
         base = CaptureStore(base, (user_path(uid),), send=False)
         await ReaderRepo(base).ensure_user(uid, True, now)
     target = await inspect_target(base, uid, now)
-    print(f"reader uid_hash {hash_uid(uid, get_settings().uid_hash_salt)} · state {target.kind}")
+    # The local salt, not staging's (a secret): enough to tell sessions apart in this output.
+    salted = hash_uid(uid, get_settings().uid_hash_salt)
+    print(f"reader uid_hash {salted} (local salt) · state {target.kind}")
     if target.kind == "seeded" and not args.reset:
         anchor = target.anchor
         if anchor is None:
@@ -844,39 +851,56 @@ async def warm(args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: 
         return 0
     import httpx
 
-    from scripts.warm_demo import Pace
-    from scripts.warm_demo import explain as explain_call
-
     async with httpx.AsyncClient(timeout=60) as client:
         token, temp = await sign_up(client)
         client.headers["Authorization"] = f"Bearer {token}"
+        failed = 1
         try:
             (await client.get(f"{api}/v1/me?persona={recipe.persona}")).raise_for_status()
             live = CaptureStore(base, (user_path(temp),), send=True)
             await seed_reader(live, temp, recipe, graph, docs, anchor, False, anchor)
             notes = await warm_list(base, temp, recipe, docs, datetime.now(UTC))
-            pace, failed = Pace(), 0
-            # English, then (once w2-languages is merged) the Hindi notes, cached per language.
-            hindi = HINDI[0] in UserProfile.model_fields
-            for lang in ("en", HINDI[1]) if hindi else ("en",):
-                if hindi:
-                    body = {HINDI[0]: lang}
-                    url = f"{api}/v1/me/settings?persona={recipe.persona}"
-                    (await client.patch(url, json=body)).raise_for_status()
-                for pass_no in (1, 2):
-                    rows = []
-                    for cid, aid in notes:
-                        await pace.wait(1)
-                        rows.append(await explain_call(client, api, cid, aid, recipe.persona))
-                    hits, capped = sum(r[0] for r in rows), sum(r[3] for r in rows)
-                    slowest = max((r[2] for r in rows), default=0)
-                    print(f"{lang} pass {pass_no}: {len(rows)} notes, {hits} cache hits, "
-                          f"capped {capped}, slowest {slowest} ms")  # fmt: skip
-                failed += hits != len(notes) or capped > 0
-            return 1 if failed else 0
+            failed = await warm_passes(client, api, recipe.persona, notes)
         finally:
             resp = await client.delete(f"{api}/v1/me")
             print(f"cleanup: temp reader DELETE /v1/me → {resp.status_code}")
+        return 1 if failed or resp.status_code != 204 else 0
+
+
+async def explain_note(client: Any, api: str, cid: str, aid: str, persona: str) -> dict[str, Any]:
+    """POST /v1/explain as the reader's card does; the body plus how long it took."""
+    started = time.perf_counter()
+    url = f"{api}/v1/explain?persona={persona}"
+    resp = await client.post(url, json={"content_id": cid, "demand_id": aid}, timeout=150)
+    resp.raise_for_status()
+    return resp.json() | {"ms": round((time.perf_counter() - started) * 1000)}
+
+
+async def warm_passes(client: Any, api: str, persona: str, notes: Sequence[tuple[str, str]]) -> int:
+    """English, then (once w2-languages is merged) Hindi: translations are keyed on the English
+    text, so English goes first. Two passes each; the second must be all cache hits."""
+    from scripts.warm_demo import Pace
+
+    pace, failed = Pace(), 0
+    hindi = HINDI[0] in UserProfile.model_fields
+    for lang in ("en", HINDI[1]) if hindi else ("en",):
+        if hindi:
+            url = f"{api}/v1/me/settings?persona={persona}"
+            (await client.patch(url, json={HINDI[0]: lang})).raise_for_status()
+        for pass_no in (1, 2):
+            rows = []
+            for cid, aid in notes:
+                await pace.wait(1)
+                rows.append(await explain_note(client, api, cid, aid, persona))
+            hits = sum(bool(r.get("cached")) for r in rows)
+            capped = sum(bool(r.get("capped")) for r in rows)
+            line = f"{lang} pass {pass_no}: {len(rows)} notes, {hits} cache hits, capped {capped}"
+            if lang != "en":
+                kinds = Counter(str(r.get("translation")) for r in rows)
+                line += f", translation {dict(kinds)}"
+            print(f"{line}, slowest {max((r['ms'] for r in rows), default=0)} ms")
+        failed += hits != len(notes) or capped > 0
+    return failed
 
 
 # ---------------------------------------------------------------- feed
@@ -902,7 +926,7 @@ async def feed(
         f"stored {stored}"
     )
     if not args.apply:
-        print_writes(store.writes, "-", args.full)
+        print_writes(store.writes, None, args.full)
         print(
             "dry run: nothing written; the snapshot rebuild runs only with --apply "
             "(it makes paid searches)"

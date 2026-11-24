@@ -26,7 +26,8 @@ Marked **(after merge)**: needs w2-languages on staging. Marked **(flag)**: need
    this week's notes, so the morning step reseeds.
 
 ### Demo Day morning (Monday 30 Nov, after 05:30 IST, when the UTC week turns)
-6. `… --uid <uid> --apply --reset`, then `… --uid <uid>` again: every check PASS.
+6. Close the staging tab first (page requests mid-replay would land in the history), then
+   `… --uid <uid> --apply --reset`, then `… --uid <uid>` again: every check PASS.
 7. `… --warm --uid <uid> --api … --apply`: pass 1 shows how many notes were already warm and
    generates only the rest; pass 2 must be all cache hits.
 8. Open the staging URL in the same Chrome profile: the library should load as the demo reader
@@ -34,7 +35,8 @@ Marked **(after merge)**: needs w2-languages on staging. Marked **(flag)**: need
 
 ### Never on the stage session
 Don't click **End demo** or **Sign out**, don't clear site data, don't open a private window:
-any of these ends the seeded session, and a new one starts empty.
+any of these ends the seeded session, and a new one starts empty. In rehearsal, don't press
+**Not now** on "Make this a goal?" (the browser remembers it; a reseed doesn't bring it back).
 
 ### Extension (setup only, not in the 3 minutes)
 The extension isn't published. Ask the integrator for a fresh build
@@ -54,10 +56,10 @@ which shows the share, not the history.
 |---|---|---|---|---|
 | 1 | In the library, open **"Stock markets close lower amid elevated crude oil, rising inflation"** (The Hindu). | The article, untouched, with about 6 terms marked and the line **"25 of 28 terms recognised"** under the title. | "Same article for everyone; the marks are only what *this* reader is likely to miss." | Search the library for "crude". If marks are missing, reload once (staging scales from zero). |
 | 2 | Point at the coverage line. | "25 of 28 terms recognised · 3 aren't in the glossary yet, so they can't get a note." | "We say how much of the page we could check, so a quiet page isn't a mystery." | Skip; it's a detail line. |
-| 3 | Click the marked term **Bond yields** (the other notes: FPI, RBI, Kospi, Hang Seng Index, Securities Transaction Tax). | The note: **Background** (in software terms) and **What the author is saying**, then **From the article** (the evidence quote) **(flag)** and **Why am I seeing this?** | "Two parts, both verified against the article before anyone sees them; here's the sentence it rests on and why it was shown to me." | If the card says "Writing an explanation…" for more than 5 s, close it and open another marked term (all were warmed). |
-| 4 | Switch the note to **Hindi** **(after merge)**. | The same note in Hindi, English terms kept beside their translation ("repo rate (रेपो दर)"). | "Explained in the language you think in; numbers and hedges are checked after translation, or you get English." | It shows English: that's the safety rule working (a translation failed its checks). Say so and move on. |
+| 3 | Click the marked term **Bond yields** (the other notes: FPI, RBI, Kospi, Hang Seng Index, Securities Transaction Tax). | The note in **Hindi** **(after merge)**, English terms kept beside their translation ("repo rate (रेपो दर)"): **Background** (in software terms) and **What the author is saying**, then **From the article** (the evidence quote) **(flag)** and **Why am I seeing this?** | "This reader thinks in Hindi, so the note is in Hindi; both parts were verified against the article before anyone sees them, and here's the sentence it rests on and why it was shown to me." | "Writing an explanation…" for more than 5 s: close it and open another marked term (all were warmed). Before w2-languages is on staging the note is in English; skip the Hindi line. |
+| 4 | On the same card, press **Show English** **(after merge)**. | The verified English note the translation was made from. | "The translation is checked against this English note, numbers and hedges included; if it fails, you get the English instead." | A note that's already English (no **Show English**) is that safety rule at work: say so and move on. The reader's language is on Profile > **Notes in**; don't change it on stage. |
 | 5 | Find **BSE Sensex** in the first paragraphs: it has only the **Guess first?** chip (no note of its own yet); click it and pick an answer. | Three stored definitions; after the pick, right or wrong, then the note. | "When you're halfway on an idea we ask before telling; a guess teaches more than a gloss." | No chip: reseed was skipped after rehearsal. Skip the step. |
-| 6 | Go back to the library, open the **Saved** tab. | 8 saved pieces; three say **Ready for you now**; above them **Make this a goal?** for Economics (3 saves). | "These were a stretch when I saved them. This week I learned central banks and monetary policy, so they're ready now, and my saves suggest a goal." | The offer is missing: check the Saved tab loaded (refresh). Demo readers see the offer but can't save the goal; don't click Save. |
+| 6 | Go back to the library, open the **Saved** tab. | 8 saved pieces; three say **Ready for you now**; above them **Make this a goal?** for Economics (3 saves). | "These were a stretch when I saved them. This week I learned central banks and monetary policy, so they're ready now, and my saves suggest a goal." | The offer is missing: someone pressed **Not now** in rehearsal (it's remembered in this browser). DevTools > Application > Local Storage > delete `gloss:saves-goal-dismissed`, reload. Demo readers see the offer but can't save the goal ("Sign in with Google to keep goals"); don't click it. |
 | 7 | Open `/digest` (type it after the staging URL). | **Your week in Gloss**: 3 saved pieces ready, 2 ideas worth another look (Bond yields, Government bonds), and fewer notes per 1,000 words than last week. | "The weekly digest is built from counts only: no model, nothing stored." | "A quiet week": the seed didn't run this week (run step 6). Push shows "not set up in this build" until the VAPID key exists; don't demo push. |
 | 8 | On the Android phone, in Chrome open the ET bonds article (keep it open in a tab beforehand: `https://economictimes.indiatimes.com/markets/stocks/news/rate-cut-cycle-near-turning-point-what-lies-ahead-for-indian-bonds/articleshow/134671117.cms`), **Share > Gloss**. | Gloss opens the link straight into the stored article with its notes (for the phone's own fresh Newcomer). | "Reading on your phone? Share the link to Gloss and it opens with notes for you." | No Gloss in the share sheet: open the staging app and paste the link into **Open any link**. Use this stored article: a new URL makes a fresh reader analyse a new page, which takes longer and costs a model call. |
 

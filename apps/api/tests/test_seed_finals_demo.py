@@ -286,19 +286,21 @@ async def test_apply_makes_every_feature_fire_through_the_real_routes(env, monke
         raise AssertionError("the seed never calls a model")
 
     monkeypatch.setattr(llm, "_litellm", no_model)
-    await fresh_user(env)
-    assert await run_seed(env, apply=True) == 0
+    # The real clock: the routes below read it, and the digest only counts the last 7 days.
+    now = datetime.now(UTC)
+    await fresh_user(env, created=now - timedelta(minutes=30))
+    assert await run_seed(env, now=now, apply=True) == 0
     paths = set(env.docs)
     assert all(p.startswith(user_path(UID)) for p in paths)
     assert sum("/saved/" in p for p in paths) == 4
     assert sum("/weekly/" in p for p in paths) == 2
     assert sum("/demo_graphs/" in p for p in paths) == 1
     events = [d for p, d in env.docs.items() if "/events/" in p]
-    assert events and {e["at"] for e in events} == {NOW}  # the anchor, for --warm
-    assert all(e["received_at"] < NOW for e in events)
+    assert events and {e["at"] for e in events} == {now}  # the anchor, for --warm
+    assert all(e["received_at"] < now for e in events)
     assert env.docs[user_path(UID)]["onboarding_done"] is True
 
-    checks = by_name(await sd.feature_checks(env, UID, RECIPE, GRAPH, DOCS, NOW))
+    checks = by_name(await sd.feature_checks(env, UID, RECIPE, GRAPH, DOCS, now))
     for name in (
         "guess-first on the first article (now)",
         "guess-first on the first article (+12h)",
@@ -311,11 +313,10 @@ async def test_apply_makes_every_feature_fire_through_the_real_routes(env, monke
         assert checks[name].ok, (name, checks[name].detail)
     assert checks["Hindi switched on"].ok is None  # w2-languages not merged
 
-    # The same state through the API the stage uses (the clock is the real one: the history sits
-    # in the past, so these still hold a few days on).
+    # The same state through the API the stage uses.
     client = TestClient(app, headers=auth(UID, anonymous=True))
     digest = client.get("/v1/me/digest?persona=newcomer").json()
-    assert digest["revisit"]["fuzzy"] == 2
+    assert digest["revisit"]["fuzzy"] == 2 and digest["saved_ready"]["count"] == 2
     shape = client.get("/v1/me/saved/shape?persona=newcomer").json()
     assert shape["suggestion"]["topic"] == "economics" and shape["suggestion"]["can_save"] is False
     body = client.get("/v1/content/demo_a/annotations?persona=newcomer&guess=1").json()
@@ -436,3 +437,53 @@ async def test_apply_twice_against_the_emulator_writes_once(env, monkeypatch):
     await sd.seed(args_, RECIPE, store, GRAPH, DOCS, NOW + timedelta(days=1))
     assert snapshot() == first
     await store.delete_tree(user_path(uid))
+
+
+# ---------------------------------------------------------------- the live warm loop
+
+
+class FakeResponse:
+    def __init__(self, body):
+        self.body = body
+
+    def raise_for_status(self):
+        return None
+
+    def json(self):
+        return self.body
+
+
+class FakeExplainClient:
+    """Stands in for httpx.AsyncClient against staging: the first request for a note generates,
+    later ones are cache hits, except `stuck` notes, which never get cached."""
+
+    def __init__(self, stuck=()):
+        self.seen: set[str] = set()
+        self.stuck = set(stuck)
+        self.posts: list[str] = []
+
+    async def post(self, url, json, **_):
+        aid = json["demand_id"]
+        self.posts.append(aid)
+        cached = aid in self.seen and aid not in self.stuck
+        self.seen.add(aid)
+        return FakeResponse({"cached": cached, "kind": "verified", "capped": False})
+
+
+async def test_warm_passes_succeed_only_when_the_second_pass_is_all_hits(capsys, monkeypatch):
+    from scripts import warm_demo
+
+    async def no_wait(self, n):
+        return None
+
+    monkeypatch.setattr(warm_demo.Pace, "wait", no_wait)
+    api = "https://readlayer-api-finals-x.a.run.app"
+    notes = [("demo_a", "a_cpi"), ("demo_a", "a_rate")]
+    client = FakeExplainClient()
+    assert await sd.warm_passes(client, api, "newcomer", notes) == 0
+    assert client.posts == ["a_cpi", "a_rate", "a_cpi", "a_rate"]
+    out = capsys.readouterr().out
+    assert "en pass 1: 2 notes, 0 cache hits" in out
+    assert "en pass 2: 2 notes, 2 cache hits" in out
+    stuck = FakeExplainClient(stuck={"a_rate"})
+    assert await sd.warm_passes(stuck, api, "newcomer", notes) == 1
