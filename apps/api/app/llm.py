@@ -136,6 +136,10 @@ ROUTES: dict[str, Route] = {
     # Media transcripts (DESIGN §21), via transcribe(). Quality model, no fallback: the fast
     # model dropped a third of the speech on a measured window with no error (Media plan).
     "transcribe": Route("model_quality", None, timeout_s=90.0, reasoning_effort="low"),
+    # Finals w3-recheck: an article's key points (user-visible, shared) and the comparison of a
+    # reader's own summary with them (a meaning judgment). Never Gemma.
+    "recheck_points": Route("model_quality", "model_fast", reasoning_effort="low"),
+    "recheck_compare": Route("model_quality", "model_fast", reasoning_effort="medium"),
 }
 
 
