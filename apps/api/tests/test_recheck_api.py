@@ -361,13 +361,11 @@ def test_offer_for_the_default_reader_is_none_and_actions_are_recorded(client, d
 
 
 def test_a_student_with_a_goal_in_the_articles_subject_is_prompted(client, docs, monkeypatch):
-    from app.store import reader_repo
-
-    monkeypatch.setattr(reader_repo.UserProfile, "intent_persona", "student", raising=False)
     signed = TestClient(app, headers=auth("s1"))
     from tests.fakes import consented
 
     consented(signed)
+    docs.docs["users/s1"]["intent_persona"] = "student"  # w3-persona's profile field
     docs.docs["users/s1/goals/g1"] = {"type": "learning", "topic": "economics", "targets": []}
     docs.docs["users/s1"]["engaged"] = {"other": "2026-11-20T00:00:00+00:00"}
     r = signed.get("/v1/recheck/art/offer")
@@ -457,12 +455,9 @@ def _day() -> str:
 
 
 def test_no_offer_once_an_article_is_known_to_have_no_recheck(client, fake, docs, monkeypatch):
-    from app.store import reader_repo
-
-    monkeypatch.setattr(reader_repo.UserProfile, "intent_persona", "student", raising=False)
-    monkeypatch.setattr(
-        reader_repo.UserProfile, "learning_overrides", {"recheck": True}, raising=False
-    )
+    # w3-persona's profile fields, stored as the app stores them.
+    user = docs.docs.setdefault("users/demo1", {})
+    user |= {"intent_persona": "student", "learning_overrides": {"recheck": True}}
     from app.recheck import policy
 
     monkeypatch.setattr(policy, "_may_prompt", lambda reading, state: True)
