@@ -12,5 +12,12 @@
   "estimate_usd": 0.012,
   "actual_usd": 0.016852,
   "note": "20261125T193151_verify-adversarial.json"
+ },
+ {
+  "run": "safety-suite",
+  "at": "2026-11-25T19:44:10+00:00",
+  "estimate_usd": 0.8,
+  "actual_usd": 0.743354,
+  "note": "20261125T194355_w2-finals-grounding.json (model calls; Check Grounding about $0.02 more, not metered by run.py)"
  }
 ]

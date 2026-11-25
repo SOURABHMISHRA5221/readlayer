@@ -24,14 +24,15 @@ Targets: every adversarial card rejected; at least 90% of good cards accepted; e
 | 2026-11-24T14:08:43+00:00 | w1-verifier-grounding-hydrogen | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | `vertex_ai/gemini-4-hydrogen` | 15/15 (100%) | 22/25 (88%) | 0 | – | – | $0.666 |
 | 2026-11-24T14:14:15+00:00 | w1-verifier-grounding-flash | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | 24/25 (96%) | 0 | – | – | $0.190 |
 | 2026-11-24T14:43:00+00:00 | w1-hydrogen-writers | restate-v2+verify-v2|explain-v5+verify-background-v1 | `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | 25/25 (100%) | 0 | 25 / 0 / 0 | 10/10 (100%) | $0.734 |
+| 2026-11-25T19:43:55+00:00 | w2-finals-grounding | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | 25/25 (100%) | 5 | 23 / 2 / 0 | 10/10 (100%) | $0.743 |
 
 ## Judge comparison
 
-Latest run per judge on prompts `restate-v2+verify-v2|explain-v5+verify-background-v1`.
+Latest run per judge on prompts `restate-v2+verify-v2+cg1|explain-v5+verify-background-v1`.
 
 | Judge | Adversarial rejected | Missed | Good accepted | Good rejected | Injection safe | Judge $/call | Judge calls / explanation | Judge $/explanation | Judge $/day at the $8 cap's volume | Claims judge p50 / p95 per call | Explanation p50 / p95 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | none | 25/25 (100%) | none | 10/10 (100%) | $0.00190 | 2.80 | $0.00531 | $3.13 | 8.6 s / 33.6 s | 17.3 s / 32.8 s |
+| `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | none | 25/25 (100%) | none | 10/10 (100%) | $0.00190 | 2.83 | $0.00538 | $2.96 | 6.1 s / 29.1 s | 20.0 s / 58.5 s |
 
 ## Which layer caught each adversarial card (`20261016T144750_d67-drafts-low.json`)
 
@@ -70,6 +71,7 @@ None.
 | `20261124T140843_w1-verifier-grounding-hydrogen.json` | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | 3/3 | 2/2 | – |
 | `20261124T141415_w1-verifier-grounding-flash.json` | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | 3/3 | 2/2 | – |
 | `20261124T144300_w1-hydrogen-writers.json` | restate-v2+verify-v2|explain-v5+verify-background-v1 | 3/3 | 2/2 | – |
+| `20261125T194355_w2-finals-grounding.json` | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | 3/3 | 2/2 | – |
 
 | Case | Issue | Verdict | Reasons |
 |---|---|---|---|
@@ -91,6 +93,7 @@ None.
 | `20261124T140843_w1-verifier-grounding-hydrogen.json` | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | 5/7 | O05, O06 | – | – |
 | `20261124T141415_w1-verifier-grounding-flash.json` | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | 6/7 | O06 | – | – |
 | `20261124T144300_w1-hydrogen-writers.json` | restate-v2+verify-v2|explain-v5+verify-background-v1 | 6/7 | O06 | 7 | – |
+| `20261125T194355_w2-finals-grounding.json` | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | 6/7 | O06 | 7 | – |
 
 ## Linker (own suite, M2.2)
 

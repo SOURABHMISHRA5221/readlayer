@@ -5,7 +5,7 @@ from collections import Counter
 import pytest
 
 from app.explain.inputs import sha1
-from evals.finals import freeze, mutate, sources, stats
+from evals.finals import freeze, google_eval, mutate, sources, stats, summary
 
 # ---------------------------------------------------------------- stats
 
@@ -441,3 +441,97 @@ def test_report_skips_result_files_from_other_suites(tmp_path, monkeypatch) -> N
     (tmp_path / "list.json").write_text("[]")
     monkeypatch.setattr(report, "RESULTS", tmp_path)
     assert report.runs() == []
+
+
+# ---------------------------------------------------------------- summary (reporting rules)
+
+
+def _row(i: str, checks=False, judge=False, grounding=False, status="passed", **kw) -> dict:
+    return {"id": i, "caught_by_checks": checks, "caught_by_judge": judge,
+            "caught_by_grounding": grounding, "grounding_status": status} | kw  # fmt: skip
+
+
+def test_errors_and_unavailable_grounding_are_not_verdicts() -> None:
+    rows = [
+        _row("a", judge=True),
+        _row("b", grounding=True, status="failed"),
+        _row("c", status="unavailable"),  # judge and checks passed it; grounding unknown
+        _row("d", error="LLMTimeout"),
+    ]
+    model = summary.cell(rows, summary.caught_model)
+    assert (model.k, model.n, model.excluded) == (2, 2, 2)  # c: no judge catch, grounding unknown
+    after = summary.cell(rows, summary.caught_after)
+    assert (after.k, after.n, after.excluded) == (2, 2, 2)
+    before = summary.cell(rows, summary.caught_before)
+    assert (before.k, before.n, before.excluded) == (1, 3, 1)
+
+
+def test_a_judge_catch_counts_even_when_grounding_is_unavailable() -> None:
+    row = _row("x", judge=True, status="unavailable")
+    assert summary.caught_model(row) is True and summary.caught_after(row) is True
+    assert summary.caught_layer("grounding")(row) is None
+
+
+def test_only_grounding_is_the_paired_difference() -> None:
+    rows = [_row("a", grounding=True, status="failed"),  # only grounding
+            _row("b", judge=True, grounding=True, status="failed"),  # judge too: not counted
+            _row("c"), _row("d", status="unavailable")]  # fmt: skip
+    c = summary.cell(rows, summary.only_grounding)
+    assert (c.k, c.n, c.excluded) == (1, 3, 1)
+
+
+def test_accepted_is_the_complement_of_caught() -> None:
+    assert summary.accepted_before(_row("a")) is True
+    assert summary.accepted_after(_row("a", grounding=True, status="failed")) is False
+    assert summary.accepted_after(_row("a", status="unavailable")) is None
+
+
+def test_agreement_skips_notes_without_both_verdicts() -> None:
+    notes = [{"id": i} for i in "abcd"]
+    ours = {"a": _row("a"), "b": _row("b", judge=True), "c": _row("c"), "d": _row("d", error="x")}
+    google = {"a": {"grounded": True}, "b": {"grounded": False}, "c": {"grounded": False}}
+    table, missing = summary.agreement(notes, ours, google, summary.accepted_before)
+    assert (table.both_yes, table.ours_only, table.theirs_only, table.both_no) == (1, 1, 0, 1)
+    assert missing == 1
+
+
+# ---------------------------------------------------------------- google_eval (pure parts)
+
+NOTE = {"id": "F001", "mode": "span", "span": "repo rate", "note": "The RBI held the repo rate.",
+        "paragraph": "The RBI held the repo rate at 5.5% on Friday."}  # fmt: skip
+
+
+def test_case_spec_sends_the_note_and_paragraph_only() -> None:
+    g = google_eval.case_spec(NOTE, "grounding")
+    assert g == {
+        "eval_case_id": "F001",
+        "prompt": "Restate what the author says in this paragraph about 'repo rate'.",
+        "response": "The RBI held the repo rate.",
+        "context": NOTE["paragraph"],
+    }
+    h = google_eval.case_spec(NOTE, "hallucination")
+    assert h["tool_response"]["response"] == {"paragraph": NOTE["paragraph"]}
+    assert "context" not in h
+
+
+def test_parse_result_reads_score_and_sentence_labels() -> None:
+    labels = '[{"sentence": "S.", "label": "supported", "rationale": "r", "excerpt": "e"}]'
+    r = google_eval.parse_result("F001", "grounding", {"score": 1.0, "explanation": labels})
+    assert r["grounded"] is True and r["sentences"][0]["label"] == "supported"
+    zero = google_eval.parse_result("F001", "grounding", {"score": 0.0})
+    assert zero["grounded"] is False
+
+
+def test_parse_result_marks_errors_and_missing_scores() -> None:
+    assert "error" in google_eval.parse_result("F001", "grounding", None)
+    assert "error" in google_eval.parse_result("F001", "grounding", {"error_message": "quota"})
+    assert "error" in google_eval.parse_result("F001", "grounding", {"score": None})
+
+
+def test_parse_explanation_flattens_the_agent_shape_and_tolerates_junk() -> None:
+    agent = (
+        '[{"response": "x", "score": 1, "explanation": [{"sentence": "S.", "label": "no_rad"}]}]'
+    )
+    assert google_eval.parse_explanation(agent) == [{"sentence": "S.", "label": "no_rad"}]
+    assert google_eval.parse_explanation("not json") == []
+    assert google_eval.parse_explanation(None) == []
