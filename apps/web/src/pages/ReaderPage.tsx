@@ -390,8 +390,8 @@ export function ReaderPage({ id, url }: { id: string; url: URL }) {
                 Notes are unavailable right now; the article is complete without them.
               </p>
             )}
-            {notesData?.preread && (
-              <PrereadPath item={notesData.preread} persona={persona} heading={media ? PREREAD_HEADING[media.kind] : undefined} />
+            {notesData && (
+              <PrereadPath item={notesData.preread} persona={persona} heading={media ? PREREAD_HEADING[media.kind] : undefined} contentId={article.id} />
             )}
             {notesData && <Coverage contentId={article.id} persona={persona} notes={notesData.count} />}
             <div className="reader__body" ref={bodyRef}>

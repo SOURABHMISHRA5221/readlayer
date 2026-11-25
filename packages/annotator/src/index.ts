@@ -44,6 +44,7 @@ export { PARAGRAPH_TITLE, paragraphCard } from "./paragraph";
 export { SELECT_CLASS, type SelectionAsk } from "./select";
 export { PREREAD_HEADING, renderPreread, type PrereadHandle, type PrereadOptions } from "./preread";
 export { GUESS_CHIP, GUESS_CSS } from "./guess";
+export { registerWhyTrue, refreshWhyTrue, WHY_TRUE_LABEL, type WhyTrueOffer, type WhyTrueResult, type WhyTrueSource } from "./whytrue";
 
 export { ANNOTATOR_CSS, type StyleMode } from "./styles";
 

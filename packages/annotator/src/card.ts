@@ -25,6 +25,7 @@ import type {
   NextUpChip,
   NextUpFormat,
 } from "./types";
+import { WhyTrue } from "./whytrue";
 
 export const CARD_LABEL = "Explanation — not the author's words";
 export const BACKGROUND_LABEL = "Background";
@@ -119,6 +120,7 @@ export class Card {
   // The sentences the restatement was checked against, and why this reader sees the note.
   private readonly evidence: HTMLDivElement;
   private readonly evidenceList: HTMLUListElement;
+  private readonly whyTrue: WhyTrue; // w3-reasoning
   private readonly why: HTMLDetailsElement;
   private readonly whySummary: HTMLElement;
   private readonly whyText: HTMLParagraphElement;
@@ -270,6 +272,7 @@ export class Card {
     this.evidence.append(evidenceLabel, this.evidenceList);
     this.evidence.hidden = true;
     says.append(this.evidence);
+    says.append((this.whyTrue = new WhyTrue(doc, () => this.markOverflow())).el); // w3-reasoning
     this.explain.append(bg, this.depth, says);
     // "Why am I seeing this?": a native disclosure, closed until asked.
     this.why = el(doc, "details", `${C}__why`);
@@ -457,6 +460,7 @@ export class Card {
     // Paragraph cards have no concept: nothing to "know", no prerequisites.
     this.el.dataset.kind = a.kind;
     this.kind = a.kind;
+    this.whyTrue.setAnnotation(a.id); // w3-reasoning
     this.shift = 0;
     this.lastFrames = null; // another note: its frames arrive with its explanation
     this.why.open = false; // and its reason is its own
@@ -510,6 +514,7 @@ export class Card {
     this.says.hidden = !(verified || loading);
     this.authorSays.textContent = verified ? (state.author_says ?? "") : "";
     this.fillEvidence(verified ? (state.evidence ?? []) : []);
+    this.whyTrue.setNote(verified && state.author_says && state.id ? state.id : null); // w3-reasoning
     // The reason comes with any settled explanation, verified or definition only.
     const why = typeof state === "object" ? (state.why ?? "") : "";
     this.whyText.textContent = why;
@@ -650,6 +655,7 @@ export class Card {
 
   destroy(): void {
     this.hide();
+    this.whyTrue.destroy(); // w3-reasoning
     this.el.remove();
     this.scrim.remove();
   }
