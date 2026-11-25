@@ -21,17 +21,22 @@ def inputs(
     raw_user: Mapping[str, Any] | None, profile: Any, demo_persona: str | None, domain: str | None
 ) -> tuple[Persona, dict[str, bool], bool]:
     """(persona, overrides, exploring) through `persona_policy.policy_inputs`. Pause: the
-    profile's `learning_paused`, the raw doc's `prompts_paused`, or `overrides["pause_all"]`."""
+    profile's or the raw doc's `learning_paused`, or the raw doc's `prompts_paused`
+    (`policy_inputs` keeps only matrix features from the overrides, so a "pause_all" key there
+    is ignored). Malformed raw fields count as absent."""
     raw = raw_user or {}
+    overrides = getattr(profile, "learning_overrides", None) or raw.get("learning_overrides")
+    topics = getattr(profile, "exploring_topics", None) or raw.get("exploring_topics")
     view = SimpleNamespace(
         intent_persona=getattr(profile, "intent_persona", None) or raw.get("intent_persona"),
-        learning_overrides=getattr(profile, "learning_overrides", None)
-        or raw.get("learning_overrides"),
+        learning_overrides=overrides if isinstance(overrides, Mapping) else None,
         learning_paused=bool(
             getattr(profile, "learning_paused", False) or raw.get("learning_paused")
         ),
-        prompts_paused=bool(raw.get("prompts_paused", False)),
-        exploring_topics=getattr(profile, "exploring_topics", None) or raw.get("exploring_topics"),
+        prompts_paused=bool(
+            getattr(profile, "prompts_paused", False) or raw.get("prompts_paused", False)
+        ),
+        exploring_topics=topics if isinstance(topics, list | tuple | set | frozenset) else None,
     )
     return policy.policy_inputs(view, demo_persona, domain)
 

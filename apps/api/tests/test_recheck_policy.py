@@ -161,3 +161,9 @@ def test_demo_personas_take_their_intent_from_the_shared_map():
 def test_hide_label_by_mode():
     assert persona.hide_label("professional") == "Don't offer again"
     assert persona.hide_label("student") == "Don't show again"
+
+
+def test_malformed_raw_fields_count_as_absent():
+    profile = SimpleNamespace(learning_paused=False)
+    raw = {"intent_persona": "student", "learning_overrides": "oops", "exploring_topics": 7}
+    assert persona.inputs(raw, profile, None, "economics") == ("student", {}, False)

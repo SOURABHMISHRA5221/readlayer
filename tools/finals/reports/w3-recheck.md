@@ -227,8 +227,8 @@ READY FOR INTEGRATION
 ## Follow-up after the merge (205eaa7), agreed with the integrator
 One commit on top of finals (merged into the branch first):
 - `get_offer` uses `persona_policy.policy_inputs` (domain = the article's main concept domain),
-  so demo readers take their intent from `DEMO_INTENT`: trader → professional (link; prompt after
-  a 1000+ word read, weekly), policy_student → student (link only: demo readers hold no goals, and
+  so demo readers take their intent from `DEMO_INTENT`: trader → professional (link; a prompt only when
+  it isn't the reader's first article, the article is 1000+ words and no prompt in 7 days), policy_student → student (link only: demo readers hold no goals, and
   the goal-subject rule is unchanged per the integrator), newcomer → self-directed (nothing).
   The profile is read from the raw `users/{uid}` doc as well as `UserProfile` (as
   `app/reader/growth.py` does), because `UserProfile` on finals has no `intent_persona` or
@@ -244,7 +244,7 @@ One commit on top of finals (merged into the branch first):
 - The `~offer` state is read, updated and written in one transaction
   (`service.apply_offer_action`), closing the reviewer's lost-write note.
 - Tests: `test_recheck_policy.py` rewritten on the shared module (pause, override off, each demo
-  intent, may_prompt gating, the shared constants), `test_recheck_api.py` +5 (each demo persona
+  intent, may_prompt gating, the shared constants, malformed raw fields), `test_recheck_api.py` +5 (each demo persona
   through the route, a raw-profile student prompted, paused and switched off, the transactional
   offer state). On the branch: pytest 2162 passed / 9 skipped, ruff clean, `make test-emulator`
   8 passed. Web unchanged. Cost $0.
@@ -255,10 +255,19 @@ One commit on top of finals (merged into the branch first):
    should write `learning_overrides["recheck"] = False` through it instead (the offer already
    honours that override, so only the write moves). Professionals' "Don't offer again" stays in
    `~offer` (it hides the weekly prompt, not the feature).
-2. Hazard: `ReaderRepo.update_settings` rebuilds `users/{uid}` from `UserProfile.model_dump()`,
-   so until `UserProfile` declares `intent_persona`, `learning_overrides`, `prompts_paused` and
-   `exploring_topics`, any settings write (density, style, guess-first...) silently erases those
-   raw fields. Add them to the model before relying on raw writes.
+2. Hazard: almost every `ReaderRepo` write of `users/{uid}` rebuilds the doc from
+   `UserProfile.model_dump()`, which drops undeclared fields: recorded events (any applied event,
+   `reader_repo.py` ~449), `record_view` when it logs a prompt (~559), `correct`, consent,
+   onboarding, calibration, redo and `update_settings`. So until `UserProfile` declares
+   `intent_persona`, `learning_overrides`, `prompts_paused` and `exploring_topics`, a raw value is
+   lost on the reader's next interaction, not only on a settings change. The fields must be on the
+   model before anything stores them raw (2c2608c makes them real fields, per w3-persona).
+
+Second milestone review of this commit: FIX on two text items (the pause docstring, this hazard
+note), both fixed, plus a type check for malformed raw fields. Demo note from the reviewer: no
+fresh demo persona sees the prompt on screen (student: link; newcomer: nothing; trader: prompt only
+after one other article and on a 1000+ word article). The student prompt demo uses w2-seed's
+signed-in reader, as agreed.
 
 **Question for Sourabh (no blocker):** while learning prompts are paused, the shared policy makes
 the recheck unavailable for students and self-directed readers (no link either), while a
