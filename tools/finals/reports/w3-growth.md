@@ -1,8 +1,28 @@
 # w3-growth report: knowledge growth view (feature 17)
 
-Status: READY FOR INTEGRATION. milestone-reviewer SHIP (round 2, after 6 FIX items and nits);
-plan-reviewer APPROVE (round 2). Cost $0. Commits on worktree-w3-growth: 383aa29, 128019d,
-14a65b9, and this report update.
+Status: merged as 26063a5 and live on staging. Follow-up for the integrator (finals merged first,
+94d64e1): shim removed, demo-event persona stamp added in `reader_repo.py`, its docstring fixed;
+see "Follow-up after merge". milestone-reviewer SHIP (round 2); plan-reviewer APPROVE (round 2).
+Cost $0.
+
+## Follow-up after merge (integrator's request)
+
+- `app/reader/growth.py` imports `persona_policy` directly. The `try/except` shim,
+  `FALLBACK_MODE`, `FALLBACK_DEMO_INTENT` and the drift test are gone. `Intent`, `INTENTS`,
+  `DEFAULT_INTENT` and `Mode` are the module's own. `intent_of` uses `DEMO_INTENT` and
+  `coerce_persona`. `is_open` is unchanged and never calls `enabled`. Persona and overrides still
+  come from the raw profile doc, not `policy_inputs`: only the policy module has merged, not
+  w3-persona's `UserProfile` fields (risk 1).
+- `app/store/reader_repo.py` (+3 lines in `apply_events`): a demo reader's stored events carry
+  `"persona": <demo key>`; signed-in readers' don't. The docstring now says reader_repo is the only
+  writer and that `reader_history_repo.py` reads too.
+- Tests: `test_the_real_policy_says_on_demand_is_enabled_for_professionals` (why `is_open` avoids
+  `enabled`); the professional stub test kept, now patching `growth.policy`; two route tests that
+  go through `POST /v1/events`. One checks a demo event as trader is stamped and the newcomer
+  persona in the same session doesn't see it; the other checks a signed-in reader's event has no
+  stamp.
+- On this branch after merging finals: `uv run pytest -q` **2156 passed, 9 skipped**; ruff clean;
+  `make test-emulator` **8 passed**.
 
 ## What changed
 
@@ -87,33 +107,28 @@ $0. No model calls in code, tests or the harness.
    w3-persona. Demo readers aren't affected: their intent comes from the demo key.
 2. **Overrides field: confirmed, just check.** `OVERRIDES_FIELD = "learning_overrides"` in
    `app/me/growth.py` matches w3-persona's `policy_inputs` (7545c8c).
-3. **Policy shim, lined up with w3-persona 9087f0f and 7545c8c.** On finals there is still no
-   `persona_policy` (POLICY READY hadn't reached the integrator when I handed over), so
-   `growth.py` imports it inside `try/except ImportError`, with `FALLBACK_MODE` and
-   `FALLBACK_DEMO_INTENT` copied from that branch. When it merges: delete the shim and both
-   fallbacks, import directly, and use `persona_policy.mode`/`DEMO_INTENT`. **Keep `is_open` as it
-   is (never `enabled`)** and keep `test_a_professional_stays_closed_when_the_policy_calls_on_demand_enabled`.
-   `test_fallback_matches_the_policy_module` runs automatically once the module exists and fails
-   on drift; drop it together with the fallbacks.
-4. **One-line hook requested in `reader_repo.py` (not my file).** Stamp demo readers' events with
-   their demo key: in `ReaderRepo.apply_events`, `_event_doc(e, now) | ({"persona": persona} if persona
-   else {})`. A demo key is not personal data. Without it, events from a demo session's other
-   personas are filtered by "concept is in this persona's graph". That fallback also drops "This is
-   wrong" and dismissed events whose concept has no edge (fine for older events, and expected).
-5. **Fuzzy rows appear only from seeded data for now.** Nothing on finals stores a `still_fuzzy`
-   event today: it isn't an accepted event type, and w3-retention has no commits. When w3-retention
-   lands: (a) confirm its stored type is `still_fuzzy` with a `concept_id` (`growth.FUZZY_EVENT`;
-   paragraph-level marks are skipped); (b) if self-rating 4–5 or a Know-this "Yes" is stored as its
-   own type, add it to `growth.SETTLED_EVENTS`; (c) wire `coming_back` for students in
-   `app/me/growth.py` from `app.learning.schedule.due(...)`. Until then it is `null` and the web
-   leaves the row out.
+3. **Policy shim: done** (follow-up). Keep `is_open` as it is (never `enabled`) and keep
+   `test_a_professional_stays_closed_when_the_policy_calls_on_demand_enabled`.
+4. **Demo-event persona stamp: done** (follow-up). Events stored before it have no stamp and fall
+   back to "concept is in this persona's graph". That fallback drops "This is wrong" and dismissed
+   events whose concept has no edge (only for older events, and expected).
+5. **Fuzzy and w3-retention** (answers from w3-retention, 8a3da2d on its branch, not yet on finals):
+   (a) the stored type is `still_fuzzy` with a `concept_id`, matching `growth.FUZZY_EVENT`.
+   Paragraph marks have no concept and are skipped. (b) A Know-this "Yes" is a correction
+   (`PATCH /v1/me/graph`), not an event. It settles a mark here once the idea's band rises to
+   understands or better after it (band check). A right guess and "Knew this" are events and
+   already settle it. A self-rating of 4–5 is stored in `users/{uid}/schedule/…`, not as an event,
+   so it does **not** settle a mark in the growth view, while the schedule's own `fuzzy` flag
+   clears. I kept the growth view events-only for the freeze. If they must agree, read
+   `ScheduleRepo.load(...)` entries with `fuzzy=True` for `fuzzy_open` (w3-retention offered).
+   (c) w3-retention wires `coming_back` for students in `app/me/growth.py` on its own branch
+   (helper at the end of `get_my_growth`). This follow-up doesn't touch that file, so the two
+   shouldn't conflict. Until it merges, `coming_back` is `null` and the web leaves the row out.
 6. **Stage risk: the student demo.** Demo readers are anonymous and can't keep goals, so
    policy_student shows "Subjects you explored", not "Goal: …". Showing goals on stage needs a
    signed-in demo account. That is the integrator's and w2-seed's call before 4 Dec.
-7. **Read access outside reader_repo.** `reader_repo.py`'s docstring says it is the only module
-   reading `users/{uid}` (with rec state). `reader_history_repo.py` adds read-only access (raw
-   profile doc, events, goals). Update that docstring line when merging, or fold the three reads
-   into `reader_repo.py` if you prefer.
+7. **Read access outside reader_repo: docstring done** (follow-up). `reader_history_repo.py`
+   stays a separate read-only module.
 8. **Small, known:** each edge keeps only its last 20 evidence items, so a heavily used old idea
    could look "new to you" again. Each profile open with the layer open reads every event from the
    last 8 weeks, paragraph dwell included (fine at demo scale; a per-`rev` cache would fix it
