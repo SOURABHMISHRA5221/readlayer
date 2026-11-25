@@ -78,7 +78,7 @@ that script arrives; Roman Hindi and Hinglish need none.
   judge calls where the judge had never run (`..._tr2.json`): good **25/25**, Backgrounds 24/25
   (G20, the "admitted" trigger, left as is), misleading 15/15, swaps 6/6. Because the rules were
   shaped by this data, this number is not the gate.
-- Fresh gated run on frozen `tr2` (UTC 26 Nov): FRESH_HINDI
+- Fresh gated run on frozen `tr2` (UTC 26 Nov), **with Check Grounding on, as staging now runs (340e176)**: FRESH_HINDI
 
 **Hinglish**, gated on frozen `tr2` (797e31c), the held-out test of `tr2`,
 `20261125T193256_w2-gate-hinglish.json`: good **23/25**, misleading **15/15**, swaps **6/6**
@@ -140,7 +140,7 @@ S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06.
   `english-explain-in-hindi-desktop-1280`, `topic-question-desktop-1280`.
 - Gated-run environment (matches staging; Sourabh's user ADC, <project account>):
   `FIRESTORE_DATABASE=finals LLM_DAILY_BUDGET_USD=3.0 TRANSLATE_ENABLED=true
-  GROUNDING_CHECK_ENABLED=false MODEL_FAST=vertex_ai/gemini-3.5-flash-lite
+  GROUNDING_CHECK_ENABLED=false (run 7: true, as staging since 340e176) MODEL_FAST=vertex_ai/gemini-3.5-flash-lite
   MODEL_QUALITY=vertex_ai/gemini-3.8-flash MODEL_WRITER=vertex_ai/gemini-4-hydrogen
   MODEL_JUDGE=vertex_ai/gemini-3.8-flash MODEL_FALLBACK=vertex_ai/google/gemma-4-26b-a4b-it-maas
   VERTEX_LOCATION=global MODEL_PRICE_OVERRIDES='{"vertex_ai/gemini-4-hydrogen": [1.5e-6, 7.5e-6]}'
@@ -151,7 +151,7 @@ S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06.
 ## Brief deviations (for Sourabh)
 1. **A judge was added** (`verify_translation`, gemini-3.8-flash on staging): with Check Grounding
    off on staging, it is the only layer that catches meaning swaps (judge-only catches above).
-2. **Check Grounding of the back-translation** is built but off on staging (flag and grant).
+2. **Check Grounding of the back-translation** runs on staging since the integrator turned the flag on (340e176, 25 Nov); translation keys carry `+cg1` like restatements. The fresh Hindi gate runs with it on; the earlier runs had it off.
 3. **The output language and script are prompt-side settings** beyond "content plus band and
    domain": reader settings like style, never identifiers. No uid, band, frame or history reaches
    the translate prompt, the judge or Cloud Translation (tests pin the variables and bodies).
@@ -215,7 +215,7 @@ Not touched: `apps/api/deploy.env.yaml`, `Makefile`, CI, `docs/`, `app/reader/pr
 | 5 | Gated Hindi run: 25 good restatements and 25 Backgrounds (with retry), 15 misleading and 6 swaps (once, every layer). About 71 translations. (The first scheduled attempt never ran: the session restarted.) | ≈ $0.70; limit $2 | $0.87 (ledger 0 → 1.04 for UTC 25 Nov, including any other stream's spend). `evals/results/languages/20261125T192001_w2-gate-hi.json`. Gate failed: restatements 21/25, swap S05 missed; see "Per-language results". |
 | 5b | Re-judge after the tr2 rule change: the frozen `verify_translation` judge on the stored Hindi good attempts it never saw (a word check had failed first) that pass the tr2 checks; no new translations. About 14 judge calls. | ≈ $0.04; limit $2 | $0.033 (13 calls). `..._w2-gate-hi_tr2.json` |
 | 6 | Gated Hinglish run on tr2 (frozen 797e31c, the held-out test of tr2): 25 restatements with retry, 15 misleading and 6 swaps once with every layer. Ledger before: $1.92 for UTC 25 Nov. | ≈ $0.45; limit $2; run only if ledger + estimate ≤ $3.00 | $0.59 (ledger 1.92 → 2.70; w2-evals' suite overlapped and ended at 3.30). `20261125T193256_w2-gate-hinglish.json` |
-| 7 | UTC 26 Nov, from 00:05: fresh Hindi gate on frozen tr2 (as run 5), then `--romanize` on its verified notes (Cloud Translation only). Runs only if the ledger is ≤ $1.80 at start. | ≈ $0.87 + $0.35 list; limit $2 each | pending |
+| 7 | UTC 26 Nov, from 00:05: fresh Hindi gate on frozen tr2 with Check Grounding on (staging since 340e176; ≈ $0.0003 per call), then `--romanize` on its verified notes (Cloud Translation only). Runs only if the ledger is ≤ $1.80 at start. | ≈ $0.87 + $0.35 list; limit $2 each | pending |
 | – | Tamil, Chinese, Malay gated runs | – | not run: cut by the 26 Nov scope change |
 
 Stream total so far: about $1.96 of the $5 limit (runs 1–6); with run 7 ≈ $3.2.
