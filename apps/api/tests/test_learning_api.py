@@ -3,6 +3,7 @@ pause, deeper exploration, drift, demo readers, consent, export and delete."""
 
 import asyncio
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -192,15 +193,68 @@ def test_export_and_delete_cover_the_learning_fields():
     assert stored("g-rights") == {}
 
 
-def test_junk_stored_values_read_as_unanswered():
+LEARNING_DEFAULTS = {
+    "intent_persona": None,
+    "student_subtype": None,
+    "learning_overrides": {},
+    "prompts_paused": False,
+    "exploring_topics": [],
+    "persona_drift_asked": False,
+}
+JUNK = [None, "junk", 2, 1.5, [1, "x"], {"a": 1}, "economics"]
+
+
+@pytest.mark.parametrize("field", list(LEARNING_DEFAULTS))
+@pytest.mark.parametrize("junk", JUNK)
+def test_junk_stored_values_read_as_unanswered(field, junk):
+    """reader_context validates the profile on every request: one bad stored value must never
+    turn every call for that reader into a 500."""
     from app.store.reader_repo import UserProfile
+
+    user = UserProfile.model_validate({field: junk})
+    assert getattr(user, field) == LEARNING_DEFAULTS[field]
+
+
+def test_partly_junk_values_keep_their_good_parts():
+    from app.store.reader_repo import MAX_EXPLORING_TOPICS, UserProfile
 
     user = UserProfile.model_validate(
         {
-            "intent_persona": "wizard",
-            "student_subtype": 3,
-            "learning_overrides": {"recheck": False, "digest": "no"},
-        }  # fmt: skip
+            "learning_overrides": {"recheck": False, "digest": "no", "x": None},
+            "exploring_topics": ["law", 3, "law", "atlantis", "finance"],
+            "prompts_paused": True,
+            "persona_drift_asked": True,
+        }
     )
-    assert (user.intent_persona, user.student_subtype) == (None, None)
     assert user.learning_overrides == {"recheck": False}
+    assert user.exploring_topics == ["law", "finance"]
+    assert user.prompts_paused is True and user.persona_drift_asked is True
+    from app.graph.models import DOMAINS
+
+    many = UserProfile.model_validate({"exploring_topics": list(DOMAINS)})
+    assert len(many.exploring_topics) == MAX_EXPLORING_TOPICS
+
+
+def test_a_junk_stored_value_doesnt_break_the_readers_requests():
+    c = google("g-junk")
+    asyncio.run(get_doc_store().run(_set("g-junk", {"prompts_paused": None,
+                                                    "exploring_topics": "economics"})))  # fmt: skip
+    assert c.get("/v1/me/learning").status_code == 200
+
+
+def _set(uid, fields):
+    async def body(t):
+        t.set(f"users/{uid}", (await t.get(f"users/{uid}") or {}) | fields)
+
+    return body
+
+
+def test_dont_show_again_on_a_hidden_feature_never_fails():
+    from app.store.learning_repo import set_override
+
+    c = google("g-hidden-off")
+    c.patch("/v1/me/learning", json={"purpose": "keep_up_field"})
+    user = asyncio.run(set_override(get_doc_store(), "g-hidden-off", "try_first", False))
+    assert user.learning_overrides == {"try_first": False}
+    r = c.patch("/v1/me/learning", json={"overrides": {"try_first": True}})
+    assert (r.status_code, r.json()["detail"]) == (422, "feature_not_relevant")
