@@ -291,15 +291,65 @@ def rescore(path: Path, rejudge: bool = False) -> dict[str, Any]:
     return summarise(data["rows"])
 
 
+async def _romanize_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Hindi in Roman letters: every verified Devanagari translation of a good note, romanized by
+    Cloud Translation and checked (digits, terms, no Devanagari left). Misleading notes are caught
+    upstream by the Devanagari checks; romanizing never translates again."""
+    good = [r for r in rows if r["kind"] == "good" and r["language"] == "hi" and r["verified"]]
+    texts = [(r, next(a["text"] for a in reversed(r["attempts"]) if _passes(a))) for r in good]
+
+    async def one(r: dict[str, Any], devanagari: str) -> dict[str, Any]:
+        out = {"id": r["id"], "part": r["part"], "english": r["english"], "devanagari": devanagari}
+        try:
+            roman = await translate.romanize(devanagari)
+        except TranslateUnavailable as exc:
+            return out | {"error": str(exc), "verified": False}
+        reasons = translate.roman_reasons(devanagari, roman.text, r["english"], r.get("terms", []))
+        return out | {
+            "roman": roman.text, "reasons": reasons, "verified": not reasons,
+            "cost_usd": roman.cost_usd, "latency_ms": roman.latency_ms,
+        }  # fmt: skip
+
+    return await limited([one(r, t) for r, t in texts])
+
+
+def romanize_file(path: Path) -> dict[str, Any]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    rows = asyncio.run(_romanize_rows(data["rows"]))
+    restated = [r for r in rows if r["part"] == "restatement"]
+    backgrounds = [r for r in rows if r["part"] == "background"]
+    summary = {
+        # Of the 25 good notes: verified in Devanagari AND romanized cleanly.
+        "good_restatements": f"{sum(r['verified'] for r in restated)}/25",
+        "good_backgrounds": f"{sum(r['verified'] for r in backgrounds)}/25",
+        "failed": sorted(f"{r['id']}/{r['part'][0]}" for r in rows if not r["verified"]),
+        "errors": sorted(r["id"] for r in rows if r.get("error")),
+        "cost_usd": round(sum(r.get("cost_usd", 0) for r in rows), 5),
+        "misleading": "inherited: a misleading note never reaches romanization (Devanagari checks)",
+    }
+    out = path.with_name(path.stem + "_roman.json")
+    out.write_text(
+        json.dumps({"source": path.name, "rom": translate.ROMAN_VERSION, "summary": summary,
+                    "rows": rows}, indent=1, ensure_ascii=False) + "\n"
+    )  # fmt: skip
+    return summary | {"saved": str(out)}
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--language", choices=[c for c in LANGUAGES])
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--rescore", type=Path)
     p.add_argument("--rejudge", action="store_true", help="rescore: judge what it never saw")
+    p.add_argument("--romanize", type=Path, help="Hindi results file: Hindi in Roman letters")
     p.add_argument("--label", default="run")
     p.add_argument("--only", nargs="+", choices=list(LANGUAGES), help="smoke: these languages")
     args = p.parse_args()
+    if args.romanize:
+        if get_settings().firestore_database != "finals":
+            p.error("--romanize spends: run with FIRESTORE_DATABASE=finals")
+        print(json.dumps(romanize_file(args.romanize), indent=1, ensure_ascii=False))
+        return 0
     if args.rescore:
         if args.rejudge and get_settings().firestore_database != "finals":
             p.error("--rejudge spends: run with FIRESTORE_DATABASE=finals")
