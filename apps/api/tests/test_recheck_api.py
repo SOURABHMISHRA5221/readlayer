@@ -465,7 +465,7 @@ def test_no_offer_once_an_article_is_known_to_have_no_recheck(client, fake, docs
     )
     from app.recheck import policy
 
-    monkeypatch.setattr(policy, "_may_prompt", lambda reading, state: True)
+    monkeypatch.setattr(policy, "_gates", lambda reading, state: True)
     monkeypatch.setattr(policy, "goal_subject", lambda *a: True)
     offer = "/v1/recheck/art/offer?persona=newcomer"
     assert client.get(offer).json()["offer"] == "prompt"
@@ -479,3 +479,50 @@ def test_an_unforeseen_failure_still_refunds_the_check(client, fake, docs):
     with pytest.raises(RuntimeError):
         check(client)
     assert docs.docs["users/demo1/recheck_counts/" + _day()]["count"] == 0
+
+
+# ---------------------------------------------------------------- shared persona policy
+
+
+@pytest.mark.parametrize(
+    "demo,expected", [("newcomer", "none"), ("trader", "link"), ("policy_student", "link")]
+)
+def test_demo_personas_take_their_intent_from_the_shared_policy(client, demo, expected):
+    # trader is a professional (a short first article: the link); policy_student is a student who
+    # can't hold goals as a demo reader (the link); newcomer is self-directed with it off.
+    r = client.get(f"/v1/recheck/art/offer?persona={demo}")
+    assert r.json()["offer"] == expected
+    label = "Don't offer again" if demo == "trader" else "Don't show again"
+    assert r.json()["hide_label"] == label
+
+
+def _student(docs, uid: str, **raw) -> TestClient:
+    from tests.fakes import consented
+
+    signed = TestClient(app, headers=auth(uid))
+    consented(signed)
+    docs.docs[f"users/{uid}/goals/g1"] = {"type": "learning", "topic": "economics", "targets": []}
+    docs.docs[f"users/{uid}"] |= {
+        "intent_persona": "student",
+        "engaged": {"other": "2026-11-20T00:00:00+00:00"},
+        **raw,
+    }
+    return signed
+
+
+def test_a_student_from_the_raw_profile_is_prompted_and_a_paused_one_is_not(client, docs):
+    assert _student(docs, "s3").get("/v1/recheck/art/offer").json()["offer"] == "prompt"
+    paused = _student(docs, "s4", prompts_paused=True)
+    assert paused.get("/v1/recheck/art/offer").json()["offer"] == "none"
+    off = _student(docs, "s5", learning_overrides={"recheck": False})
+    assert off.get("/v1/recheck/art/offer").json()["offer"] == "none"
+
+
+def test_offer_actions_update_one_state_in_a_transaction(client, docs):
+    url = "/v1/recheck/art/offer?persona=newcomer"
+    assert client.post(url, json={"action": "shown"}).status_code == 204
+    assert client.post(url, json={"action": "not_now"}).status_code == 204
+    state = docs.docs["users/demo1/rechecks/~offer"]
+    assert state["last_prompted"] is not None and state["not_now_streak"] == 1
+    assert client.post(url, json={"action": "accepted"}).status_code == 204
+    assert docs.docs["users/demo1/rechecks/~offer"]["not_now_streak"] == 0

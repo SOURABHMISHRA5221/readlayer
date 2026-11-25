@@ -114,8 +114,15 @@ async def _reading(doc: ContentDoc, ctx: ReaderContext) -> policy.Reading:
         goal_subject=policy.goal_subject(concepts, domains, goals),
         long_read=words >= policy.LONG_READ_WORDS,
         first_article=not others,
-        paused=ctx.user.learning_paused,
     )
+
+
+def _main_domain(doc: ContentDoc) -> str | None:
+    """The article's main domain: the most common domain of its linked concepts (ties: the
+    first met), for the shared policy's per-topic exploring flag."""
+    graph = get_graph()
+    domains = [n.domain for d in doc.demands if d.target_id and (n := graph.get(d.target_id))]
+    return max(domains, key=domains.count) if domains else None
 
 
 async def _goals(uid: str) -> list[dict]:
@@ -129,17 +136,19 @@ async def get_offer(
     _: Annotated[RecheckSettings, Depends(_settings)],
 ) -> OfferOut:
     doc = await _doc(content_id, ctx)
-    persona = personas.reader_persona(ctx.user)
-    overrides = personas.reader_overrides(ctx.user)
-    state = await service.offer_state(get_doc_store(), ctx.uid)
+    store = get_doc_store()
+    raw_user = await store.get(user_path(ctx.uid))
+    persona, overrides, exploring = personas.inputs(
+        raw_user, ctx.user, ctx.persona, _main_domain(doc)
+    )
+    hide = personas.hide_label(persona)
+    if await service.known_none(doc, store):
+        return OfferOut(offer="none", hide_label=hide)
+    state = await service.offer_state(store, ctx.uid)
     reading = await _reading(doc, ctx)
     now = datetime.now(UTC)
-    if await service.known_none(doc, get_doc_store()):
-        hide = "Don't offer again" if personas.mode(persona) == "on_demand" else "Don't show again"
-        return OfferOut(offer="none", hide_label=hide)
-    got = policy.offer(persona, overrides, reading, state, now)
-    unskipped = policy.offer(persona, overrides, reading, _unskipped(state), now)
-    hide = "Don't offer again" if personas.mode(persona) == "on_demand" else "Don't show again"
+    got = policy.offer(persona, overrides, reading, state, now, exploring)
+    unskipped = policy.offer(persona, overrides, reading, _unskipped(state), now, exploring)
     return OfferOut(offer=got, skipped=got != unskipped, hide_label=hide)
 
 
@@ -157,10 +166,7 @@ async def post_offer(
     await _doc(content_id, ctx)
     if not ctx.user.may_record:
         return
-    store = get_doc_store()
-    state = await service.offer_state(store, ctx.uid)
-    new = policy.after_action(state, body.action, datetime.now(UTC))
-    await service.save_offer_state(store, ctx.uid, new)
+    await service.apply_offer_action(get_doc_store(), ctx.uid, body.action, datetime.now(UTC))
     log.info("recheck offer", extra={"action": body.action})
 
 
@@ -205,8 +211,7 @@ async def recheck(
     now = datetime.now(UTC)
     if ctx.user.may_record:
         await service.record(store, ctx.uid, doc.content_id, points_key, results, now)
-        state = await service.offer_state(store, ctx.uid)
-        await service.save_offer_state(store, ctx.uid, policy.after_action(state, "checked", now))
+        await service.apply_offer_action(store, ctx.uid, "checked", now)
     return comparing.response(results)
 
 

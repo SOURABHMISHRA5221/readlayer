@@ -223,3 +223,44 @@ professional once-a-week limit; the posts are normally seconds apart). Fix later
 `after_action` inside one `store.run` transaction.
 
 READY FOR INTEGRATION
+
+## Follow-up after the merge (205eaa7), agreed with the integrator
+One commit on top of finals (merged into the branch first):
+- `get_offer` uses `persona_policy.policy_inputs` (domain = the article's main concept domain),
+  so demo readers take their intent from `DEMO_INTENT`: trader → professional (link; prompt after
+  a 1000+ word read, weekly), policy_student → student (link only: demo readers hold no goals, and
+  the goal-subject rule is unchanged per the integrator), newcomer → self-directed (nothing).
+  The profile is read from the raw `users/{uid}` doc as well as `UserProfile` (as
+  `app/reader/growth.py` does), because `UserProfile` on finals has no `intent_persona` or
+  `learning_overrides` yet.
+- Availability, the reader's own switch and pause come only from `persona_policy.enabled`; a
+  prompt also needs `persona_policy.may_prompt`. A paused student or self-directed reader gets
+  nothing; a paused professional keeps the on-demand link and is never prompted.
+  Pause is read the way `policy_inputs` reads it: `learning_paused` or `prompts_paused` on the
+  profile. `learning_overrides["pause_all"]` is dropped by `policy_inputs` (matrix features only),
+  so w3-persona must store pause as one of those two flags (a test pins this behaviour).
+- `_Fallback` removed; `NOT_NOW_LIMIT` and the professional's weekly limit are
+  `SKIP_STREAK_BEFORE_HALVING` and `PROMPT_COOLDOWN_DAYS` from the shared module.
+- The `~offer` state is read, updated and written in one transaction
+  (`service.apply_offer_action`), closing the reviewer's lost-write note.
+- Tests: `test_recheck_policy.py` rewritten on the shared module (pause, override off, each demo
+  intent, may_prompt gating, the shared constants), `test_recheck_api.py` +5 (each demo persona
+  through the route, a raw-profile student prompted, paused and switched off, the transactional
+  offer state). On the branch: pytest 2162 passed / 9 skipped, ruff clean, `make test-emulator`
+  8 passed. Web unchanged. Cost $0.
+
+**For w3-persona (not done here, no write path exists yet):**
+1. "Don't show again" for students and self-directed readers is still kept in
+   `users/{uid}/rechecks/~offer.hidden`. When the Learning settings write path lands, the recheck
+   should write `learning_overrides["recheck"] = False` through it instead (the offer already
+   honours that override, so only the write moves). Professionals' "Don't offer again" stays in
+   `~offer` (it hides the weekly prompt, not the feature).
+2. Hazard: `ReaderRepo.update_settings` rebuilds `users/{uid}` from `UserProfile.model_dump()`,
+   so until `UserProfile` declares `intent_persona`, `learning_overrides`, `prompts_paused` and
+   `exploring_topics`, any settings write (density, style, guess-first...) silently erases those
+   raw fields. Add them to the model before relying on raw writes.
+
+**Question for Sourabh (no blocker):** while learning prompts are paused, the shared policy makes
+the recheck unavailable for students and self-directed readers (no link either), while a
+professional keeps the link. The spec says pause stops prompts; if students should keep the quiet
+link while paused, that is a one-line change in `policy.offer`.

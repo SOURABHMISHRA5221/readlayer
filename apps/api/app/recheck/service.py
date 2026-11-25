@@ -23,6 +23,7 @@ from app.explain import grounding
 from app.ingest.models import ContentDoc
 from app.recheck import compare as comparing
 from app.recheck import points as kp
+from app.recheck import policy
 from app.recheck.models import CompareDraft, KeyPoint, PointResult, PointsDraft
 from app.recheck.policy import OfferState
 from app.store.docstore import Doc, DocStore, Txn
@@ -261,7 +262,11 @@ async def record(
 
 
 async def offer_state(store: DocStore, uid: str) -> OfferState:
-    doc = await store.get(sub_path(uid, "rechecks", OFFER_DOC)) or {}
+    return _offer_from(await store.get(sub_path(uid, "rechecks", OFFER_DOC)))
+
+
+def _offer_from(doc: Doc | None) -> OfferState:
+    doc = doc or {}
     last = doc.get("last_prompted")
     return OfferState(
         last_prompted=last if isinstance(last, datetime) else None,
@@ -271,5 +276,14 @@ async def offer_state(store: DocStore, uid: str) -> OfferState:
     )
 
 
-async def save_offer_state(store: DocStore, uid: str, state: OfferState) -> None:
-    await _put(store, sub_path(uid, "rechecks", OFFER_DOC), asdict(state))
+async def apply_offer_action(store: DocStore, uid: str, action: str, now: datetime) -> OfferState:
+    """Read, update and write the offer state in one transaction, so two actions posted at the
+    same moment can't overwrite each other (milestone review)."""
+    path = sub_path(uid, "rechecks", OFFER_DOC)
+
+    async def body(t: Txn) -> OfferState:
+        new = policy.after_action(_offer_from(await t.get(path)), action, now)
+        t.set(path, asdict(new))
+        return new
+
+    return await store.run(body)
