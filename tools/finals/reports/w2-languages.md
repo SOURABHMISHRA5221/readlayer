@@ -7,7 +7,7 @@ plan's cut order says; they never ran a gate). The article is never translated: 
 that already passed the English verifier is, and a translation is shown only if it passes its own
 checks; anything else shows the English part. Plan: `tools/finals/reports/w2-languages-plan.md`
 (Revision 1, then Revision 2 and 2.1 for the scope change; plan-reviewer APPROVE on both).
-Branch `worktree-w2-languages`, merged with `finals` 94d64e1 (merge dffab85; brings in w3-persona's policy module, w3-growth and w3-recheck).
+Branch `worktree-w2-languages`, merged with `finals` be8e8d3 (brings in w3-persona's policy module and profile fields, w3-growth and w3-recheck).
 
 ## Status at a glance
 | | Gate (24/25 good, every misleading caught) | Ships as |
