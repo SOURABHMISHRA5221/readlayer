@@ -48,7 +48,7 @@ from app.explain.models import (
     Restatement,
     Verdict,
 )
-from app.reader.profile import NoteLanguage, note_language
+from app.reader.languages import NoteLanguage, note_language
 from app.store.explain_repo import ExplainRepo
 
 log = logging.getLogger(__name__)

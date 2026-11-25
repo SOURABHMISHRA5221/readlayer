@@ -49,7 +49,7 @@ def test_a_number_straight_after_letters_or_chinese_still_counts():
         ("百分之四十", "zh-CN", {(40.0, "%")}),
         ("两国", "zh-CN", {(2.0, "")}),
         ("25个基点", "zh-CN", {(25.0, "bps")}),
-        ("50 lakh rupaye, 10 crore", "hi-Latn", {(5e6, ""), (1e8, "")}),
+        ("50 lakh rupaye, 10 crore", "hinglish", {(5e6, ""), (1e8, "")}),
         ("3.5 billion and two million", "en", {(3.5e9, ""), (2e6, "")}),
     ],
 )
@@ -81,7 +81,7 @@ def test_chinese_idioms_and_ordinals_are_not_quantities():
 @pytest.mark.parametrize(
     ("text", "lang"),
     [("एक बैंक", "hi"), ("ஒரு வங்கி", "ta"), ("satu bank", "ms"), ("一家银行", "zh-CN"),
-     ("one bank", "en"), ("ek do baat", "hi-Latn")],
+     ("one bank", "en"), ("ek do baat", "hinglish")],
 )  # fmt: skip
 def test_words_that_also_mean_a_are_skipped(text, lang):
     assert vals(text, lang) == set()
@@ -103,7 +103,7 @@ def test_a_faithful_translation_passes():
 
 
 def test_identical_text_always_passes():
-    assert number_reasons(ENGLISH, ENGLISH, "hi-Latn") == []
+    assert number_reasons(ENGLISH, ENGLISH, "hinglish") == []
 
 
 def test_a_changed_number_is_caught_both_ways():
@@ -144,7 +144,7 @@ def test_num_shows_compactly():
 # ---------------------------------------------------------------- review fixes (before the gate)
 
 
-@pytest.mark.parametrize("lang", ["hi", "ta", "zh-CN", "ms", "hi-Latn", "en"])
+@pytest.mark.parametrize("lang", ["hi", "ta", "zh-CN", "ms", "hinglish", "en"])
 @pytest.mark.parametrize(("text", "value"), [("500 MW", 500.0), ("5 kWh", 5.0), ("12 km", 12.0)])
 def test_latin_unit_letters_are_not_scales_in_any_language(lang, text, value):
     assert vals(text, lang) == {(value, "")}

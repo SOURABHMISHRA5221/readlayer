@@ -126,7 +126,7 @@ def test_cloud_translation_request_carries_the_text_only():
         "sourceLanguageCode": "hi",
     }
     # Hinglish has no code of its own: detected.
-    assert "sourceLanguageCode" not in translate.build_request("kya hua", "hi-Latn")
+    assert "sourceLanguageCode" not in translate.build_request("kya hua", "hinglish")
 
 
 def test_the_routes_exist_and_the_judge_never_falls_back():
@@ -147,11 +147,11 @@ def test_the_key_names_the_english_text_and_the_language():
 
 
 def test_the_version_gains_the_grounding_rule_only_when_grounding_is_on(grounding_on):
-    assert translate.version().endswith("+tr1+cg1")
+    assert translate.version().endswith("+tr2+cg1")
 
 
 def test_the_version_without_grounding():
-    assert translate.version() == "translate-v1+verify-translation-v1+tr1"
+    assert translate.version() == "translate-v1+verify-translation-v1+tr2"
 
 
 # ---------------------------------------------------------------- Cloud Translation client
@@ -402,3 +402,45 @@ def test_other_failures_do_not_pause(back):
     back.answers = [TranslateUnavailable("timeout")]
     run_part(TranslateLLM())
     assert translate.available()
+
+
+# ---------------------------------------------------------------- tr2 word checks (gated-run cases)
+
+
+def test_can_keeps_a_hedge_on_the_back_translation_only():
+    # Hindi सकता है covers may/might/could and comes back as "can" (G02, G04).
+    assert translate.meaning_reasons("A currency could end inflation.", "It can end it.") == []
+    assert translate.meaning_reasons("A currency could end inflation.", "It ends it.")
+
+
+def test_attribution_word_forms_match_by_stem():
+    assert (
+        translate.meaning_reasons(
+            "A senator said he would wait.", "A senator saying he would wait."
+        )
+        == []
+    )
+    assert (
+        translate.meaning_reasons("NBER declared a recession.", "NBER declares a recession.") == []
+    )
+    assert (
+        translate.meaning_reasons(
+            "Results beat what the company predicted.", "Results beat the company's expectations."
+        )
+        == []
+    )
+
+
+def test_a_dropped_only_is_caught():
+    reasons = translate.meaning_reasons(
+        "Only two of the five banks met the target, the report said.",
+        "The report said that 2 out of 5 banks met the target.",
+    )
+    assert [r.split(":")[0] for r in reasons] == ["restriction_dropped"]
+
+
+def test_short_words_never_stem_into_each_other():
+    assert translate.stem("noted") == "noted"  # never "not"
+    assert translate.meaning_reasons("It did not rise.", "It rose.") == [
+        "negation_dropped: the translation changes a negation; keep the meaning"
+    ]

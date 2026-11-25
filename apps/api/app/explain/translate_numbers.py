@@ -18,7 +18,7 @@ from dataclasses import dataclass, field
 from typing import Literal
 
 from app.explain import checks
-from app.reader.profile import NoteLanguage as NumLang
+from app.reader.languages import NoteLanguage as NumLang
 
 Kind = Literal["%", "pp", "bps", ""]
 
@@ -59,7 +59,7 @@ LEXICONS: Mapping[NumLang, Lexicon] = {
     "en": _EN,
     # Hinglish: English rules, lakh and crore are already in checks.SCALES. "ek" and "do"
     # collide with English words and are not number words here.
-    "hi-Latn": Lexicon(
+    "hinglish": Lexicon(
         scales=_EN_SCALES | {"hazaar": 1e3, "hazar": 1e3, "arab": 1e9},
         percent=("%", "per cent", "percent", "pratishat", "fisadi"),
         points=_EN.points,

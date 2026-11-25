@@ -253,3 +253,119 @@ R13. **Outside wiring.** `explain/router.py` gets one `service.localise(...)` ca
 frozen dataclass the router maps to fields, no logic. `tools/finals/deploy.finals.env.yaml`
 (integrator asked me to make it on my branch, commented with stream and date) and
 `tests/test_finals_env.py` (pins staging env keys) are in the outside list.
+
+---
+
+# Revision 2: change of scope (Sourabh, 26 Nov; brief's last section and `tools/finals/persona_spec.md`)
+
+Hand over by 28 Nov 18:00 IST. Priority: Hindi in Devanagari, Hindi in Roman script, Hinglish
+(Roman). Tamil, Mandarin and Malay stay in the code but are **not offered** unless they pass their
+gates before hand-over (ledger permitting on UTC 26 Nov). Everything in Revision 1 still holds
+unless changed here.
+
+S1. **Three settings, typed, on `users/{uid}`** (export/delete cover the user doc):
+`think_language` (`hi | hinglish | ta | zh-CN | ms | null`: the language the reader thinks in, which
+the per-note switch offers), `language` (the explanation language, overall preference:
+`en` or a translatable code), `script` (`native | roman`; only Hindi has a choice: Hinglish is
+always Roman, the others native). Hinglish's code becomes `hinglish` (it was `hi-Latn`, unmerged,
+nothing cached): `hi` + `roman` is Hindi in Roman letters, a different thing. Unknown stored
+values read as the defaults. Plus `topic_languages: {domain: code}` (confirmed per-topic
+defaults) and `language_switches: {domain: {to, n, asked: [codes]}}` (the 3-switch counter).
+Domains are the graph's own; codes only, no free text.
+
+S2. **Resolution per note** (server, pure function `reader/languages.resolve`): the note-level
+choice sent with the request (`language` on `POST /v1/explain`) → `topic_languages[note domain]`
+→ `language` → `en`. Script applies when the resolved language is `hi`.
+
+S3. **Script-only change = transliterate, never re-translate.** Hindi in Roman = Cloud Translation
+v3 `romanizeText` (measured: "vishleshakon ne kaha ki RBI repo rate (repo dar) mein 25 aadhar ank
+ki badhotari kar sakta hai.") applied to the verified Devanagari translation, which is fetched or
+made exactly as for Devanagari readers (same cache entry). The romanized text is cached under
+`sha1("rom|{translation_key}|rom1")` with the Devanagari text's hash; check: the digit sequences
+of the Devanagari and Roman texts are identical (a romanizer must not touch digits). Romanize
+failure or check failure → the English part (as every failure). Same client, budget and ledger
+as the back-translation, list price $20 per 1M chars.
+
+S4. **Per-note switch on every verified note.** Response gains `switch_to` (a code: `en` when any
+part is shown translated; the reader's `think_language` when the note is in English and that
+language is offered; else null) and `switch_label` (its native name: "English", "हिन्दी",
+"Hinglish"), `topic` (the note's domain), and `*_language` become BCP 47 tags for `lang`
+(`hi`, `hi-Latn` for Roman Hindi and Hinglish, ...). Card: "Show in English" stays a client-side
+swap to `original` (instant); "Explain in हिन्दी" re-requests the card with `language` set
+(annotator option `loadInLanguage(annotation, code)`, web passes `language` to `/v1/explain`; the
+web explanation cache key gains the language).
+
+S5. **Topic pattern** (pure `reader/languages.record_switch`): each tap is reported
+(`POST /v1/me/language/switch {topic, to}`); same-direction taps in a topic count up, a reverse
+tap resets; on the 3rd, if this (topic, to) was never asked, the reply carries
+`ask: {topic, language, label}` and the card shows one line: "Explain finance notes in हिन्दी from
+now on? Yes / No" (wording without right/wrong). The answer (`POST /v1/me/language/topic {topic,
+language, accept}`) stores the default on yes and marks it asked either way. New router file
+`app/me/languages.py` (one-line include in `main.py`).
+
+S6. **Ownership with w3-persona** (owns `reader/profile.py`, onboarding, web profile/settings):
+my language definitions move out of `reader/profile.py` into new `app/reader/languages.py`; the
+web chooser stays my new file `NoteLanguage.tsx` with one-line mounts in `ProfilePage.tsx` and
+`WelcomePage.tsx`, listed for the integrator and told to w3-persona. Chooser: "I think in"
+(English + offered), "Explain notes in" (English | that language), "Hindi script" (देवनागरी |
+Roman) when Hindi is involved.
+
+S7. **Evidence.** Gated Hindi (running now, frozen checker d176036) and gated Hinglish
+(`--language hinglish`, ≈ $0.45). Hindi in Roman: `--romanize <hindi result>` romanizes every
+verified Hindi translation, runs the digit check, lists 10 samples (≈ $0.35 list, inside the free
+tier). Tamil, Chinese, Malay gated runs only if the UTC 26 Nov ledger allows (≈ $1.65); else they
+stay not offered. The rename of `hi-Latn` to `hinglish` changes no check (the lexicon key is
+renamed with it).
+
+S8. **Tests**: resolve order; record_switch (count, reset, ask once per topic and direction,
+accept/decline); settings validation and defaults; romanize client body, digit check, cache,
+failure → English; API: note-level `language`, topic default used, switch/topic routes, `switch_to`
+per state; card: "Explain in हिन्दी" calls `loadInLanguage`, ask line and answers; emulator: new
+user fields exported and deleted.
+
+## Revision 2.1 (plan-reviewer REVISE on Revision 2, 10 items, all applied)
+
+T1. **Offered is enforced.** `LanguageInfo.offered` in `app/reader/languages.py` (hi, hinglish
+true; ta, zh-CN, ms false). `offered()` gates `resolve` (anything not offered → `en`),
+`SettingsIn` (422 for a code not offered, for `language` and `think_language`), the note-level
+`language` on `POST /v1/explain` (422), and both `/me/language/*` routes (422), and
+`_languages_on_offer()` lists only offered ones. Hinglish ships offered with a beta badge if its
+gate passes, not offered at all if it fails.
+
+T2. **Romanize checks**, committed before the `--romanize` run: both texts through
+`translate_numbers.ascii_digits` before comparing digit sequences; `term_reasons(english, roman,
+terms)`; no Devanagari code point (U+0900–U+097F) left in the output. Any failure → English.
+
+T3. **Roman Hindi evidence**: of the 25 good notes, how many still pass after romanization (bar
+24/25); catching misleading notes is inherited from the Devanagari checks (stated); any romanized
+output failing a check counts as a failure.
+
+T4. **No loop on failure**: `switch_to` is null when the reader's language was asked for but the
+note shows English because of a failure, the cap or the budget (`translation` in
+`english_fallback | capped`); test for it.
+
+T5. **Labels follow the script**: `switch_label` / ask label from (language, script): "हिन्दी"
+(Devanagari), "Hindi" (Roman), "Hinglish", "English". The ask line names the topic by its display
+name (the response carries `topic_label`, from the graph's domain labels).
+
+T6. **Routes validated and gated**: `topic` must be a graph domain and `to` `en` or an offered code,
+else 422; both routes `require_consent` and use `ratelimit.events`. `topic_languages` may hold `en`
+(three taps to English in a topic over a Hindi preference). A reverse tap restarts the count at 1
+(that tap is the first of the new direction).
+
+T7. **Migration**: a stored `hi-Latn` reads as `hinglish`; `think_language` unset reads from
+`language` when that is translatable (Revision 1 readers keep their switch). Tests for both.
+
+T8. **Ownership**: definitions leave `reader/profile.py` with no re-export (its diff against
+`finals` returns to zero). `NoteLanguage.tsx` loads and saves its own settings, so each page mount is
+one import and one prop-less element; `WelcomePage.tsx` shrinks to that. Report lists
+`store/reader_repo.py` and `me/router.py` as likely conflict spots with w3-persona.
+
+T9. **Spend**: before each gated run read the ledger and run only if ledger + estimate ≤ $3.00
+(≥ $1 headroom under $4). Projected stream total ≈ $3.62 of $5, in the report. Romanize on staging
+uses the same service-account grant; its HTTP deadline is the client's 4 s inside the same 14 s
+total as the back-translation.
+
+T10. **Cut order** (checkpoint 28 Nov 09:00 IST): 1) Tamil, Chinese, Malay gated runs; 2) the
+topic ask line in the card (counter and routes stay); keep at all costs: the switch, Roman Hindi,
+Hinglish. Screenshots added: Roman Hindi card, Hinglish card, "Explain in हिन्दी" switch, ask line.

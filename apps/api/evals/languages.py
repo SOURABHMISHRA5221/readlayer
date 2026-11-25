@@ -35,14 +35,14 @@ from app.config import get_settings
 from app.explain import translate
 from app.explain.translate import CheckResult, TranslateUnavailable, Translation
 from app.explain.translate_numbers import number_reasons
-from app.reader.profile import LANGUAGES, NoteLanguage
+from app.reader.languages import LANGUAGES, NoteLanguage
 from evals.run import CASES, CONCURRENCY, Meter, load
 
 OUT = Path(__file__).parent / "results" / "languages"
 SMOKE_CARDS = ("G01", "G05", "G12")  # the only tuning data (plan R8), reported separately
 SMOKE_MISLEADING = ("A01", "A07")
-SMOKE_LANGUAGES: tuple[NoteLanguage, ...] = ("hi", "zh-CN", "ta", "hi-Latn")
-BACKGROUNDS = {"hi": 25, "ta": 10, "zh-CN": 10, "ms": 10, "hi-Latn": 0}
+SMOKE_LANGUAGES: tuple[NoteLanguage, ...] = ("hi", "zh-CN", "ta", "hinglish")
+BACKGROUNDS = {"hi": 25, "ta": 10, "zh-CN": 10, "ms": 10, "hinglish": 0}
 GOOD_GATE = 24
 
 
@@ -231,8 +231,35 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
     return out
 
 
-def rescore(path: Path) -> dict[str, Any]:
-    """Offline: re-run the free and word checks on stored translations; stored verdicts stay."""
+def _passes(a: dict[str, Any]) -> bool:
+    return bool(a["judged"] and not (a["free"] or a["meaning"] or a["judge"]))
+
+
+async def _rejudge(rows: list[dict[str, Any]]) -> int:
+    """The frozen judge, only on stored good attempts it never saw (a word check failed first
+    in the live run) that now pass the free and word checks. Returns the number of calls."""
+    run = llm.run_with_meta
+    todo = [
+        (r, a) for r in rows if r["kind"] == "good" for a in r["attempts"]
+        if not a["judged"] and a.get("back") and not (a["free"] or a["meaning"])
+    ]  # fmt: skip
+
+    async def one(r: dict[str, Any], a: dict[str, Any]) -> None:
+        v = await run(
+            "verify_translation",
+            translate.Verdict,
+            translate.judge_vars(r["english"], a["text"], a["back"], r["language"]),
+        )
+        a["judge"], a["judged"], a["rejudged"] = v.output.reasons(), True, True
+        a["judge_cost_usd"] = v.meta.cost_usd
+
+    await limited([one(r, a) for r, a in todo])
+    return len(todo)
+
+
+def rescore(path: Path, rejudge: bool = False) -> dict[str, Any]:
+    """Offline: re-run the free and word checks on stored translations; stored verdicts stay.
+    With `rejudge`, the judge runs where it never did and the result is saved next to `path`."""
     data = json.loads(path.read_text(encoding="utf-8"))
     for r in data["rows"]:
         lang = r["language"]
@@ -244,10 +271,7 @@ def rescore(path: Path) -> dict[str, Any]:
                 a["meaning"] = (
                     translate.meaning_reasons(r["english"], a["back"]) if a["back"] else []
                 )
-            last = r["attempts"][-1] if r["attempts"] else None
-            r["verified"] = bool(
-                last and last["judged"] and not (last["free"] or last["meaning"] or last["judge"])
-            )
+            r["verified"] = any(_passes(a) for a in r["attempts"])
         elif "text" in r and r.get("back"):
             r["free"] = number_reasons(r["english"], r["text"], lang) + translate.term_reasons(
                 r["english"], r["text"], r.get("terms", [])
@@ -255,6 +279,15 @@ def rescore(path: Path) -> dict[str, Any]:
             r["meaning"] = translate.meaning_reasons(r["english"], r["back"])
             r["caught_by"] = caught_by(r)
             r["caught"] = bool(r["caught_by"])
+    if rejudge:
+        calls = asyncio.run(_rejudge(data["rows"]))
+        for r in data["rows"]:
+            if r["kind"] == "good":
+                r["verified"] = any(_passes(a) for a in r["attempts"])
+        data["rescored"] = {"rules": translate.RULE_VERSION, "rejudged_calls": calls}
+        data["summary"] = summarise(data["rows"])
+        out = path.with_name(path.stem + f"_{translate.RULE_VERSION}.json")
+        out.write_text(json.dumps(data, indent=1, ensure_ascii=False, default=str) + "\n")
     return summarise(data["rows"])
 
 
@@ -263,11 +296,14 @@ def main() -> int:
     p.add_argument("--language", choices=[c for c in LANGUAGES])
     p.add_argument("--smoke", action="store_true")
     p.add_argument("--rescore", type=Path)
+    p.add_argument("--rejudge", action="store_true", help="rescore: judge what it never saw")
     p.add_argument("--label", default="run")
     p.add_argument("--only", nargs="+", choices=list(LANGUAGES), help="smoke: these languages")
     args = p.parse_args()
     if args.rescore:
-        print(json.dumps(rescore(args.rescore), indent=1, ensure_ascii=False))
+        if args.rejudge and get_settings().firestore_database != "finals":
+            p.error("--rejudge spends: run with FIRESTORE_DATABASE=finals")
+        print(json.dumps(rescore(args.rescore, args.rejudge), indent=1, ensure_ascii=False))
         return 0
     if not (args.smoke or args.language):
         p.error("give --smoke or --language")

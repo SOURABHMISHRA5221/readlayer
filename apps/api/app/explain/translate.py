@@ -41,11 +41,11 @@ from app.explain.grounding import GroundingResult
 from app.explain.grounding import Status as GroundingStatus
 from app.explain.models import Verdict
 from app.explain.translate_numbers import number_reasons
-from app.reader.profile import LANGUAGES, NoteLanguage
+from app.reader.languages import LANGUAGES, NoteLanguage
 
 log = logging.getLogger(__name__)
 
-RULE_VERSION = "tr1"  # the deterministic checks and their order; part of every translation key
+RULE_VERSION = "tr2"  # the deterministic checks and their order; part of every translation key
 USD_PER_CHAR = 20 / 1_000_000  # Cloud Translation NMT list price ($20 per 1M characters)
 DEADLINE_S = 4.0  # the HTTP call, its one retry included
 AUTH_DEADLINE_S = 8.0  # loading or refreshing the credentials (once per instance, then cached)
@@ -55,7 +55,7 @@ _SCOPE = "https://www.googleapis.com/auth/cloud-platform"
 # Cloud Translation's source code per note language. Hinglish has no code of its own: the API
 # detects it (measured in the smoke run, see the stream report).
 CLOUD_SOURCE: dict[str, str | None] = {
-    "hi": "hi", "ta": "ta", "zh-CN": "zh-CN", "ms": "ms", "hi-Latn": None,
+    "hi": "hi", "ta": "ta", "zh-CN": "zh-CN", "ms": "ms", "hinglish": None,
 }  # fmt: skip
 
 Part = Literal["restatement", "background"]
@@ -107,8 +107,34 @@ def translation_key(english_key: str, english: str, language: str, ver: str) -> 
 # ---------------------------------------------------------------- pure checks
 
 
+# tr2 (after the gated Hindi run, re-scored offline; see the stream report): the back-translation
+# is a machine's English, so its word forms vary ("said" comes back "saying", "predicted" comes
+# back "anticipated"). Both sides are compared by stem. Hindi, Tamil and Chinese have one modal
+# for may/might/could, which comes back as "can": "can" keeps a hedge on the back side only. And
+# "only"/"just"/"merely" must survive (the judge missed a dropped "only" in the gated run).
+_IRREGULAR = {"said": "say", "says": "say", "saying": "say", "told": "tell", "thought": "think",
+              "wrote": "write"}  # fmt: skip
+BACK_HEDGES = checks.HEDGES | {"can"}
+BACK_ATTRIBUTION_EXTRA = frozenset({"expect", "estimate", "anticipate", "forecast", "predict"})
+RESTRICTORS = frozenset({"only", "just", "merely", "solely"})
+
+
+def stem(word: str) -> str:
+    """A rough English stem, the same on both sides: says/saying/said -> say."""
+    w = _IRREGULAR.get(word, word)
+    for suffix in ("ations", "ation", "ing", "ed", "es", "s"):
+        if w.endswith(suffix) and len(w) - len(suffix) >= 4:  # "noted" must not become "not"
+            w = w[: -len(suffix)]
+            break
+    return w[:-1] if w.endswith("e") and len(w) > 4 else w
+
+
+def _stems(text: str) -> set[str]:
+    return {stem(w) for w in checks.words(text)}
+
+
 def _has(text: str, vocab: frozenset[str]) -> bool:
-    return any(w in vocab for w in checks.words(text))
+    return bool(_stems(text) & {stem(v) for v in vocab})
 
 
 def _negated(text: str) -> bool:
@@ -116,13 +142,18 @@ def _negated(text: str) -> bool:
 
 
 def meaning_reasons(english: str, back: str) -> list[str]:
-    """On the back-translation: a hedge or attribution in the English must survive (as today's
-    checks, one way); a negation must be on both sides or neither (an added "not" flips it)."""
+    """On the back-translation: a hedge, an attribution or a restricting "only" in the English
+    must survive (one way, as today's checks); a negation must be on both sides or neither (an
+    added "not" flips it)."""
     reasons: list[str] = []
-    if _has(english, checks.HEDGES) and not _has(back, checks.HEDGES):
+    if _has(english, checks.HEDGES) and not _has(back, BACK_HEDGES):
         reasons.append("hedge_dropped: the English note is hedged; keep the hedge")
-    if _has(english, checks.ATTRIBUTION) and not _has(back, checks.ATTRIBUTION):
+    if _has(english, checks.ATTRIBUTION) and not _has(
+        back, checks.ATTRIBUTION | BACK_ATTRIBUTION_EXTRA
+    ):
         reasons.append("attribution_dropped: the English note says who holds this view; keep it")
+    if _has(english, RESTRICTORS) and not _has(back, RESTRICTORS):
+        reasons.append('restriction_dropped: the English note says "only"; keep it')
     if _negated(english) != _negated(back):
         which = "dropped" if _negated(english) else "added"
         reasons.append(f"negation_{which}: the translation changes a negation; keep the meaning")
