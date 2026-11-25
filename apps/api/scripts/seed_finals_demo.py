@@ -100,6 +100,7 @@ P_SAFE = (0.38, 0.62)  # inside guess.GUESS_P_RANGE with room for a day's forget
 EXPLAIN_USD = 0.0136  # per note, Hydrogen writers + Flash judge (w1-models gate)
 HINDI = ("language", "hi")  # w2-languages' UserProfile field, once merged
 NATIVE = ("script", "native")  # w2-languages (26 Nov): Devanagari, not romanized Hindi
+THINK = "think_language"  # w2-languages (26 Nov): what an English note's switch offers
 
 
 @dataclass(frozen=True)
@@ -915,10 +916,17 @@ async def warm_passes(client: Any, api: str, persona: str, notes: Sequence[tuple
 
 def language_settings(lang: str) -> dict[str, str]:
     """The reader settings for notes in `lang`, as far as this code knows them: nothing before
-    w2-languages is merged, `language`, and `script: native` once that field exists."""
+    w2-languages is merged, then `language`, plus `script: native` and `think_language` (Hindi,
+    explicit for the demo) once those fields exist."""
     fields = UserProfile.model_fields
-    out = {HINDI[0]: lang} if HINDI[0] in fields else {}
-    return out | ({NATIVE[0]: NATIVE[1]} if out and NATIVE[0] in fields else {})
+    if HINDI[0] not in fields:
+        return {}
+    out = {HINDI[0]: lang}
+    if NATIVE[0] in fields:
+        out[NATIVE[0]] = NATIVE[1]
+    if THINK in fields:
+        out[THINK] = HINDI[1]
+    return out
 
 
 def hindi_state() -> str:

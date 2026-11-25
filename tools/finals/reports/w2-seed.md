@@ -46,8 +46,10 @@ Demo Day date). Hindi waits for w2-languages.
   `--warm-check` wasn't built: `--warm` always runs two passes per language, and pass 1's cache
   hits are the check (what was already warm), pass 2 must be all hits.
 - **Hindi flow:** the language is a profile setting (w2-languages: "Notes in" on Profile; the
-  explain route reads it from the profile; the card offers **Show English**). The seed sets
-  `language: hi`, so on stage the note opens in Hindi and **Show English** shows the verified
+  explain route reads it from the profile; the card offers **Show in English**). The seed sets
+  `language: hi`, `script: native` and `think_language: hi` (each once its field exists; settings
+  as of w2-languages' 26 Nov change), so on stage the note opens in Hindi and **Show in English**
+  shows the verified
   English it came from.
 - **Warm** (`--warm --api <staging> [--apply]`): refuses any API host but `readlayer-api-finals-…`
   and a stage reader without one seed anchor. Signs up a temporary anonymous reader, seeds it with
