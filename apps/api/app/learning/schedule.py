@@ -167,6 +167,25 @@ def due(
     return [cid for _, cid in sorted(rows)]
 
 
+COMING_BACK_WITHIN: Final = timedelta(days=3)
+COMING_BACK_LIMIT: Final = 6
+
+
+def coming_back(
+    state: State,
+    now: datetime,
+    persona: Persona,
+    overrides: Mapping[str, bool] | None = None,
+) -> list[str]:
+    """The growth view's "Coming back soon" row (w3-growth): ideas due now or within three days,
+    soonest first, for students with spaced repetition on (the full schedule); nobody else."""
+    if persona != "student" or not persona_policy.enabled(persona, "spaced_repetition", overrides):
+        return []
+    soon = now + COMING_BACK_WITHIN
+    rows = sorted((e.due_at, cid) for cid, e in state.items() if e.due_at <= soon)
+    return [cid for _, cid in rows][:COMING_BACK_LIMIT]
+
+
 # ---------------------------------------------------------------- storage form
 
 
