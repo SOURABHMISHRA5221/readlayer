@@ -17,6 +17,7 @@ from app.digest.router import router as digest_router
 from app.explain.router import router as explain_router
 from app.graph.loader import get_graph, load_serving_graph
 from app.ingest.router import router as content_router
+from app.learning.router import router as learning_router
 from app.log import configure_logging, request_id_var
 from app.me.goals import router as goals_router
 from app.me.onboarding import router as onboarding_router
@@ -112,6 +113,7 @@ async def healthz() -> dict[str, str]:
 v1.include_router(content_router)
 v1.include_router(read_router)
 v1.include_router(recs_router)
+v1.include_router(learning_router)  # finals w3-retention
 v1.include_router(feed_router)
 v1.include_router(goals_router)
 v1.include_router(saved_router)

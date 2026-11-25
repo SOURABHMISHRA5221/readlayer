@@ -25,10 +25,10 @@ from app.graph.growth_need import needs_growth
 from app.graph.heldout import is_heldout
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc, Media, PendingDoc
-from app.reader.model import Band
-from app.reader.state import Density, PersonaKey
 from app.learning import service as learning
 from app.learning.ask import InArticle
+from app.reader.model import Band
+from app.reader.state import Density, PersonaKey
 from app.scoring import scorer
 from app.scoring.guess import GuessMode
 from app.scoring.guess_out import GuessOut, guess_out, mode_for

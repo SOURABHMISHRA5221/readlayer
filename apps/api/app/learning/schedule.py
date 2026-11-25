@@ -98,7 +98,9 @@ def _apply(e: Entry, signal: Signal, now: datetime) -> Entry:
     if signal in STAY:
         return replace(e, due_at=_due(e.box, now), **stamps)
     # RESET
-    return replace(e, box=1, due_at=_due(1, now), fuzzy=e.fuzzy or signal == "still_fuzzy", **stamps)
+    return replace(
+        e, box=1, due_at=_due(1, now), fuzzy=e.fuzzy or signal == "still_fuzzy", **stamps
+    )
 
 
 def record(state: State, concept_id: str, signal: Signal, now: datetime) -> dict[str, Entry]:
@@ -185,7 +187,9 @@ def from_doc(doc: Mapping[str, Any] | None) -> dict[str, Entry]:
             if not 1 <= box <= TOP_BOX:
                 continue
             fields = {k: raw.get(k) for k in _TIMES}
-            if not all(isinstance(fields[k], datetime) for k in ("due_at", "added_at", "touched_at")):
+            if not all(
+                isinstance(fields[k], datetime) for k in ("due_at", "added_at", "touched_at")
+            ):
                 continue
             rating = raw.get("last_rating")
             out[str(cid)] = Entry(

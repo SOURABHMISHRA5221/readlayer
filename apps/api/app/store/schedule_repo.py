@@ -73,7 +73,10 @@ class ScheduleRepo:
             updated = change(current)
             if updated == current:
                 return True
-            t.set(schedule_path(uid, persona), {"entries": schedule.to_doc(updated), "updated_at": now})
+            t.set(
+                schedule_path(uid, persona),
+                {"entries": schedule.to_doc(updated), "updated_at": now},
+            )
             return True
 
         return await self._store.run(body)
@@ -111,4 +114,3 @@ class ScheduleRepo:
         return await self._change(
             uid, persona, lambda s: schedule.mark_rating_offered(s, concept_ids, now), now
         )
-

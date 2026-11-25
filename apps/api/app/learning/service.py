@@ -63,7 +63,9 @@ async def record_events(
         if pairs:
             await repo().record(uid, persona, pairs, now)
     except Exception as exc:  # noqa: BLE001 - logged; the events are already stored
-        log.warning("schedule update failed", extra={"stage": "events", "error": type(exc).__name__})
+        log.warning(
+            "schedule update failed", extra={"stage": "events", "error": type(exc).__name__}
+        )
 
 
 async def record_answer(
@@ -75,7 +77,9 @@ async def record_answer(
         sig: schedule.Signal = "knew_this" if known else "didnt_know"
         await repo().record(uid, persona, [(concept_id, sig)], now, respect_pause=False)
     except Exception as exc:  # noqa: BLE001 - logged; the correction is already stored
-        log.warning("schedule update failed", extra={"stage": "answer", "error": type(exc).__name__})
+        log.warning(
+            "schedule update failed", extra={"stage": "answer", "error": type(exc).__name__}
+        )
 
 
 async def in_article(
