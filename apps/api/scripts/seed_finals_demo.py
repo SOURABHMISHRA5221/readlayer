@@ -99,6 +99,7 @@ LATER = timedelta(hours=12)  # the checks also run this much later: forgetting m
 P_SAFE = (0.38, 0.62)  # inside guess.GUESS_P_RANGE with room for a day's forgetting
 EXPLAIN_USD = 0.0136  # per note, Hydrogen writers + Flash judge (w1-models gate)
 HINDI = ("language", "hi")  # w2-languages' UserProfile field, once merged
+NATIVE = ("script", "native")  # w2-languages (26 Nov): Devanagari, not romanized Hindi
 
 
 @dataclass(frozen=True)
@@ -592,8 +593,7 @@ async def seed_reader(
         await store.delete_tree(user_path(uid))
         await repo.ensure_user(uid, True, created_at or anchor)
     changes: dict[str, Any] = {"onboarding_done": True, "field": "software", "guess_first": "few"}
-    if HINDI[0] in UserProfile.model_fields:
-        changes[HINDI[0]] = HINDI[1]
+    changes |= language_settings(HINDI[1])
     await repo.update_settings(uid, changes)
     return await replay(store, uid, recipe, graph, docs, anchor)
 
@@ -894,7 +894,7 @@ async def warm_passes(client: Any, api: str, persona: str, notes: Sequence[tuple
     for lang in ("en", HINDI[1]) if hindi else ("en",):
         if hindi:
             url = f"{api}/v1/me/settings?persona={persona}"
-            (await client.patch(url, json={HINDI[0]: lang})).raise_for_status()
+            (await client.patch(url, json=language_settings(lang))).raise_for_status()
         for pass_no in (1, 2):
             rows = []
             for cid, aid in notes:
@@ -911,6 +911,14 @@ async def warm_passes(client: Any, api: str, persona: str, notes: Sequence[tuple
         # Cache hits alone don't prove Hindi: at least one note must come back translated.
         failed += lang != "en" and kinds.get("translated", 0) == 0
     return failed
+
+
+def language_settings(lang: str) -> dict[str, str]:
+    """The reader settings for notes in `lang`, as far as this code knows them: nothing before
+    w2-languages is merged, `language`, and `script: native` once that field exists."""
+    fields = UserProfile.model_fields
+    out = {HINDI[0]: lang} if HINDI[0] in fields else {}
+    return out | ({NATIVE[0]: NATIVE[1]} if out and NATIVE[0] in fields else {})
 
 
 def hindi_state() -> str:

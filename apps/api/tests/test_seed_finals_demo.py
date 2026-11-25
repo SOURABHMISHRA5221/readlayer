@@ -511,7 +511,11 @@ async def test_the_hindi_pass_needs_translated_notes_and_the_staging_flag(capsys
     api = "https://readlayer-api-finals-x.a.run.app"
     notes = [("demo_a", "a_cpi")]
     assert sd.hindi_state() == "unmerged"  # this branch: no language field yet
+    assert sd.language_settings("hi") == {}
     monkeypatch.setattr(sd, "hindi_state", lambda: "on")
+    monkeypatch.setattr(
+        sd, "language_settings", lambda lang: {"language": lang, "script": "native"}
+    )
     assert await sd.warm_passes(FakeExplainClient(), api, "newcomer", notes) == 0
     assert "hi pass 2: 1 notes, 1 cache hits, capped 0, translation {'translated': 1}" in (
         capsys.readouterr().out
