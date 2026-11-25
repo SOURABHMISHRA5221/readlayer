@@ -21,6 +21,7 @@ from app.log import configure_logging, request_id_var
 from app.me.goals import router as goals_router
 from app.me.growth import router as growth_router
 from app.me.languages import router as language_router
+from app.me.learning import router as learning_router
 from app.me.onboarding import router as onboarding_router
 from app.me.onboarding_flow import router as onboarding_flow_router
 from app.me.profile_edit import router as profile_edit_router
@@ -118,6 +119,7 @@ v1.include_router(recs_router)
 v1.include_router(feed_router)
 v1.include_router(goals_router)
 v1.include_router(growth_router)
+v1.include_router(learning_router)  # finals w3-persona
 v1.include_router(saved_router)
 v1.include_router(digest_router)
 v1.include_router(explain_router)
