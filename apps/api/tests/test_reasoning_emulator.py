@@ -1,6 +1,6 @@
 """The reasoning caches on real Firestore (finals w3-reasoning). Skipped unless the emulator runs:
 
-    make test-emulator
+make test-emulator
 """
 
 import os

@@ -39,6 +39,10 @@ from app.store.reasoning_repo import ReasoningRepo
 
 RESULTS = Path(__file__).parents[1] / "evals" / "results" / "reasoning_gate"
 CONCURRENCY = 4
+# Measured-price estimates (plan, "Gates, spend and staging writes"): refuse a run whose estimate
+# would take the shared staging ledger past its daily cap.
+USD_PER_ARTICLE = 0.045
+USD_PER_CLAIM = 0.012
 
 
 def pct(values: list[float], q: float) -> float | None:
@@ -58,14 +62,18 @@ async def notes_of(content_id: str) -> list[dict[str, Any]]:
 
 
 async def pick(n: int, ids: list[str] | None) -> list[tuple[ContentDoc, list[dict[str, Any]]]]:
+    """The named articles first (the demo ones), then library articles with the most cached
+    verified notes, up to n."""
     docs = [d async for d in get_content_store().iter_all()]
-    if ids:
-        chosen = [d for d in docs if d.content_id in ids]
-    else:
-        chosen = [d for d in docs if is_corpus(d) and len(d.paragraphs) >= 4]
+    named = [d for d in docs if ids and d.content_id in ids]
+    rest = [d for d in docs if is_corpus(d) and len(d.paragraphs) >= 4 and d not in named]
+    chosen = named + rest
     notes = await asyncio.gather(*(notes_of(d.content_id) for d in chosen))
-    ranked = sorted(zip(chosen, notes, strict=True), key=lambda dn: (-len(dn[1]), dn[0].content_id))
-    return ranked[:n]
+    first = list(zip(named, notes[: len(named)], strict=True))
+    others = sorted(
+        zip(rest, notes[len(named) :], strict=True), key=lambda dn: (-len(dn[1]), dn[0].content_id)
+    )
+    return (first + others)[:n]
 
 
 def round_robin(picked: list, n: int) -> list:
@@ -176,6 +184,14 @@ async def main_async(args: argparse.Namespace) -> int:
     print(f"expected writes: <= {len(picked)} reasoning_preread, <= {len(claims)} reasoning_why")
     spend = llm.get_spend_store()
     before = await spend.get_today()
+    estimate = len(picked) * USD_PER_ARTICLE + len(claims) * USD_PER_CLAIM
+    print(
+        f"ledger today ${before:.4f}, estimate ${estimate:.2f},"
+        f" cap ${settings.llm_daily_budget_usd}"
+    )
+    if not args.dry_run and before + estimate > settings.llm_daily_budget_usd:
+        print("refusing: this run would take the shared staging ledger past its daily cap")
+        return 3
     pre = await bounded([run_preread(d, repo, args.dry_run) for d, _ in picked])
     why = await bounded([run_why(d, n, repo, args.dry_run) for d, n in claims])
     after = await spend.get_today()

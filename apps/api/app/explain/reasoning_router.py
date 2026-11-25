@@ -25,7 +25,7 @@ from app import llm, ratelimit
 from app.config import Settings, get_settings
 from app.context import ReaderContext, reader_context
 from app.explain import preread_questions, why_true
-from app.explain.router import ID_PATTERN, KEY_PATTERN, _quota, _readable_doc
+from app.explain.router import ID_PATTERN, KEY_PATTERN, Quota, _quota, _readable_doc
 from app.graph.graph import ConceptGraph
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc
@@ -151,19 +151,53 @@ def _preread_allowed(ctx: ReaderContext, doc: ContentDoc, settings: Settings) ->
     )
 
 
-# ---------------------------------------------------------------- single flight
+# ---------------------------------------------------------------- single flight and quota
 
 _inflight: dict[str, asyncio.Task[Any]] = {}
 
 
-async def _once[T](key: str, make: Callable[[], Awaitable[T]]) -> T:
-    """One generation per key per instance: concurrent callers share the first one's task."""
+async def _single[T](
+    key: str, quota: Quota, make: Callable[[], Awaitable[tuple[T, float]]], capped: T
+) -> T:
+    """One generation per key per instance (like `service._inflight`). A request that finds one
+    running joins it and reserves nothing; otherwise it reserves one unit of its own daily cap
+    first (over the cap: `capped`, no task) and starts it. `make` returns (value, cost): the unit
+    is refunded only when nothing was billed (cost 0, or `make` raised), as `service.serve` does."""
     task = _inflight.get(key)
     if task is None:
-        task = asyncio.ensure_future(make())
-        _inflight[key] = task
-        task.add_done_callback(lambda _: _inflight.pop(key, None))
+        reserve, refund = quota
+        if not await reserve():
+            return capped
+        task = _inflight.get(key)  # started by another request while this one reserved
+        if task is not None:
+            await refund()
+        else:
+
+            async def run() -> T:
+                cost = 0.0
+                try:
+                    value, cost = await make()
+                    return value
+                finally:
+                    if cost == 0:
+                        await refund()
+
+            task = asyncio.ensure_future(run())
+            _inflight[key] = task
+            task.add_done_callback(lambda _: _inflight.pop(key, None))
     return await asyncio.shield(task)
+
+
+async def _store(write: Awaitable[None], what: str) -> bool:
+    """A cache write that fails costs the cache, never the answer already checked."""
+    try:
+        await write
+    except Exception as exc:
+        log.error(
+            "reasoning cache write failed", extra={"what": what, "error_class": type(exc).__name__}
+        )
+        return False
+    return True
 
 
 def _repo() -> ReasoningRepo:
@@ -208,25 +242,21 @@ async def preread(
     hit = preread_questions.servable(await repo.get_preread(doc.content_id), doc)
     if hit is not None:
         return PrereadResponse(enabled=True, questions=hit[:limit])
-    reserve, refund = _quota(ctx, settings)
 
-    async def make() -> list[str]:
-        if not await reserve():
-            return []  # capped: nothing cached, the next open tries again
+    async def make() -> tuple[list[str], float]:
         try:
             outcome = await preread_questions.build(doc, grounding_on=True)
         except llm.LLMError as exc:
             log.warning("preread unavailable", extra={"error_class": type(exc).__name__})
-            await refund()
-            return []
+            return [], 0.0
         if outcome.cacheable:
             entry = preread_questions.entry(outcome, doc, datetime.now(UTC))
-            await repo.put_preread(doc.content_id, entry)
-        else:
-            await refund()
-        return [k.question for k in outcome.questions]
+            await _store(repo.put_preread(doc.content_id, entry), "preread")
+        return [k.question for k in outcome.questions], outcome.cost_usd
 
-    questions = await _once(f"preread|{doc.content_id}", make)
+    # Capped: nothing generated or cached, the next open tries again.
+    quota = _quota(ctx, settings)
+    questions = await _single(f"preread|{doc.content_id}", quota, make, [])
     return PrereadResponse(enabled=True, questions=questions[:limit])
 
 
@@ -258,25 +288,25 @@ async def why(
     hit = why_true.servable(await repo.get_why(key), doc)
     if hit is not None:
         return _why_out(hit.status, hit.sentences, key)
-    reserve, refund = _quota(ctx, settings)
 
-    async def make() -> WhyResponse:
-        if not await reserve():
-            return WhyResponse(status="capped", sentences=[], follow_up_id=None)
+    async def make() -> tuple[WhyResponse, float]:
         result = await why_true.build(doc, claim, grounding_on=settings.grounding_check_enabled)
+        stored = False
         if result.cacheable:
-            await repo.put_why(key, why_true.entry(doc, claim, result, datetime.now(UTC)))
-        else:
-            await refund()
-        return _why_out(result.status, result.sentences, key)
+            entry = why_true.entry(doc, claim, result, datetime.now(UTC))
+            stored = await _store(repo.put_why(key, entry), "why")
+        return _why_out(result.status, result.sentences, key if stored else None), result.cost_usd
 
-    return await _once(f"why|{key}", make)
+    capped = WhyResponse(status="capped", sentences=[], follow_up_id=None)
+    return await _single(f"why|{key}", _quota(ctx, settings), make, capped)
 
 
-def _why_out(status: why_true.Status, sentences: tuple[str, ...], key: str) -> WhyResponse:
-    # A follow-up needs a stored entry to be made from: only cached results (ok) offer one.
+def _why_out(status: why_true.Status, sentences: tuple[str, ...], key: str | None) -> WhyResponse:
+    # A follow-up is made from the stored entry: only a stored ok result offers one.
     return WhyResponse(
-        status=status, sentences=list(sentences), follow_up_id=key if status == "ok" else None
+        status=status,
+        sentences=list(sentences),
+        follow_up_id=key if status == "ok" and key else None,
     )
 
 
@@ -301,18 +331,14 @@ async def why_follow_up(
     done, question = why_true.stored_follow_up(stored)
     if done:
         return FollowUpResponse(follow_up=question)
-    reserve, refund = _quota(ctx, settings)
     claim, sentences = stored["claim"], current.sentences
 
-    async def make() -> FollowUpResponse:
-        if not await reserve():
-            return FollowUpResponse(follow_up=None, capped=True)
+    async def make() -> tuple[FollowUpResponse, float]:
         made = await why_true.follow_up(claim, sentences)
         if made.complete:
             update = {"follow_up": made.question, "follow_up_done": True}
-            await repo.put_why(body.follow_up_id, {**stored, **update})
-        else:
-            await refund()
-        return FollowUpResponse(follow_up=made.question)
+            await _store(repo.put_why(body.follow_up_id, {**stored, **update}), "follow_up")
+        return FollowUpResponse(follow_up=made.question), made.cost_usd
 
-    return await _once(f"follow|{body.follow_up_id}", make)
+    capped = FollowUpResponse(follow_up=None, capped=True)
+    return await _single(f"follow|{body.follow_up_id}", _quota(ctx, settings), make, capped)

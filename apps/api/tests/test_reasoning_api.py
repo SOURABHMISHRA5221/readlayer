@@ -254,15 +254,34 @@ def test_a_verdict_word_question_never_reaches_the_judge(client, fake):
     assert fake.count("question_check") == 2
 
 
-def test_an_unreachable_check_is_not_cached_and_refunds_the_quota(client, fake, ground, docs):
+def test_an_unreachable_check_is_not_cached_and_still_counts_what_was_spent(
+    client, fake, ground, docs
+):
+    # The generator was billed, so the unit stays used (service.serve's rule): only a run that
+    # billed nothing is refunded.
     ground.fail = True
     assert get(client, "preread").json() == {"enabled": True, "questions": []}
-    assert "reasoning_preread/art" not in docs.docs and counted(docs) == 0
+    assert "reasoning_preread/art" not in docs.docs and counted(docs) == 1
     ground.fail = False
     fake.script("question_check", [llm.LLMUnavailable("down")])
     assert get(client, "preread").json()["questions"] == []
-    assert "reasoning_preread/art" not in docs.docs and counted(docs) == 0
+    assert "reasoning_preread/art" not in docs.docs and counted(docs) == 2
     assert fake.count("preread_questions") == 2
+
+
+def test_a_failed_cache_write_still_answers_and_frees_the_flight(client, docs, monkeypatch):
+    async def broken(*_a, **_k):
+        raise RuntimeError("firestore down")
+
+    monkeypatch.setattr(reasoning_router.ReasoningRepo, "put_preread", broken)
+    monkeypatch.setattr(reasoning_router.ReasoningRepo, "put_why", broken)
+    out = get(client, "preread")
+    assert out.status_code == 200 and len(out.json()["questions"]) == 3
+    why = post(client, "why", {"content_id": "art", "note_id": NOTE})
+    assert why.status_code == 200 and why.json()["status"] == "ok"
+    assert why.json()["follow_up_id"] is None  # nothing stored to make a follow-up from
+    assert reasoning_router._inflight == {}
+    assert counted(docs) == 2  # both were billed
 
 
 def test_a_generator_failure_shows_nothing_and_refunds(client, fake, docs):
@@ -281,20 +300,61 @@ def test_capped_readers_get_no_generation(client, fake, monkeypatch):
     assert post(client, "why", {"content_id": "art", "note_id": NOTE}).json()["status"] == "capped"
 
 
-def test_concurrent_callers_share_one_generation():
+class Quota:
+    def __init__(self, room: bool) -> None:
+        self.room, self.reserved, self.refunded = room, 0, 0
+
+    async def reserve(self) -> bool:
+        self.reserved += self.room
+        return self.room
+
+    async def refund(self) -> None:
+        self.refunded += 1
+
+    @property
+    def pair(self):
+        return self.reserve, self.refund
+
+
+def test_concurrent_callers_share_one_generation_and_only_the_creator_reserves():
     made = []
 
     async def make():
         made.append(1)
         await asyncio.sleep(0.01)
-        return ["q"]
+        return ["q"], 0.01
+
+    creator, joiner = Quota(True), Quota(False)  # the joiner is over its own cap
 
     async def both():
-        return await asyncio.gather(
-            reasoning_router._once("k", make), reasoning_router._once("k", make)
-        )
+        first = asyncio.ensure_future(reasoning_router._single("k", creator.pair, make, []))
+        await asyncio.sleep(0)
+        second = reasoning_router._single("k", joiner.pair, make, [])
+        return await asyncio.gather(first, second)
 
     assert asyncio.run(both()) == [["q"], ["q"]] and len(made) == 1
+    assert (creator.reserved, creator.refunded, joiner.reserved) == (1, 0, 0)
+    assert reasoning_router._inflight == {}
+
+
+def test_a_capped_creator_starts_nothing_and_a_failed_run_is_refunded():
+    async def boom():
+        raise RuntimeError("x")
+
+    capped = Quota(False)
+    assert asyncio.run(reasoning_router._single("k", capped.pair, boom, ["capped"])) == ["capped"]
+    assert reasoning_router._inflight == {}
+    ok = Quota(True)
+    with pytest.raises(RuntimeError):
+        asyncio.run(reasoning_router._single("k", ok.pair, boom, []))
+    assert ok.refunded == 1 and reasoning_router._inflight == {}
+
+    async def free():
+        return ["q"], 0.0
+
+    nothing_billed = Quota(True)
+    assert asyncio.run(reasoning_router._single("k", nothing_billed.pair, free, [])) == ["q"]
+    assert nothing_billed.refunded == 1
 
 
 # ---------------------------------------------------------------- why would this be true?
@@ -419,13 +479,20 @@ def test_a_follow_up_the_judge_rejects_is_never_shown(client, fake, docs):
     assert docs.docs[f"reasoning_why/{key}"]["follow_up_done"] is True  # a settled "no"
 
 
-def test_a_follow_up_that_could_not_be_checked_is_not_stored_and_refunds(client, fake, docs):
+def test_a_follow_up_that_could_not_be_checked_is_not_stored(client, fake, docs):
     fake.script("question_check", [llm.LLMUnavailable("down")])
     key = _why_id(client)
     out = post(client, "why/follow-up", {"content_id": "art", "follow_up_id": key}).json()
     assert out["follow_up"] is None
     assert docs.docs[f"reasoning_why/{key}"]["follow_up_done"] is False
-    assert counted(docs) == 1
+    assert counted(docs) == 2  # the writer was billed
+
+
+def test_a_follow_up_whose_writer_failed_is_refunded(client, fake, docs):
+    fake.script("why_followup", [llm.LLMUnavailable("down")])
+    key = _why_id(client)
+    out = post(client, "why/follow-up", {"content_id": "art", "follow_up_id": key}).json()
+    assert out["follow_up"] is None and counted(docs) == 1
 
 
 def test_follow_up_needs_an_ok_why_entry_of_this_article(client, docs, monkeypatch):

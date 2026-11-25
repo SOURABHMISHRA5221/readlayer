@@ -179,21 +179,23 @@ export class WhyTrue {
     this.panel.replaceChildren(this.line(`${W}__status`, WHY_TRUE_LOADING));
     this.onResize();
     const from = source;
-    from
-      .load(this.noteId)
-      .then((result) => {
+    from.load(this.noteId).then(
+      (result) => {
         if (seq !== this.seq) return;
         this.fill(result);
-        if (result.status === "ok" && result.follow_up_id) {
-          return from.followUp(result.follow_up_id).then((q) => {
+        if (result.status !== "ok" || !result.follow_up_id) return;
+        from.followUp(result.follow_up_id).then(
+          (q) => {
             if (seq === this.seq && q) this.addFollowUp(q);
-          });
-        }
-        return undefined;
-      })
-      .catch(() => {
+          },
+          // The follow-up is optional: a failure adds nothing and keeps the quotes on screen.
+          () => undefined,
+        );
+      },
+      () => {
         if (seq === this.seq) this.fill({ status: "unavailable", sentences: [], follow_up_id: null });
-      });
+      },
+    );
   }
 
   private fill(result: WhyTrueResult): void {

@@ -110,6 +110,31 @@ describe("why would this be true", () => {
     }
   });
 
+  it("keeps the quotes and the disclaimer when the follow-up fails", async () => {
+    const s = source("link", OK);
+    s.followUp.mockImplementation(() => Promise.reject(new Error("429")));
+    registerWhyTrue(s);
+    await open();
+    trigger().click();
+    await tick();
+    await tick();
+    expect(s.followUp).toHaveBeenCalled();
+    expect(Array.from(panel().querySelectorAll("q")).map((q) => q.textContent)).toEqual(OK.sentences);
+    expect(panel().querySelector(".rl-why-true__status")).toBeNull();
+    expect(panel().querySelector(".rl-why-true__follow")).toBeNull();
+    expect(panel().lastElementChild!.textContent).toBe(copy.DISCLAIMER);
+  });
+
+  it("says it couldn't look when the load itself fails", async () => {
+    const s = source("link");
+    s.load.mockImplementation(() => Promise.reject(new Error("offline")));
+    registerWhyTrue(s);
+    await open();
+    trigger().click();
+    await tick();
+    expect(panel().querySelector(".rl-why-true__status")!.textContent).toBe(copy.WHY_TRUE_UNAVAILABLE);
+  });
+
   it("treats data as text, never HTML", async () => {
     registerWhyTrue(source("link", { status: "ok", sentences: ["<img src=x onerror=alert(1)>"], follow_up_id: null }));
     await open();
