@@ -202,5 +202,9 @@ counts; Google result parsing from a canned response; report.py skips a file wit
   ≤ $1.24) and `--full hallucination` (first N of the frozen order, N = 60 → ≤ $0.74). Each
   metric's figures still come from a single run; the pilot's 10 notes count from these runs.
 - Ledger order, UTC 26 Nov: w2-languages, then C and D (~$1.06), then w2-seed. E and F on 27 Nov.
+  Revised by the integrator on 26 Nov (w3-reasoning's gate, ~$1.33, needs the day): only C
+  (~$0.46) on 26 Nov, after w2-languages and w3-reasoning; D moves to 27 Nov with E and F
+  (D ≈ $0.60 + E ≤ $0.19 + F ≤ $1.98 ≈ $2.77 that day, every run under $2). `freeze order` is
+  still run and committed right after C, so the frozen order exists before D and the pilot.
 - Stream so far $1.02 (A $0.26, A retry $0.02, B $0.74); C + D + E + F at upper bounds ≈ $3.23;
   total ≈ $4.25, under the $5 cap.
