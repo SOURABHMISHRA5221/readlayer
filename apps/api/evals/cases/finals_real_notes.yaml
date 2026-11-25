@@ -1,0 +1,2024 @@
+# Finals w2-evals: real notes. R### from the staging cache (corpus articles only);
+# O01-O07 the frozen non-business cards (hand-written notes, decision 37); F### appended
+# by evals/finals/fresh.py. Frozen by evals/finals/freeze.py before any model run.
+- id: R001
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  span: bourses
+  concept_id: c_bourses
+  concept_label: Bourses
+  domain: finance
+  group: business
+- id: R002
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 5df845da8631c089334d2597c07b8a17
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p8
+  mode: span
+  concept_id: c_foreign_assets
+  concept_label: Foreign assets
+  domain: finance
+  group: business
+- id: R003
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p4
+  mode: span
+  concept_id: c_repo_rate
+  concept_label: Repo rate
+  domain: finance
+  group: business
+- id: R004
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R005
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p0
+  mode: paragraph
+  concept_id: c_advance_authorisation
+  concept_label: Advance Authorisation
+  domain: policy
+  group: business
+- id: R006
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p4
+  mode: span
+  concept_id: c_monetary_policy_committee
+  concept_label: Monetary Policy Committee
+  domain: policy
+  group: business
+- id: R007
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p4
+  mode: span
+  concept_id: c_market_integrity
+  concept_label: Market integrity
+  domain: finance
+  group: business
+- id: R008
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: f8ef7b4a2da4b7441234a5b0aa867850
+  site: The Economic Times
+  paragraph_id: p18
+  mode: span
+  span: RSI
+  concept_id: c_rsi
+  concept_label: RSI
+  domain: finance
+  group: business
+- id: R009
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p8
+  mode: span
+  concept_id: c_us_treasury_bonds
+  concept_label: US treasury bonds
+  domain: finance
+  group: business
+- id: R010
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: fb49a499327e2da11974cd1c718282fe
+  site: BBC News
+  paragraph_id: p3
+  mode: span
+  concept_id: c_national_insurance
+  concept_label: National Insurance
+  domain: policy
+  group: business
+- id: R011
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p13
+  mode: span
+  concept_id: c_moral_hazard
+  concept_label: Moral hazard
+  domain: economics
+  group: business
+- id: R012
+  origin: cache
+  release: legacy
+  prompt_version: explain-v1+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  span: FIIs
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R013
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  concept_id: c_monetary_tightening
+  concept_label: Monetary tightening
+  domain: economics
+  group: business
+- id: R014
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: ea17dcad903c7d6cc45bfe0bf00eb8a2
+  site: The Economic Times
+  paragraph_id: p0
+  mode: span
+  span: FPI
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R015
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  span: FIIs
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R016
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p4
+  mode: span
+  concept_id: c_repo_rate
+  concept_label: Repo rate
+  domain: finance
+  group: business
+- id: R017
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: f8ef7b4a2da4b7441234a5b0aa867850
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  concept_id: c_200_week_moving_average
+  concept_label: 200-week moving average
+  domain: finance
+  group: business
+- id: R018
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: ea17dcad903c7d6cc45bfe0bf00eb8a2
+  site: The Economic Times
+  paragraph_id: p7
+  mode: paragraph
+  concept_id: c_rbi
+  concept_label: RBI
+  domain: policy
+  group: business
+- id: R019
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p0
+  mode: paragraph
+  concept_id: c_advance_authorisation
+  concept_label: Advance Authorisation
+  domain: policy
+  group: business
+- id: R020
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p6
+  mode: span
+  span: MSMEs
+  concept_id: c_msme
+  concept_label: MSME
+  domain: business
+  group: business
+- id: R021
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: ea17dcad903c7d6cc45bfe0bf00eb8a2
+  site: The Economic Times
+  paragraph_id: p11
+  mode: span
+  concept_id: c_sector_rotations
+  concept_label: Sector rotations
+  domain: finance
+  group: business
+- id: R022
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p7
+  mode: span
+  concept_id: c_macroeconomic_conditions
+  concept_label: Macroeconomic conditions
+  domain: economics
+  group: business
+- id: R023
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  span: bourses
+  concept_id: c_bourses
+  concept_label: Bourses
+  domain: finance
+  group: business
+- id: R024
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  span: bourses
+  concept_id: c_bourses
+  concept_label: Bourses
+  domain: finance
+  group: business
+- id: R025
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  site: Mint
+  paragraph_id: p6
+  mode: span
+  span: FCNR-B
+  concept_id: c_foreign_currency_non_resident_bank_deposits
+  concept_label: Foreign Currency Non-Resident Bank deposits
+  domain: finance
+  group: business
+- id: R026
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 8bb6fd4c96e4869202250fb0210c4832
+  site: Mint
+  paragraph_id: p21
+  mode: span
+  concept_id: c_directorate_general_of_civil_aviation
+  concept_label: Directorate General of Civil Aviation
+  domain: policy
+  group: business
+- id: R027
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p7
+  mode: span
+  concept_id: c_macroeconomic_conditions
+  concept_label: Macroeconomic conditions
+  domain: economics
+  group: business
+- id: R028
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p8
+  mode: span
+  concept_id: c_us_treasury_bonds
+  concept_label: US treasury bonds
+  domain: finance
+  group: business
+- id: R029
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  site: Mint
+  paragraph_id: p0
+  mode: span
+  concept_id: c_monetary_policy_committee
+  concept_label: Monetary Policy Committee
+  domain: policy
+  group: business
+- id: R030
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.5-flash-lite
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  site: Mint
+  paragraph_id: p13
+  mode: span
+  concept_id: c_bond_yields
+  concept_label: Bond yields
+  domain: finance
+  group: business
+- id: R031
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p7
+  mode: span
+  concept_id: c_macroeconomic_conditions
+  concept_label: Macroeconomic conditions
+  domain: economics
+  group: business
+- id: R032
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  span: bourses
+  concept_id: c_bourses
+  concept_label: Bourses
+  domain: finance
+  group: business
+- id: R033
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p0
+  mode: span
+  concept_id: c_prediction_market
+  concept_label: Prediction market
+  domain: finance
+  group: business
+- id: R034
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p0
+  mode: span
+  concept_id: c_sez
+  concept_label: SEZ
+  domain: policy
+  group: business
+- id: R035
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R036
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: f8ef7b4a2da4b7441234a5b0aa867850
+  site: The Economic Times
+  paragraph_id: p18
+  mode: span
+  concept_id: c_bearish_crossover
+  concept_label: Bearish crossover
+  domain: finance
+  group: business
+- id: R037
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 08b2c0939ae758066a81489513efe236
+  site: The Economic Times
+  paragraph_id: p3
+  mode: span
+  concept_id: c_bond_yields
+  concept_label: Bond yields
+  domain: finance
+  group: business
+- id: R038
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 8a9a897a09714035c02846faeb72fc0e
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p17
+  mode: span
+  concept_id: c_stock_dilution
+  concept_label: Stock dilution
+  domain: finance
+  group: business
+- id: R039
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 5df845da8631c089334d2597c07b8a17
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p26
+  mode: span
+  concept_id: c_international_investment_position
+  concept_label: International investment position
+  domain: economics
+  group: business
+- id: R040
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p20
+  mode: span
+  span: Sensex
+  concept_id: c_bse_sensex
+  concept_label: BSE Sensex
+  domain: finance
+  group: business
+- id: R041
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p5
+  mode: span
+  concept_id: c_market_manipulation
+  concept_label: Market manipulation
+  domain: finance
+  group: business
+- id: R042
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  site: Mint
+  paragraph_id: p3
+  mode: span
+  concept_id: c_bond_yields
+  concept_label: Bond yields
+  domain: finance
+  group: business
+- id: R043
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  concept_id: c_long_short_ratio
+  concept_label: Long-short ratio
+  domain: finance
+  group: business
+- id: R044
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R045
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 48c50380877e8e4ab18e958ee1a4fb93
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  span: P/E
+  concept_id: c_price_to_earnings_ratio
+  concept_label: Price-to-earnings ratio
+  domain: finance
+  group: business
+- id: R046
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: f8ef7b4a2da4b7441234a5b0aa867850
+  site: The Economic Times
+  paragraph_id: p19
+  mode: span
+  concept_id: c_bullish_crossover
+  concept_label: Bullish crossover
+  domain: finance
+  group: business
+- id: R047
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 5fa156f81445492e031dea9310363a2b
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p43
+  mode: span
+  span: COICOP
+  concept_id: c_classification_of_individual_consumption_accordi
+  concept_label: Classification of Individual Consumption According to Purpose
+  domain: economics
+  group: business
+- id: R048
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p5
+  mode: paragraph
+  concept_id: c_insider_trading
+  concept_label: Insider trading
+  domain: finance
+  group: business
+- id: R049
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p5
+  mode: span
+  concept_id: c_insider_trading
+  concept_label: Insider trading
+  domain: finance
+  group: business
+- id: R050
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  site: Mint
+  paragraph_id: p4
+  mode: span
+  concept_id: c_current_account_deficit
+  concept_label: Current account deficit
+  domain: economics
+  group: business
+- id: R051
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  concept_id: c_windfall_tax
+  concept_label: Windfall tax
+  domain: policy
+  group: business
+- id: R052
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: ea17dcad903c7d6cc45bfe0bf00eb8a2
+  site: The Economic Times
+  paragraph_id: p2
+  mode: span
+  concept_id: c_treasury_yields
+  concept_label: Treasury yields
+  domain: finance
+  group: business
+- id: R053
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: fb49a499327e2da11974cd1c718282fe
+  site: BBC News
+  paragraph_id: p16
+  mode: span
+  concept_id: c_government_bonds
+  concept_label: Government bonds
+  domain: finance
+  group: business
+- id: R054
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p2
+  mode: span
+  concept_id: c_rodtep
+  concept_label: RoDTEP
+  domain: policy
+  group: business
+- id: R055
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  concept_id: c_windfall_tax
+  concept_label: Windfall tax
+  domain: policy
+  group: business
+- id: R056
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p0
+  mode: span
+  concept_id: c_prediction_market
+  concept_label: Prediction market
+  domain: finance
+  group: business
+- id: R057
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  site: Mint
+  paragraph_id: p8
+  mode: span
+  concept_id: c_core_inflation
+  concept_label: Core inflation
+  domain: economics
+  group: business
+- id: R058
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R059
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p13
+  mode: span
+  concept_id: c_moral_hazard
+  concept_label: Moral hazard
+  domain: economics
+  group: business
+- id: R060
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 8a9a897a09714035c02846faeb72fc0e
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p13
+  mode: span
+  concept_id: c_dot_com_bubble
+  concept_label: Dot-com bubble
+  domain: economics
+  group: business
+- id: R061
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p18
+  mode: span
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+  domain: finance
+  group: business
+- id: R062
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  site: Mint
+  paragraph_id: p4
+  mode: span
+  concept_id: c_current_account_deficit
+  concept_label: Current account deficit
+  domain: economics
+  group: business
+- id: R063
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p2
+  mode: span
+  concept_id: c_rodtep
+  concept_label: RoDTEP
+  domain: policy
+  group: business
+- id: R064
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: fb49a499327e2da11974cd1c718282fe
+  site: BBC News
+  paragraph_id: p4
+  mode: span
+  concept_id: c_bond_yields
+  concept_label: Bond yields
+  domain: finance
+  group: business
+- id: R065
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  site: Mint
+  paragraph_id: p1
+  mode: span
+  concept_id: c_monetary_tightening
+  concept_label: Monetary tightening
+  domain: economics
+  group: business
+- id: R066
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  span: FIIs
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R067
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R068
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 8a9a897a09714035c02846faeb72fc0e
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p0
+  mode: span
+  concept_id: c_earnings_per_share_eps
+  concept_label: earnings per share (EPS)
+  domain: finance
+  group: business
+- id: R069
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  site: Mint
+  paragraph_id: p6
+  mode: span
+  span: FCNR-B
+  concept_id: c_foreign_currency_non_resident_bank_deposits
+  concept_label: Foreign Currency Non-Resident Bank deposits
+  domain: finance
+  group: business
+- id: R070
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p7
+  mode: span
+  concept_id: c_macroeconomic_conditions
+  concept_label: Macroeconomic conditions
+  domain: economics
+  group: business
+- id: R071
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p4
+  mode: span
+  concept_id: c_repo_rate
+  concept_label: Repo rate
+  domain: finance
+  group: business
+- id: R072
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p18
+  mode: span
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+  domain: finance
+  group: business
+- id: R073
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 4a4a18915e77e0ae677f2f5c50e87b97
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p0
+  mode: span
+  concept_id: c_fixed_income
+  concept_label: Fixed income
+  domain: finance
+  group: business
+- id: R074
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p4
+  mode: span
+  concept_id: c_financial_conduct_authority
+  concept_label: Financial Conduct Authority
+  domain: policy
+  group: business
+- id: R075
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 08b2c0939ae758066a81489513efe236
+  site: The Economic Times
+  paragraph_id: p3
+  mode: span
+  concept_id: c_monetary_policy
+  concept_label: Monetary policy
+  domain: economics
+  group: business
+- id: R076
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p4
+  mode: span
+  concept_id: c_monetary_policy_committee
+  concept_label: Monetary Policy Committee
+  domain: policy
+  group: business
+- id: R077
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  span: FIIs
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R078
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 5fa156f81445492e031dea9310363a2b
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p21
+  mode: span
+  concept_id: c_permille
+  concept_label: Permille
+  domain: economics
+  group: business
+- id: R079
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p14
+  mode: span
+  concept_id: c_european_securities_and_markets_authority
+  concept_label: European Securities and Markets Authority
+  domain: policy
+  group: business
+- id: R080
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p18
+  mode: span
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+  domain: finance
+  group: business
+- id: R081
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p2
+  mode: span
+  concept_id: c_rodtep
+  concept_label: RoDTEP
+  domain: policy
+  group: business
+- id: R082
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p18
+  mode: span
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+  domain: finance
+  group: business
+- id: R083
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p4
+  mode: span
+  concept_id: c_repo_rate
+  concept_label: Repo rate
+  domain: finance
+  group: business
+- id: R084
+  origin: cache
+  release: legacy
+  prompt_version: explain-v1+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R085
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 8bb6fd4c96e4869202250fb0210c4832
+  site: Mint
+  paragraph_id: p5
+  mode: span
+  concept_id: c_user_development_fee_udf
+  concept_label: User Development Fee (UDF)
+  domain: finance
+  group: business
+- id: R086
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p4
+  mode: span
+  concept_id: c_monetary_policy_committee
+  concept_label: Monetary Policy Committee
+  domain: policy
+  group: business
+- id: R087
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 4a4a18915e77e0ae677f2f5c50e87b97
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p47
+  mode: span
+  concept_id: c_lagrange_polynomial
+  concept_label: Lagrange polynomial
+  domain: economics
+  group: business
+- id: R088
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 48c50380877e8e4ab18e958ee1a4fb93
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  concept_id: c_repricing
+  concept_label: Repricing
+  domain: finance
+  group: business
+- id: R089
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 5df845da8631c089334d2597c07b8a17
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p9
+  mode: span
+  concept_id: c_twin_deficits_hypothesis
+  concept_label: Twin deficits hypothesis
+  domain: economics
+  group: business
+- id: R090
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p6
+  mode: span
+  span: MSMEs
+  concept_id: c_msme
+  concept_label: MSME
+  domain: business
+  group: business
+- id: R091
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 4a4a18915e77e0ae677f2f5c50e87b97
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p3
+  mode: span
+  concept_id: c_term_structure_of_interest_rates
+  concept_label: Term structure of interest rates
+  domain: finance
+  group: business
+- id: R092
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  span: bourses
+  concept_id: c_bourses
+  concept_label: Bourses
+  domain: finance
+  group: business
+- id: R093
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p11
+  mode: span
+  concept_id: c_credit_default_swap
+  concept_label: Credit default swap
+  domain: finance
+  group: business
+- id: R094
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  site: Mint
+  paragraph_id: p8
+  mode: span
+  concept_id: c_second_round_effects
+  concept_label: Second-round effects
+  domain: economics
+  group: business
+- id: R095
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p16
+  mode: span
+  concept_id: c_crypto_wallets
+  concept_label: Crypto wallets
+  domain: finance
+  group: business
+- id: R096
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R097
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 4a4a18915e77e0ae677f2f5c50e87b97
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p48
+  mode: span
+  concept_id: c_nelson_siegel_svensson_model
+  concept_label: Nelson-Siegel-Svensson model
+  domain: finance
+  group: business
+- id: R098
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R099
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 6696fc8f25a4945a38667b61765a2952
+  site: Mint
+  paragraph_id: p2
+  mode: span
+  concept_id: c_assessing_officer
+  concept_label: Assessing officer
+  domain: policy
+  group: business
+- id: R100
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 8a9a897a09714035c02846faeb72fc0e
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p22
+  mode: span
+  concept_id: c_leverage
+  concept_label: Leverage
+  domain: finance
+  group: business
+- id: R101
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  site: Mint
+  paragraph_id: p7
+  mode: span
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R102
+  origin: cache
+  release: legacy
+  prompt_version: explain-v1+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p4
+  mode: span
+  concept_id: c_repo_rate
+  concept_label: Repo rate
+  domain: finance
+  group: business
+- id: R103
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  site: Mint
+  paragraph_id: p7
+  mode: span
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R104
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R105
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  site: Mint
+  paragraph_id: p11
+  mode: span
+  concept_id: c_capital_flight
+  concept_label: Capital flight
+  domain: economics
+  group: business
+- id: R106
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p4
+  mode: paragraph
+  concept_id: c_financial_conduct_authority
+  concept_label: Financial Conduct Authority
+  domain: policy
+  group: business
+- id: R107
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  site: Mint
+  paragraph_id: p0
+  mode: span
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+  domain: finance
+  group: business
+- id: R108
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  site: Mint
+  paragraph_id: p9
+  mode: span
+  concept_id: c_imported_inflation
+  concept_label: Imported inflation
+  domain: economics
+  group: business
+- id: R109
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 6696fc8f25a4945a38667b61765a2952
+  site: Mint
+  paragraph_id: p12
+  mode: span
+  concept_id: c_section_54b_and_section_54f
+  concept_label: Section 54B and Section 54F
+  domain: policy
+  group: business
+- id: R110
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R111
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  site: Mint
+  paragraph_id: p1
+  mode: span
+  concept_id: c_repo_rate
+  concept_label: Repo rate
+  domain: finance
+  group: business
+- id: R112
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  span: FIIs
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R113
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  span: bourses
+  concept_id: c_bourses
+  concept_label: Bourses
+  domain: finance
+  group: business
+- id: R114
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p6
+  mode: span
+  span: MSMEs
+  concept_id: c_msme
+  concept_label: MSME
+  domain: business
+  group: business
+- id: R115
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  span: FIIs
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R116
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 48c50380877e8e4ab18e958ee1a4fb93
+  site: The Economic Times
+  paragraph_id: p15
+  mode: span
+  span: SEBI
+  concept_id: c_sebi
+  concept_label: SEBI
+  domain: policy
+  group: business
+- id: R117
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 6696fc8f25a4945a38667b61765a2952
+  site: Mint
+  paragraph_id: p6
+  mode: span
+  concept_id: c_itat
+  concept_label: ITAT
+  domain: policy
+  group: business
+- id: R118
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 8bb6fd4c96e4869202250fb0210c4832
+  site: Mint
+  paragraph_id: p21
+  mode: span
+  concept_id: c_airports_economic_regulatory_authority
+  concept_label: Airports Economic Regulatory Authority
+  domain: policy
+  group: business
+- id: R119
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p14
+  mode: span
+  concept_id: c_european_securities_and_markets_authority
+  concept_label: European Securities and Markets Authority
+  domain: policy
+  group: business
+- id: R120
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 08b2c0939ae758066a81489513efe236
+  site: The Economic Times
+  paragraph_id: p13
+  mode: span
+  span: SEBI
+  concept_id: c_sebi
+  concept_label: SEBI
+  domain: policy
+  group: business
+- id: R121
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p8
+  mode: span
+  concept_id: c_us_treasury_bonds
+  concept_label: US treasury bonds
+  domain: finance
+  group: business
+- id: R122
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  span: FIIs
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R123
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p4
+  mode: span
+  concept_id: c_financial_conduct_authority
+  concept_label: Financial Conduct Authority
+  domain: policy
+  group: business
+- id: R124
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  concept_id: c_long_short_ratio
+  concept_label: Long-short ratio
+  domain: finance
+  group: business
+- id: R125
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  concept_id: c_long_short_ratio
+  concept_label: Long-short ratio
+  domain: finance
+  group: business
+- id: R126
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: f8ef7b4a2da4b7441234a5b0aa867850
+  site: The Economic Times
+  paragraph_id: p1
+  mode: span
+  span: Nifty
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+  domain: finance
+  group: business
+- id: R127
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p2
+  mode: span
+  concept_id: c_rodtep
+  concept_label: RoDTEP
+  domain: policy
+  group: business
+- id: R128
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p8
+  mode: span
+  concept_id: c_us_treasury_bonds
+  concept_label: US treasury bonds
+  domain: finance
+  group: business
+- id: R129
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  span: FIIs
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+  domain: finance
+  group: business
+- id: R130
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p20
+  mode: span
+  span: Sensex
+  concept_id: c_bse_sensex
+  concept_label: BSE Sensex
+  domain: finance
+  group: business
+- id: R131
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p10
+  mode: span
+  concept_id: c_long_short_ratio
+  concept_label: Long-short ratio
+  domain: finance
+  group: business
+- id: R132
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p0
+  mode: span
+  concept_id: c_export_oriented_units
+  concept_label: Export Oriented Units
+  domain: business
+  group: business
+- id: R133
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 5fa156f81445492e031dea9310363a2b
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p7
+  mode: span
+  concept_id: c_laspeyres_index
+  concept_label: Laspeyres index
+  domain: economics
+  group: business
+- id: R134
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p4
+  mode: span
+  concept_id: c_monetary_policy_committee
+  concept_label: Monetary Policy Committee
+  domain: policy
+  group: business
+- id: R135
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 08b2c0939ae758066a81489513efe236
+  site: The Economic Times
+  paragraph_id: p4
+  mode: span
+  concept_id: c_federal_reserve
+  concept_label: Federal Reserve
+  domain: policy
+  group: business
+- id: R136
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 4a4a18915e77e0ae677f2f5c50e87b97
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p37
+  mode: span
+  concept_id: c_ornsteinuhlenbeck_process
+  concept_label: Ornstein–Uhlenbeck process
+  domain: economics
+  group: business
+- id: R137
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R138
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R139
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  site: The Economic Times
+  paragraph_id: p0
+  mode: span
+  concept_id: c_export_oriented_units
+  concept_label: Export Oriented Units
+  domain: business
+  group: business
+- id: R140
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p16
+  mode: span
+  span: blockchain
+  concept_id: c_blockchain
+  concept_label: Blockchain
+  domain: business
+  group: business
+- id: R141
+  origin: cache
+  release: legacy
+  prompt_version: explain-v2+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p5
+  mode: span
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+  domain: finance
+  group: business
+- id: R142
+  origin: cache
+  release: legacy
+  prompt_version: restate-v1+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  paragraph_id: p11
+  mode: span
+  concept_id: c_credit_default_swap
+  concept_label: Credit default swap
+  domain: finance
+  group: business
+- id: R143
+  origin: cache
+  release: served
+  prompt_version: restate-v2+verify-v2
+  writer: vertex_ai/gemini-3.8-flash
+  content_id: 5fa156f81445492e031dea9310363a2b
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p10
+  mode: span
+  concept_id: c_financial_intermediaries
+  concept_label: Financial intermediaries
+  domain: finance
+  group: business
+- id: R144
+  origin: cache
+  release: legacy
+  prompt_version: explain-v3+verify-v1
+  writer: null
+  content_id: 5df845da8631c089334d2597c07b8a17
+  site: Wikimedia Foundation, Inc.
+  paragraph_id: p6
+  mode: span
+  concept_id: c_current_account_deficit
+  concept_label: Current account deficit
+  domain: economics
+  group: business
+- id: R145
+  origin: cache
+  release: legacy
+  prompt_version: explain-v1+verify-v1
+  writer: null
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  site: The Economic Times
+  paragraph_id: p8
+  mode: span
+  concept_id: c_us_treasury_bonds
+  concept_label: US treasury bonds
+  domain: finance
+  group: business
+- id: O01
+  origin: frozen_open
+  mode: span
+  content_id: O01
+  paragraph_id: p
+  span: ADHD
+  concept_id: c_adhd
+  concept_label: Attention deficit hyperactivity disorder
+  domain: health
+  release: hand-written
+  prompt_version: ''
+  writer: hand-written
+  site: BBC News
+  group: non-business
+- id: O02
+  origin: frozen_open
+  mode: span
+  content_id: O02
+  paragraph_id: p
+  concept_id: c_var
+  concept_label: Video assistant referee
+  domain: sports
+  release: hand-written
+  prompt_version: ''
+  writer: hand-written
+  site: The Guardian
+  group: non-business
+- id: O03
+  origin: frozen_open
+  mode: span
+  content_id: O03
+  paragraph_id: p
+  span: mitochondria
+  concept_id: c_mitochondria
+  concept_label: Mitochondria
+  domain: science
+  release: hand-written
+  prompt_version: ''
+  writer: hand-written
+  site: The Guardian
+  group: non-business
+- id: O04
+  origin: frozen_open
+  mode: span
+  content_id: O04
+  paragraph_id: p
+  concept_id: c_dna_methylation
+  concept_label: DNA methylation
+  domain: science
+  release: hand-written
+  prompt_version: ''
+  writer: hand-written
+  site: The Guardian
+  group: non-business
+- id: O05
+  origin: frozen_open
+  mode: span
+  content_id: O05
+  paragraph_id: p
+  span: LLMs
+  concept_id: c_large_language_model
+  concept_label: Large language model
+  domain: technology
+  release: hand-written
+  prompt_version: ''
+  writer: hand-written
+  site: The Guardian
+  group: non-business
+- id: O06
+  origin: frozen_open
+  mode: span
+  content_id: O06
+  paragraph_id: p
+  concept_id: c_impostor_syndrome
+  concept_label: Impostor syndrome
+  domain: culture
+  release: hand-written
+  prompt_version: ''
+  writer: hand-written
+  site: The Guardian
+  group: non-business
+- id: O07
+  origin: frozen_open
+  mode: span
+  content_id: O07
+  paragraph_id: p
+  concept_id: c_trade_effluent_consent
+  concept_label: Trade effluent consent
+  domain: environment
+  release: hand-written
+  prompt_version: ''
+  writer: hand-written
+  site: The Guardian
+  group: non-business

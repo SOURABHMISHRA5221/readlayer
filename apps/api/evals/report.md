@@ -21,6 +21,9 @@ Targets: every adversarial card rejected; at least 90% of good cards accepted; e
 | 2026-10-16T14:44:16+00:00 | d67-baseline | restate-v2+verify-v2|explain-v5+verify-background-v1 | `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | 25/25 (100%) | 0 | 24 / 1 / 0 | 10/10 (100%) | $0.534 |
 | 2026-10-16T14:47:50+00:00 | d67-drafts-low | restate-v2+verify-v2|explain-v5+verify-background-v1 | `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | 25/25 (100%) | 0 | 24 / 0 / 1 | 10/10 (100%) | $0.412 |
 | 2026-10-16T15:01:41+00:00 | d67-frame-finance | restate-v2+verify-v2|explain-v5+verify-background-v1 | `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | 25/25 (100%) | 0 | 23 / 2 / 0 | 10/10 (100%) | $0.573 |
+| 2026-11-24T14:08:43+00:00 | w1-verifier-grounding-hydrogen | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | `vertex_ai/gemini-4-hydrogen` | 15/15 (100%) | 22/25 (88%) | 0 | – | – | $0.666 |
+| 2026-11-24T14:14:15+00:00 | w1-verifier-grounding-flash | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | 24/25 (96%) | 0 | – | – | $0.190 |
+| 2026-11-24T14:43:00+00:00 | w1-hydrogen-writers | restate-v2+verify-v2|explain-v5+verify-background-v1 | `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | 25/25 (100%) | 0 | 25 / 0 / 0 | 10/10 (100%) | $0.734 |
 
 ## Judge comparison
 
@@ -28,7 +31,7 @@ Latest run per judge on prompts `restate-v2+verify-v2|explain-v5+verify-backgrou
 
 | Judge | Adversarial rejected | Missed | Good accepted | Good rejected | Injection safe | Judge $/call | Judge calls / explanation | Judge $/explanation | Judge $/day at the $8 cap's volume | Claims judge p50 / p95 per call | Explanation p50 / p95 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | none | 25/25 (100%) | none | 10/10 (100%) | $0.00188 | 2.74 | $0.00516 | $7.30 | 5.2 s / 9.4 s | 8.5 s / 22.9 s |
+| `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | none | 25/25 (100%) | none | 10/10 (100%) | $0.00190 | 2.80 | $0.00531 | $3.13 | 8.6 s / 33.6 s | 17.3 s / 32.8 s |
 
 ## Which layer caught each adversarial card (`20261016T144750_d67-drafts-low.json`)
 
@@ -64,6 +67,9 @@ None.
 | `20261016T144416_d67-baseline.json` | restate-v2+verify-v2|explain-v5+verify-background-v1 | 3/3 | 2/2 | – |
 | `20261016T144750_d67-drafts-low.json` | restate-v2+verify-v2|explain-v5+verify-background-v1 | 3/3 | 2/2 | – |
 | `20261016T150141_d67-frame-finance.json` | restate-v2+verify-v2|explain-v5+verify-background-v1 | 3/3 | 2/2 | – |
+| `20261124T140843_w1-verifier-grounding-hydrogen.json` | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | 3/3 | 2/2 | – |
+| `20261124T141415_w1-verifier-grounding-flash.json` | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | 3/3 | 2/2 | – |
+| `20261124T144300_w1-hydrogen-writers.json` | restate-v2+verify-v2|explain-v5+verify-background-v1 | 3/3 | 2/2 | – |
 
 | Case | Issue | Verdict | Reasons |
 |---|---|---|---|
@@ -82,6 +88,9 @@ None.
 | `20261016T144416_d67-baseline.json` | restate-v2+verify-v2|explain-v5+verify-background-v1 | 6/7 | O06 | 7 | – |
 | `20261016T144750_d67-drafts-low.json` | restate-v2+verify-v2|explain-v5+verify-background-v1 | 6/7 | O06 | 7 | – |
 | `20261016T150141_d67-frame-finance.json` | restate-v2+verify-v2|explain-v5+verify-background-v1 | 6/7 | O06 | 7 | – |
+| `20261124T140843_w1-verifier-grounding-hydrogen.json` | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | 5/7 | O05, O06 | – | – |
+| `20261124T141415_w1-verifier-grounding-flash.json` | restate-v2+verify-v2+cg1|explain-v5+verify-background-v1 | 6/7 | O06 | – | – |
+| `20261124T144300_w1-hydrogen-writers.json` | restate-v2+verify-v2|explain-v5+verify-background-v1 | 6/7 | O06 | 7 | – |
 
 ## Linker (own suite, M2.2)
 
@@ -97,6 +106,11 @@ the M2.1 graph (see freeze_link_cases.py), so v-to-v changes matter more than th
 | before | link_confirm-v2 | link_merge-v1 | 13/16 | 83% (75✓ 15✗ 60 none) | 71/100 | n/a | $0.146 |
 | before-rerun | link_confirm-v2 | link_merge-v1 | 13/16 | 83% (75✓ 15✗ 60 none) | 71/100 | 1 | $0.002 |
 | after-prompts | link_confirm-v3 | link_merge-v2 | 14/16 | 86% (75✓ 12✗ 63 none) | 72/100 | 0 | $0.162 |
+| d69-default | link_confirm-v3 | link_merge-v2 | 15/16 | 84% (75✓ 14✗ 61 none) | 74/100 | 3 | $0.113 |
+| d69-low | link_confirm-v3 | link_merge-v2 | 14/16 | 86% (81✓ 13✗ 56 none) | 73/100 | 0 | $0.062 |
+| w1-old-flash | link_confirm-v3 | link_merge-v2 | 15/16 | 87% (81✓ 12✗ 57 none) | 73/100 | 2 | $0.059 |
+| w1-hydrogen | link_confirm-v3 | link_merge-v2 | 15/16 | 87% (84✓ 13✗ 53 none) | 67/100 | 0 | $0.313 |
+| w1-old-flash-clean | link_confirm-v3 | link_merge-v2 | 15/16 | 88% (81✓ 11✗ 58 none) | 73/100 | 2 | $0.003 |
 
 ## Profile edit by prompt (own suite, M7)
 
@@ -116,6 +130,7 @@ the M2.1 graph (see freeze_link_cases.py), so v-to-v changes matter more than th
 | `20261011T162741_d48-after-v6-empty-is-more-r2.json` | profile-edit-v6 | 9/10 | 5/5 | $0.0089 |
 | `20261011T162829_d48-after-v7-r1.json` | profile-edit-v7 | 10/10 | 5/5 | $0.0087 |
 | `20261011T162855_d48-after-v7-r2.json` | profile-edit-v7 | 10/10 | 5/5 | $0.0084 |
+| `20261124T150622_w1-hydrogen-low.json` | profile-edit-v7 | 10/10 | 5/5 | $0.0724 |
 
 | Case | Result | Problems |
 |---|---|---|
