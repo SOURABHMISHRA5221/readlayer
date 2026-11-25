@@ -1,0 +1,16 @@
+[
+ {
+  "run": "verify-adversarial",
+  "at": "2026-11-25T19:31:51+00:00",
+  "estimate_usd": 0.2877,
+  "actual_usd": 0.263078,
+  "note": "20261125T193151_verify-adversarial.json"
+ },
+ {
+  "run": "verify-adversarial-retry",
+  "at": "2026-11-25T19:33:33+00:00",
+  "estimate_usd": 0.012,
+  "actual_usd": 0.016852,
+  "note": "20261125T193151_verify-adversarial.json"
+ }
+]
