@@ -4,7 +4,18 @@ import { NotifyPanel } from "../components/digest/NotifyPanel";
 import { ERROR_COPY, StateView } from "../components/StateView";
 import { TopBar } from "../components/TopBar";
 import { errorKind, type ApiErrorKind } from "../lib/api";
-import { digestApi, notesReading, rate, REASON_LABEL, weekLabel, type Digest } from "../lib/digestApi";
+import {
+  digestApi,
+  notesReading,
+  rate,
+  REASON_LABEL,
+  weekLabel,
+  type Digest,
+  type DigestSection,
+  type DueIdea,
+} from "../lib/digestApi";
+import type { DigestFlavour } from "../lib/learningApi";
+import "../styles/persona.css";
 import { personaParam, readerPersona } from "../lib/personas";
 import { navigate, withParams } from "../lib/router";
 import "../styles/digest.css";
@@ -109,6 +120,50 @@ function Revisit({ revisit }: { revisit: Digest["revisit"] }) {
   );
 }
 
+const FLAVOUR_LINE: Record<DigestFlavour, string> = {
+  catch_up: "Catch-up: what's ready and how your week went.",
+  revision: "Revision first: ideas worth another look, then what's ready.",
+  exploration: "Exploration first: what's ready to open, then ideas to revisit.",
+};
+
+/** Finals w3-persona: the sections in the reader's flavour order; a section the flavour leaves
+ *  out (catch-up has no revision items) isn't shown. Notes trend comes last, as in the API. */
+export function DigestSections({ digest, persona }: { digest: Digest; persona: Parameters<typeof Ready>[0]["persona"] }) {
+  const sections = digest.sections?.length ? digest.sections : (["notes", "saved", "revisit"] as DigestSection[]);
+  return (
+    <>
+      {digest.flavour && <p className="digest__flavour">{FLAVOUR_LINE[digest.flavour]}</p>}
+      <div className="digest__grid">
+        {sections.map((s) => {
+          if (s === "saved") return <Ready key={s} saved={digest.saved_ready} persona={persona} />;
+          if (s === "revisit") return <Revisit key={s} revisit={digest.revisit} />;
+          if (s === "due") return digest.due?.length ? <Due key={s} due={digest.due} /> : null;
+          return <Notes key={s} notes={digest.notes} />;
+        })}
+      </div>
+    </>
+  );
+}
+
+function Due({ due }: { due: DueIdea[] }) {
+  return (
+    <section className="digest__block" aria-labelledby="digest-due">
+      <h2 id="digest-due" className="digest__h">
+        Coming back <span className="digest__count">{due.length}</span>
+      </h2>
+      <p className="digest__sub">Ideas due for another visit. They also come up in articles you open.</p>
+      <ul className="digest__ideas">
+        {due.map((idea) => (
+          <li key={idea.concept_id} className="digest__idea">
+            <span className="digest__idea-label">{idea.label}</span>
+            <span className="digest__idea-meta">{idea.domain}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export default function DigestPage({ url, isDemo }: { url: URL; isDemo: boolean }) {
   const persona = readerPersona(url, isDemo);
   const [load, setLoad] = useState<Load>({ status: "loading" });
@@ -173,11 +228,7 @@ export default function DigestPage({ url, isDemo }: { url: URL; isDemo: boolean 
                 </span>
               </div>
             </header>
-            <div className="digest__grid">
-              <Notes notes={load.digest.notes} />
-              <Ready saved={load.digest.saved_ready} persona={personaParam(persona)} />
-              <Revisit revisit={load.digest.revisit} />
-            </div>
+            <DigestSections digest={load.digest} persona={personaParam(persona)} />{/* finals w3-persona */}
             <NotifyPanel />
           </>
         )}

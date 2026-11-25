@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 
 import { EditBox } from "../components/profile/EditBox";
 import { Goals } from "../components/profile/Goals";
-import { LearningPrefs } from "../components/profile/LearningPrefs";
+import { LearningSettings } from "../components/profile/LearningSettings";
 import { KnowledgeMap } from "../components/profile/KnowledgeMap";
 import { Segmented } from "../components/Segmented";
 import { StateView } from "../components/StateView";
@@ -105,7 +105,7 @@ export default function ProfilePage({ url }: { url: URL }) {
             <div className="profile__pair">
               <Frames profile={profile} demoName={name} onChanged={refresh} />
               <Preferences profile={profile} onChanged={refresh} disabled={!!persona} />
-              <LearningPrefs value={profile.settings.guess_first} onChanged={refresh} />
+              <LearningSettings persona={persona} onChanged={refresh} />
             </div>
             <div className="profile__pair">
               <EditBox persona={persona} personaName={name} onChanged={refresh} />

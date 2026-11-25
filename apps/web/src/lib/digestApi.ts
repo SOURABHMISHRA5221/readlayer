@@ -25,6 +25,18 @@ export interface Digest {
   saved_ready: { count: number; items: ReadyPiece[] };
   revisit: { fuzzy: number; guess_wrong: number; ideas: RevisitIdea[] };
   notes: { this_week: number | null; last_week: number | null; direction: NotesDirection | null };
+  /** Finals w3-persona: the reader's flavour and its sections in order (absent from older APIs). */
+  flavour?: "catch_up" | "revision" | "exploration";
+  sections?: DigestSection[];
+  due?: DueIdea[];
+}
+
+export type DigestSection = "saved" | "revisit" | "due" | "notes";
+
+export interface DueIdea {
+  concept_id: string;
+  label: string;
+  domain: string;
 }
 
 export interface PushState {
