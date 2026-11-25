@@ -190,7 +190,10 @@ const CSS = `
 .rl-card__why-scale { margin-top: 2px !important; font-size: 12px; }
 @media (prefers-reduced-motion: reduce) { .rl-card__why-summary::before { transition: none; } }
 .rl-card__lang { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-top: 10px !important; font: 400 13px/1.45 var(--rl-font-ui, system-ui, sans-serif); color: var(--rl-muted, #5f5f5f); }
-.rl-card__lang[hidden], .rl-card__lang-toggle[hidden] { display: none; }
+.rl-card__lang[hidden], .rl-card__lang-toggle[hidden], .rl-card__lang-ask[hidden] { display: none; }
+.rl-card__lang-note:empty { display: none; }
+.rl-card__lang-ask { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: var(--rl-tint, #f2f5f4); font: 400 13px/1.45 var(--rl-font-ui, system-ui, sans-serif); color: var(--rl-ink, #1c1b19); }
+.rl-card__lang-ask-text { flex-basis: 100%; }
 .rl-card__lang-toggle { min-height: 24px; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--rl-accent, #1f5f5b); cursor: pointer; border-radius: 4px; }
 .rl-card__lang-toggle:hover { text-decoration: underline; text-underline-offset: 3px; }
 .rl-card__lang-toggle:focus-visible { outline: 2px solid var(--rl-accent, #1f5f5b); outline-offset: 2px; }
