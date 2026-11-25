@@ -38,11 +38,19 @@ def live(monkeypatch):
     set_graph(previous)
 
 
-def test_the_language_setting_is_exported_and_deleted(live):
+def test_the_language_settings_are_exported_and_deleted(live):
     uid, id_token = sign_up_anonymous()
     with TestClient(app, headers={"Authorization": f"Bearer {id_token}"}) as client:
-        assert client.patch("/v1/me/settings", json={"language": "ta"}).status_code == 200
-        assert client.get("/v1/me/export").json()["user"]["language"] == "ta"
+        settings = {"language": "hi", "script": "roman", "think_language": "hi"}
+        assert client.patch("/v1/me/settings", json=settings).status_code == 200
+        switch = {"topic": "finance", "to": "en"}
+        assert client.post("/v1/me/language/switch", json=switch).status_code == 200
+        answer = {"topic": "law", "language": "hi", "accept": True}
+        assert client.post("/v1/me/language/topic", json=answer).status_code == 200
+        user = client.get("/v1/me/export").json()["user"]
+        assert (user["language"], user["script"], user["think_language"]) == ("hi", "roman", "hi")
+        assert user["topic_languages"] == {"law": "hi"}
+        assert user["language_switches"]["finance"]["to"] == "en"
         assert f"users/{uid}" in all_user_docs(uid)
         assert client.delete("/v1/me").status_code == 204
     assert all_user_docs(uid) == []
