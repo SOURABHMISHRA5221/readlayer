@@ -21,6 +21,7 @@ translation, back-translation and verdict is saved, so a checker change can be r
 
 import argparse
 import asyncio
+import contextlib
 import json
 import os
 import sys
@@ -32,7 +33,7 @@ import yaml
 
 from app import llm
 from app.config import get_settings
-from app.explain import translate
+from app.explain import grounding, translate
 from app.explain.translate import CheckResult, TranslateUnavailable, Translation
 from app.explain.translate_numbers import number_reasons
 from app.reader.languages import LANGUAGES, NoteLanguage
@@ -148,9 +149,30 @@ def cases_for(lang: NoteLanguage, smoke: bool) -> tuple[list, list, list]:
     return good, bad, swaps
 
 
-async def run_language(lang: NoteLanguage, smoke: bool, meter: Meter) -> list[dict[str, Any]]:
+async def _warm_up() -> None:
+    """One Check Grounding call on its own before going concurrent: the first concurrent calls
+    after a cold start come back "unavailable" while credentials load (integrator, 25 Nov)."""
+    if not get_settings().grounding_check_enabled:
+        return
+    # A failure here is fine: unavailable cases below count as incomplete, never as results.
+    with contextlib.suppress(grounding.GroundingUnavailable):
+        await grounding.check("Rates rose.", ["Rates rose."], require_fact=None)
+
+
+def _grounding_unavailable(r: dict[str, Any]) -> bool:
+    if r.get("grounding_status") == "unavailable":
+        return True
+    return any(a.get("grounding_status") == "unavailable" for a in r.get("attempts", []))
+
+
+async def run_language(
+    lang: NoteLanguage, smoke: bool, meter: Meter, ids: frozenset[str] = frozenset()
+) -> list[dict[str, Any]]:
     run = meter.wrap(llm.run_with_meta)
+    await _warm_up()
     good, bad, swaps = cases_for(lang, smoke)
+    if ids:  # re-running cases that came back incomplete (grounding unavailable, budget)
+        good, bad, swaps = ([c for c in cs if c["id"] in ids] for cs in (good, bad, swaps))
     by_id = {c["id"]: c for c in load("faithfulness_good")}
     n_bg = (len(good) if lang == "hi" else 0) if smoke else BACKGROUNDS[lang]
     jobs = [good_part(c, "restatement", lang, run) for c in good]
@@ -217,6 +239,7 @@ def summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 if r.get("error")
                 or r.get("reason", "").endswith("unavailable")
                 or r.get("reason") == "budget"
+                or _grounding_unavailable(r)  # checked without grounding: re-run, don't count
             ),
             "good_failed": sorted(
                 f"{r['id']}/{r['part'][0]}" for r in good_r + good_b if not r["verified"]
@@ -344,6 +367,7 @@ def main() -> int:
     p.add_argument("--romanize", type=Path, help="Hindi results file: Hindi in Roman letters")
     p.add_argument("--label", default="run")
     p.add_argument("--only", nargs="+", choices=list(LANGUAGES), help="smoke: these languages")
+    p.add_argument("--ids", nargs="+", default=[], help="only these case ids (re-runs)")
     args = p.parse_args()
     if args.romanize:
         if get_settings().firestore_database != "finals":
@@ -388,7 +412,7 @@ def main() -> int:
         # One event loop for every language: the Firestore spend client is bound to its loop.
         rows: list[dict[str, Any]] = []
         for lang in langs:
-            rows += await run_language(lang, args.smoke, meter)
+            rows += await run_language(lang, args.smoke, meter, frozenset(args.ids))
             save(rows)
         return rows
 
