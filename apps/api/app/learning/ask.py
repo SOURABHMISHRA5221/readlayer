@@ -12,7 +12,7 @@ Two ways a due idea comes back, decided per reader (Sourabh, 26 Nov):
 
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from app.learning.schedule import Entry
 from app.reader import persona_policy
@@ -29,10 +29,14 @@ COOLDOWN = timedelta(days=persona_policy.PROMPT_COOLDOWN_DAYS)
 
 
 def ignored_lately(e: Entry, now: datetime) -> bool:
-    """Know this? asked about it in the last 7 days and got no answer since (spec gate 5): an
-    unanswered question never moves the due date, so without this it would be asked again in
-    every article that has it."""
+    """Know this? asked about it on an earlier UTC day in the last 7 days and got no answer since
+    (spec gate 5): an unanswered question never moves the due date, so without this it would be
+    asked again in every article that has it. An ask from today doesn't count: every page load
+    marks the ask, and a reload or a density change must keep today's question (the scorer's
+    "a reload of a prompted article keeps it")."""
     if e.asked_at is None or now - e.asked_at >= COOLDOWN:
+        return False
+    if e.asked_at.astimezone(UTC).date() >= now.astimezone(UTC).date():
         return False
     return e.answered_at is None or e.answered_at < e.asked_at
 

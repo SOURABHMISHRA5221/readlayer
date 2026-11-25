@@ -124,8 +124,11 @@ def test_paused_nothing_is_asked_and_fuzzy_ideas_still_get_their_note():
     assert got == ask.InArticle(force_notes=frozenset({"fz"}))
 
 
-def test_a_due_idea_asked_and_ignored_rests_7_days_spec_gate_5():
-    ignored = e(30, due_h=-1, asked_at=NOW - 2 * H)
+YESTERDAY = NOW - 20 * H  # 13:00 UTC the day before (NOW is 09:00 UTC)
+
+
+def test_a_due_idea_asked_and_ignored_on_an_earlier_day_rests_7_days_spec_gate_5():
+    ignored = e(30, due_h=-1, asked_at=YESTERDAY)
     answered = e(30, due_h=-1, asked_at=NOW - 50 * H, answered_at=NOW - 49 * H)
     long_ago = e(30, due_h=-1, asked_at=NOW - 8 * 24 * H)
     state = {"ignored": ignored, "answered": answered, "long_ago": long_ago}
@@ -133,9 +136,16 @@ def test_a_due_idea_asked_and_ignored_rests_7_days_spec_gate_5():
     assert got.prompt_due == frozenset({"answered", "long_ago"})
 
 
+def test_todays_ask_keeps_the_question_for_reloads_and_density_changes():
+    asked_this_morning = e(30, due_h=-1, asked_at=NOW - 2 * H)
+    got = ask.in_article({"c": asked_this_morning}, ["c"], "student", {}, False, NOW)
+    assert got.prompt_due == frozenset({"c"})
+    assert not ask.ignored_lately(asked_this_morning, NOW)
+
+
 def test_ignored_lately_needs_an_answer_after_the_ask():
-    assert ask.ignored_lately(e(30, asked_at=NOW - H, answered_at=NOW - 2 * H), NOW)
-    assert not ask.ignored_lately(e(30, asked_at=NOW - 2 * H, answered_at=NOW - H), NOW)
+    assert ask.ignored_lately(e(30, asked_at=YESTERDAY, answered_at=YESTERDAY - H), NOW)
+    assert not ask.ignored_lately(e(30, asked_at=YESTERDAY - H, answered_at=YESTERDAY), NOW)
     assert not ask.ignored_lately(e(30), NOW)
 
 

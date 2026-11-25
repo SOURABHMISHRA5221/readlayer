@@ -163,6 +163,23 @@ def test_a_student_is_asked_the_due_idea_and_it_is_marked_asked(env, docs):
     assert stored["asked_at"] is not None  # the seed is now the reader's own copy
 
 
+def test_a_reload_or_density_change_keeps_todays_due_question(env, docs):
+    """Milestone review: every page load marks the ask, so today's ask must not hide it."""
+    seed(docs, "policy_student", {"c_coupon": {"box": 2, "due_in_hours": -1,
+                                               "touched_hours_ago": 80}})  # fmt: skip
+    client = demo()
+
+    def prompts(query=""):
+        url = f"/v1/content/a1/annotations?persona=policy_student{query}"
+        got = client.get(url).json()["annotations"]
+        return [a["concept_id"] for a in got if a["kind"] == "prompt"]
+
+    assert prompts() == ["c_coupon"]
+    assert prompts() == ["c_coupon"]  # a reload
+    # "Fewer" (at "More" the term becomes a note, and a note is never also asked).
+    assert prompts("&density=minimal") == ["c_coupon"]
+
+
 def test_the_seed_is_read_but_never_written(env, docs):
     seed(docs, "newcomer", {"c_equity": {"box": 1, "due_in_hours": 3, "touched_hours_ago": 2}})
     before = dict(docs.docs[template_path("newcomer")])

@@ -77,10 +77,15 @@ Plan: `tools/finals/reports/w3-retention-plan.md` (plan-reviewer APPROVE at rev 
     threshold.
   - **Answering:** the answer (`PATCH /v1/me/graph`) moves the box.
   - **Asked mark:** serving the prompt marks the concept asked, so the self-rating skips it for 24 h.
-  - **Ignored questions rest:** a due idea asked and not answered rests 7 days, the spec's gate 5
-    (`ask.ignored_lately`). An unanswered question never moves the due date, so without this rule
-    it would be asked again in every article that has it. One side effect: reloading an article
-    whose due question was ignored doesn't show that question again.
+  - **Ignored questions rest:** a due idea asked on an earlier UTC day and not answered since rests
+    7 days, the spec's gate 5 (`ask.ignored_lately`). An unanswered question never moves the due
+    date, so without this rule it would be asked again in every article that has it.
+  - **Today's ask doesn't count.** Every page load marks the ask, so a reload, a density change
+    or switching persona and back keeps today's question. That is the scorer's own rule, "a reload
+    of a prompted article keeps it". Tested at both levels: two plain loads and a "Fewer" load all
+    serve it.
+  - The first version of this rule hid the question on the second load; milestone review, second
+    pass, caught it.
 - **Growth view** (w3-growth asked whoever merged second to wire it): "Coming back soon" in
   `GET /v1/me/growth` comes from `schedule.coming_back`. It lists ideas due now or within 3 days,
   soonest first, at most 6. It is shown for students with spaced repetition on, and is null for
@@ -196,23 +201,23 @@ Plan: `tools/finals/reports/w3-retention-plan.md` (plan-reviewer APPROVE at rev 
   no θ and no threshold step.
 - **§6.5:** a due idea (Leitner schedule) is asked first by Know this? when that may prompt the
   reader, on salience alone. When it may not, a due fuzzy idea is shown as a note. A due question
-  the reader leaves unanswered rests 7 days.
+  the reader left unanswered on an earlier day rests 7 days; today's question survives reloads.
 - **§11:** `users/{uid}/schedule/{scope}` is under export and delete. `persona_schedules/{p}` is
   shared demo content.
 
 ## Tests and evidence
-- **Merged tree** (1307d1b): pytest 2323 passed / 10 skipped; ruff check and format clean;
+- **Merged tree** (1307d1b, plus the review fixes): pytest 2325 passed / 10 skipped; ruff check and format clean;
   `pnpm -r typecheck` clean; web 393, annotator 111; `make test-emulator` 9 passed. Web and
   extension builds were green at 54c290a, the last change to client code.
 - **Reviewer's own run** (7a8c804): pytest 2314 / 10, emulator 9, web 393, annotator 111.
 - **New tests:**
   - **Schedule:** every transition and persona difference (88).
-  - **Self-rating, asking and signals** (23), including the 7-day rest for an ignored question.
+  - **Self-rating, asking and signals** (24), including the 7-day rest and the same-day reload.
   - **Coming back soon:** unit and growth-route tests (5).
   - **Scorer:** due-first and forced notes (10).
   - **API:** events and answers feeding the schedule, replays, pause and consent, the
     professional's forced note, the student's due question and asked mark, the demo seed read and
-    copy, the rating routes, export and delete (17).
+    copy, the rating routes, export and delete, a reload keeping the due question (18).
   - **Simpler explain API** (7).
   - **Style keys pinned** (6).
   - **Eval accounting** (5).
