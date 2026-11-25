@@ -202,14 +202,14 @@ counts; Google result parsing from a canned response; report.py skips a file wit
   ≤ $1.24) and `--full hallucination` (first N of the frozen order, N = 60 → ≤ $0.74). Each
   metric's figures still come from a single run; the pilot's 10 notes count from these runs.
 - Ledger order, UTC 26 Nov: w2-languages, then C and D (~$1.06), then w2-seed. E and F on 27 Nov.
-  Revised by the integrator on 26 Nov (w3-reasoning's gate, ~$1.33, needs the day): only C
+  Revised by the integrator on 25 Nov UTC (w3-reasoning's gate, ~$1.33, needs the day): only C
   (~$0.46) on 26 Nov, after w2-languages and w3-reasoning; D moves to 27 Nov with E and F
   (D ≈ $0.60 + E ≤ $0.19 + F ≤ $1.98 ≈ $2.77 that day, every run under $2). `freeze order` is
   still run and committed right after C, so the frozen order exists before D and the pilot.
-  Revised again on 26 Nov (w3-retention's hand-over gate, ~$0.80, takes the 26 Nov slot):
-  UTC 27 Nov: C ($0.46), `freeze order` + commit, D ($0.60), E (≤ $0.19), F-grounding (≤ $1.24),
+  Revised again on 25 Nov UTC (w3-retention's hand-over gate, ~$0.80, takes the 26 Nov slot):
+  UTC 27 Nov (from 00:00 UTC = 05:30 IST 27 Nov; UTC 26 Nov is languages, reasoning and retention): C ($0.46), `freeze order` + commit, D ($0.60), E (≤ $0.19), F-grounding (≤ $1.24),
   ≈ $2.49 for the day. The day guard (ledger + estimate ≤ $3.50) refuses F-grounding if the ledger
-  passes $2.26 before it starts. UTC 28 Nov (from 05:30 IST): F-hallucination (≤ $0.74), then the
+  passes $2.26 before it starts. UTC 28 Nov (from 00:00 UTC = 05:30 IST 28 Nov): F-hallucination (≤ $0.74), then the
   summary, report, merge and milestone review before the 18:00 IST hand-over. To keep 28 Nov
   short, the report, the `finals` merge and a first milestone review are done on 27 Nov, and only
   the hallucination figures are added on 28 Nov.
