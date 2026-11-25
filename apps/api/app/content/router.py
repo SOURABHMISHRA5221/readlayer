@@ -26,6 +26,7 @@ from app.graph.heldout import is_heldout
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc, Media, PendingDoc
 from app.reader.model import Band
+from app.reader.persona_policy import reader_may_prompt
 from app.reader.state import Density, PersonaKey
 from app.scoring import scorer
 from app.scoring.guess import GuessMode
@@ -35,6 +36,8 @@ from app.store.content_repo import get_content_store
 from app.store.docstore import get_doc_store
 from app.store.pending_repo import MAX_ATTEMPTS, get_pending_repo
 from app.store.reader_repo import ReaderRepo
+
+GUESS_ORDER: tuple[GuessMode, ...] = ("off", "few", "always")  # w3-persona: for the try-first cap
 
 log = logging.getLogger(__name__)
 
@@ -243,7 +246,8 @@ async def _inputs(ctx: ReaderContext, doc: ContentDoc, now: datetime) -> Scoring
         ),
         explainers=explainers,
         prompted_today=tuple(ctx.user.prompts.get(now.date().isoformat(), [])),
-        prompts_allowed=not ctx.user.learning_paused,
+        prompts_allowed=not ctx.user.learning_paused
+        and reader_may_prompt(ctx.user, ctx.persona, article_domain(doc, get_graph()), "know_this"),
     )
 
 
@@ -441,7 +445,13 @@ async def get_annotations(
     await refresh_growth(doc)
     density = density or ctx.density
     now = datetime.now(UTC)
-    setting = ctx.user.guess_first if guess else "off"
+    # w3-persona: "Try first" only where the persona policy allows it, at most its cap (2 = "few").
+    try_first = reader_may_prompt(
+        ctx.user, ctx.persona, article_domain(doc, get_graph()), "try_first"
+    )
+    setting = (
+        min(ctx.user.guess_first, "few", key=GUESS_ORDER.index) if guess and try_first else "off"
+    )
     mode = mode_for(setting, ctx.user.learning_paused, ctx.user.may_record)
     result = await score_for(ctx, doc, density, now, mode)
     with_debug = debug and settings.env == "dev"

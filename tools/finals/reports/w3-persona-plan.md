@@ -119,6 +119,44 @@ Drift (spec): offer once when persona is professional, overrides["know_this"] is
 reader has accepted a goal. Computed in GET; "accept" sets self_directed, both set
 persona_drift_asked. Never switches silently.
 
+## Milestone 2: wiring, digest flavours, disclaimer, web
+
+A. Wire existing features (two one-line hooks in `app/content/router.py`, listed in the report):
+   `persona, ov, ex = pp.policy_inputs(ctx.user, ctx.persona, article_domain(doc, graph))`.
+   - guess-first: mode = "off" unless `may_prompt(persona, "try_first", ov, ex)`; else the reader's
+     guess_first setting as today. "few" = GUESS_FEW = 2 = cap(student/self_directed, try_first).
+     The reader's explicit "Always" stays their own choice (documented).
+   - Know this?: `prompts_allowed = not learning_paused and may_prompt(persona, "know_this", ov,
+     ex)`. The scorer gives at most ONE per article view (DESIGN §6.5); student cap 3 needs a
+     multi-prompt scorer and UI: out of scope, reported as a gap (effective cap min(cap, 1)).
+   Tests: annotations for a professional reader have no guess and no prompt; student unchanged;
+   professional with know_this switched on gets the prompt; prompts_paused blocks both.
+B. Digest by persona (`digest/build.py`, pure + `digest/router.py` two lines):
+   `Digest.flavour` and `sections(flavour) -> tuple[str, ...]`: catch_up = (saved, notes) with
+   no revision section; revision = (revisit, due, saved, notes); exploration = (saved, revisit,
+   notes) where revisit is light. `due` from `app.learning.schedule.due(state, now, persona)`
+   via guarded import; absent -> empty. Headline follows the same sections (catch-up never says
+   "worth another look"). Response gains `flavour` and `sections`. If the reader switched the
+   digest off (enabled False) the API still answers (the page is theirs) with `off: true`; push
+   send skips them. Tests for all three flavours.
+C. Disclaimer, exact spec copy, one shared constant `apps/web/src/lib/disclaimer.ts`: reader page
+   footer (one-line mount in ReaderPage.tsx) and the onboarding finish (DiscoverScreen finish
+   area). Once per article view.
+D. Web (new components, small mounts):
+   - `components/onboarding/PurposeQuestion.tsx` (+ subtype follow-up for students) on screen 1
+     of welcome (one mount in AboutScreen), saved with PATCH /v1/me/learning {purpose,
+     student_subtype} after consent, before POST /v1/onboarding. Also in Profile ("Why you read").
+   - `components/profile/LearningSettings.tsx`: replaces the LearningPrefs mount on ProfilePage;
+     lists `features` from GET /v1/me/learning with plain labels, on/off switches (on_demand shown
+     as "Available when you ask" / "Hidden"), Pause all learning prompts, guess-first "how many"
+     kept under Try first, deeper exploration topic chips for self_directed, drift question card
+     when `drift_offer` (Yes / No thanks).
+   - `lib/learningApi.ts`. Vitest tests for the components.
+   - Extension popup: check whether it has onboarding; if not, nothing (report).
+E. Screenshots (Playwright via existing w1 shot script pattern, local dev with fakes or staging is
+   integrator's): onboarding purpose + subtype, Learning page per persona, three digest flavours.
+   Local only, no deploy.
+
 ## Later milestones (planned after M0, reviewed separately)
 Onboarding purpose question + student subtype, Learning settings page + overrides storage,
 deeper exploration toggle, drift suggestion, digest flavours, disclaimer, wiring guess-first and

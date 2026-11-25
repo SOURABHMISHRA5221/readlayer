@@ -24,6 +24,7 @@ from app.context import ReaderContext, hidden_ids, reader_context
 from app.digest import build, push
 from app.graph.loader import get_graph
 from app.me.router import require_consent
+from app.reader import persona_policy
 from app.store.docstore import get_doc_store
 from app.store.reader_repo import ReaderRepo, user_path
 
@@ -64,6 +65,12 @@ class NotesOut(BaseModel):
     direction: build.Direction | None
 
 
+class DueOut(BaseModel):
+    concept_id: str
+    label: str
+    domain: str
+
+
 class DigestOut(BaseModel):
     week: str
     built_at: datetime
@@ -71,6 +78,11 @@ class DigestOut(BaseModel):
     saved_ready: SavedOut
     revisit: RevisitOut
     notes: NotesOut
+    # Finals w3-persona: the reader's flavour and its sections in order. A section not listed
+    # (catch-up has no "revisit" or "due") is left out of the page.
+    flavour: persona_policy.DigestFlavour = "exploration"
+    sections: list[build.Section] = Field(default_factory=list)
+    due: list[DueOut] = Field(default_factory=list)
 
 
 def _repo() -> push.PushRepo:
@@ -92,10 +104,13 @@ async def build_digest(ctx: ReaderContext, now: datetime) -> build.Digest:
     # week's dwell and note events); wrong_guesses keeps the wrong ones and revisit the last 7 days.
     guesses = await store.list_where(f"{user_path(ctx.uid)}/events", "type", "guess")
     guessed_wrong = build.wrong_guesses(doc for _, doc in guesses)
+    persona, _, _ = persona_policy.policy_inputs(ctx.user, ctx.persona, None)  # w3-persona
     return build.Digest(
         saved=build.saved_ready(saved, docs, graph, ctx.state, now, readiness=readiness),
         revisit=build.revisit(ctx.state.edges, graph, now, guessed_wrong=guessed_wrong),
         notes=build.notes_trend(await ReaderRepo(store).get_weekly(ctx.uid), now),
+        flavour=persona_policy.digest_flavour(persona),
+        # due=build.due_ideas(<w3-retention schedule.due(...)>, graph) once app.learning merges
     )
 
 
@@ -126,6 +141,9 @@ async def get_digest(ctx: Annotated[ReaderContext, Depends(reader_context)]) -> 
             last_week=digest.notes.last_week,
             direction=digest.notes.direction,
         ),
+        flavour=digest.flavour,
+        sections=list(digest.sections),
+        due=[DueOut(concept_id=d.concept_id, label=d.label, domain=d.domain) for d in digest.due],
     )
 
 
@@ -181,6 +199,10 @@ async def send_digest(
     request: Request, caller: Annotated[Caller, Depends(current_caller)]
 ) -> SendOut:
     repo = _repo()
+    user = await ReaderRepo(get_doc_store()).get_user(caller.uid)  # w3-persona: digest switched off
+    persona, overrides, _ = persona_policy.policy_inputs(user, None, None)
+    if not persona_policy.enabled(persona, "digest", overrides):
+        raise HTTPException(status_code=409, detail="digest_off")
     if not await repo.tokens(caller.uid):
         raise HTTPException(status_code=409, detail="push_not_enabled")
     uid_hash = getattr(request.state, "uid_hash", None)
