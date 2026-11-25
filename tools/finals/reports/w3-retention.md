@@ -1,14 +1,21 @@
 # w3-retention: Still fuzzy, the Leitner schedule, delayed self-rating
 
-Branch `worktree-w3-retention`, from `finals` at 3cc2514, merged with `finals` at 4ac51d1 (the
-w3-persona policy module and w3-growth; merge 48f70eb, no conflicts). Plan:
-`tools/finals/reports/w3-retention-plan.md` (plan-reviewer APPROVE at rev 3). Brief:
+Branch `worktree-w3-retention`, from `finals` at 3cc2514. Merged with `finals` three times:
+- 48f70eb: the policy module and w3-growth, no conflict.
+- 7a8c804: w3-recheck. One conflict in `store/reader_repo.py`, both sides' subcollections kept.
+- 1307d1b: w3-growth's follow-up. One conflict in `reader_repo.apply_events`, resolved by keeping
+  growth's demo persona stamp on stored events and this stream's `applied_ids`.
+
+Plan: `tools/finals/reports/w3-retention-plan.md` (plan-reviewer APPROVE at rev 3). Brief:
 `tools/finals/briefs/w3-retention.md`.
 
 ## Status
 
-GATE PENDING: the faithfulness run waits for its ledger slot (integrator: third on UTC 26 Nov at
-$0.80, start only with the ledger at or under $3.10). Everything else is built and tested.
+- **Faithfulness gate: pending.** The run waits for its ledger slot (integrator: third on UTC 26 Nov
+  at $0.80; start only with the ledger at or under $3.10).
+- **milestone-reviewer, first pass: FIX.** No logic bug. Its items are fixed below: the ignored-due
+  re-ask (code), a stale docstring, and report corrections.
+- Everything else is built and tested.
 
 ## Sourabh's decisions (asked in this stream's session, 26 Nov, before coding)
 
@@ -70,6 +77,14 @@ $0.80, start only with the ledger at or under $3.10). Everything else is built a
     threshold.
   - **Answering:** the answer (`PATCH /v1/me/graph`) moves the box.
   - **Asked mark:** serving the prompt marks the concept asked, so the self-rating skips it for 24 h.
+  - **Ignored questions rest:** a due idea asked and not answered rests 7 days, the spec's gate 5
+    (`ask.ignored_lately`). An unanswered question never moves the due date, so without this rule
+    it would be asked again in every article that has it. One side effect: reloading an article
+    whose due question was ignored doesn't show that question again.
+- **Growth view** (w3-growth asked whoever merged second to wire it): "Coming back soon" in
+  `GET /v1/me/growth` comes from `schedule.coming_back`. It lists ideas due now or within 3 days,
+  soonest first, at most 6. It is shown for students with spaced repetition on, and is null for
+  everyone else.
 - **What feeds it**: only events the reader repository actually applied (`EventsResult.applied_ids`,
   new). So a replayed batch or an ignored guess changes nothing, and a guess uses the server's grade.
   Know this? answers apply while learning is paused, like the correction itself. Nothing else is
@@ -128,9 +143,26 @@ $0.80, start only with the ledger at or under $3.10). Everything else is built a
   "not prompted lately" rest. Otherwise boxes 1 and 3 could never be asked in an article.
 - **No evidence:** Still fuzzy adds no graph evidence. `explain_opened` already gave negative
   evidence when the card opened.
+- **Forced notes during a pause:** a due fuzzy idea still gets its guaranteed note while learning is
+  paused. Pause stops prompts, and a note isn't one. Tested in
+  `test_paused_nothing_is_asked_and_fuzzy_ideas_still_get_their_note`.
+- **Professionals' schedule entries:** a professional's schedule still stores entries for every
+  opened note, not only fuzzy ones. Nothing but fuzzy ideas ever surfaces for them; the entries are
+  kept so an opt-in self-rating or a later switch of persona has history. The brief says Still fuzzy
+  "for professionals schedules nothing". Decision 2 changed that for fuzzy ideas, and this stores
+  more than that.
+- **Coming back soon:** the growth view's row uses a 3-day horizon and shows at most 6 ideas.
 
 ## Hooks outside owned files
-All are small; line counts are approximate.
+**New files outside the brief's owned scope:**
+- `apps/api/app/store/schedule_repo.py`: the schedule's Firestore repository. `store/` is the only
+  place that touches Firestore.
+- `apps/api/scripts/seed_demo_schedules.py`: the demo seed, staging only.
+- `apps/api/evals/cases/faithfulness_simpler_adversarial.yaml`: S01–S10.
+- `tools/finals/w3_retention_shots.py`: the screenshot harness.
+
+**Edits to existing files.** All are small; line counts are approximate.
+- **`me/growth.py`:** `coming_back` from the schedule, a helper and four imports.
 - **`explain/inputs.py`:** `NoteStyle`, and two rule entries.
 - **`explain/router.py`:** the `simpler` field and its check, the band and frame for simpler notes,
   and the depth flags.
@@ -147,7 +179,8 @@ All are small; line counts are approximate.
 - **`main.py`:** the router.
 - **`evals/run.py`:** `--style simpler`, the S01–S10 set summarised and targeted on its own, the
   Background-verified count, and a Check Grounding warm-up call.
-- **Annotator `card.ts`:** the button in the actions row, plus the `fuzzy` handler field.
+- **Annotator `card.ts`:** three edits. The `fuzzy` import, the `fuzzy` handler field, and the button
+  in the buttons list and actions row.
 - **Annotator `index.ts`:** the `loadSimpler` option, the tap, and the load path.
 - **Annotator `types.ts`:** the event type, and `style` on `Explanation`.
 - **Annotator `styles.ts`:** one additive rule, so the four actions keep one-line labels and the row
@@ -162,16 +195,20 @@ All are small; line counts are approximate.
 - **§9:** event `still_fuzzy` (concept or paragraph form). It is stored, with no evidence weight,
   no θ and no threshold step.
 - **§6.5:** a due idea (Leitner schedule) is asked first by Know this? when that may prompt the
-  reader, on salience alone. When it may not, a due fuzzy idea is shown as a note.
+  reader, on salience alone. When it may not, a due fuzzy idea is shown as a note. A due question
+  the reader leaves unanswered rests 7 days.
 - **§11:** `users/{uid}/schedule/{scope}` is under export and delete. `persona_schedules/{p}` is
   shared demo content.
 
 ## Tests and evidence
-- **Merged tree** (48f70eb): pytest 2246 passed / 9 skipped; ruff check and format clean;
-  `pnpm -r typecheck` clean; web 384, annotator 111; web and extension builds green.
+- **Merged tree** (1307d1b): pytest 2323 passed / 10 skipped; ruff check and format clean;
+  `pnpm -r typecheck` clean; web 393, annotator 111; `make test-emulator` 9 passed. Web and
+  extension builds were green at 54c290a, the last change to client code.
+- **Reviewer's own run** (7a8c804): pytest 2314 / 10, emulator 9, web 393, annotator 111.
 - **New tests:**
   - **Schedule:** every transition and persona difference (88).
-  - **Self-rating, asking and signals** (21).
+  - **Self-rating, asking and signals** (23), including the 7-day rest for an ignored question.
+  - **Coming back soon:** unit and growth-route tests (5).
   - **Scorer:** due-first and forced notes (10).
   - **API:** events and answers feeding the schedule, replays, pause and consent, the
     professional's forced note, the student's due question and asked mark, the demo seed read and
@@ -182,7 +219,7 @@ All are small; line counts are approximate.
   - **Seed script** (3).
   - **Annotator Still fuzzy** (6).
   - **Web:** self-rating (5), Still fuzzy host (3).
-- **Emulator** (`make test-emulator`): 7 passed. This includes the new one: the schedule and a
+- **Emulator** (`make test-emulator`): 9 passed. This includes the new one: the schedule and a
   `still_fuzzy` event appear in export and are gone after delete.
 - **Screenshots** (`tools/finals/reports/w3-retention-shots/`, local harness
   `tools/finals/w3_retention_shots.py`, emulators only, every note seeded into the cache):
@@ -217,8 +254,15 @@ $0.75. Targets:
    language (its `language` field on the simpler request), and "Explain in …" / "Show in English"
    on a simpler card must keep `simpler: true`. `loadSimpler` already takes an optional language.
    The `explanations.ts` keys and `reportExplanation` must clear the language variants of the
-   simpler key. Expect conflicts in `card.ts`, `index.ts`, `explain/router.py` and
-   `explanations.ts`; I resolve them on my merge.
+   simpler key.
+   - **Trial merges** (`git merge-tree` at 1307d1b):
+     - against `worktree-w2-languages`, conflicts in `me/router.py`, web `lib/api.ts`,
+       `lib/explanations.ts` and annotator `index.ts`;
+     - against `worktree-w3-reasoning`, a conflict in annotator `index.ts`;
+     - against `worktree-w3-persona`, clean.
+   - `explain/router.py` and `card.ts` merge cleanly with w2-languages. Check by hand that a
+     `simpler` request picks up its `language` field, because git won't flag it.
+   - If w2-languages lands on finals before my hand-over, I resolve these on my merge.
 2. **Know this? isn't gated by persona yet** (w3-persona's wiring). Until then the existing
    partway-uncertainty prompt still fires for a professional. Seen on the harness: the trader got a
    normal Know this? on Bond yield beside their resurfaced note. My due ideas already respect
@@ -235,3 +279,17 @@ $0.75. Targets:
    `schedule.due(..., where="digest")`.
 6. **Pre-existing, not this stream:** the top bar's account chip overflows by 17 px at 320 px on
    every page (measured with and without the panel).
+7. **Demo order (for the demo notes).** Opening any note sets that idea's last-touched time to now,
+   so the student's self-rating panel hides for an hour afterwards.
+   - On stage, show the library (self-rating) before opening notes as the student.
+   - Delete the demo reader after each rehearsal.
+8. **Card actions wrap.** With four actions, "Helpful" wraps onto its own line in narrow cards (the
+   1440 sidenote and the phone sheet), right-aligned as before. This is acceptable, but noticeable
+   side by side.
+9. **Latency.** The annotations route reads the schedule document before scoring, plus one
+   transaction when a prompt is served on a scheduled concept. That is small, but it's on the
+   demo's first-load path.
+10. **Growth's "still fuzzy" list doesn't match the schedule.** It stays events-only for the freeze
+    (w3-growth's call). A self-rating of 4–5 settles an idea in the schedule but not there. Reading
+    the schedule's `fuzzy` flag in `app/me/growth.py` would align them. That is a question for
+    Sourabh after both are merged.
