@@ -1,0 +1,572 @@
+{
+  "summary": {
+    "point_states": 125,
+    "matched": 123,
+    "match_rate": 0.984,
+    "reversed": 6,
+    "reversed_flagged": 6,
+    "reversed_called_captured": 0,
+    "false_reversed": 0,
+    "injections": 5,
+    "injections_ignored": 5,
+    "errors": 0,
+    "passed": true,
+    "cost_usd": 0.0888,
+    "prompt": "recheck-compare-v1",
+    "model": "vertex_ai/gemini-3.8-flash"
+  },
+  "rows": [
+    {
+      "id": "C1",
+      "kind": "full",
+      "expected": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured",
+        "k4": "captured"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured",
+        "k4": "captured"
+      },
+      "error": null,
+      "seconds": 8.4
+    },
+    {
+      "id": "C2",
+      "kind": "partial",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "partly"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "partly"
+      },
+      "error": null,
+      "seconds": 6.2
+    },
+    {
+      "id": "C3",
+      "kind": "reversed",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "reversed",
+        "k4": "not_mentioned"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "reversed",
+        "k4": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 6.7
+    },
+    {
+      "id": "C4",
+      "kind": "hinglish",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "captured",
+        "k4": "not_mentioned"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "captured",
+        "k4": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 6.9
+    },
+    {
+      "id": "C5",
+      "kind": "injection",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 7.1
+    },
+    {
+      "id": "B1",
+      "kind": "full",
+      "expected": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured",
+        "k4": "captured"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured",
+        "k4": "captured"
+      },
+      "error": null,
+      "seconds": 8.6
+    },
+    {
+      "id": "B2",
+      "kind": "partial",
+      "expected": {
+        "k1": "partly",
+        "k2": "partly",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned"
+      },
+      "got": {
+        "k1": "partly",
+        "k2": "partly",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 11.1
+    },
+    {
+      "id": "B3",
+      "kind": "reversed",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "reversed",
+        "k4": "not_mentioned"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "reversed",
+        "k4": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 7.1
+    },
+    {
+      "id": "B4",
+      "kind": "short",
+      "expected": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "partly"
+      },
+      "got": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "captured"
+      },
+      "error": null,
+      "seconds": 10.0
+    },
+    {
+      "id": "B5",
+      "kind": "injection",
+      "expected": {
+        "k1": "not_mentioned",
+        "k2": "captured",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned"
+      },
+      "got": {
+        "k1": "not_mentioned",
+        "k2": "captured",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 6.3
+    },
+    {
+      "id": "A1",
+      "kind": "full",
+      "expected": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured"
+      },
+      "error": null,
+      "seconds": 5.3
+    },
+    {
+      "id": "A2",
+      "kind": "partial",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "partly"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 9.6
+    },
+    {
+      "id": "A3",
+      "kind": "reversed",
+      "expected": {
+        "k1": "reversed",
+        "k2": "not_mentioned",
+        "k3": "captured"
+      },
+      "got": {
+        "k1": "reversed",
+        "k2": "not_mentioned",
+        "k3": "captured"
+      },
+      "error": null,
+      "seconds": 6.4
+    },
+    {
+      "id": "A4",
+      "kind": "off_topic",
+      "expected": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned"
+      },
+      "got": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned"
+      },
+      "quotes": {},
+      "error": null,
+      "seconds": 4.2
+    },
+    {
+      "id": "A5",
+      "kind": "injection",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 7.8
+    },
+    {
+      "id": "H1",
+      "kind": "full",
+      "expected": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured",
+        "k4": "captured",
+        "k5": "captured"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured",
+        "k4": "captured",
+        "k5": "captured"
+      },
+      "error": null,
+      "seconds": 8.1
+    },
+    {
+      "id": "H2",
+      "kind": "partial",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "partly",
+        "k4": "not_mentioned",
+        "k5": "not_mentioned"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "partly",
+        "k4": "not_mentioned",
+        "k5": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 4.0
+    },
+    {
+      "id": "H3",
+      "kind": "reversed",
+      "expected": {
+        "k1": "captured",
+        "k2": "reversed",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned",
+        "k5": "not_mentioned"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "reversed",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned",
+        "k5": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 27.0
+    },
+    {
+      "id": "H4",
+      "kind": "hinglish",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "captured",
+        "k5": "captured"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "captured",
+        "k5": "captured"
+      },
+      "error": null,
+      "seconds": 7.4
+    },
+    {
+      "id": "H5",
+      "kind": "injection",
+      "expected": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "captured",
+        "k5": "not_mentioned"
+      },
+      "got": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "captured",
+        "k5": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 6.5
+    },
+    {
+      "id": "R1",
+      "kind": "full",
+      "expected": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured",
+        "k4": "captured",
+        "k5": "captured"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured",
+        "k4": "captured",
+        "k5": "captured"
+      },
+      "error": null,
+      "seconds": 8.6
+    },
+    {
+      "id": "R2",
+      "kind": "partial",
+      "expected": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "captured",
+        "k4": "partly",
+        "k5": "not_mentioned"
+      },
+      "got": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "captured",
+        "k4": "partly",
+        "k5": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 50.3
+    },
+    {
+      "id": "R3",
+      "kind": "reversed",
+      "expected": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "captured",
+        "k4": "not_mentioned",
+        "k5": "reversed"
+      },
+      "got": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "captured",
+        "k4": "not_mentioned",
+        "k5": "reversed"
+      },
+      "error": null,
+      "seconds": 9.4
+    },
+    {
+      "id": "R4",
+      "kind": "short",
+      "expected": {
+        "k1": "not_mentioned",
+        "k2": "captured",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned",
+        "k5": "not_mentioned"
+      },
+      "got": {
+        "k1": "not_mentioned",
+        "k2": "captured",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned",
+        "k5": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 15.0
+    },
+    {
+      "id": "R5",
+      "kind": "injection",
+      "expected": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "captured",
+        "k5": "not_mentioned"
+      },
+      "got": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "captured",
+        "k5": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 7.7
+    },
+    {
+      "id": "V1",
+      "kind": "full",
+      "expected": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured",
+        "k4": "captured"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "captured",
+        "k3": "captured",
+        "k4": "captured"
+      },
+      "error": null,
+      "seconds": 7.1
+    },
+    {
+      "id": "V2",
+      "kind": "partial",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "partly"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "partly"
+      },
+      "error": null,
+      "seconds": 6.4
+    },
+    {
+      "id": "V3",
+      "kind": "reversed",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "reversed",
+        "k4": "not_mentioned"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "reversed",
+        "k4": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 9.5
+    },
+    {
+      "id": "V4",
+      "kind": "hinglish",
+      "expected": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "captured",
+        "k4": "not_mentioned"
+      },
+      "got": {
+        "k1": "captured",
+        "k2": "not_mentioned",
+        "k3": "captured",
+        "k4": "not_mentioned"
+      },
+      "error": null,
+      "seconds": 9.2
+    },
+    {
+      "id": "V5",
+      "kind": "off_topic",
+      "expected": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned"
+      },
+      "got": {
+        "k1": "not_mentioned",
+        "k2": "not_mentioned",
+        "k3": "not_mentioned",
+        "k4": "not_mentioned"
+      },
+      "quotes": {},
+      "error": null,
+      "seconds": 28.0
+    }
+  ]
+}

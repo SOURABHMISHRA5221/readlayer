@@ -19,6 +19,9 @@ users/{uid}/goal_resolve_counts/{d}  learning goals resolved that UTC day (M7.5 
 users/{uid}/onboarding_resolve_counts/{d}   onboarding free-text resolves that UTC day
 users/{uid}/onboarding_discover_counts/{d}  onboarding discover calls that started searches
 users/{uid}/push_tokens/{id}   devices with the weekly notification on (app/digest/push.py)
+users/{uid}/rechecks/{cid}     finals w3-recheck: key-point ids and their states only (never the
+                               reader's text); `~offer` holds what they did with earlier offers
+users/{uid}/recheck_counts/{d} rechecks made that UTC day; recheck_audio_counts/{d} voice notes
 users/{uid}/demo_graphs/{p}    a demo reader's graph for persona p: θ, threshold_offset, knows
                                map, engaged contents. Copied from persona_templates/{p} on the
                                first event or correction; until then the template is read as-is.
@@ -65,6 +68,9 @@ USER_SUBCOLLECTIONS = (
     "onboarding_resolve_counts",
     "onboarding_discover_counts",
     "push_tokens",
+    "rechecks",
+    "recheck_counts",
+    "recheck_audio_counts",
 )
 EVENT_TTL = timedelta(days=90)
 MAX_WEEKLY_CONTENT_IDS = 500

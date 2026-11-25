@@ -1,0 +1,191 @@
+{
+  "meta": {
+    "at": "2026-11-25T20:20:30.012247+00:00",
+    "prompt": "recheck-points-v2",
+    "model": "vertex_ai/gemini-3.8-flash",
+    "grounding": "true",
+    "cost_usd": 0.0203,
+    "verify_cost_usd": 0.00263
+  },
+  "articles": {
+    "climate": {
+      "content_id": "f1006192f6f673279963429e9818278f",
+      "status": "ok",
+      "drafted_verbatim": 5,
+      "grounded": 4,
+      "seconds": 27.6,
+      "points": [
+        {
+          "id": "k1",
+          "support_score": 0.9859,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k2",
+          "support_score": 0.9927,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k3",
+          "support_score": 0.9897,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k4",
+          "support_score": 0.9872,
+          "grounding": "grounded"
+        }
+      ]
+    },
+    "boe_rates": {
+      "content_id": "c676670eb43f9209733cc53ca431ab7d",
+      "status": "ok",
+      "drafted_verbatim": 4,
+      "grounded": 4,
+      "seconds": 25.4,
+      "points": [
+        {
+          "id": "k1",
+          "support_score": 0.9794,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k2",
+          "support_score": 0.9935,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k3",
+          "support_score": 0.9536,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k4",
+          "support_score": 0.9903,
+          "grounding": "grounded"
+        }
+      ]
+    },
+    "ai_markets": {
+      "content_id": "a2bffe2a8b5321198c9f433f814a82a0",
+      "status": "ok",
+      "drafted_verbatim": 4,
+      "grounded": 3,
+      "seconds": 4.0,
+      "points": [
+        {
+          "id": "k1",
+          "support_score": 0.9923,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k2",
+          "support_score": 0.991,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k3",
+          "support_score": 0.9762,
+          "grounding": "grounded"
+        }
+      ]
+    },
+    "health": {
+      "content_id": "319771e0bb4536ac6a313a04ff5252a0",
+      "status": "ok",
+      "drafted_verbatim": 5,
+      "grounded": 5,
+      "seconds": 4.8,
+      "points": [
+        {
+          "id": "k1",
+          "support_score": 0.9935,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k2",
+          "support_score": 0.9946,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k3",
+          "support_score": 0.9828,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k4",
+          "support_score": 0.9802,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k5",
+          "support_score": 0.9758,
+          "grounding": "grounded"
+        }
+      ]
+    },
+    "rbi_rates": {
+      "content_id": "37c6bbd064dcf946fd2e1720cfed704f",
+      "status": "ok",
+      "drafted_verbatim": 5,
+      "grounded": 5,
+      "seconds": 5.2,
+      "points": [
+        {
+          "id": "k1",
+          "support_score": 0.9871,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k2",
+          "support_score": 0.9846,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k3",
+          "support_score": 0.9765,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k4",
+          "support_score": 0.9728,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k5",
+          "support_score": 0.9735,
+          "grounding": "grounded"
+        }
+      ]
+    },
+    "vet_fees": {
+      "content_id": "39519ecad85aff0590f7ad795adf23c5",
+      "status": "ok",
+      "drafted_verbatim": 5,
+      "grounded": 4,
+      "seconds": 4.4,
+      "points": [
+        {
+          "id": "k1",
+          "support_score": 0.9628,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k2",
+          "support_score": 0.9928,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k3",
+          "support_score": 0.9835,
+          "grounding": "grounded"
+        },
+        {
+          "id": "k4",
+          "support_score": 0.9693,
+          "grounding": "grounded"
+        }
+      ]
+    }
+  }
+}
