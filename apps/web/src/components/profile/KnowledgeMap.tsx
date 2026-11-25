@@ -7,6 +7,7 @@ import type { PersonaKey } from "../../lib/personas";
 import { profileApi, type Band, type Domain, type OverviewNode } from "../../lib/profileApi";
 import { BAND_LABEL, evidenceText } from "../../lib/profileFormat";
 import { Segmented } from "../Segmented";
+import { GrowthLayer } from "./GrowthLayer";
 
 type View = "map" | "list";
 type Scope = { kind: "all" } | { kind: "domain"; domain: Domain } | { kind: "goal"; id: string; label: string };
@@ -166,6 +167,7 @@ export function KnowledgeMap({ persona, domains, refreshKey, onChanged, goal = n
           <Inspector node={current} onCorrect={correct} />
         </div>
       )}
+      <GrowthLayer persona={persona} refreshKey={refreshKey} />
     </section>
   );
 }
