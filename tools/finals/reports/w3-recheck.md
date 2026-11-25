@@ -215,4 +215,11 @@ so with the flag off it logs a 404 in the browser console (gate it with a build-
 any production merge); `find_quote` can match inside a word ("he rates" in "the rates"), which only
 affects how a quote looks.
 
-READY FOR INTEGRATION once the re-review says SHIP
+Re-review at 0defc00: **SHIP**. The reviewer re-ran pytest (1718 / 9), ruff, typecheck and
+vitest (373) and re-derived the latency figures from the result file. One more non-blocking note:
+the `~offer` state is saved read-then-write outside a transaction, so a "shown" and a "Not now" or
+"accepted" posted at the same instant could overwrite each other's fields (could loosen the
+professional once-a-week limit; the posts are normally seconds apart). Fix later by moving
+`after_action` inside one `store.run` transaction.
+
+READY FOR INTEGRATION
