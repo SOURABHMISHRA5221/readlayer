@@ -133,6 +133,11 @@ ROUTES: dict[str, Route] = {
     "landing_art": Route("model_image", None),
     "verify": Route("judge_model", None),  # the restatement's claims
     "verify_background": Route("judge_model", None),  # the Background
+    # Finals w3-reasoning: pre-read questions and the why-true follow-up are user-visible prose
+    # (writer, like restate); every question is then checked by the judge, which never falls back.
+    "preread_questions": Route("writer_model", "model_fast"),
+    "why_followup": Route("writer_model", "model_fast"),
+    "question_check": Route("judge_model", None),
     # Media transcripts (DESIGN §21), via transcribe(). Quality model, no fallback: the fast
     # model dropped a third of the speech on a measured window with no error (Media plan).
     "transcribe": Route("model_quality", None, timeout_s=90.0, reasoning_effort="low"),
