@@ -24,6 +24,7 @@ from app.me.onboarding_flow import router as onboarding_flow_router
 from app.me.profile_edit import router as profile_edit_router
 from app.me.router import router as me_router
 from app.me.saved import router as saved_router
+from app.recheck.router import router as recheck_router
 from app.recs.feed_router import router as feed_router
 from app.recs.internal_router import router as internal_router
 from app.recs.router import router as recs_router
@@ -121,6 +122,7 @@ v1.include_router(me_router)
 v1.include_router(onboarding_router)
 v1.include_router(onboarding_flow_router)
 v1.include_router(profile_edit_router)
+v1.include_router(recheck_router)  # finals w3-recheck, behind RECHECK_ENABLED
 app.include_router(v1)
 # Cloud Scheduler's outlet collection (decision 50): its own Google OIDC check, no Firebase token.
 app.include_router(internal_router, prefix="/v1")
