@@ -40,6 +40,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, BeforeValidator, Field
 
+from app.graph.models import DOMAINS
 from app.reader import events as reader_events
 from app.reader.events import ConceptRef, EventOutcome, ReaderEvent
 from app.reader.model import Edge, Evidence
@@ -95,6 +96,25 @@ def _bools(v: Any) -> dict[str, bool]:
     return {str(k): b for k, b in v.items() if isinstance(b, bool)} if isinstance(v, dict) else {}
 
 
+def _true_only(v: Any) -> bool:
+    """Finals w3-persona: only a stored True is True; anything else (None, "junk", 2) is False."""
+    return v is True
+
+
+MAX_EXPLORING_TOPICS = 12  # = onboarding_purpose.MAX_EXPLORING_TOPICS
+
+
+def _topics(v: Any) -> list[str]:
+    """Finals w3-persona: known domain ids only, deduped, capped; anything but a list is []."""
+    if not isinstance(v, list):
+        return []
+    out: list[str] = []
+    for d in v:
+        if isinstance(d, str) and d in DOMAINS and d not in out:
+            out.append(d)
+    return out[:MAX_EXPLORING_TOPICS]
+
+
 class UserProfile(BaseModel):
     """users/{uid}. Settings the reader controls plus bookkeeping; never an email or name."""
 
@@ -145,9 +165,9 @@ class UserProfile(BaseModel):
     learning_overrides: Annotated[dict[str, bool], BeforeValidator(_bools)] = Field(
         default_factory=dict
     )
-    prompts_paused: bool = False
-    exploring_topics: list[str] = Field(default_factory=list)
-    persona_drift_asked: bool = False
+    prompts_paused: Annotated[bool, BeforeValidator(_true_only)] = False
+    exploring_topics: Annotated[list[str], BeforeValidator(_topics)] = Field(default_factory=list)
+    persona_drift_asked: Annotated[bool, BeforeValidator(_true_only)] = False
 
     @property
     def onboarding_open(self) -> bool:

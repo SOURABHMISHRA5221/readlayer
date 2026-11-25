@@ -80,15 +80,15 @@ def persona_for(purpose: Purpose) -> pp.Persona:
 
 def check_patch(patch: LearningPatch, current: pp.Persona) -> None:
     """Raises PatchRejected, checked against the persona the reader will have after this write
-    (drift "accept" counts as self_directed): an unknown feature; turning on or off a feature
-    hidden for that persona (clearing one with None is allowed, so stale choices can go); a
+    (drift "accept" counts as self_directed): an unknown feature; turning ON a feature hidden for
+    that persona (off or None is allowed: harmless, so a "Don't show again" never fails); a
     subtype for a non-student; an unknown topic; explore for anyone but self_directed."""
     persona = "self_directed" if patch.drift == "accept" else (patch.persona or current)
     shown = set(pp.settings_features(persona))
     for feature, on in patch.overrides.items():
         if feature not in pp.FEATURES:
             raise PatchRejected("unknown_feature")
-        if feature not in shown and on is not None:
+        if feature not in shown and on is True:
             raise PatchRejected("feature_not_relevant")
     if patch.student_subtype is not None and persona != "student":
         raise PatchRejected("subtype_needs_student")
