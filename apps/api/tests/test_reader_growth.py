@@ -367,6 +367,36 @@ def test_fallback_matches_the_policy_module():  # pragma: no cover - drift guard
 
     for intent in gr.INTENTS:
         assert persona_policy.mode(intent, "growth_view") == gr.FALLBACK_MODE[intent]
-        assert persona_policy.enabled(intent, "growth_view") == (
-            gr.FALLBACK_MODE[intent] == "default"
-        )
+    assert dict(persona_policy.DEMO_INTENT) == dict(gr.FALLBACK_DEMO_INTENT)
+
+
+class _OnDemandIsEnabled:
+    """The real module's shape (w3-persona 9087f0f): `enabled` is True for on_demand, because it
+    answers "available", not "open by default"."""
+
+    DEMO_INTENT = gr.FALLBACK_DEMO_INTENT
+
+    @staticmethod
+    def mode(persona, feature):
+        return gr.FALLBACK_MODE[persona]
+
+    @staticmethod
+    def enabled(persona, feature, overrides=None, exploring=False):
+        return True
+
+
+def test_a_professional_stays_closed_when_the_policy_calls_on_demand_enabled(monkeypatch):
+    monkeypatch.setattr(gr, "_policy", _OnDemandIsEnabled)
+    assert not gr.is_open("professional")
+    assert gr.is_open("student") and gr.is_open("self_directed")
+    assert gr.is_open("professional", {"growth_view": True})
+
+
+@pytest.mark.parametrize(("demo", "doc", "intent"), [
+    ("trader", {"intent_persona": "student"}, "professional"),
+    ("policy_student", {}, "student"),
+    ("newcomer", {"intent_persona": "professional"}, "self_directed"),
+    (None, {"intent_persona": "student"}, "student"),
+])  # fmt: skip
+def test_a_demo_personas_intent_wins_over_the_profile(demo, doc, intent):
+    assert gr.intent_of(doc, demo) == intent

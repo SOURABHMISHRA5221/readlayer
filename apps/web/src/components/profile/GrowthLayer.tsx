@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { domainLabel } from "../../lib/format";
 import {
@@ -37,6 +37,8 @@ export function GrowthLayer({ persona, refreshKey }: Props) {
   const [data, setData] = useState<Growth | null>(null);
   const [failed, setFailed] = useState(false);
 
+  // The persona's default (open or closed) applies on first load and when the demo persona
+  // changes. A refresh (a correction on the map) keeps what the reader chose and reloads the data.
   useEffect(() => {
     const ctrl = new AbortController();
     setData(null);
@@ -48,7 +50,16 @@ export function GrowthLayer({ persona, refreshKey }: Props) {
       })
       .catch(() => !ctrl.signal.aborted && setMode(null));
     return () => ctrl.abort();
-  }, [persona, refreshKey]);
+  }, [persona]);
+
+  const firstRefresh = useRef(true);
+  useEffect(() => {
+    if (firstRefresh.current) {
+      firstRefresh.current = false;
+      return;
+    }
+    setData(null);
+  }, [refreshKey]);
 
   // The data is read only once the layer is open: on demand for anyone who keeps it closed.
   useEffect(() => {
@@ -87,7 +98,7 @@ function GrowthBody({ data, demo }: { data: Growth; demo: boolean }) {
     <div className="growth__body">
       <div className="growth__lead">
         {data.layout === "by_goal" &&
-          (data.goals.length > 0 ? data.goals.map((g) => <GoalBlock key={g.id} goal={g} />) : <Subjects data={data} demo={demo} />)}
+          (data.goals.length > 0 ? data.goals.map((g) => <GoalBlock key={g.id} goal={g} weeks={data.weeks} />) : <Subjects data={data} demo={demo} />)}
         {data.layout === "by_connection" && <Connections items={data.connections} prominent />}
         {data.layout === "collapsed" && data.connections.length > 0 && <Connections items={data.connections} />}
         {data.layout === "by_goal" && data.coming_back && data.coming_back.length > 0 && (
@@ -127,8 +138,13 @@ function Connections({ items, prominent = false }: { items: Connection[]; promin
   );
 }
 
-function GoalBlock({ goal }: { goal: GoalGrowth }) {
+const GOAL_WEEKS_SHOWN = 4;
+
+function GoalBlock({ goal, weeks }: { goal: GoalGrowth; weeks: GrowthWeek[] }) {
   const id = `growth-goal-${goal.id}`;
+  const current = weeks[weeks.length - 1]?.starts ?? "";
+  const starts = new Map(weeks.map((w) => [w.week, w.starts]));
+  const cameUp = [...goal.weeks].reverse().slice(0, GOAL_WEEKS_SHOWN);
   return (
     <section className="growth__block growth__block--goal" aria-labelledby={id}>
       <h4 id={id} className="growth__h">
@@ -140,6 +156,15 @@ function GoalBlock({ goal }: { goal: GoalGrowth }) {
         <Group term="Met so far" items={goal.met} />
         <Group term="Still ahead" items={goal.ahead} />
       </dl>
+      {cameUp.length > 0 && (
+        <ul className="growth__came-up" aria-label={`When ideas from ${goal.label} came up`}>
+          {cameUp.map((w) => (
+            <li key={w.week} className="growth__line">
+              <span className="growth__tag">{weekLabel(starts.get(w.week) ?? "", current)}</span> {andList(w.ideas.map((i) => i.label))}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
@@ -241,7 +266,7 @@ function WeekEntry({ week, label }: { week: GrowthWeek; label: string }) {
         </p>
       ))}
       {week.connections.map((c) => (
-        <p key={c.to_id} className="growth__line">
+        <p key={`${c.from_domain}-${c.to_id}`} className="growth__line">
           <span className="growth__tag">Crossed over</span> {connectionText(c)}
         </p>
       ))}

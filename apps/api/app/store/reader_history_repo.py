@@ -6,7 +6,7 @@ Never writes, so it adds no collection and nothing to export or delete; `reader_
 only writer of `users/{uid}`.
 """
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 
 from app.reader.growth import GoalInput, StoredEvent
@@ -46,7 +46,9 @@ class ReaderHistoryRepo:
         return dict(await self._store.get(user_path(uid)) or {})
 
     async def events_since(self, uid: str, since: datetime) -> list[StoredEvent]:
-        rows = await self._store.list_since(f"{user_path(uid)}/events", "received_at", since)
+        """Events received at or after `since` (Firestore keeps microseconds; the query is ">")."""
+        after = since - timedelta(microseconds=1)
+        rows = await self._store.list_since(f"{user_path(uid)}/events", "received_at", after)
         return [ev for _, doc in rows if (ev := _event(doc)) is not None]
 
     async def learning_goals(self, uid: str) -> list[GoalInput]:

@@ -34,11 +34,19 @@ INTENTS: tuple[Intent, ...] = get_args(Intent)
 DEFAULT_INTENT: Intent = "self_directed"
 Mode = Literal["default", "optional", "on_demand", "not_relevant"]
 Layout = Literal["by_goal", "by_connection", "collapsed"]
+# Until the policy module merges, copies of what it says (w3-persona 9087f0f, 7545c8c); a drift
+# test compares them with the module whenever it is importable.
 # persona_spec.md row 17 (feature 17, knowledge growth view): OD / D by goal / D by connections.
 FALLBACK_MODE: Mapping[Intent, Mode] = {
     "professional": "on_demand",
     "student": "default",
     "self_directed": "default",
+}
+# Demo readers (`?persona=`) take their intent from the demo persona they read as.
+FALLBACK_DEMO_INTENT: Mapping[str, Intent] = {
+    "trader": "professional",
+    "policy_student": "student",
+    "newcomer": "self_directed",
 }
 LAYOUT: Mapping[Intent, Layout] = {
     "professional": "collapsed",
@@ -145,8 +153,13 @@ class Growth:
 # ---------------------------------------------------------------- persona
 
 
-def intent_of(user_doc: Mapping[str, Any] | None) -> Intent:
-    """The reader's intent persona from their raw profile doc; anything else is the default."""
+def intent_of(user_doc: Mapping[str, Any] | None, demo_key: str | None = None) -> Intent:
+    """A demo reader's intent is their demo persona's (it wins over the profile, as in
+    persona_policy.policy_inputs); otherwise the raw profile doc's `intent_persona`; anything
+    else is the default."""
+    demo_intent = _policy.DEMO_INTENT if _policy is not None else FALLBACK_DEMO_INTENT
+    if demo_key in demo_intent:
+        return demo_intent[demo_key]
     value = (user_doc or {}).get("intent_persona")
     return value if value in INTENTS else DEFAULT_INTENT
 
@@ -165,13 +178,13 @@ def mode_of(intent: Intent) -> Mode:
 
 
 def is_open(intent: Intent, overrides: Mapping[str, bool] | None = None) -> bool:
-    """Open by default for this reader (else a closed disclosure they can open: personas change
-    defaults, never which features exist)."""
-    if _policy is not None:
-        return _policy.enabled(intent, FEATURE, overrides)
-    if overrides and FEATURE in overrides:
-        return overrides[FEATURE]
-    return FALLBACK_MODE[intent] == "default"
+    """Open by default for this reader: their own choice when they made one, else only in
+    "default" mode. Not `persona_policy.enabled`, which answers "available" and is True for
+    on_demand too; the view is always available (a closed disclosure they can open)."""
+    own = (overrides or {}).get(FEATURE)
+    if isinstance(own, bool):
+        return own
+    return mode_of(intent) == "default"
 
 
 def layout_of(intent: Intent) -> Layout:

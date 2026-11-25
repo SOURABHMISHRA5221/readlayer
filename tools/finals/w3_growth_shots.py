@@ -130,7 +130,7 @@ async def write_reader(uid: str, profile: dict, persona: str | None, goal: dict 
                   "at": at, "expire_at": at + timedelta(days=90)}  # fmt: skip
             if persona:
                 ev["persona"] = persona
-            t.set(f"users/{uid}/events/harness-{i:02d}", ev)
+            t.set(f"users/{uid}/events/harness-{persona or 'me'}-{i:02d}", ev)
         if goal:
             t.set(f"users/{uid}/goals/abcdef123456", goal)
 
@@ -169,14 +169,15 @@ async def demo_reader(page: cdp.Page) -> None:
     await page.goto(W + "/", wait=2)
     record("demo started", await page.click_text("button", "Try it as a demo consumer", wait=3))
     uid = uid_of(await page.token())
-    for intent in ("self_directed", "student", "professional"):
-        await write_reader(uid, {"intent_persona": intent}, persona="newcomer")
-        await page.goto(W + "/profile?persona=newcomer", wait=3)
+    # A demo reader's intent is their demo persona's (persona_policy.DEMO_INTENT).
+    for intent, key in (("self_directed", "newcomer"), ("student", "policy_student"),
+                        ("professional", "trader")):  # fmt: skip
+        await write_reader(uid, {}, persona=key)
+        await page.goto(W + f"/profile?persona={key}", wait=3)
         await page.wait_for(".growth")
         await asyncio.sleep(1.2)
-        mode = await page.api(API, "GET",
-                              "/v1/me/growth?part=mode&persona=newcomer")  # fmt: skip
-        record(f"demo {intent} mode", mode["body"])
+        mode = await page.api(API, "GET", f"/v1/me/growth?part=mode&persona={key}")
+        record(f"demo {key} ({intent}) mode", mode["body"])
         if intent == "professional":
             await shot_layer(page, "professional-closed")
             await page.eval("document.querySelector('.growth__summary').click(); 'ok'")
@@ -187,6 +188,10 @@ async def demo_reader(page: cdp.Page) -> None:
             await page.wait_for(".growth__weeks")
             await shot_layer(page, f"demo-{intent}")
         if intent == "self_directed":
+            for width in WIDTHS:  # the whole page: the layer sits under the knowledge map
+                await page.viewport(width, 900)
+                await asyncio.sleep(0.8)
+                await page.shot(f"page-self_directed-{width}", full=True)
             await page.eval("localStorage.setItem('readlayer:theme', 'dark'); 'ok'")
             await page.goto(W + "/profile?persona=newcomer", wait=3)
             await page.wait_for(".growth__weeks")

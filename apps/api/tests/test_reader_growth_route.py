@@ -184,3 +184,26 @@ def test_the_response_has_no_scores_or_percentages():
     text = c.get("/v1/me/growth").text.casefold()
     for word in ("score", "streak", "mastery", "percent", "%"):
         assert word not in text
+
+
+def test_demo_personas_take_their_own_intent():
+    c = demo("a-intents")
+    set_profile("a-intents", intent_persona="student")  # the demo persona wins over this
+    trader = c.get("/v1/me/growth?part=mode&persona=trader").json()
+    assert (trader["intent"], trader["layout"], trader["open"]) == (
+        "professional", "collapsed", False)  # fmt: skip
+    student = c.get("/v1/me/growth?part=mode&persona=policy_student").json()
+    assert (student["intent"], student["layout"], student["open"]) == ("student", "by_goal", True)
+    newcomer = c.get("/v1/me/growth?part=mode&persona=newcomer").json()
+    assert newcomer["layout"] == "by_connection"
+
+
+def test_an_event_exactly_at_the_oldest_monday_counts_in_the_oldest_week():
+    from app.reader.growth import window_start
+
+    c = google("g-edge")
+    at = window_start(datetime.now(UTC))
+    seed("g-edge", {"events/e1": event("explain_opened", "c_gdp") | {"received_at": at}})
+    weeks = c.get("/v1/me/growth").json()["weeks"]
+    assert weeks[0]["ideas_met"] == 1
+    assert sum(w["ideas_met"] for w in weeks) == 1

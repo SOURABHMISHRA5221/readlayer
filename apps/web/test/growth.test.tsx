@@ -118,6 +118,30 @@ describe("GrowthLayer", () => {
     expect(text()).not.toContain("Met so far"); // empty groups aren't shown
   });
 
+  it("says when a goal's ideas came up, newest week first", async () => {
+    const goal = { id: "g1", label: "Trade", comfortable: [], met: [TARIFF], ahead: [],
+      weeks: [{ week: "2026-10-12", ideas: [{ id: "c_gdp", label: "GDP", domain: "economics" }] }, { week: "2026-11-23", ideas: [TARIFF] }] };  // prettier-ignore
+    await render(growth({ intent: "student", layout: "by_goal", goals: [goal] }));
+    const lines = [...host.querySelectorAll(".growth__came-up li")].map((li) => li.textContent);
+    expect(lines).toEqual(["This week Tariff", "Week of 12 Oct GDP"]);
+  });
+
+  it("keeps the reader's open or closed choice when the map refreshes, and reloads the data", async () => {
+    const pro = growth({ intent: "professional", mode: "on_demand", layout: "collapsed", open: false });
+    await render(pro);
+    const details = host.querySelector("details")!;
+    await act(async () => {
+      details.open = true;
+      details.dispatchEvent(new Event("toggle"));
+    });
+    await act(async () => {});
+    calls.paths = [];
+    await act(async () => root.render(<GrowthLayer persona={null} refreshKey={++refresh} />)); // a map correction
+    await act(async () => {});
+    expect(host.querySelector("details")?.open).toBe(true);
+    expect(calls.paths).toEqual(["/v1/me/growth"]); // the data again, not the mode
+  });
+
   it("shows a demo student without goals the subjects they explored", async () => {
     await render(growth({ intent: "student", layout: "by_goal", subjects: [{ domain: "economics", ideas: [TARIFF], count: 3 }] }), "trader");
     expect(text()).toContain("Subjects you explored");

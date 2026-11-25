@@ -111,6 +111,8 @@
 .growth__group dt { font: 500 var(--text-ui-sm) / 1.5 var(--font-ui); color: var(--muted); }
 .growth__group dd { margin: 0; font: 400 16px / 1.5 var(--font-read); color: var(--ink); }
 
+.growth__came-up { margin: var(--s3) 0 0; padding: var(--s2) 0 0; list-style: none; border-top: 1px dashed var(--hairline); }
+
 .growth__chips { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: var(--s2); }
 .growth__chip {
   padding: 3px var(--s3);

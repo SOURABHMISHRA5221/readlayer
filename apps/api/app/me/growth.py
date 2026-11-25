@@ -150,7 +150,7 @@ async def get_my_growth(
 ) -> GrowthOut | GrowthModeOut:
     repo = ReaderHistoryRepo(get_doc_store())
     user_doc = await repo.user_doc(ctx.uid)
-    intent = gr.intent_of(user_doc)
+    intent = gr.intent_of(user_doc, ctx.persona)
     head = GrowthModeOut(
         intent=intent,
         mode=gr.mode_of(intent),

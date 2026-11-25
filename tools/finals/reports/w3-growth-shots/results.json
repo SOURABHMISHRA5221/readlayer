@@ -1,6 +1,6 @@
 {
   "demo started": true,
-  "demo self_directed mode": {
+  "demo newcomer (self_directed) mode": {
     "intent": "self_directed",
     "mode": "default",
     "layout": "by_connection",
@@ -31,7 +31,7 @@
     "banned": [],
     "head": "How your knowledge has grown\nThe last 8 weeks, from what you opened and marked\nWHERE YOUR CURIOSITY LED\nScience\nled you into\nClinical trial\nby way of Peer review\nEconomics\nled you into\nBond\nby way of Interest rate\nEconomics\nled you into\nTariff\nby way of Inflation\nEconomics\nled you into\nTrade policy\nby way of GDP\nSTILL FUZZY\n\nNot settled yet. They'll come up again in later pieces.\n\nBond yield\nWEEK "
   },
-  "demo student mode": {
+  "demo policy_student (student) mode": {
     "intent": "student",
     "mode": "default",
     "layout": "by_goal",
@@ -52,7 +52,7 @@
     "banned": [],
     "head": "How your knowledge has grown\nThe last 8 weeks, from what you opened and marked\nSUBJECTS YOU EXPLORED\nEconomics\nGDP, Inflation and Interest rate\nPolicy\nTariff, Fiscal deficit and Trade policy\nFinance\nBond yield and Bond\nHealth\nClinical trial\nSTILL FUZZY\n\nNot settled yet. They'll come up again in later pieces.\n\nBond yield\nWEEK BY WEEK\nTHIS WEEK\n\nYou explored Finance and Economics: 2 ideas came up, 1"
   },
-  "demo professional mode": {
+  "demo trader (professional) mode": {
     "intent": "professional",
     "mode": "on_demand",
     "layout": "collapsed",
@@ -79,7 +79,7 @@
     "axe": []
   },
   "demo professional text": {
-    "chars": 1294,
+    "chars": 1331,
     "banned": [],
     "head": "How your knowledge has grown\nThe last 8 weeks, when you want to look\nWHERE YOUR CURIOSITY LED\nScience\nled you into\nClinical trial\nby way of Peer review\nEconomics\nled you into\nBond\nby way of Interest rate\nEconomics\nled you into\nTariff\nby way of Inflation\nEconomics\nled you into\nTrade policy\nby way of GDP\nSTILL FUZZY\n\nNot settled yet. They'll come up again in later pieces.\n\nBond yield\nWEEK BY WEEK\nTH"
   },
@@ -99,10 +99,10 @@
     "axe": []
   },
   "student-goal:375": {
-    "height": 1349,
+    "height": 1476,
     "hscroll": 0,
     "axe": []
   },
-  "signed-in student text": "How your knowledge has grown\nThe last 8 weeks, from what you opened and marked\nGOAL: TRADE POLICY\nComfortable with\nGDP and Tariff\nMet so far\nTrade policy and Fiscal deficit\nSTILL FUZZY\n\nNot settled yet. They'll come up again in later pieces.\n\nBond yield\nWEEK BY WEEK\nTHIS WEEK\n\nYou explored Finance, Economics and Policy: 3 ideas came up, 1 new to you.\n\nNew to you Bond yield\n\nMarked fuzzy Bond yield\n\nLAST WEEK\n\nYou explored Science, Health and Policy: 3 ideas came up, 2 new to you.\n\nNew to you Pee",
+  "signed-in student text": "How your knowledge has grown\nThe last 8 weeks, from what you opened and marked\nGOAL: TRADE POLICY\nComfortable with\nGDP and Tariff\nMet so far\nTrade policy and Fiscal deficit\nThis week GDP and Tariff\nLast week Tariff\nWeek of 9 Nov Fiscal deficit\nWeek of 2 Nov Trade policy and Tariff\nSTILL FUZZY\n\nNot settled yet. They'll come up again in later pieces.\n\nBond yield\nWEEK BY WEEK\nTHIS WEEK\n\nYou explored Finance, Economics and Policy: 3 ideas came up, 1 new to you.\n\nNew to you Bond yield\n\nMarked fuzzy B",
   "end signed-in": 204
 }
