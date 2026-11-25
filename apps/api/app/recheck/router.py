@@ -55,7 +55,7 @@ class OfferOut(BaseModel):
 class OfferAction(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    action: Literal["shown", "skipped", "not_now", "hide"]
+    action: Literal["shown", "skipped", "accepted", "not_now", "hide"]
 
 
 class CompareIn(BaseModel):
@@ -134,6 +134,9 @@ async def get_offer(
     state = await service.offer_state(get_doc_store(), ctx.uid)
     reading = await _reading(doc, ctx)
     now = datetime.now(UTC)
+    if await service.known_none(doc, get_doc_store()):
+        hide = "Don't offer again" if personas.mode(persona) == "on_demand" else "Don't show again"
+        return OfferOut(offer="none", hide_label=hide)
     got = policy.offer(persona, overrides, reading, state, now)
     unskipped = policy.offer(persona, overrides, reading, _unskipped(state), now)
     hide = "Don't offer again" if personas.mode(persona) == "on_demand" else "Don't show again"
@@ -195,6 +198,10 @@ async def recheck(
         await repo.refund_daily("recheck_counts", ctx.uid, day, shared)
         log.warning("recheck unavailable", extra={"reason": type(exc).__name__})
         return _error(503, "recheck_unavailable", UNAVAILABLE)
+    except BaseException as exc:  # unforeseen or cancelled: give the check back, then fail
+        await repo.refund_daily("recheck_counts", ctx.uid, day, shared)
+        log.warning("recheck failed", extra={"reason": type(exc).__name__})
+        raise
     now = datetime.now(UTC)
     if ctx.user.may_record:
         await service.record(store, ctx.uid, doc.content_id, points_key, results, now)

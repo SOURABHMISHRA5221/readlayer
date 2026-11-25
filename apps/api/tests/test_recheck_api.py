@@ -454,3 +454,28 @@ def _day() -> str:
     from app.store.spend_repo import today_utc
 
     return today_utc()
+
+
+def test_no_offer_once_an_article_is_known_to_have_no_recheck(client, fake, docs, monkeypatch):
+    from app.store import reader_repo
+
+    monkeypatch.setattr(reader_repo.UserProfile, "intent_persona", "student", raising=False)
+    monkeypatch.setattr(
+        reader_repo.UserProfile, "learning_overrides", {"recheck": True}, raising=False
+    )
+    from app.recheck import policy
+
+    monkeypatch.setattr(policy, "_may_prompt", lambda reading, state: True)
+    monkeypatch.setattr(policy, "goal_subject", lambda *a: True)
+    offer = "/v1/recheck/art/offer?persona=newcomer"
+    assert client.get(offer).json()["offer"] == "prompt"
+    fake.points = {"points": [{"text": "Made-up point here.", "sources": ["Not in the article."]}]}
+    assert check(client).status_code == 409
+    assert client.get(offer).json()["offer"] == "none"
+
+
+def test_an_unforeseen_failure_still_refunds_the_check(client, fake, docs):
+    fake.error = RuntimeError("boom")
+    with pytest.raises(RuntimeError):
+        check(client)
+    assert docs.docs["users/demo1/recheck_counts/" + _day()]["count"] == 0

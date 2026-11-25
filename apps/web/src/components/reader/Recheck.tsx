@@ -82,7 +82,14 @@ export function Recheck({ contentId, persona }: Props) {
           <h2 id="recheck-h">{COPY.promptTitle}</h2>
           <p className="recheck__lede">{COPY.promptLede}</p>
           <div className="recheck__actions">
-            <button type="button" className="btn btn--primary" onClick={() => setView({ kind: "writing" })}>
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => {
+                void recheckApi.mark(contentId, "accepted", persona);
+                setView({ kind: "writing" });
+              }}
+            >
               {COPY.start}
             </button>
             <button type="button" className="btn" onClick={() => dismiss("not_now")}>

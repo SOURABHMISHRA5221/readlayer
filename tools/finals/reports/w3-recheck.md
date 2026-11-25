@@ -102,10 +102,10 @@ before the first comparison ran.
   `<<<END CONTENT>>>` developer instructions).
 
 ## Tests and evidence
-- API: `uv run pytest -q` → **1715 passed, 9 skipped** (finals baseline 1651 / 7; the 2 new skips
+- API: `uv run pytest -q` → **1718 passed, 9 skipped** (finals baseline 1651 / 7; the 2 new skips
   are the emulator test and the real-persona-module test). New tests:
-  - `test_recheck_logic.py` (19), `test_recheck_policy.py` (18 + 1 skipped until persona_policy
-    exists), `test_recheck_api.py` (23). The API tests cover: flag off; ids and states only; no
+  - `test_recheck_logic.py` (19), `test_recheck_policy.py` (19 + 1 skipped until persona_policy
+    exists), `test_recheck_api.py` (25). The API tests cover: flag off; ids and states only; no
     reader text in the store or the logs on the success, invalid-output, model-down and budget
     paths; prompt markers and no uid; the cache layers; grounding drop and outage; 409; caps,
     refunds and the shared anonymous cap; a full explain bucket not blocking a recheck; a private
@@ -157,18 +157,32 @@ Ledger writes went to `finals` (and to the emulator for the harness), never to `
    override, so the Learning settings page shows it off. Today they are separate.
 3. Staging env: add `RECHECK_ENABLED: "true"` to `tools/finals/deploy.finals.env.yaml` (gate
    passed). Production env stays untouched.
-4. Demo: the student demo reader (w2-seed) must be the seeded signed-in account with
-   `intent_persona: student` and one learning goal whose topic matches the demo article's domain.
-   Every persona except a self-directed reader with it off also gets the link, so the recheck can
-   always be opened from the link.
+4. Demo: **the anonymous `?persona=` demo readers (newcomer and the others in the side-by-side
+   demo) show no recheck panel at all.** They have no `intent_persona`, so they fall back to
+   self-directed with recheck off (`offer: none`), and demo readers can't hold goals
+   (`router._reading` skips goals when `ctx.persona` is set). The recheck can only be demoed from a
+   signed-in account with `intent_persona` set (or once w3-persona gives demo personas one):
+   w2-seed's student reader, with `intent_persona: student` and one learning goal whose topic is
+   the demo article's domain, gets the prompt; a professional gets the link (and a prompt after a
+   long read); a self-directed reader needs recheck switched on in Learning settings.
 5. After deploying, warm the demo articles:
    `FIRESTORE_DATABASE=finals GROUNDING_CHECK_ENABLED=true MODEL_QUALITY=vertex_ai/gemini-3.8-flash
-   uv run python -m evals.recheck.warm <ids>` from `apps/api`, about $0.006 per article. Use the
-   same env as the service, or the cache keys won't match.
+   uv run python -m evals.recheck.warm <ids>` from `apps/api`, about $0.006 per article. The
+   cache key depends on the article text, the points prompt version and
+   `GROUNDING_CHECK_ENABLED` (the grounding rule), not on the model, so set the grounding flag as
+   the service has it. The script says "NOT cached (grounding unavailable)" when grounding didn't
+   answer: run it again for that article. Check every demo article warms to 3+ points (an article
+   with fewer offers nothing).
+6. Rehearse one check on each demo article after warming (see the latency risk below).
 
 ## Open risks
-- First check on a cold article: extraction + grounding + comparison can take 25 s+ (measured up
-  to 27 s for extraction alone). Warm the demo articles (step 5); the client waits 60 s.
+- **Latency, a demo risk.** Measured in the gate (points already frozen), the comparison alone
+  took median 7.8 s, p90 15 s, max 50.3 s (R2; 28.0 s V5, 27.0 s H3); extraction alone took up to
+  27.6 s. With `LLM_TIMEOUT_S` 20 s and 2 retries, a cold article (extraction + grounding +
+  comparison) can pass the web client's 60 s cutoff (`CHECK_TIMEOUT_MS`): the reader then sees
+  "That took too long" while the server still finishes, spends the money and uses one daily
+  check. Mitigation: warm every demo article (step 5) and rehearse a check on each (step 6), so
+  the demo pays only for the comparison.
 - Check Grounding's cold-start timeouts (the integrator's open risk) also hit key points.
   Unchecked points are served but not cached, and the next request re-grounds without a model
   call.
@@ -179,4 +193,26 @@ Ledger writes went to `finals` (and to the emulator for the harness), never to `
 - Both v1 misses were partly-vs-other calls. A reader may occasionally see a partly point listed
   as caught, or the reverse. Neither is a false "differently".
 
-READY FOR INTEGRATION (after milestone-reviewer SHIP; see below)
+## Deviations from the plan
+- Offer action `skipped` added (plan: shown, not_now, hide). Needed for "only every other eligible
+  article" after three "Not now": the GET stays free of side effects, so the page reports a
+  skipped prompt when the reader reaches the end.
+- Offer action `accepted` added after milestone review: "Let me try" now posts it and it resets the
+  "Not now" streak, as the plan said ("reset by a check or a yes"); the first build reset it on a
+  check only.
+- Cache documents are flat, `recheck_points/d-{key}` (accepted extraction) and `r-{key}` (grounded
+  set), instead of `draft/{key}` and `ready/{key}`: a Firestore path needs collection/doc pairs, and
+  one collection with a prefix keeps the shared cache in one place. Same two layers, same keys.
+- Key points prompt is `recheck-points-v2`, not v1 (see the gate section), and grounding checks a
+  point against its sources joined plus each source, not the sources alone.
+
+## Milestone review
+First pass FIX (report accuracy, warm script); fixed in the commit after 356a6f0, plus three of the
+reviewer's follow-ups: no offer for an article already known to have no recheck (cached "none"),
+`accepted` resets the streak, and an unforeseen failure or cancellation also refunds the daily
+check. Not done (noted for later): the web component calls GET offer at the end of every article,
+so with the flag off it logs a 404 in the browser console (gate it with a build-time flag before
+any production merge); `find_quote` can match inside a word ("he rates" in "the rates"), which only
+affects how a quote looks.
+
+READY FOR INTEGRATION once the re-review says SHIP

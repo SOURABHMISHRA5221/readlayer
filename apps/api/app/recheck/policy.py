@@ -81,9 +81,9 @@ def _may_prompt(reading: Reading, state: OfferState) -> bool:
 
 
 def after_action(state: OfferState, action: str, now: datetime) -> OfferState:
-    """The offer state after the reader saw a prompt, tapped "Not now", "Don't show again", or
-    made a check. Past the "Not now" limit every shown prompt flips `skip_next`, so the next
-    eligible article is skipped (the frequency halves)."""
+    """The offer state after the reader saw a prompt, tapped "Let me try" ("accepted"), "Not
+    now", "Don't show again", or made a check. Past the "Not now" limit every shown prompt flips
+    `skip_next`, so the next eligible article is skipped (the frequency halves)."""
     if action == "shown":
         flip = state.not_now_streak >= NOT_NOW_LIMIT
         return OfferState(now, state.hidden, state.not_now_streak, not state.skip_next and flip)
@@ -93,7 +93,7 @@ def after_action(state: OfferState, action: str, now: datetime) -> OfferState:
         return OfferState(state.last_prompted, state.hidden, state.not_now_streak + 1, False)
     if action == "hide":
         return OfferState(state.last_prompted, True, state.not_now_streak, state.skip_next)
-    if action == "checked":
+    if action in ("checked", "accepted"):  # a check, or "Let me try" on a prompt
         return OfferState(state.last_prompted, state.hidden, 0, False)
     raise ValueError(f"unknown offer action: {action}")
 

@@ -133,6 +133,7 @@ describe("Recheck", () => {
     expect(calls.some((c) => c.method === "POST" && c.body === '{"action":"shown"}')).toBe(true);
 
     await click(COPY.start);
+    expect(calls.some((c) => c.body === '{"action":"accepted"}')).toBe(true);
     await type("Rates stayed at 4% and a cut is coming.");
     await click(COPY.check);
     const sent = calls.find((c) => c.method === "POST" && c.path === "/v1/recheck/art");

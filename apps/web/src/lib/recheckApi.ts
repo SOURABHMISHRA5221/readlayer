@@ -5,7 +5,7 @@ import type { PersonaKey } from "./personas";
 
 export type Offer = "prompt" | "link" | "none";
 export type PointState = "captured" | "partly" | "not_mentioned" | "reversed";
-export type OfferAction = "shown" | "skipped" | "not_now" | "hide";
+export type OfferAction = "shown" | "skipped" | "accepted" | "not_now" | "hide";
 
 export interface OfferResponse {
   offer: Offer;

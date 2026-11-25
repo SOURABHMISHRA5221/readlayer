@@ -194,6 +194,25 @@ async def _put(store: DocStore, path: str, data: Doc) -> None:
     await store.run(body)
 
 
+async def known_none(doc: ContentDoc, store: DocStore, settings: Settings | None = None) -> bool:
+    """This article is already known to have no recheck (a cached "none" outcome), so the end of
+    the article shouldn't offer one. Unknown (never extracted) is not "none"."""
+    settings = settings or get_settings()
+    dkey = draft_key(doc)
+    for path in (f"{CACHE}/r-{ready_key(dkey, settings)}", f"{CACHE}/d-{dkey}"):
+        cached = await store.get(path)
+        if cached is not None and cached.get("none"):
+            return True
+    return False
+
+
+async def is_cached(doc: ContentDoc, store: DocStore, settings: Settings | None = None) -> bool:
+    """The grounded key points are in the shared cache (used by evals/recheck/warm.py)."""
+    settings = settings or get_settings()
+    cached = await store.get(f"{CACHE}/r-{ready_key(draft_key(doc), settings)}")
+    return cached is not None and not cached.get("none")
+
+
 # ---------------------------------------------------------------- the comparison
 
 

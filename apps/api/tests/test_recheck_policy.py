@@ -94,6 +94,11 @@ def test_a_check_resets_the_streak():
     assert offer("student", state=s) == "prompt"
 
 
+def test_accepting_a_prompt_resets_the_streak_too():
+    s = policy.after_action(OfferState(not_now_streak=4, skip_next=True), "accepted", NOW)
+    assert (s.not_now_streak, s.skip_next) == (0, False)
+
+
 def test_unknown_action_raises():
     with pytest.raises(ValueError):
         policy.after_action(FRESH, "maybe", NOW)
