@@ -1,7 +1,8 @@
 # w3-growth report: knowledge growth view (feature 17)
 
-Status: built, tested, milestone-reviewer round 1 FIX applied (all 6 items and the nits).
-Plan-reviewer APPROVE (round 2). Cost $0.
+Status: READY FOR INTEGRATION. milestone-reviewer SHIP (round 2, after 6 FIX items and nits);
+plan-reviewer APPROVE (round 2). Cost $0. Commits on worktree-w3-growth: 383aa29, 128019d,
+14a65b9, and this report update.
 
 ## What changed
 
@@ -56,7 +57,8 @@ body for "score", "streak", "mastery", "%" and "in a row".
   drift guard included.
 - Emulator: `make test-emulator` gives **7 passed** (baseline 6 plus
   `test_reader_growth_emulator.py`: the inclusive `received_at` range on `users/{uid}/events`, the
-  learning-goals read, the raw profile doc).
+  learning-goals read, the raw profile doc). Run by this stream; the reviewer couldn't re-run it
+  (another stream's Auth emulator held the port), so the integrator's run is the confirmation.
 - Web: `pnpm --filter web test` gives **376 passed (45 files)**, including the wording rule.
   `pnpm -r typecheck` is green (annotator, extension, web).
 - Screenshots in `tools/finals/reports/w3-growth-shots/`, each at 1440 and 375, from the local
@@ -139,6 +141,11 @@ Firestore `finals`:
 - Two `still_fuzzy` marks. Settle one with a later `knew_this` event on the same concept.
 - A concept the persona's template already seeds is never "new to you". Pick at least some ideas
   the template doesn't hold.
+- **Also put the same ideas into the demo reader's graph**, through the normal `POST /v1/events`
+  (with `?persona=`-matching `persona` in the body) or by seeding `users/{uid}/demo_graphs/{key}`
+  edges. Otherwise the knowledge map and domain cards above stay near empty while the log below
+  lists a dozen ideas (the harness shows exactly that contradiction in `page-self_directed-375.png`),
+  and "Comfortable with" and band-based "settled" can't agree with the log.
 - `tools/finals/w3_growth_shots.py` (`write_reader`) does exactly this against the emulator.
 
 ## Plan
@@ -154,7 +161,8 @@ streaks or percentages: the web shows words and lists; the API's numbers are act
 - **Demo key** (`PersonaKey`: newcomer, ...): `?persona=` on the route and the `persona` prop of
   `KnowledgeMap`/`GrowthLayer`. It only picks which demo graph `reader_context` loads, exactly as
   on `/v1/me/graph`. A bad value is a 422 (existing validation).
-- **Intent persona** (professional / student / self_directed): always read from the raw user doc
+- *(Superseded at milestone review: a demo reader's intent comes from their demo key first; see
+  "What changed".)* **Intent persona** (professional / student / self_directed): always read from the raw user doc
   field `intent_persona` (w3-persona's field). Missing or unrecognised → `DEFAULT_PERSONA`
   (self_directed). Reading the raw doc means it works whether or not w3-persona's `UserProfile`
   field has merged.
