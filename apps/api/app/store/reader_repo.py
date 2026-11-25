@@ -19,6 +19,8 @@ users/{uid}/goal_resolve_counts/{d}  learning goals resolved that UTC day (M7.5 
 users/{uid}/onboarding_resolve_counts/{d}   onboarding free-text resolves that UTC day
 users/{uid}/onboarding_discover_counts/{d}  onboarding discover calls that started searches
 users/{uid}/push_tokens/{id}   devices with the weekly notification on (app/digest/push.py)
+users/{uid}/schedule/{scope}   Leitner schedule (app/store/schedule_repo.py): scope `self`, or a
+                               demo persona key
 users/{uid}/demo_graphs/{p}    a demo reader's graph for persona p: θ, threshold_offset, knows
                                map, engaged contents. Copied from persona_templates/{p} on the
                                first event or correction; until then the template is read as-is.
@@ -64,6 +66,7 @@ USER_SUBCOLLECTIONS = (
     "onboarding_resolve_counts",
     "onboarding_discover_counts",
     "push_tokens",
+    "schedule",
 )
 EVENT_TTL = timedelta(days=90)
 MAX_WEEKLY_CONTENT_IDS = 500
@@ -297,6 +300,9 @@ class EventsResult:
     ignored: int
     paused: bool
     consent_required: bool = False
+    # Finals w3-retention: the ids stored this time (not replays, not ignored), so the schedule
+    # (app/learning) follows exactly the evidence the graph took.
+    applied_ids: tuple[str, ...] = ()
 
 
 class ReaderRepo:
@@ -399,7 +405,9 @@ class ReaderRepo:
             for e in fresh:
                 if e.id in applied:
                     t.set(sub_path(uid, "events", e.id), _event_doc(e, now))
-            return EventsResult(len(out.applied), len(events) - len(out.applied), False)
+            return EventsResult(
+                len(out.applied), len(events) - len(out.applied), False, applied_ids=out.applied
+            )
 
         return await self._store.run(body)
 
