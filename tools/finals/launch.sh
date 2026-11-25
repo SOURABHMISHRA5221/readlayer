@@ -19,6 +19,7 @@ case "$wave" in
   0) streams=(w0-staging) ;;
   1) streams=(w1-models w1-verifier w1-learning w1-reach) ;;
   2) streams=(w2-languages w2-evals w2-seed) ;;
+  3) streams=(w3-persona w3-retention w3-reasoning w3-recheck w3-growth) ;;
   *) echo "unknown wave $wave" >&2; exit 1 ;;
 esac
 [ "$#" -gt 0 ] && streams=("$@")
@@ -27,7 +28,7 @@ command -v tmux >/dev/null || { echo "tmux is needed (brew install tmux / apt in
 command -v claude >/dev/null || { echo "Claude Code isn't on PATH" >&2; exit 1; }
 [ "$(git -C "$root" rev-parse --abbrev-ref HEAD)" = "finals" ] || { echo "run from the finals branch" >&2; exit 1; }
 
-session="gloss-wave$wave"
+session="${INTO_SESSION:-gloss-wave$wave}"   # INTO_SESSION=gloss-wave1 adds windows to the running session
 integrator_prompt="Read tools/finals/briefs/integrator.md and CLAUDE.local.md, then act as the integrator for wave $wave (streams: ${streams[*]})."
 
 if ! tmux has-session -t "$session" 2>/dev/null; then
