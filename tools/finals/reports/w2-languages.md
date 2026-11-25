@@ -7,7 +7,7 @@ plan's cut order says; they never ran a gate). The article is never translated: 
 that already passed the English verifier is, and a translation is shown only if it passes its own
 checks; anything else shows the English part. Plan: `tools/finals/reports/w2-languages-plan.md`
 (Revision 1, then Revision 2 and 2.1 for the scope change; plan-reviewer APPROVE on both).
-Branch `worktree-w2-languages`, merged with `finals` 3cc2514.
+Branch `worktree-w2-languages`, merged with `finals` 94d64e1 (merge dffab85; brings in w3-persona's policy module, w3-growth and w3-recheck).
 
 ## Status at a glance
 | | Gate (24/25 good, every misleading caught) | Ships as |
@@ -16,6 +16,19 @@ Branch `worktree-w2-languages`, merged with `finals` 3cc2514.
 | Hindi, Roman letters | romanization of the verified Devanagari notes: see "Per-language results" | offered with Hindi |
 | Hinglish (the card says "Hinglish is in beta.") | tr2 held out, grounding off: 23/25 good (20/22 without the smoke cards), 15/15 misleading, 6/6 swaps (one short of 24; see the S05 caveat below) | **beta** (the brief allows beta; plan T1 said not offered: deviation 10) |
 | Tamil, Mandarin, Malay | not run (cut by the scope change) | not offered |
+
+## Needs Sourabh
+Each question has a default, so nothing waits on the answer: the integrator can merge as is.
+1. **Hindi: offered fully, or as beta?** Default: offered fully if the fresh gate (frozen `tr2`,
+   Check Grounding on) reaches 24/25 or better on good restatements with every misleading note and
+   swap caught; beta (the card says so, like Hinglish) if it misses. The result is under
+   "Per-language results".
+2. **Hinglish as beta: OK?** It missed its held-out gate by one (23/25; deviation 10). Default:
+   beta, with "Hinglish is in beta." on every Hinglish card. The other choice is not offered at all,
+   which leaves Hindi readers with Devanagari and Roman Hindi only.
+3. **The twelve brief deviations** below are for sign-off; none blocks the merge. The one with a
+   visible effect: a Hindi reader's "This is wrong" evicts the shared English restatement for
+   every reader (deviation 4).
 
 ## What changed
 
