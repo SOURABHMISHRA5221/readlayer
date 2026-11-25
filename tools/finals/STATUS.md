@@ -30,3 +30,4 @@ One line per merged stream: stream, branch, commit, what shipped, evidence.
 3. Still open from before: evict and re-warm the demo cache with Hydrogen notes, or keep the copied Flash notes? (w2-seed's warm on 27 Nov is the natural moment.)
 4. Still open from before: the VAPID key and FCM send grant for digest push (until then the digest page says notifications aren't set up).
 5. Still open from before: w1-learning's three judgment calls (recorded as stream-reported in its STATUS line).
+6. w2-languages (defaults in its report; nothing waits): Hindi offered fully if the fresh gate (grounding on) passes, as "beta" if it misses; Hinglish ships as "beta" (missed its gate by one, deviation 10); twelve plan deviations to sign off, none blocking.
