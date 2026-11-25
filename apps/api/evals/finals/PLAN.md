@@ -193,3 +193,14 @@ counts; Google result parsing from a canned response; report.py skips a file wit
   flipped_negation 52, changed_number 20, dropped_hedge 15, dropped_attribution 10, opinion_as_fact 1.
   Reported at these n. `opinion_as_fact` (n = 1) is too small to measure; the deck says so.
 - The freeze reproduces byte for byte (run twice, same sha1).
+
+## Integrator's limits (2026-11-25, after run B)
+- Every paid run is cleared with the integrator first (run B duplicated their own suite run,
+  20261125T193157_integrator-grounding-pipeline-flash.json; cited in the report as a second judge
+  sample of the same suite: their judge rejected G21, their pipeline verified 25/25 first time).
+- F is split into two runs, one per metric, so no run nears $2: `--full grounding` (200 notes,
+  ≤ $1.24) and `--full hallucination` (first N of the frozen order, N = 60 → ≤ $0.74). Each
+  metric's figures still come from a single run; the pilot's 10 notes count from these runs.
+- Ledger order, UTC 26 Nov: w2-languages, then C and D (~$1.06), then w2-seed. E and F on 27 Nov.
+- Stream so far $1.02 (A $0.26, A retry $0.02, B $0.74); C + D + E + F at upper bounds ≈ $3.23;
+  total ≈ $4.25, under the $5 cap.

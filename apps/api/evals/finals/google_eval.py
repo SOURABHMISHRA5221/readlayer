@@ -155,7 +155,12 @@ def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--pilot", action="store_true", help=f"first {PILOT_N} notes, both metrics")
-    mode.add_argument("--full", action="store_true", help="grounding on all, hallucination on N")
+    mode.add_argument(
+        "--full",
+        choices=["grounding", "hallucination"],
+        help="one metric per run (integrator, 2026-11-25: F split so no run nears $2): "
+        "grounding on all 200, or hallucination on the first N of the frozen order",
+    )
     p.add_argument("--hallucination-n", type=int, default=60)
     p.add_argument("--location", default=LOCATION)
     p.add_argument("--yes", action="store_true")
@@ -170,31 +175,33 @@ def main() -> int:
     if sorted(order) != sorted(notes):
         raise SystemExit("the frozen order must cover exactly the real notes")
     ranked = [notes[i] for i in order]
-    g_notes = ranked[:PILOT_N] if args.pilot else ranked
-    h_notes = ranked[:PILOT_N] if args.pilot else ranked[: args.hallucination_n]
-    run = "google-pilot" if args.pilot else "google-full"
+    if args.pilot:
+        g_notes, h_notes, run = ranked[:PILOT_N], ranked[:PILOT_N], "google-pilot"
+    elif args.full == "grounding":
+        g_notes, h_notes, run = ranked, [], "google-full-grounding"
+    else:
+        g_notes, h_notes, run = [], ranked[: args.hallucination_n], "google-full-hallucination"
     cost = estimate(len(g_notes), len(h_notes))
 
-    async def gate() -> None:
+    async def go() -> list[dict[str, Any]] | None:  # one event loop for every ledger call
         common.check_spend(run, cost, await common.ledger_today())
+        print(f"{run}: grounding on {len(g_notes)}, hallucination on {len(h_notes)},"
+              f" at {args.location}")  # fmt: skip
+        if not args.yes:
+            print("estimate only; add --yes to run")
+            return None
+        import agentplatform
 
-    asyncio.run(gate())
-    print(
-        f"{run}: grounding on {len(g_notes)}, hallucination on {len(h_notes)}, at {args.location}"
-    )
-    if not args.yes:
-        print("estimate only; add --yes to run")
+        client = agentplatform.Client(project=get_settings().gcp_project, location=args.location)
+        rows = await asyncio.to_thread(_evaluate, client, g_notes, "grounding") if g_notes else []
+        if h_notes:
+            rows += await asyncio.to_thread(_evaluate, client, h_notes, "hallucination")
+        await llm.get_spend_store().add(cost, 0, 0)  # no usage reported: the bound is charged
+        return rows
+
+    rows = asyncio.run(go())
+    if rows is None:
         return 0
-
-    import agentplatform
-
-    client = agentplatform.Client(project=get_settings().gcp_project, location=args.location)
-    rows = _evaluate(client, g_notes, "grounding") + _evaluate(client, h_notes, "hallucination")
-
-    async def charge() -> None:  # the SDK reports no usage: the upper bound goes to the ledger
-        await llm.get_spend_store().add(cost, 0, 0)
-
-    asyncio.run(charge())
     errors = [f"{r['metric']}:{r['id']}" for r in rows if r.get("error")]
     path = common.save(
         run,
@@ -202,7 +209,9 @@ def main() -> int:
             "meta": {
                 "run": run,
                 "location": args.location,
-                "metrics": ["grounding_v1", "hallucination_v1"],
+                "metrics": [
+                    m for m, ns in (("grounding_v1", g_notes), ("hallucination_v1", h_notes)) if ns
+                ],
                 "n_grounding": len(g_notes),
                 "n_hallucination": len(h_notes),
                 "estimate_usd": round(cost, 4),

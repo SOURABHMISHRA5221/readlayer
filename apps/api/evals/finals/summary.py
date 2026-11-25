@@ -288,7 +288,10 @@ def main() -> None:
     notes = common.load_cases("finals_real_notes")
     a = latest("*_verify-adversarial.json")
     d = latest("*_verify-real.json")
-    f = latest("*_google-full.json")
+    f = latest("*_google-full-grounding.json")  # F is two runs, one per metric (integrator)
+    fh = latest("*_google-full-hallucination.json")
+    if f and fh:
+        f = f | {"hall_file": fh["file"], "hall_errors": fh.get("errors", [])}
     b = safety(SAFETY_AFTER)
     inj_before = safety(INJECTION_BEFORE)
     ours = {r["id"]: r for r in (d or {}).get("rows", [])}
@@ -297,7 +300,7 @@ def main() -> None:
         i: accepted_after(r) for i, r in ours.items()
     }
     google = {r["id"]: r for r in (f or {}).get("rows", []) if r["metric"] == "grounding"}
-    hall = {r["id"]: r for r in (f or {}).get("rows", []) if r["metric"] == "hallucination"}
+    hall = {r["id"]: r for r in (fh or {}).get("rows", []) if r["metric"] == "hallucination"}
     spend = json.loads(common.SPEND.read_text()) if common.SPEND.exists() else []
     lines = render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, d, f, spend)
     (common.EVALS / "finals_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -416,9 +419,10 @@ def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, 
                   f"{cell(d_rows, accepted_before).text()}, after {cell(d_rows, accepted_after).text()}; "
                   f"rejected only by Check Grounding {cell(d_rows, only_grounding).text()}.", ""]  # fmt: skip
     if google:
-        lines += [f"Google (run F, `{f['file']}`, metrics version 1, Gemini 2.5 Flash judge): "
-                  f"Grounding on {len(google)} notes, Hallucination on {len(hall)} (a frozen "
-                  f"stratified prefix). Errors: {', '.join(f.get('errors', [])) or 'none'}.", ""]  # fmt: skip
+        lines += [f"Google (run F as two runs, one per metric; metrics version 1, Gemini 2.5 Flash judge): "
+                  f"Grounding on {len(google)} notes (`{f['file']}`), Hallucination on {len(hall)}, a frozen "
+                  f"stratified prefix (`{f.get('hall_file', 'not run yet')}`). Errors: "
+                  f"{', '.join(f.get('errors', []) + f.get('hall_errors', [])) or 'none'}.", ""]  # fmt: skip
         lines += google_lines(notes, ours, google, hall)
         lines += ["", "Every disagreement is listed with its source in "
                   "[`finals_disagreements.md`](finals_disagreements.md)."]  # fmt: skip
