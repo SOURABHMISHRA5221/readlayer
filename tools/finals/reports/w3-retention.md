@@ -13,9 +13,17 @@ Plan: `tools/finals/reports/w3-retention-plan.md` (plan-reviewer APPROVE at rev 
 
 - **Faithfulness gate: pending.** The run waits for its ledger slot (integrator: third on UTC 26 Nov
   at $0.80; start only with the ledger at or under $3.10).
-- **milestone-reviewer, first pass: FIX.** No logic bug. Its items are fixed below: the ignored-due
-  re-ask (code), a stale docstring, and report corrections.
-- Everything else is built and tested.
+- **milestone-reviewer: SHIP at 1fc2e95** (third pass). The gate and the w2-languages integration
+  are excluded by agreement and stay open.
+  - First pass, FIX: the ignored-due re-ask (code), a stale docstring, report corrections.
+  - Second pass, FIX: the first re-ask fix hid today's due question on the next load. Fixed: only
+    an ask from an earlier day counts.
+  - Third pass: the reviewer re-ran pytest (2325 / 10) and ruff at 1fc2e95, and relied on its
+    earlier runs for typecheck, web 393, annotator 111 and emulator 9. No client or emulator-path
+    change since.
+- **Not READY FOR INTEGRATION** until the gate has run. The brief makes it the gate before merging.
+  If the gate misses after the one allowed re-run, Still fuzzy ships behind the `STILL_FUZZY` off
+  switch and I report that.
 
 ## Sourabh's decisions (asked in this stream's session, 26 Nov, before coding)
 
