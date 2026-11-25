@@ -264,3 +264,46 @@ def test_gate_constants_match_the_spec():
 def test_unknown_persona_or_feature_raises(call):
     with pytest.raises(ValueError):
         call()
+
+
+# ---------------------------------------------------------------- policy_inputs
+
+
+class FakeUser:
+    def __init__(self, **kw):
+        self.__dict__.update(kw)
+
+
+def test_policy_inputs_for_a_reader_with_nothing_stored():
+    assert pp.policy_inputs(FakeUser(), None, "finance") == ("self_directed", {}, False)
+
+
+def test_policy_inputs_reads_the_profile():
+    user = FakeUser(
+        intent_persona="student",
+        learning_overrides={"try_first": False, "bogus": True, "know_this": "yes"},
+        exploring_topics=["finance"],
+    )
+    assert pp.policy_inputs(user, None, "finance") == ("student", {"try_first": False}, False)
+
+
+def test_exploring_only_for_self_directed_and_only_its_topics():
+    user = FakeUser(intent_persona="self_directed", exploring_topics=["finance"])
+    assert pp.policy_inputs(user, None, "finance")[2] is True
+    assert pp.policy_inputs(user, None, "law")[2] is False
+    assert pp.policy_inputs(user, None, None)[2] is False
+
+
+@pytest.mark.parametrize("field", ["learning_paused", "prompts_paused"])
+def test_either_pause_field_pauses_prompts(field):
+    _, overrides, _ = pp.policy_inputs(FakeUser(**{field: True}), None, None)
+    assert overrides == {pp.PAUSE_KEY: True}
+
+
+@pytest.mark.parametrize(
+    ("demo", "intent"),
+    [("trader", "professional"), ("policy_student", "student"), ("newcomer", "self_directed")],
+)
+def test_demo_personas_carry_an_intent(demo, intent):
+    user = FakeUser(intent_persona="professional" if intent != "professional" else "student")
+    assert pp.policy_inputs(user, demo, None)[0] == intent

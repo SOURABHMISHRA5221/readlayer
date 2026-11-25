@@ -195,6 +195,33 @@ def digest_flavour(persona: Persona) -> DigestFlavour:
     return _FLAVOUR[persona]
 
 
+# Demo readers (`?persona=`) take their intent from the demo persona they read as.
+DEMO_INTENT: Final[Mapping[str, Persona]] = {
+    "trader": _P, "policy_student": _S, "newcomer": _X,
+}  # fmt: skip
+
+
+def policy_inputs(
+    user: object, demo_persona: str | None, domain: str | None
+) -> tuple[Persona, dict[str, bool], bool]:
+    """(persona, overrides, exploring) for one reader and one article, read off a UserProfile
+    (`ctx.user`), the demo persona (`ctx.persona`) and the article's main domain. Duck-typed, so
+    this module stays pure. Profile fields: `intent_persona`, `learning_overrides` (feature ->
+    bool), `exploring_topics` (domain ids); pause comes from `learning_paused` or
+    `prompts_paused`. A demo persona's intent wins over the profile's."""
+    if demo_persona in DEMO_INTENT:
+        persona = DEMO_INTENT[demo_persona]
+    else:
+        persona = coerce_persona(getattr(user, "intent_persona", None))
+    raw = getattr(user, "learning_overrides", None) or {}
+    overrides = {k: v for k, v in raw.items() if k in _MATRIX and isinstance(v, bool)}
+    if getattr(user, "learning_paused", False) is True or getattr(user, "prompts_paused", False):
+        overrides[PAUSE_KEY] = True
+    topics = getattr(user, "exploring_topics", None) or ()
+    exploring = persona == _X and domain is not None and domain in topics
+    return persona, overrides, exploring
+
+
 def settings_features(persona: Persona) -> tuple[Feature, ...]:
     """What the Learning settings page lists for this persona: every matrix feature that isn't
     hidden for them, in matrix order."""
