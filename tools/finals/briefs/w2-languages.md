@@ -34,3 +34,11 @@ Hindi). A language that fails ships as "beta" or not at all.
 
 ## Don't
 Translate article text. Send reader ids to any model or to Cloud Translation.
+
+## Change of scope (Sourabh, 26 Nov): follow `tools/finals/persona_spec.md`
+Priority is Hindi in Devanagari, Hindi in Roman script, and Hinglish (Roman), over Tamil, Mandarin
+and Malay (keep those only if they already pass their gates). Script is a setting separate from
+language; explanation language is separate from think-language. Every note offers "Show in English"
+/ "Explain in Hindi" (or Hinglish). After 3 same-direction switches in one topic, ask once whether
+to make it that topic's default. A script-only change transliterates the verified note, never
+re-translates. Hand over by 28 Nov 18:00 IST.
