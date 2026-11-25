@@ -293,6 +293,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
   }, inline);
   card.enableShift(Boolean(options.loadShifted));
   card.enableFrames(Boolean(options.loadFramed));
+  card.enableExplainIn(Boolean(options.loadInLanguage));
 
   /** What a card shows and what it hangs from: a span's first segment or a paragraph marker. */
   function lookup(id: string): { annotation: CardAnnotation; anchor: HTMLElement } | null {

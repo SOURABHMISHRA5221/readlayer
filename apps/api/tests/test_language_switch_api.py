@@ -174,6 +174,19 @@ def test_switch_routes_validate_topic_and_language(on, client):
     )
 
 
+def test_nothing_is_recorded_before_consent(on, client):
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+    from tests.fakes import auth
+
+    signed_in = TestClient(app, headers=auth("reader-without-consent"))
+    body = {"topic": "finance", "to": "hi"}
+    assert signed_in.post("/v1/me/language/switch", json=body).status_code == 403
+    answer = {"topic": "finance", "language": "hi", "accept": True}
+    assert signed_in.post("/v1/me/language/topic", json=answer).status_code == 403
+
+
 def test_switches_and_topic_defaults_are_exported(on, client):
     hindi(client)
     switch(client, "en")

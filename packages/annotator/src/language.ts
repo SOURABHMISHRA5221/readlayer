@@ -83,7 +83,7 @@ export interface LanguageLine {
 const NONE: LanguageLine = { note: "", toggle: null, action: null };
 
 /** The one line under a note: what happened, and the switch when it applies. */
-export function languageLine(state: Explanation, showOriginal: boolean): LanguageLine {
+export function languageLine(state: Explanation, showOriginal: boolean, canExplain = true): LanguageLine {
   const translated = view(state, false).language !== null;
   const name = state.language_label ?? "the translation";
   const code = state.language_code ?? "";
@@ -108,7 +108,8 @@ export function languageLine(state: Explanation, showOriginal: boolean): Languag
   if (state.translation === "capped") {
     return { note: "Shown in English for now: today's limit for new notes is reached.", toggle: null, action: null };
   }
-  if (state.switch_to && state.switch_to !== "en") {
+  // Offered only when the host can load another language (the extension can't yet).
+  if (canExplain && state.switch_to && state.switch_to !== "en") {
     return { note: "", toggle: `Explain in ${state.switch_label ?? state.switch_to}`, action: { kind: "explain", to: state.switch_to } };
   }
   return NONE;

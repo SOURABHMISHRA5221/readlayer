@@ -144,6 +144,7 @@ export class Card {
   private showOriginal = false;
   private lastNote: Explanation | null = null;
   private langAction: LanguageAction | null = null;
+  private explainEnabled = false;
   private readonly langAsk: HTMLDivElement;
   private readonly pitch: HTMLDivElement;
   private readonly meter: HTMLSpanElement;
@@ -494,6 +495,11 @@ export class Card {
     this.shiftEnabled = on;
   }
 
+  /** The host can load a note in another language (AnnotatorOptions.loadInLanguage). */
+  enableExplainIn(on: boolean): void {
+    this.explainEnabled = on;
+  }
+
   setShift(shift: -1 | 0 | 1): void {
     this.shift = shift;
   }
@@ -505,6 +511,8 @@ export class Card {
     this.shift = 0;
     this.lastFrames = null; // another note: its frames arrive with its explanation
     this.why.open = false; // and its reason is its own
+    this.langAsk.hidden = true; // and the language question was about the last one
+    this.showOriginal = false;
     this.knew.hidden = a.kind === "paragraph";
     this.domain.textContent = a.domain ?? "";
     this.domain.hidden = !a.domain;
@@ -548,10 +556,9 @@ export class Card {
     // A verified card may come without a Background (it failed its own check): the definition
     // stays in that panel, labelled as such.
     const note = verified ? state : null;
-    if (note && note.id !== this.lastNote?.id) {
-      this.showOriginal = false;
-      this.langAsk.hidden = true;
-    }
+    // A new note (another language arrived too) starts translated; the question stays until a
+    // different annotation opens (`fill`), so "Explain in हिन्दी" doesn't lose it on reload.
+    if (note && note.id !== this.lastNote?.id) this.showOriginal = false;
     this.lastNote = note;
     const shown = note ? view(note, this.showOriginal) : null;
     const background = shown ? shown.background.text : null;
@@ -606,7 +613,8 @@ export class Card {
     setLang(this.background, local && local.background.text ? local.background.lang : null);
     setLang(this.authorSays, local ? local.author.lang : null);
     this.saysLabel.textContent = (local && heading(local.author.lang, "author")) || this.authorLabel;
-    const line = local && note ? languageLine(note, this.showOriginal) : { note: "", toggle: null, action: null };
+    const line =
+      local && note ? languageLine(note, this.showOriginal, this.explainEnabled) : { note: "", toggle: null, action: null };
     this.langAction = line.action;
     this.langNote.textContent = line.note;
     this.langToggle.textContent = line.toggle ?? "";

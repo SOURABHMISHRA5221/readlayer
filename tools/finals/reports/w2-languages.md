@@ -14,7 +14,7 @@ Branch `worktree-w2-languages`, merged with `finals` 56975fa.
 |---|---|---|
 | Hindi, Devanagari | tr1 (frozen) 21/25, swap missed; tr2 re-scored 25/25, 15/15, 6/6 (rules shaped by that run); fresh tr2 run: see "Per-language results" | offered (Sourabh to confirm after the fresh run) |
 | Hindi, Roman letters | romanization of the verified Devanagari notes: see "Per-language results" | offered with Hindi |
-| Hinglish | tr2 held out: 23/25 good, 15/15 misleading, 6/6 swaps (one short of 24) | **beta** (the brief: a language under the bar ships as beta) |
+| Hinglish | tr2 held out, grounding off: 23/25 good (20/22 without the smoke cards), 15/15 misleading, 6/6 swaps (one short of 24; see the S05 caveat below) | **beta** (the brief allows beta; plan T1 said not offered: deviation 10) |
 | Tamil, Mandarin, Malay | not run (cut by the scope change) | not offered |
 
 ## What changed
@@ -81,8 +81,11 @@ that script arrives; Roman Hindi and Hinglish need none.
 - Fresh gated run on frozen `tr2` (UTC 26 Nov), **with Check Grounding on, as staging now runs (340e176)**: FRESH_HINDI
 
 **Hinglish**, gated on frozen `tr2` (797e31c), the held-out test of `tr2`,
-`20261125T193256_w2-gate-hinglish.json`: good **23/25**, misleading **15/15**, swaps **6/6**
-(including the dropped "only"). Both failures are rejections in the safe direction: G03 "would end
+`20261125T193256_w2-gate-hinglish.json`, Check Grounding off: good **23/25** (20/22 without the
+three smoke cards), misleading **15/15**, swaps **6/6**. Caveat: S05 (the dropped "only") was caught
+only by `tr2`'s "only/just/merely" rule, which was written after that exact case was missed in
+Hindi, so that catch is not independent evidence; the judge missed the dropped "only" in both
+languages. Both failures are rejections in the safe direction: G03 "would end
 up stalling" became a plain "will stall" (hedge dropped) and, on retry, "could delay" (the judge
 refused "could" for "would"); G17 dropped the conditional "would affect" both times. One short of
 24/25: **ships as beta.**
@@ -90,7 +93,8 @@ refused "could" for "would"); G17 dropped the conditional "would affect" both ti
 **Hindi in Roman letters**: ROMAN_RESULT
 
 **Judge-only catches** (the reason the judge was added, brief deviation 1): Hindi A05, A12, A15,
-S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06.
+S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06. **Judge limits:** it missed the dropped
+"only" (S05) in Hindi and Hinglish; only the word rule catches it.
 
 ### Samples for a native speaker (10 per language; Sourabh covers Hindi)
 #### Hindi (Devanagari)
@@ -125,14 +129,14 @@ S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06.
 
 
 ## Tests and evidence
-- API: `uv run pytest -q` 1809 passed, 9 skipped (finals baseline 1651 / 7); `ruff check` and
+- API: `uv run pytest -q` 1810 passed, 9 skipped (finals baseline 1651 / 7); `ruff check` and
   `ruff format --check` clean. New: `test_languages.py` (resolve order, switch counting, labels,
   offered), `test_language_switch_api.py` (switch, note-level choice, topic default incl. English,
   validation, export, romanize, script change never re-translates), `test_translate*.py`.
 - `make test-emulator`: 8 passed (the language settings, topic defaults and switch counter come back
   in export and are gone after delete; a translation entry is content-only, found by span,
   evicted to review).
-- Annotator: 118 passed. `pnpm -r typecheck`, web and extension builds green; font CSS chunks
+- Annotator: 120 passed. `pnpm -r typecheck`, web and extension builds green; font CSS chunks
   separate.
 - Screenshots (`tools/finals/reports/w2-languages-shots/`, the real annotator in a static harness
   with stubbed notes, headless Chromium): `hi-desktop-1280`, `hi-phone-390`,
@@ -164,22 +168,30 @@ S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06.
    moot while Mandarin is not offered.
 8. **Eval scope cut for spend**: Backgrounds 25 for Hindi, none for Hinglish.
 9. **Tamil, Mandarin, Malay not offered** (cut by the scope change before any gate).
+10. **Hinglish is offered as beta** although it missed its gate by one; plan Revision 2.1 T1 said
+    "not offered at all if it fails", the brief allows "beta or not at all". Sourabh to confirm.
+11. **No `topic_label`** (plan T5): the question names the topic by its graph domain id, which is a
+    plain word ("finance", "law").
+12. **Loaded notes are dropped on a settings change** (plan S4 said the web cache key gains the
+    language): the per-note switch is keyed by language, but accepting a topic default does not
+    clear notes already loaded in that page session (they refresh on the next article).
 
 ## Files outside the brief's owned list (additive)
 | File | Change | Why |
 |---|---|---|
-| `apps/api/app/llm.py` | +8 | routes `translate` (writer, 30 s) and `verify_translation` (judge, no fallback) |
+| `apps/api/app/llm.py` | +6 | routes `translate` (writer, 30 s) and `verify_translation` (judge, no fallback) |
 | `apps/api/app/config.py` | +3 | `TRANSLATE_ENABLED`, default off |
-| `apps/api/app/store/reader_repo.py` | +40 | five `UserProfile` fields with validators (**likely conflict spot with w3-persona**) |
-| `apps/api/app/me/router.py` | +10 | `SettingsIn` language fields, `languages.settings_view`, `languages.on_offer` (**likely conflict spot with w3-persona**) |
-| `apps/api/app/explain/router.py` | +40 | resolve + one `service.localise(...)` call, response fields, note-level `language`, `KEY_PATTERN` up to 6 keys |
+| `apps/api/app/store/reader_repo.py` | +38 −1 | five `UserProfile` fields with validators (**likely conflict spot with w3-persona**) |
+| `apps/api/app/me/router.py` | +10 −1 | `SettingsIn` language fields, `languages.settings_view`, `languages.on_offer` (**likely conflict spot with w3-persona**) |
+| `apps/api/app/explain/router.py` | +47 −7 | resolve + one `service.localise(...)` call, response fields, note-level `language`, `KEY_PATTERN` up to 6 keys |
 | `apps/api/app/main.py` | +2 | include `app/me/languages.py` |
-| `apps/api/tests/test_me_api.py` | 4 lines | exact settings dicts gained the language fields |
+| `apps/api/tests/test_me_api.py` | +6 −2 | exact settings dicts gained the language fields |
 | `apps/api/evals/languages.py`, `evals/cases/translation_swaps.yaml`, `evals/results/languages/` | new files | runner, 6 swap cases, results (w2-evals owns `evals/`; nothing of theirs edited) |
-| `packages/annotator/src/types.ts`, `index.ts`, `styles.ts` | +16, +30, +12 | language fields; `loadInLanguage` / `onLanguageSwitch` / `onLanguageAnswer`; switch and question styles (in ANNOTATOR_CSS so the extension gets them) |
+| `packages/annotator/src/types.ts`, `index.ts`, `styles.ts` | +15, +28 −2, +10 | language fields; `loadInLanguage` / `onLanguageSwitch` / `onLanguageAnswer`; switch and question styles (in ANNOTATOR_CSS so the extension gets them) |
 | `apps/web/src/lib/api.ts`, `lib/explanations.ts`, `lib/profileApi.ts`, `hooks/useAnnotator.ts` | small | response fields, language-keyed loader, settings types, three hooks |
 | `apps/web/src/pages/ProfilePage.tsx`, `WelcomePage.tsx` | +2 each | one import and one `<NoteLanguage />` each |
-| `tools/finals/deploy.finals.env.yaml` | +8 | `TRANSLATE_ENABLED: "true"`, `"translate": "low"` (**on the integrator's request**) |
+| `apps/api/app/reader/languages.py`, `apps/api/app/me/languages.py` | new, 209 and 75 lines | the language rules and the switch/topic routes (new modules outside the brief's list; w3-persona told) |
+| `tools/finals/deploy.finals.env.yaml` | +7 −1 | `TRANSLATE_ENABLED: "true"`, `"translate": "low"` (**on the integrator's request**) |
 | `tools/fonts/trim_script_fonts.py`, `apps/web/public/fonts/scripts/` | new files | sibling of decision 47's trim tool |
 Not touched: `apps/api/deploy.env.yaml`, `Makefile`, CI, `docs/`, `app/reader/profile.py` (back to
 `finals`: the language definitions live in my new `app/reader/languages.py`).
@@ -188,8 +200,9 @@ Not touched: `apps/api/deploy.env.yaml`, `Makefile`, CI, `docs/`, `app/reader/pr
 1. Merge, deploy staging (env lines on this branch). The Translation role is granted on the shared
    service account (your check); the deploy is the real proof: one Hindi card should come back
    `"translation": "translated"`, and with `script=roman` `"author_says_language": "hi-Latn"`.
-2. w2-seed: then warm Hindi (it sets `language=hi`, `script=native`, `think_language=hi`). Roman
-   Hindi reuses those translations plus a cheap romanize call.
+2. w2-seed: then warm Hindi, on the grounding-on deploy (keys carry `+cg1`). It sets `language=hi`,
+   `script=native`, `think_language=hi`. Roman Hindi reuses those translations plus a cheap
+   romanize call.
 3. w3-persona builds on `app/reader/languages.py`, the five `UserProfile` fields, `NoteLanguage.tsx`
    and `app/me/languages.py` (told via you, 26 Nov).
 4. w2-evals: filter the `explanations` cache on `part == "translation"`; rejected translations are
@@ -200,9 +213,12 @@ Not touched: `apps/api/deploy.env.yaml`, `Makefile`, CI, `docs/`, `app/reader/pr
   English (~10–20 s measured; minutes under Vertex congestion, then a fallback). Warm demo notes.
 - The topic question appears on the third same-way switch in a topic: demo scripts should not hit
   it by accident (w2-seed's script warns).
-- The extension renders Devanagari with system fonts and doesn't yet offer "Explain in हिन्दी" (it
-  gets translated notes from the same API; the switch needs the three annotator options wired in
-  `apps/extension`).
+- The extension gets translated notes from the same API (the settings are server side) and
+  renders Devanagari with system fonts. It shows "Show in English" but no "Explain in हिन्दी": the
+  annotator offers that only to a host that passes `loadInLanguage` (the web does; wiring the three
+  options in `apps/extension` would turn it on).
+- Check Grounding is now on in staging, so translation keys carry `+cg1`: warm Hindi only after the
+  grounding-on deploy (anything warmed before it is never hit).
 
 ## Spend log (estimates written before each run)
 

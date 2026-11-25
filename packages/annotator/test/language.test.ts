@@ -185,6 +185,29 @@ describe("the switch and the topic question (scope change, 26 Nov)", () => {
     expect(texts()[1]!.textContent).toBe(SAYS);
   });
 
+  it("the question survives the reload when Explain in हिन्दी's note arrives after it", async () => {
+    let release: (e: Explanation) => void = () => undefined;
+    await openWith(englishWithSwitch, {
+      loadInLanguage: () => new Promise<Explanation>((r) => (release = r)),
+      onLanguageSwitch: () => Promise.resolve({ topic: "finance", language: "hi", label: "हिन्दी" }),
+      onLanguageAnswer: () => undefined,
+    });
+    toggle().click();
+    await tick(); // the switch report answers first: the question shows
+    release(hindi({ id: "x-hi", topic: "finance" })); // then the translated note, with a new id
+    await tick();
+    const ask = card().querySelector<HTMLElement>(".rl-card__lang-ask")!;
+    expect(texts()[1]!.textContent).toBe(SAYS_HI);
+    expect(ask.hidden).toBe(false);
+    expect(ask.textContent).toContain("Explain finance notes in हिन्दी from now on?");
+  });
+
+  it("a host that can't load another language gets no Explain button (the extension)", async () => {
+    await openWith(englishWithSwitch, {});
+    expect(toggle().hidden).toBe(true);
+    expect(line().hidden).toBe(true);
+  });
+
   it("the third switch asks once; the answer goes to the host", async () => {
     const answers: boolean[] = [];
     await openWith(hindi({ topic: "finance" }), {

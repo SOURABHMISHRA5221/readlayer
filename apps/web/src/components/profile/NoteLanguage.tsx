@@ -77,9 +77,14 @@ export function NoteLanguage({ compact = false }: { compact?: boolean }) {
     }
   };
 
-  // Thinking in English means notes in English; another language keeps the current preference.
-  const chooseThink = (code: Code) =>
-    void save(code === "en" ? { think_language: "en", language: "en" } : { think_language: code });
+  // Thinking in English means notes in English. Another language keeps an English preference, and
+  // moves a preference for a third language along with it, so "Explain notes in" always shows
+  // what the server will do.
+  const chooseThink = (code: Code) => {
+    if (code === "en") return void save({ think_language: "en", language: "en" });
+    const moves = s.language !== "en" && s.language !== code;
+    void save(moves ? { think_language: code, language: code } : { think_language: code });
+  };
 
   // A radio group: arrows move and choose, as the frame toggle on the card does.
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
