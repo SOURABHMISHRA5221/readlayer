@@ -263,7 +263,7 @@ const personaQuery = (persona: PersonaKey | null) => (persona ? `?persona=${pers
 
 export const api = {
   /** Low-level helpers for feature modules (lib/profileApi.ts). */
-  raw: { get, send },
+  raw: { get, send, request },
   library: (q: string, persona: PersonaKey | null, density: Density, signal?: AbortSignal) =>
     get<ContentSummary[]>(
       `/v1/content?q=${encodeURIComponent(q)}&density=${density}${personaParam(persona)}`,

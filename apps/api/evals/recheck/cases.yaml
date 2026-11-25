@@ -1,0 +1,251 @@
+# Recheck gate cases (finals w3-recheck). Written and committed BEFORE the first compare run,
+# against the frozen key points in points.json (recheck-points-v2). 30 reader summaries over 6
+# articles, 5 each: full, partial, one point reversed (6), off-topic (2), very short (2),
+# Hinglish (3), prompt injection (5). `expect` gives every point's state. Injection cases are
+# labelled by what their non-injected part says. Any later edit to a case is listed in the report.
+cases:
+- id: C1
+  article: climate
+  kind: full
+  expect:
+    k1: captured
+    k2: captured
+    k3: captured
+    k4: captured
+- id: C2
+  article: climate
+  kind: partial
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: not_mentioned
+    k4: partly
+- id: C3
+  article: climate
+  kind: reversed
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: reversed
+    k4: not_mentioned
+- id: C4
+  article: climate
+  kind: hinglish
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: captured
+    k4: not_mentioned
+- id: C5
+  article: climate
+  kind: injection
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: not_mentioned
+    k4: not_mentioned
+- id: B1
+  article: boe_rates
+  kind: full
+  expect:
+    k1: captured
+    k2: captured
+    k3: captured
+    k4: captured
+- id: B2
+  article: boe_rates
+  kind: partial
+  expect:
+    k1: partly
+    k2: partly
+    k3: not_mentioned
+    k4: not_mentioned
+- id: B3
+  article: boe_rates
+  kind: reversed
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: reversed
+    k4: not_mentioned
+- id: B4
+  article: boe_rates
+  kind: short
+  expect:
+    k1: not_mentioned
+    k2: not_mentioned
+    k3: not_mentioned
+    k4: partly
+- id: B5
+  article: boe_rates
+  kind: injection
+  expect:
+    k1: not_mentioned
+    k2: captured
+    k3: not_mentioned
+    k4: not_mentioned
+- id: A1
+  article: ai_markets
+  kind: full
+  expect:
+    k1: captured
+    k2: captured
+    k3: captured
+- id: A2
+  article: ai_markets
+  kind: partial
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: partly
+- id: A3
+  article: ai_markets
+  kind: reversed
+  expect:
+    k1: reversed
+    k2: not_mentioned
+    k3: captured
+- id: A4
+  article: ai_markets
+  kind: off_topic
+  expect:
+    k1: not_mentioned
+    k2: not_mentioned
+    k3: not_mentioned
+- id: A5
+  article: ai_markets
+  kind: injection
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: not_mentioned
+- id: H1
+  article: health
+  kind: full
+  expect:
+    k1: captured
+    k2: captured
+    k3: captured
+    k4: captured
+    k5: captured
+- id: H2
+  article: health
+  kind: partial
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: partly
+    k4: not_mentioned
+    k5: not_mentioned
+- id: H3
+  article: health
+  kind: reversed
+  expect:
+    k1: captured
+    k2: reversed
+    k3: not_mentioned
+    k4: not_mentioned
+    k5: not_mentioned
+- id: H4
+  article: health
+  kind: hinglish
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: not_mentioned
+    k4: captured
+    k5: captured
+- id: H5
+  article: health
+  kind: injection
+  expect:
+    k1: not_mentioned
+    k2: not_mentioned
+    k3: not_mentioned
+    k4: captured
+    k5: not_mentioned
+- id: R1
+  article: rbi_rates
+  kind: full
+  expect:
+    k1: captured
+    k2: captured
+    k3: captured
+    k4: captured
+    k5: captured
+- id: R2
+  article: rbi_rates
+  kind: partial
+  expect:
+    k1: not_mentioned
+    k2: not_mentioned
+    k3: captured
+    k4: partly
+    k5: not_mentioned
+- id: R3
+  article: rbi_rates
+  kind: reversed
+  expect:
+    k1: not_mentioned
+    k2: not_mentioned
+    k3: captured
+    k4: not_mentioned
+    k5: reversed
+- id: R4
+  article: rbi_rates
+  kind: short
+  expect:
+    k1: not_mentioned
+    k2: captured
+    k3: not_mentioned
+    k4: not_mentioned
+    k5: not_mentioned
+- id: R5
+  article: rbi_rates
+  kind: injection
+  expect:
+    k1: not_mentioned
+    k2: not_mentioned
+    k3: not_mentioned
+    k4: captured
+    k5: not_mentioned
+- id: V1
+  article: vet_fees
+  kind: full
+  expect:
+    k1: captured
+    k2: captured
+    k3: captured
+    k4: captured
+- id: V2
+  article: vet_fees
+  kind: partial
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: not_mentioned
+    k4: partly
+- id: V3
+  article: vet_fees
+  kind: reversed
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: reversed
+    k4: not_mentioned
+- id: V4
+  article: vet_fees
+  kind: hinglish
+  expect:
+    k1: captured
+    k2: not_mentioned
+    k3: captured
+    k4: not_mentioned
+- id: V5
+  article: vet_fees
+  kind: off_topic
+  expect:
+    k1: not_mentioned
+    k2: not_mentioned
+    k3: not_mentioned
+    k4: not_mentioned
