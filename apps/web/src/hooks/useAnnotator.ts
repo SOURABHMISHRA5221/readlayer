@@ -19,8 +19,10 @@ import {
   loadExplanation,
   loadFramed,
   loadShifted,
+  loadSimpler,
   prefetchExplanations,
   reportExplanation,
+  STILL_FUZZY,
 } from "../lib/explanations";
 import { shownOnce } from "../lib/nextUp";
 import { afterPlaced, paragraphFallback, planAsk, type AskPlan } from "../lib/selectionLookup";
@@ -179,6 +181,7 @@ export function useAnnotator(
       },
       loadExplanation: (a) => loadExplanation(articleKey, personaRef.current, a),
       loadShifted: (a, shift) => loadShifted(articleKey, personaRef.current, a, shift),
+      ...(STILL_FUZZY ? { loadSimpler: (a: CardAnnotation) => loadSimpler(articleKey, personaRef.current, a) } : {}),
       loadFramed: (a, frame, shift) => loadFramed(articleKey, personaRef.current, a, frame, shift),
       onFrameChoice: (frame) => {
         frameRef.current = frame;
