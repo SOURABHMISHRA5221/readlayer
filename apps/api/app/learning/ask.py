@@ -12,6 +12,7 @@ Two ways a due idea comes back, decided per reader (Sourabh, 26 Nov):
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 
 from app.learning.schedule import Entry
 from app.reader import persona_policy
@@ -24,16 +25,32 @@ class InArticle:
     force_notes: frozenset[str] = frozenset()  # for annotate
 
 
+COOLDOWN = timedelta(days=persona_policy.PROMPT_COOLDOWN_DAYS)
+
+
+def ignored_lately(e: Entry, now: datetime) -> bool:
+    """Know this? asked about it in the last 7 days and got no answer since (spec gate 5): an
+    unanswered question never moves the due date, so without this it would be asked again in
+    every article that has it."""
+    if e.asked_at is None or now - e.asked_at >= COOLDOWN:
+        return False
+    return e.answered_at is None or e.answered_at < e.asked_at
+
+
 def in_article(
     state: Mapping[str, Entry],
     due_ids: list[str],
     persona: Persona,
     overrides: Mapping[str, bool] | None,
     exploring: bool,
+    now: datetime,
 ) -> InArticle:
     """`due_ids` from `schedule.due(..., where="article")`."""
     if persona_policy.may_prompt(persona, "know_this", overrides, exploring):
-        return InArticle(prompt_due=frozenset(due_ids))
+        ask = [
+            cid for cid in due_ids if (e := state.get(cid)) is None or not ignored_lately(e, now)
+        ]
+        return InArticle(prompt_due=frozenset(ask))
     fuzzy = frozenset(cid for cid in due_ids if (e := state.get(cid)) is not None and e.fuzzy)
     return InArticle(force_notes=fuzzy)
 

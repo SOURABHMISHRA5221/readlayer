@@ -101,7 +101,7 @@ async def in_article(
         user, persona, article_domain(doc, get_graph())
     )
     due = schedule.due(state, now, who, overrides, where="article")
-    return ask.in_article(state, due, who, overrides, exploring), state
+    return ask.in_article(state, due, who, overrides, exploring, now), state
 
 
 async def mark_asked(

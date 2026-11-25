@@ -227,8 +227,9 @@ def from_doc(doc: Mapping[str, Any] | None) -> dict[str, Entry]:
 
 @dataclass(frozen=True)
 class TemplateEntry:
-    """A demo persona's seeded idea, relative to the moment it is read (persona_templates/{p}
-    field `schedule`), so a demo started at any hour sees the same picture."""
+    """A demo persona's seeded idea, relative to the moment it is read (persona_schedules/{p}
+    field `entries`, app/store/schedule_repo.py), so a demo started at any hour sees the same
+    picture."""
 
     box: int
     due_in_hours: float  # negative: already due

@@ -99,29 +99,44 @@ def state_with_due():
 
 
 def test_know_this_on_due_ideas_are_asked_and_none_forced():
-    got = ask.in_article(state_with_due(), ["fz", "plain"], "student", {}, False)
+    got = ask.in_article(state_with_due(), ["fz", "plain"], "student", {}, False, NOW)
     assert got == ask.InArticle(prompt_due=frozenset({"fz", "plain"}))
 
 
 def test_professional_default_due_fuzzy_ideas_become_notes_and_nothing_is_asked():
-    got = ask.in_article(state_with_due(), ["fz"], "professional", {}, False)
+    got = ask.in_article(state_with_due(), ["fz"], "professional", {}, False, NOW)
     assert got == ask.InArticle(force_notes=frozenset({"fz"}))
 
 
 def test_professional_with_know_this_switched_on_is_asked_instead():
-    got = ask.in_article(state_with_due(), ["fz"], "professional", {"know_this": True}, False)
+    got = ask.in_article(state_with_due(), ["fz"], "professional", {"know_this": True}, False, NOW)
     assert got == ask.InArticle(prompt_due=frozenset({"fz"}))
 
 
 def test_know_this_switched_off_only_fuzzy_ideas_are_forced():
     off = {"know_this": False}
-    got = ask.in_article(state_with_due(), ["fz", "plain"], "student", off, False)
+    got = ask.in_article(state_with_due(), ["fz", "plain"], "student", off, False, NOW)
     assert got == ask.InArticle(force_notes=frozenset({"fz"}))
 
 
 def test_paused_nothing_is_asked_and_fuzzy_ideas_still_get_their_note():
-    got = ask.in_article(state_with_due(), ["fz"], "student", {"pause_all": True}, False)
+    got = ask.in_article(state_with_due(), ["fz"], "student", {"pause_all": True}, False, NOW)
     assert got == ask.InArticle(force_notes=frozenset({"fz"}))
+
+
+def test_a_due_idea_asked_and_ignored_rests_7_days_spec_gate_5():
+    ignored = e(30, due_h=-1, asked_at=NOW - 2 * H)
+    answered = e(30, due_h=-1, asked_at=NOW - 50 * H, answered_at=NOW - 49 * H)
+    long_ago = e(30, due_h=-1, asked_at=NOW - 8 * 24 * H)
+    state = {"ignored": ignored, "answered": answered, "long_ago": long_ago}
+    got = ask.in_article(state, ["ignored", "answered", "long_ago"], "student", {}, False, NOW)
+    assert got.prompt_due == frozenset({"answered", "long_ago"})
+
+
+def test_ignored_lately_needs_an_answer_after_the_ask():
+    assert ask.ignored_lately(e(30, asked_at=NOW - H, answered_at=NOW - 2 * H), NOW)
+    assert not ask.ignored_lately(e(30, asked_at=NOW - 2 * H, answered_at=NOW - H), NOW)
+    assert not ask.ignored_lately(e(30), NOW)
 
 
 def test_due_ideas_qualify_on_salience_alone_and_rank_first():
