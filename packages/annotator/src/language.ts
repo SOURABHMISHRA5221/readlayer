@@ -100,7 +100,8 @@ export function languageLine(state: Explanation, showOriginal: boolean, canExpla
     if (state.translation === "capped") {
       return { note: "Part of this note is in English for now: today's limit for new notes is reached.", ...swap() };
     }
-    return { note: "Translated from the checked English note.", ...swap() };
+    const beta = state.language_beta ? ` ${name} is in beta.` : "";
+    return { note: `Translated from the checked English note.${beta}`, ...swap() };
   }
   if (state.translation === "english_fallback") {
     return { note: "Shown in English: the translation didn't pass our checks.", toggle: null, action: null };

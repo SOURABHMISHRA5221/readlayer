@@ -183,6 +183,7 @@ export interface ExplanationResponse {
   switch_label?: string | null;
   language_label?: string | null;
   language_code?: string | null;
+  language_beta?: boolean;
   topic?: string | null;
 }
 

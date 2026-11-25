@@ -90,6 +90,8 @@ export interface Explanation {
   /** The translation shown: its name ("हिन्दी", "Hindi", "Hinglish") and code. */
   language_label?: string | null;
   language_code?: string | null;
+  /** The translation shown is in beta (Hinglish): the card says so. */
+  language_beta?: boolean;
   /** The note's topic (a graph domain), for the "make this the default" question. */
   topic?: string | null;
 }

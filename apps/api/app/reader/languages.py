@@ -92,6 +92,10 @@ def script(value: object) -> Script:
     return value if value in SCRIPTS else "native"  # type: ignore[return-value]
 
 
+def is_beta(code: str) -> bool:
+    return code in LANGUAGES and LANGUAGES[code].beta  # type: ignore[index]
+
+
 def offered(code: NoteLanguage) -> bool:
     return code == "en" or (code in LANGUAGES and LANGUAGES[code].offered)
 

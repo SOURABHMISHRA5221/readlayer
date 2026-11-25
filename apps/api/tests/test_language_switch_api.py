@@ -174,6 +174,15 @@ def test_switch_routes_validate_topic_and_language(on, client):
     )
 
 
+def test_a_hinglish_card_says_it_is_in_beta_and_a_hindi_one_does_not(on, client):
+    settings(client, language="hinglish")
+    body = ask(client).json()
+    assert body["translation"] == "translated" and body["language_beta"] is True
+    assert body["language_label"] == "Hinglish"
+    settings(client, language="hi")
+    assert ask(client).json()["language_beta"] is False
+
+
 def test_nothing_is_recorded_before_consent(on, client):
     from fastapi.testclient import TestClient
 

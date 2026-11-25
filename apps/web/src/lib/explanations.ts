@@ -46,6 +46,7 @@ const toExplanation = (r: Awaited<ReturnType<typeof api.explain>>): Explanation 
     switch_label: r.switch_label,
     language_label: r.language_label,
     language_code: r.language_code,
+    language_beta: r.language_beta,
     topic: r.topic,
   };
 };

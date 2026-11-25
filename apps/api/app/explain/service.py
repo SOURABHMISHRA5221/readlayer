@@ -580,6 +580,7 @@ class Localised:
     switch_label: str | None = None
     language_label: str | None = None  # the shown translation's name ("Show in हिन्दी")
     language_code: str | None = None  # and its code, for the switch counter
+    language_beta: bool = False  # Hinglish: the card says it is in beta
 
 
 # One translation per part per language per instance at a time (as `_inflight`).
@@ -702,6 +703,7 @@ def _localised(
         switch_label="English" if done else None,
         language_label=lang_label if done else None,
         language_code=lang_code if done else None,
+        language_beta=bool(done) and languages.is_beta(lang_code),
     )
 
 

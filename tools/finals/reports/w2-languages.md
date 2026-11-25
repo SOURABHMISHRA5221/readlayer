@@ -7,14 +7,14 @@ plan's cut order says; they never ran a gate). The article is never translated: 
 that already passed the English verifier is, and a translation is shown only if it passes its own
 checks; anything else shows the English part. Plan: `tools/finals/reports/w2-languages-plan.md`
 (Revision 1, then Revision 2 and 2.1 for the scope change; plan-reviewer APPROVE on both).
-Branch `worktree-w2-languages`, merged with `finals` 56975fa.
+Branch `worktree-w2-languages`, merged with `finals` 3cc2514.
 
 ## Status at a glance
 | | Gate (24/25 good, every misleading caught) | Ships as |
 |---|---|---|
 | Hindi, Devanagari | tr1 (frozen) 21/25, swap missed; tr2 re-scored 25/25, 15/15, 6/6 (rules shaped by that run); fresh tr2 run: see "Per-language results" | offered (Sourabh to confirm after the fresh run) |
 | Hindi, Roman letters | romanization of the verified Devanagari notes: see "Per-language results" | offered with Hindi |
-| Hinglish | tr2 held out, grounding off: 23/25 good (20/22 without the smoke cards), 15/15 misleading, 6/6 swaps (one short of 24; see the S05 caveat below) | **beta** (the brief allows beta; plan T1 said not offered: deviation 10) |
+| Hinglish (the card says "Hinglish is in beta.") | tr2 held out, grounding off: 23/25 good (20/22 without the smoke cards), 15/15 misleading, 6/6 swaps (one short of 24; see the S05 caveat below) | **beta** (the brief allows beta; plan T1 said not offered: deviation 10) |
 | Tamil, Mandarin, Malay | not run (cut by the scope change) | not offered |
 
 ## What changed
@@ -129,14 +129,14 @@ S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06. **Judge limits:** it 
 
 
 ## Tests and evidence
-- API: `uv run pytest -q` 1810 passed, 9 skipped (finals baseline 1651 / 7); `ruff check` and
+- API: `uv run pytest -q` 1811 passed, 9 skipped (finals baseline 1651 / 7); `ruff check` and
   `ruff format --check` clean. New: `test_languages.py` (resolve order, switch counting, labels,
   offered), `test_language_switch_api.py` (switch, note-level choice, topic default incl. English,
   validation, export, romanize, script change never re-translates), `test_translate*.py`.
 - `make test-emulator`: 8 passed (the language settings, topic defaults and switch counter come back
   in export and are gone after delete; a translation entry is content-only, found by span,
   evicted to review).
-- Annotator: 120 passed. `pnpm -r typecheck`, web and extension builds green; font CSS chunks
+- Annotator: 121 passed. `pnpm -r typecheck`, web and extension builds green; font CSS chunks
   separate.
 - Screenshots (`tools/finals/reports/w2-languages-shots/`, the real annotator in a static harness
   with stubbed notes, headless Chromium): `hi-desktop-1280`, `hi-phone-390`,
@@ -153,8 +153,9 @@ S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06. **Judge limits:** it 
   writes the explanation cache.
 
 ## Brief deviations (for Sourabh)
-1. **A judge was added** (`verify_translation`, gemini-3.8-flash on staging): with Check Grounding
-   off on staging, it is the only layer that catches meaning swaps (judge-only catches above).
+1. **A judge was added** (`verify_translation`, gemini-3.8-flash on staging): before Check Grounding
+   was on in staging it was the only layer that caught meaning swaps (judge-only catches above);
+   now Check Grounding of the back-translation runs beside it.
 2. **Check Grounding of the back-translation** runs on staging since the integrator turned the flag on (340e176, 25 Nov); translation keys carry `+cg1` like restatements. The fresh Hindi gate runs with it on; the earlier runs had it off.
 3. **The output language and script are prompt-side settings** beyond "content plus band and
    domain": reader settings like style, never identifiers. No uid, band, frame or history reaches

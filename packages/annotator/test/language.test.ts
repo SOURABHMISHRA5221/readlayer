@@ -69,6 +69,11 @@ describe("view and line (pure)", () => {
     expect(languageLine(english({ translation: "capped" }), false).note).toMatch(/limit/);
   });
 
+  it("a beta translation says so on the card", () => {
+    const hinglish = hindi({ author_says_language: "hi-Latn", background_language: "hi-Latn", language_label: "Hinglish", language_beta: true });
+    expect(languageLine(hinglish, false).note).toBe("Translated from the checked English note. Hinglish is in beta.");
+  });
+
   it("a capped card with a part translated earlier keeps its toggle", () => {
     const capped = hindi({ background: BG, background_language: "en", translation: "capped", original: { author_says: SAYS } });
     expect(languageLine(capped, false)).toEqual({

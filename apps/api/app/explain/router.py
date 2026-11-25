@@ -125,6 +125,7 @@ class ExplainResponse(BaseModel):
     switch_label: str | None = None
     language_label: str | None = None
     language_code: str | None = None
+    language_beta: bool = False
     topic: str | None = None
 
 
@@ -310,6 +311,7 @@ async def explain(
         switch_label=local.switch_label,
         language_label=local.language_label,
         language_code=local.language_code,
+        language_beta=local.language_beta,
         topic=topic,
     )
 
