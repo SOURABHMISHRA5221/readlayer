@@ -15,39 +15,21 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
-from typing import Any, Literal, get_args
+from typing import Any, Literal
 
 from app.graph.graph import ConceptGraph
 from app.graph.models import Concept
 from app.reader import goals, model
+from app.reader import persona_policy as policy
 from app.reader.events import CONCEPT_EVENTS
 from app.reader.profile import iso_week
 from app.reader.state import ReaderState
 
-try:  # w3-persona's policy module; until it merges, the spec's row 17 below stands in for it.
-    from app.reader import persona_policy as _policy
-except ImportError:  # pragma: no cover - removed once POLICY READY is merged
-    _policy = None
-
-Intent = Literal["professional", "student", "self_directed"]
-INTENTS: tuple[Intent, ...] = get_args(Intent)
-DEFAULT_INTENT: Intent = "self_directed"
-Mode = Literal["default", "optional", "on_demand", "not_relevant"]
+Intent = policy.Persona
+INTENTS: tuple[Intent, ...] = policy.PERSONAS
+DEFAULT_INTENT: Intent = policy.DEFAULT_PERSONA
+Mode = policy.Mode
 Layout = Literal["by_goal", "by_connection", "collapsed"]
-# Until the policy module merges, copies of what it says (w3-persona 9087f0f, 7545c8c); a drift
-# test compares them with the module whenever it is importable.
-# persona_spec.md row 17 (feature 17, knowledge growth view): OD / D by goal / D by connections.
-FALLBACK_MODE: Mapping[Intent, Mode] = {
-    "professional": "on_demand",
-    "student": "default",
-    "self_directed": "default",
-}
-# Demo readers (`?persona=`) take their intent from the demo persona they read as.
-FALLBACK_DEMO_INTENT: Mapping[str, Intent] = {
-    "trader": "professional",
-    "policy_student": "student",
-    "newcomer": "self_directed",
-}
 LAYOUT: Mapping[Intent, Layout] = {
     "professional": "collapsed",
     "student": "by_goal",
@@ -157,11 +139,9 @@ def intent_of(user_doc: Mapping[str, Any] | None, demo_key: str | None = None) -
     """A demo reader's intent is their demo persona's (it wins over the profile, as in
     persona_policy.policy_inputs); otherwise the raw profile doc's `intent_persona`; anything
     else is the default."""
-    demo_intent = _policy.DEMO_INTENT if _policy is not None else FALLBACK_DEMO_INTENT
-    if demo_key in demo_intent:
-        return demo_intent[demo_key]
-    value = (user_doc or {}).get("intent_persona")
-    return value if value in INTENTS else DEFAULT_INTENT
+    if demo_key in policy.DEMO_INTENT:
+        return policy.DEMO_INTENT[demo_key]
+    return policy.coerce_persona((user_doc or {}).get("intent_persona"))
 
 
 def overrides_of(user_doc: Mapping[str, Any] | None, field: str) -> dict[str, bool]:
@@ -172,9 +152,7 @@ def overrides_of(user_doc: Mapping[str, Any] | None, field: str) -> dict[str, bo
 
 
 def mode_of(intent: Intent) -> Mode:
-    if _policy is not None:
-        return _policy.mode(intent, FEATURE)
-    return FALLBACK_MODE[intent]
+    return policy.mode(intent, FEATURE)
 
 
 def is_open(intent: Intent, overrides: Mapping[str, bool] | None = None) -> bool:
