@@ -123,6 +123,8 @@ class ExplainResponse(BaseModel):
     # note's topic for the "make this the default" question.
     switch_to: str | None = None
     switch_label: str | None = None
+    language_label: str | None = None
+    language_code: str | None = None
     topic: str | None = None
 
 
@@ -306,6 +308,8 @@ async def explain(
         original=OriginalText(**local.original) if local.original else None,
         switch_to=local.switch_to,
         switch_label=local.switch_label,
+        language_label=local.language_label,
+        language_code=local.language_code,
         topic=topic,
     )
 

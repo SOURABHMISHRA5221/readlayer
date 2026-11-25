@@ -53,6 +53,9 @@ export interface Profile {
     country?: Country | null;
     guess_first?: GuessFirst;
     language?: NoteLanguage;
+    script?: NoteScript;
+    think_language?: NoteLanguage | null;
+    topic_languages?: Record<string, NoteLanguage>;
   };
   /** Finals w2-languages: the note languages on offer; empty while the feature is off. */
   languages?: LanguageOffer[];
@@ -148,7 +151,9 @@ export interface GoalTarget {
 /** "Guess first?" on ideas the reader is partway on (finals w1-learning). */
 export type GuessFirst = "off" | "few" | "always";
 /** The language notes are shown in (finals w2-languages). "hi-Latn" is Hinglish. */
-export type NoteLanguage = "en" | "hi" | "ta" | "zh-CN" | "ms" | "hi-Latn";
+export type NoteLanguage = "en" | "hi" | "hinglish" | "ta" | "zh-CN" | "ms";
+/** How Hindi is written (finals w2-languages): Devanagari or Roman letters. */
+export type NoteScript = "native" | "roman";
 export interface LanguageOffer {
   code: Exclude<NoteLanguage, "en">;
   name: string;
@@ -209,7 +214,7 @@ export const profileApi = {
       signal,
     ),
   settings: (
-    changes: Partial<{ thinks_in: Frame[]; density: Density; explanation_style: ExplanationStyle; learning_paused: boolean; country: Country; guess_first: GuessFirst; language: NoteLanguage }>,
+    changes: Partial<{ thinks_in: Frame[]; density: Density; explanation_style: ExplanationStyle; learning_paused: boolean; country: Country; guess_first: GuessFirst; language: NoteLanguage; script: NoteScript; think_language: NoteLanguage }>,
   ) =>
     api.raw.send<Record<string, unknown>>("PATCH", "/v1/me/settings", changes),
   consent: (version: string) => api.raw.send<{ consented: boolean }>("POST", "/v1/me/consent", { version }),

@@ -1,26 +1,25 @@
 /**
- * Notes in the reader's language (finals w2-languages). The API sends each part of a verified note
- * in the reader's language when its translation passed its own checks, and the English it was
- * translated from in `original`. The article is never translated. This module is pure: what each
- * part shows, in which language, under which heading, and the one line under the note.
+ * Notes in the reader's language (finals w2-languages; persona spec "Language"). The API sends each
+ * part of a verified note in the reader's language and script when its translation passed its own
+ * checks, the English it came from in `original`, and what the note's switch offers. The article is
+ * never translated. This module is pure: what each part shows, in which language, under which
+ * heading, the line under the note, and the "make this the default" question.
  */
 
 import type { Explanation } from "./types";
 
 interface LanguageText {
-  /** How the language names itself ("हिन्दी"), for the toggle and the fallback line. */
-  native: string;
   background: string;
   author: string;
 }
 
-/** Section headings per language (spot-checked by native speakers; see the stream report). */
+/** Section headings per `lang` tag (spot-checked by native speakers; see the stream report). */
 export const LANGUAGE_TEXT: Record<string, LanguageText> = {
-  hi: { native: "हिन्दी", background: "पृष्ठभूमि", author: "लेखक क्या कह रहे हैं" },
-  ta: { native: "தமிழ்", background: "பின்னணி", author: "ஆசிரியர் சொல்வது" },
-  "zh-CN": { native: "中文", background: "背景", author: "作者在说什么" },
-  ms: { native: "Bahasa Melayu", background: "Latar belakang", author: "Apa yang dikatakan penulis" },
-  "hi-Latn": { native: "Hinglish", background: "Background", author: "Lekhak kya keh rahe hain" },
+  hi: { background: "पृष्ठभूमि", author: "लेखक क्या कह रहे हैं" },
+  "hi-Latn": { background: "Background", author: "Lekhak kya keh rahe hain" },
+  ta: { background: "பின்னணி", author: "ஆசிரியர் சொல்வது" },
+  "zh-CN": { background: "背景", author: "作者在说什么" },
+  ms: { background: "Latar belakang", author: "Apa yang dikatakan penulis" },
 };
 
 export interface PartView {
@@ -32,18 +31,25 @@ export interface PartView {
 export interface NoteView {
   author: PartView;
   background: PartView;
-  /** The reader's language when any part was translated, else null (an English card). */
+  /** The reader's language tag when any part is translated, else null (an English card). */
   language: string | null;
 }
 
-/** Whether this note involves the reader's language at all. Plain English cards: false. */
+/** "The question after three switches": make this language the topic's default. */
+export interface LanguageAsk {
+  topic: string;
+  language: string;
+  label: string;
+}
+
+/** Whether this note involves the reader's language at all (a translation, or a switch to one). */
 export function isLocalised(state: Explanation): boolean {
-  return !!state.translation && state.translation !== "none";
+  return (!!state.translation && state.translation !== "none") || !!state.switch_to;
 }
 
 /**
- * What each part shows. `showOriginal` swaps every translated part back to its English (the
- * "Show English" toggle); parts that weren't translated are English either way.
+ * What each part shows. `showOriginal` swaps every translated part back to its English ("Show in
+ * English"); parts that weren't translated are English either way.
  */
 export function view(state: Explanation, showOriginal: boolean): NoteView {
   const orig = state.original ?? null;
@@ -63,43 +69,52 @@ export function heading(lang: string, which: "background" | "author"): string | 
   return lang === "en" ? null : (LANGUAGE_TEXT[lang]?.[which] ?? null);
 }
 
+/** "swap": show the English already in hand, or back; "explain": ask for the note in `code`. */
+export type LanguageAction = { kind: "swap"; to: string } | { kind: "explain"; to: string };
+
 export interface LanguageLine {
-  /** The sentence before the toggle (empty: no sentence). */
+  /** The sentence before the button (empty: no sentence). */
   note: string;
-  /** The toggle's label, or null when there is nothing to swap. */
+  /** The button's label, or null when there is nothing to switch to. */
   toggle: string | null;
+  action: LanguageAction | null;
 }
 
-/** The one line under a localised note: what happened, and the toggle when it applies. */
-export function languageLine(state: Explanation, showOriginal: boolean, requested?: string): LanguageLine {
-  const v = view(state, false);
-  const lang = v.language ?? requested ?? null;
-  const native = (lang && LANGUAGE_TEXT[lang]?.native) || "";
-  switch (state.translation) {
-    case "translated":
-      return {
-        note: showOriginal ? "The checked English note." : "Translated from the checked English note.",
-        toggle: showOriginal ? (native ? `Show in ${native}` : "Show translation") : "Show English",
-      };
-    case "partial": {
-      // Name the part left in English: the other one is in the reader's language.
-      const part = v.author.lang === "en" ? "What the author is saying" : "The Background";
-      return {
-        note: showOriginal ? "The checked English note." : `${part} is in English: its translation didn't pass our checks.`,
-        toggle: showOriginal ? (native ? `Show in ${native}` : "Show translation") : "Show English",
-      };
+const NONE: LanguageLine = { note: "", toggle: null, action: null };
+
+/** The one line under a note: what happened, and the switch when it applies. */
+export function languageLine(state: Explanation, showOriginal: boolean): LanguageLine {
+  const translated = view(state, false).language !== null;
+  const name = state.language_label ?? "the translation";
+  const code = state.language_code ?? "";
+  const swap = (): Pick<LanguageLine, "toggle" | "action"> =>
+    showOriginal
+      ? { toggle: `Show in ${name}`, action: { kind: "swap", to: code } }
+      : { toggle: "Show in English", action: { kind: "swap", to: "en" } };
+  if (translated) {
+    if (showOriginal) return { note: "The checked English note.", ...swap() };
+    if (state.translation === "partial") {
+      const part = view(state, false).author.lang === "en" ? "What the author is saying" : "The Background";
+      return { note: `${part} is in English: its translation didn't pass our checks.`, ...swap() };
     }
-    case "english_fallback":
-      return { note: "Shown in English: the translation didn't pass our checks.", toggle: null };
-    case "capped": {
-      // A part translated earlier (cached) still shows translated, with its toggle.
-      if (!v.language) return { note: "Shown in English for now: today's limit for new notes is reached.", toggle: null };
-      return {
-        note: showOriginal ? "The checked English note." : "Part of this note is in English for now: today's limit for new notes is reached.",
-        toggle: showOriginal ? (native ? `Show in ${native}` : "Show translation") : "Show English",
-      };
+    if (state.translation === "capped") {
+      return { note: "Part of this note is in English for now: today's limit for new notes is reached.", ...swap() };
     }
-    default:
-      return { note: "", toggle: null };
+    return { note: "Translated from the checked English note.", ...swap() };
   }
+  if (state.translation === "english_fallback") {
+    return { note: "Shown in English: the translation didn't pass our checks.", toggle: null, action: null };
+  }
+  if (state.translation === "capped") {
+    return { note: "Shown in English for now: today's limit for new notes is reached.", toggle: null, action: null };
+  }
+  if (state.switch_to && state.switch_to !== "en") {
+    return { note: "", toggle: `Explain in ${state.switch_label ?? state.switch_to}`, action: { kind: "explain", to: state.switch_to } };
+  }
+  return NONE;
+}
+
+/** The question, worded without right or wrong: "Explain finance notes in हिन्दी from now on?" */
+export function askText(ask: LanguageAsk): string {
+  return `Explain ${ask.topic} notes in ${ask.label} from now on?`;
 }

@@ -42,8 +42,33 @@ const toExplanation = (r: Awaited<ReturnType<typeof api.explain>>): Explanation 
     background_language: r.background_language,
     translation: r.translation,
     original: r.original,
+    switch_to: r.switch_to,
+    switch_label: r.switch_label,
+    language_label: r.language_label,
+    language_code: r.language_code,
+    topic: r.topic,
   };
 };
+
+/** The note in another language ("Explain in हिन्दी" / "Show in English"): on click only. */
+export function loadInLanguage(
+  contentId: string,
+  persona: PersonaKey | null,
+  annotation: CardAnnotation,
+  language: string,
+): Promise<Explanation> {
+  const key = `${keyOf(persona, contentId, annotation.id)}|lang:${language}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const target =
+    annotation.kind === "paragraph"
+      ? { paragraph_id: annotation.paragraph_id, language }
+      : { demand_id: annotation.id, language };
+  const pending = api.explain(contentId, target, persona).then(toExplanation);
+  cache.set(key, pending);
+  pending.catch(() => cache.delete(key));
+  return pending;
+}
 
 /** Forget every loaded note (finals w2-languages: after the reader changes their language). */
 export function clearExplanations(): void {

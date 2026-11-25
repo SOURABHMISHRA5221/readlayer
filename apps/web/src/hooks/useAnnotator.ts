@@ -18,6 +18,7 @@ import { onBeforeFlush, trackEvent } from "../lib/events";
 import {
   loadExplanation,
   loadFramed,
+  loadInLanguage,
   loadShifted,
   prefetchExplanations,
   reportExplanation,
@@ -180,6 +181,10 @@ export function useAnnotator(
       loadExplanation: (a) => loadExplanation(articleKey, personaRef.current, a),
       loadShifted: (a, shift) => loadShifted(articleKey, personaRef.current, a, shift),
       loadFramed: (a, frame, shift) => loadFramed(articleKey, personaRef.current, a, frame, shift),
+      // Finals w2-languages: the per-note switch and the once-only topic question.
+      loadInLanguage: (a, language) => loadInLanguage(articleKey, personaRef.current, a, language),
+      onLanguageSwitch: (_a, topic, to) => api.languageSwitch(topic, to).then((r) => r.ask),
+      onLanguageAnswer: (ask, accept) => void api.languageTopic(ask.topic, ask.language, accept).catch(() => undefined),
       onFrameChoice: (frame) => {
         frameRef.current = frame;
       },

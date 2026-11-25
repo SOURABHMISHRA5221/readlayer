@@ -107,7 +107,7 @@ export default function ProfilePage({ url }: { url: URL }) {
               <Frames profile={profile} demoName={name} onChanged={refresh} />
               <Preferences profile={profile} onChanged={refresh} disabled={!!persona} />
               <LearningPrefs value={profile.settings.guess_first} onChanged={refresh} />
-              <NoteLanguage value={profile.settings.language} offered={profile.languages} onChanged={refresh} />
+              <NoteLanguage />
             </div>
             <div className="profile__pair">
               <EditBox persona={persona} personaName={name} onChanged={refresh} />

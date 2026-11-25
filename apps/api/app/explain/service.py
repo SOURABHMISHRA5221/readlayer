@@ -578,6 +578,8 @@ class Localised:
     counts: dict[str, int] = field(default_factory=dict)
     switch_to: str | None = None
     switch_label: str | None = None
+    language_label: str | None = None  # the shown translation's name ("Show in हिन्दी")
+    language_code: str | None = None  # and its code, for the switch counter
 
 
 # One translation per part per language per instance at a time (as `_inflight`).
@@ -671,6 +673,8 @@ def _localised(
     shown: dict[Part, str | None],
     keys: list[str],
     lang_tag: str,
+    lang_label: str,
+    lang_code: str,
     made: list[translate.Outcome],
     capped: bool,
 ) -> Localised:
@@ -696,6 +700,8 @@ def _localised(
         # translation failed or was capped offers nothing (it would only fail again).
         switch_to="en" if done else None,
         switch_label="English" if done else None,
+        language_label=lang_label if done else None,
+        language_code=lang_code if done else None,
     )
 
 
@@ -782,7 +788,16 @@ async def localise(
         shown, roman_keys = await _romanized(shown, english, keys, cacheable, inputs, repo)
         all_keys += roman_keys
     return _localised(
-        served, card, english, shown, all_keys, languages.tag(lang, script), made, capped
+        served,
+        card,
+        english,
+        shown,
+        all_keys,
+        languages.tag(lang, script),
+        languages.label(lang, script),
+        lang,
+        made,
+        capped,
     )
 
 

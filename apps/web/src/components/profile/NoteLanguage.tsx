@@ -1,16 +1,8 @@
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 
 import { clearExplanations } from "../../lib/explanations";
-import { profileApi, type LanguageOffer, type NoteLanguage as Code } from "../../lib/profileApi";
+import { profileApi, type LanguageOffer, type NoteLanguage as Code, type NoteScript } from "../../lib/profileApi";
 import "./note-language.css";
-
-interface Props {
-  value: Code | undefined;
-  offered: LanguageOffer[] | undefined;
-  onChanged: (language: Code) => void;
-  /** Onboarding shows a shorter line under the title. */
-  compact?: boolean;
-}
 
 interface Choice {
   code: Code;
@@ -19,33 +11,75 @@ interface Choice {
   beta: boolean;
 }
 
+interface Settings {
+  language: Code;
+  script: NoteScript;
+  think: Code | null;
+}
+
 const ENGLISH: Choice = { code: "en", native: "English", name: "English", beta: false };
 
-/** "Notes in" (finals w2-languages): the language a reader's notes are shown in. The article is
- *  never translated. Hidden while the API offers no languages. Demo readers can set it too. */
-export function NoteLanguage({ value, offered, onChanged, compact = false }: Props) {
+/**
+ * Languages (finals w2-languages; persona spec "Language"): three settings, each the reader's own.
+ * "I think in" is what every English note offers to explain in; "Explain notes in" is the
+ * overall preference; "Hindi script" is Devanagari or Roman letters (a script change never
+ * re-translates). The article is never translated. Loads and saves its own settings, so a page
+ * mounts it with no props; hidden while the API offers no languages. Demo readers can set it too.
+ */
+export function NoteLanguage({ compact = false }: { compact?: boolean }) {
+  const [offered, setOffered] = useState<LanguageOffer[]>([]);
+  const [s, setS] = useState<Settings | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState<Code | null>(null);
+  const [saving, setSaving] = useState(false);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const titleId = compact ? "notelang-title-onboarding" : "notelang-title";
-  if (!offered || offered.length === 0) return null;
-  const choices: Choice[] = [ENGLISH, ...offered];
-  const current = value ?? "en";
 
-  const set = async (language: Code) => {
-    if (language === current) return;
+  useEffect(() => {
+    let live = true;
+    profileApi
+      .profile(null)
+      .then((p) => {
+        if (!live) return;
+        setOffered(p.languages ?? []);
+        setS({
+          language: p.settings.language ?? "en",
+          script: p.settings.script ?? "native",
+          think: p.settings.think_language ?? null,
+        });
+      })
+      .catch(() => undefined); // no profile, no chooser
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  if (!s || offered.length === 0) return null;
+  const choices: Choice[] = [ENGLISH, ...offered];
+  const think = s.think ?? "en";
+  const thinkChoice = choices.find((c) => c.code === think) ?? ENGLISH;
+  const hindiInvolved = think === "hi" || s.language === "hi";
+  const id = compact ? "notelang-onboarding" : "notelang";
+
+  const save = async (changes: Partial<{ language: Code; script: NoteScript; think_language: Code }>) => {
     setError(null);
-    setSaving(language);
+    setSaving(true);
     try {
-      await profileApi.settings({ language });
+      const out = (await profileApi.settings(changes)) as Partial<{
+        language: Code;
+        script: NoteScript;
+        think_language: Code | null;
+      }>;
       clearExplanations(); // notes already loaded were in the old language
-      onChanged(language);
+      setS({ language: out.language ?? s.language, script: out.script ?? s.script, think: out.think_language ?? null });
     } catch {
       setError("That didn't save. Try again.");
     } finally {
-      setSaving(null);
+      setSaving(false);
     }
   };
+
+  // Thinking in English means notes in English; another language keeps the current preference.
+  const chooseThink = (code: Code) =>
+    void save(code === "en" ? { think_language: "en", language: "en" } : { think_language: code });
 
   // A radio group: arrows move and choose, as the frame toggle on the card does.
   const onKey = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
@@ -54,17 +88,20 @@ export function NoteLanguage({ value, offered, onChanged, compact = false }: Pro
     e.preventDefault();
     const next = (index + step + choices.length) % choices.length;
     refs.current[next]?.focus();
-    void set(choices[next]!.code);
+    chooseThink(choices[next]!.code);
   };
 
   return (
-    <section className={`note-language${compact ? " note-language--compact" : ""}`} aria-labelledby={titleId}>
-      <h2 id={titleId} className="note-language__title">
-        Notes in
+    <section className={`note-language${compact ? " note-language--compact" : ""}`} aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className="note-language__title">
+        Languages
       </h2>
-      <div className="note-language__chips" role="radiogroup" aria-labelledby={titleId}>
+      <p id={`${id}-think`} className="note-language__label">
+        I think in
+      </p>
+      <div className="note-language__chips" role="radiogroup" aria-labelledby={`${id}-think`}>
         {choices.map((c, i) => {
-          const on = c.code === current;
+          const on = c.code === think;
           return (
             <button
               key={c.code}
@@ -76,10 +113,10 @@ export function NoteLanguage({ value, offered, onChanged, compact = false }: Pro
               aria-checked={on}
               tabIndex={on ? 0 : -1}
               className="note-language__chip"
-              lang={c.code}
+              lang={c.code === "hinglish" ? "hi-Latn" : c.code}
               aria-label={c.code === "en" ? "English" : `${c.native} (${c.name})${c.beta ? ", beta" : ""}`}
-              disabled={saving !== null}
-              onClick={() => void set(c.code)}
+              disabled={saving}
+              onClick={() => chooseThink(c.code)}
               onKeyDown={(e) => onKey(e, i)}
             >
               {c.native}
@@ -92,10 +129,34 @@ export function NoteLanguage({ value, offered, onChanged, compact = false }: Pro
           );
         })}
       </div>
+      {think !== "en" && (
+        <Pair
+          label="Explain notes in"
+          options={[
+            { key: "en", label: "English" },
+            { key: think, label: thinkChoice.native },
+          ]}
+          value={s.language === think ? think : "en"}
+          disabled={saving}
+          onChange={(v) => void save({ language: v as Code })}
+        />
+      )}
+      {hindiInvolved && (
+        <Pair
+          label="Hindi script"
+          options={[
+            { key: "native", label: "देवनागरी", lang: "hi" },
+            { key: "roman", label: "Roman" },
+          ]}
+          value={s.script}
+          disabled={saving}
+          onChange={(v) => void save({ script: v as NoteScript })}
+        />
+      )}
       <p className="note-language__note">
         {compact
           ? "Notes only. The article stays as written."
-          : "Your notes are written and checked in English, then translated and checked again. The article stays as written. If a translation doesn't pass, you see the English note."}
+          : "Notes are written and checked in English, then translated and checked again; every note has a switch to the other language. The article stays as written. If a translation doesn't pass, you see the English note."}
       </p>
       {error && (
         <p className="note-language__error" role="alert">
@@ -103,5 +164,36 @@ export function NoteLanguage({ value, offered, onChanged, compact = false }: Pro
         </p>
       )}
     </section>
+  );
+}
+
+interface PairProps {
+  label: string;
+  options: { key: string; label: string; lang?: string }[];
+  value: string;
+  disabled: boolean;
+  onChange: (key: string) => void;
+}
+
+/** Two choices as a labelled radio group, styled like the chips. */
+function Pair({ label, options, value, disabled, onChange }: PairProps) {
+  return (
+    <div className="note-language__pair" role="radiogroup" aria-label={label}>
+      <span className="note-language__label">{label}</span>
+      {options.map((o) => (
+        <button
+          key={o.key}
+          type="button"
+          role="radio"
+          aria-checked={o.key === value}
+          className="note-language__chip note-language__chip--small"
+          lang={o.lang}
+          disabled={disabled}
+          onClick={() => o.key !== value && onChange(o.key)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
   );
 }

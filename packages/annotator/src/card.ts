@@ -25,7 +25,16 @@ import type {
   NextUpChip,
   NextUpFormat,
 } from "./types";
-import { heading, isLocalised, languageLine, view, type NoteView } from "./language";
+import {
+  askText,
+  heading,
+  isLocalised,
+  languageLine,
+  view,
+  type LanguageAction,
+  type LanguageAsk,
+  type NoteView,
+} from "./language";
 
 export const CARD_LABEL = "Explanation — not the author's words";
 export const BACKGROUND_LABEL = "Background";
@@ -77,6 +86,8 @@ export interface CardHandlers {
   labels?: CardLabels;
   /** The other analogy frame was chosen (decision 67 A4). */
   onFrame?: (frame: FrameChoice) => void;
+  /** Finals w2-languages: the note's language switch was pressed ("swap" already happened here). */
+  onLanguage?: (action: LanguageAction) => void;
   /** An "Up next" chip was clicked (decision 67 N2). */
   onNextUp?: (chip: NextUpChip) => void;
 }
@@ -132,6 +143,8 @@ export class Card {
   private readonly authorLabel: string;
   private showOriginal = false;
   private lastNote: Explanation | null = null;
+  private langAction: LanguageAction | null = null;
+  private readonly langAsk: HTMLDivElement;
   private readonly pitch: HTMLDivElement;
   private readonly meter: HTMLSpanElement;
   private readonly pitchText: HTMLSpanElement;
@@ -288,12 +301,21 @@ export class Card {
     this.langToggle = el(doc, "button", `${C}__lang-toggle`);
     this.langToggle.type = "button";
     this.langToggle.addEventListener("click", () => {
-      this.showOriginal = !this.showOriginal;
-      if (this.lastNote) this.setExplanation(this.lastNote);
+      const action = this.langAction;
+      if (!action) return;
+      if (action.kind === "swap") {
+        this.showOriginal = !this.showOriginal;
+        if (this.lastNote) this.setExplanation(this.lastNote);
+      }
+      handlers.onLanguage?.(action);
     });
     this.langLine.append(this.langNote, this.langToggle);
     this.langLine.hidden = true;
-    this.explain.append(this.langLine);
+    // "Explain finance notes in हिन्दी from now on?": asked once, after three switches.
+    this.langAsk = el(doc, "div", `${C}__lang-ask`);
+    this.langAsk.setAttribute("role", "group");
+    this.langAsk.hidden = true;
+    this.explain.append(this.langLine, this.langAsk);
     // "Why am I seeing this?": a native disclosure, closed until asked.
     this.why = el(doc, "details", `${C}__why`);
     this.whySummary = el(doc, "summary", `${C}__why-summary`);
@@ -526,7 +548,10 @@ export class Card {
     // A verified card may come without a Background (it failed its own check): the definition
     // stays in that panel, labelled as such.
     const note = verified ? state : null;
-    if (note && note.id !== this.lastNote?.id) this.showOriginal = false;
+    if (note && note.id !== this.lastNote?.id) {
+      this.showOriginal = false;
+      this.langAsk.hidden = true;
+    }
     this.lastNote = note;
     const shown = note ? view(note, this.showOriginal) : null;
     const background = shown ? shown.background.text : null;
@@ -581,11 +606,33 @@ export class Card {
     setLang(this.background, local && local.background.text ? local.background.lang : null);
     setLang(this.authorSays, local ? local.author.lang : null);
     this.saysLabel.textContent = (local && heading(local.author.lang, "author")) || this.authorLabel;
-    const line = local && note ? languageLine(note, this.showOriginal) : { note: "", toggle: null };
+    const line = local && note ? languageLine(note, this.showOriginal) : { note: "", toggle: null, action: null };
+    this.langAction = line.action;
     this.langNote.textContent = line.note;
     this.langToggle.textContent = line.toggle ?? "";
     this.langToggle.hidden = !line.toggle;
     this.langLine.hidden = !line.note && !line.toggle;
+  }
+
+  /** The once-only question after three switches the same way in a topic. */
+  askLanguage(ask: LanguageAsk, onAnswer: (accept: boolean) => void): void {
+    const text = el(this.doc, "span", `${C}__lang-ask-text`);
+    text.textContent = askText(ask);
+    text.id = `${this.el.id}-lang-ask`;
+    this.langAsk.setAttribute("aria-labelledby", text.id);
+    const answer = (label: string, accept: boolean) => {
+      const b = el(this.doc, "button", `${C}__lang-toggle`);
+      b.type = "button";
+      b.textContent = label;
+      b.addEventListener("click", () => {
+        this.langAsk.hidden = true;
+        onAnswer(accept);
+      });
+      return b;
+    };
+    this.langAsk.replaceChildren(text, answer("Yes", true), answer("No, ask each time", false));
+    this.langAsk.hidden = false;
+    this.markOverflow();
   }
 
   /** The cited source sentences as quotes: text only, at most three, or nothing at all. */

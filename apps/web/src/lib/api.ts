@@ -177,6 +177,20 @@ export interface ExplanationResponse {
   background_language?: string;
   translation?: "none" | "translated" | "partial" | "english_fallback" | "capped";
   original?: { author_says?: string | null; background?: string | null } | null;
+  /** What the note's switch offers ("en" or the reader's own language), the translation shown,
+   * and the note's topic (finals w2-languages, 26 Nov scope). */
+  switch_to?: string | null;
+  switch_label?: string | null;
+  language_label?: string | null;
+  language_code?: string | null;
+  topic?: string | null;
+}
+
+/** The once-only "make this language the topic's default" question. */
+export interface LanguageAskOut {
+  topic: string;
+  language: string;
+  label: string;
 }
 
 export interface ReaderEvent {
@@ -194,9 +208,10 @@ export interface ReaderEvent {
 
 /** What POST /v1/explain explains: a span (demand) or a whole paragraph. */
 /** `frame: "for_you"`: the Background in a frame from the reader's map (decision 67 A3). */
+/** `language`: the note-level choice ("Explain in हिन्दी" / "Show in English"). */
 export type ExplainTarget =
-  | { demand_id: string; shift?: -1 | 1; frame?: "for_you" }
-  | { paragraph_id: string; frame?: "for_you" };
+  | { demand_id: string; shift?: -1 | 1; frame?: "for_you"; language?: string }
+  | { paragraph_id: string; frame?: "for_you"; language?: string };
 
 /** The API's origin in production (Cloud Run); empty locally, where Vite proxies /v1. */
 const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? "").replace(/\/$/, "");
@@ -351,6 +366,10 @@ export const api = {
       content_id: contentId,
       ...target,
     }),
+  languageSwitch: (topic: string, to: string) =>
+    post<{ ask: LanguageAskOut | null }>("/v1/me/language/switch", { topic, to }),
+  languageTopic: (topic: string, language: string, accept: boolean) =>
+    post<{ topic_languages: Record<string, string> }>("/v1/me/language/topic", { topic, language, accept }),
   reportExplanation: (
     explanationId: string,
     report: { event_id: string; content_id: string; concept_id: string | null },

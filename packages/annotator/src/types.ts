@@ -82,8 +82,16 @@ export interface Explanation {
   background_language?: string;
   /** How the reader's language went for this note. */
   translation?: "none" | "translated" | "partial" | "english_fallback" | "capped";
-  /** The checked English of the parts shown translated ("Show English"). */
+  /** The checked English of the parts shown translated ("Show in English"). */
   original?: { author_says?: string | null; background?: string | null } | null;
+  /** What the note's switch offers: "en", or the reader's own language, and how to name it. */
+  switch_to?: string | null;
+  switch_label?: string | null;
+  /** The translation shown: its name ("हिन्दी", "Hindi", "Hinglish") and code. */
+  language_label?: string | null;
+  language_code?: string | null;
+  /** The note's topic (a graph domain), for the "make this the default" question. */
+  topic?: string | null;
 }
 
 /** Decision 67 A: the frame picked in onboarding or the profile, or one from the map. */

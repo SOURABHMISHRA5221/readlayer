@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { NoteLanguage } from "../components/profile/NoteLanguage";
 import { countryFromLocale } from "../lib/country";
 import { markFeedStale } from "../lib/feedStale";
-import { profileApi, type LanguageOffer, type NoteLanguage as NoteLanguageCode } from "../lib/profileApi";
+import { profileApi } from "../lib/profileApi";
 import { navigate } from "../lib/router";
 import {
   AboutScreen,
@@ -31,9 +31,6 @@ export default function WelcomePage() {
   const [consented, setConsented] = useState(false);
   const [redo, setRedo] = useState(false);
   const [about, setAbout] = useState<About>(EMPTY_ABOUT);
-  // Finals w2-languages: "Notes in" on screen 2 (settings need consent, given on screen 1).
-  const [languages, setLanguages] = useState<LanguageOffer[]>([]);
-  const [language, setLanguage] = useState<NoteLanguageCode | undefined>(undefined);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -49,8 +46,6 @@ export default function WelcomePage() {
           return;
         }
         setRedo(!!o.redo);
-        setLanguages(p.languages ?? []);
-        setLanguage(p.settings.language);
         // A reader who agreed to an older consent text sees the current one once.
         setConsented(o.consented && o.consent_version === CONSENT_VERSION);
         setAbout((cur) => ({
@@ -119,9 +114,7 @@ export default function WelcomePage() {
           quickCheck={!redo}
         />
       )}
-      {screen === "discover" && (
-        <NoteLanguage value={language} offered={languages} onChanged={setLanguage} compact />
-      )}
+      {screen === "discover" && <NoteLanguage compact />}
     </Shell>
   );
 }

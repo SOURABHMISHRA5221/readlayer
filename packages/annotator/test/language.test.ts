@@ -22,7 +22,8 @@ const english = (extra: Partial<Explanation> = {}): Explanation => ({
 const hindi = (extra: Partial<Explanation> = {}): Explanation =>
   english({
     background: BG_HI, author_says: SAYS_HI, author_says_language: "hi", background_language: "hi",
-    translation: "translated", original: { author_says: SAYS, background: BG }, ...extra,
+    translation: "translated", original: { author_says: SAYS, background: BG }, language_label: "हिन्दी",
+    language_code: "hi", switch_to: "en", switch_label: "English", ...extra,
   });  // prettier-ignore
 
 const card = () => document.querySelector<HTMLElement>(".rl-card")!;
@@ -60,7 +61,7 @@ describe("view and line (pure)", () => {
 
   it("an English card has no language and no line", () => {
     expect(view(english(), false).language).toBeNull();
-    expect(languageLine(english(), false)).toEqual({ note: "", toggle: null });
+    expect(languageLine(english(), false)).toEqual({ note: "", toggle: null, action: null });
   });
 
   it("says why English is shown, without a toggle", () => {
@@ -72,7 +73,8 @@ describe("view and line (pure)", () => {
     const capped = hindi({ background: BG, background_language: "en", translation: "capped", original: { author_says: SAYS } });
     expect(languageLine(capped, false)).toEqual({
       note: "Part of this note is in English for now: today's limit for new notes is reached.",
-      toggle: "Show English",
+      toggle: "Show in English",
+      action: { kind: "swap", to: "en" },
     });
   });
 });
@@ -94,10 +96,10 @@ describe("the card", () => {
     expect(labels()).toContain("पृष्ठभूमि");
     expect(labels()).toContain("लेखक क्या कह रहे हैं");
     expect(line().hidden).toBe(false);
-    expect(toggle().textContent).toBe("Show English");
+    expect(toggle().textContent).toBe("Show in English");
   });
 
-  it("Show English swaps every translated part back, then returns", async () => {
+  it("Show in English swaps every translated part back, then returns", async () => {
     await open(hindi());
     toggle().click();
     const [bg, says] = texts();
@@ -123,5 +125,79 @@ describe("the card", () => {
     expect(line().hidden).toBe(false);
     expect(toggle().hidden).toBe(true);
     expect(texts()[1]!.getAttribute("lang")).toBe("en");
+  });
+});
+
+describe("the switch and the topic question (scope change, 26 Nov)", () => {
+  const englishWithSwitch = english({ switch_to: "hi", switch_label: "हिन्दी", topic: "finance" });
+
+  async function openWith(first: Explanation, hooks: Record<string, unknown>) {
+    document.body.innerHTML = HTML;
+    const a = createAnnotator(document.getElementById("root")!, {
+      loadExplanation: () => Promise.resolve(first),
+      ...hooks,
+    });
+    await a.update([SPAN]);
+    a.open("yc");
+    await tick();
+    return a;
+  }
+
+  it("an English note offers to explain in the reader's language and loads it", async () => {
+    const asked: string[] = [];
+    const switched: [string, string][] = [];
+    await openWith(englishWithSwitch, {
+      loadInLanguage: (_a: CardAnnotation, lang: string) => {
+        asked.push(lang);
+        return Promise.resolve(hindi({ topic: "finance" }));
+      },
+      onLanguageSwitch: (_a: CardAnnotation, topic: string, to: string) => {
+        switched.push([topic, to]);
+        return Promise.resolve(null);
+      },
+    });
+    expect(toggle().textContent).toBe("Explain in हिन्दी");
+    toggle().click();
+    await tick();
+    expect(asked).toEqual(["hi"]);
+    expect(switched).toEqual([["finance", "hi"]]);
+    expect(texts()[1]!.textContent).toBe(SAYS_HI);
+    expect(toggle().textContent).toBe("Show in English");
+  });
+
+  it("show in English is reported for the topic pattern without a reload", async () => {
+    const switched: string[] = [];
+    let loads = 0;
+    await openWith(hindi({ topic: "finance" }), {
+      loadInLanguage: () => {
+        loads += 1;
+        return Promise.resolve(english());
+      },
+      onLanguageSwitch: (_a: CardAnnotation, _t: string, to: string) => {
+        switched.push(to);
+        return Promise.resolve(null);
+      },
+    });
+    toggle().click();
+    await tick();
+    expect(switched).toEqual(["en"]);
+    expect(loads).toBe(0);
+    expect(texts()[1]!.textContent).toBe(SAYS);
+  });
+
+  it("the third switch asks once; the answer goes to the host", async () => {
+    const answers: boolean[] = [];
+    await openWith(hindi({ topic: "finance" }), {
+      onLanguageSwitch: () => Promise.resolve({ topic: "finance", language: "en", label: "English" }),
+      onLanguageAnswer: (_ask: unknown, accept: boolean) => answers.push(accept),
+    });
+    toggle().click();
+    await tick();
+    const ask = card().querySelector<HTMLElement>(".rl-card__lang-ask")!;
+    expect(ask.hidden).toBe(false);
+    expect(ask.textContent).toContain("Explain finance notes in English from now on?");
+    ask.querySelector<HTMLButtonElement>("button")!.click();
+    expect(answers).toEqual([true]);
+    expect(ask.hidden).toBe(true);
   });
 });
