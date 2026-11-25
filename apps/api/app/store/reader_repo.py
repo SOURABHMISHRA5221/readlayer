@@ -1,5 +1,7 @@
-"""Per-reader Firestore layout (DESIGN §4) — the only module that reads or writes `users/{uid}`
-apart from the rec-signal repository (app/recs/state.py), which shares USER_SUBCOLLECTIONS.
+"""Per-reader Firestore layout (DESIGN §4) — the only module that writes `users/{uid}` apart from
+the rec-signal repository (app/recs/state.py), which shares USER_SUBCOLLECTIONS. Reads also come
+from app/store/reader_history_repo.py (read-only: the profile doc, events and goals for the growth
+view, finals w3-growth).
 
 users/{uid}                    profile and settings (no email, no name)
 users/{uid}/domains/{domain}   theta, thinks_in, interest
@@ -404,7 +406,10 @@ class ReaderRepo:
             applied = set(out.applied)
             for e in fresh:
                 if e.id in applied:
-                    t.set(sub_path(uid, "events", e.id), _event_doc(e, now))
+                    # A demo reader's events carry their demo key (not personal data), so one
+                    # session's personas keep separate histories (growth view, finals w3-growth).
+                    stamp = {"persona": persona} if persona is not None else {}
+                    t.set(sub_path(uid, "events", e.id), _event_doc(e, now) | stamp)
             return EventsResult(len(out.applied), len(events) - len(out.applied), False)
 
         return await self._store.run(body)

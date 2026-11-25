@@ -207,3 +207,27 @@ def test_an_event_exactly_at_the_oldest_monday_counts_in_the_oldest_week():
     weeks = c.get("/v1/me/growth").json()["weeks"]
     assert weeks[0]["ideas_met"] == 1
     assert sum(w["ideas_met"] for w in weeks) == 1
+
+
+def test_demo_events_are_stamped_with_their_persona_and_stay_with_it(docs):
+    c = demo("a-stamp")
+    at = datetime.now(UTC).isoformat()
+    body = {"events": [{"id": "e1", "type": "explain_opened", "at": at, "concept_id": "c_gdp"}],
+            "persona": "trader"}  # fmt: skip
+    assert c.post("/v1/events", json=body).json()["events_applied"] == 1
+    assert docs.docs["users/a-stamp/events/e1"]["persona"] == "trader"
+
+    def met(key):
+        weeks = c.get(f"/v1/me/growth?persona={key}").json()["weeks"]
+        return [i["id"] for w in weeks for i in w["new_ideas"]]
+
+    assert met("trader") == ["c_gdp"]
+    assert met("newcomer") == []  # another persona in the same session doesn't see it
+
+
+def test_signed_in_readers_events_carry_no_persona(docs):
+    c = google("g-stamp")
+    at = datetime.now(UTC).isoformat()
+    body = {"events": [{"id": "e1", "type": "explain_opened", "at": at, "concept_id": "c_gdp"}]}
+    assert c.post("/v1/events", json=body).json()["events_applied"] == 1
+    assert "persona" not in docs.docs["users/g-stamp/events/e1"]
