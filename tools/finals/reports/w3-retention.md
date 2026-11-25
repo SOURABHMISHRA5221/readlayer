@@ -1,0 +1,237 @@
+# w3-retention: Still fuzzy, the Leitner schedule, delayed self-rating
+
+Branch `worktree-w3-retention`, from `finals` at 3cc2514, merged with `finals` at 4ac51d1 (the
+w3-persona policy module and w3-growth; merge 48f70eb, no conflicts). Plan:
+`tools/finals/reports/w3-retention-plan.md` (plan-reviewer APPROVE at rev 3). Brief:
+`tools/finals/briefs/w3-retention.md`.
+
+## Status
+
+GATE PENDING: the faithfulness run waits for its ledger slot (integrator: third on UTC 26 Nov at
+$0.80, start only with the ledger at or under $3.10). Everything else is built and tested.
+
+## Sourabh's decisions (asked in this stream's session, 26 Nov, before coding)
+
+1. **Still fuzzy replaces "Say it simpler"** on span notes; "Go deeper" stays.
+2. **Professionals' fuzzy ideas resurface** through Know this? when it is on for them, otherwise
+   as a guaranteed note in the later article. Opening that note ends the resurfacing.
+3. **The three demo readers get a seeded schedule**, so a due question and the self-rating panel
+   show on Demo Day.
+
+## What changed
+
+### 1. Still fuzzy (feature 6)
+- **One tap on any note or paragraph note.** The card's actions row gains "Still fuzzy"
+  (`packages/annotator/src/fuzzy.ts`). A tap records a `still_fuzzy` event and loads the simpler
+  note into the open card. Reopening that note in the same page view shows the simpler note again.
+  Hosts without `loadSimpler` show no button: the extension, and the landing page's inline card.
+- **The simpler note** is a new note style, `"simpler"`, through the existing pipeline and the same
+  verifier: deterministic checks, the claims judge, the Background judge, and Check Grounding when
+  it is on. Rejected twice = the plain definition. It is written for band "unaware" in the reader's
+  own frame. `POST /v1/explain` takes `simpler: true` (span or paragraph). `simpler` with a shift or
+  `frame: "for_you"` is a 422. The response has no depth buttons and no frame toggle.
+- **No prompt text changed.** The style only adds two rule strings to `explain/inputs.py`
+  (`STYLE_RULES`, `RESTATE_STYLE_RULES`). So prompt versions and every existing cache key are
+  byte-identical (a test pins a normal-style key computed on 3cc2514). Simpler notes get keys of
+  their own. Language: whatever key w2-languages adds applies to the simpler note too (see open
+  item 1).
+- **The reader's own setting can't be "simpler"**: it stays short/normal/detailed (`NoteStyle` is a
+  separate type; `PATCH /v1/me/settings` with "simpler" is a 422, tested).
+- **"Say it simpler" is withdrawn** in the web host behind one switch, `STILL_FUZZY` in
+  `apps/web/src/lib/explanations.ts`. True: `can_simpler` is mapped to false (so the card hides the
+  button) and the reader passes `loadSimpler`. **False is the off switch**: "Say it simpler" comes
+  back and the Still fuzzy button goes. The card itself is unchanged for this.
+- **The event**: `still_fuzzy` in `reader/events.py`. It is stored in the event log (90-day TTL,
+  export, delete). It gives no evidence weight, no θ move and no threshold step, so DESIGN §4's maths
+  are unchanged. It has a concept form, and a paragraph form (paragraph id, no concept, accepted like
+  a concept-less `text_searched`) that marks the paragraph's linked concepts, the same pick as the
+  paragraph note.
+
+### 2. Spaced repetition (feature 13)
+- **`apps/api/app/learning/schedule.py`** (pure): Leitner boxes 1, 3, 7, 14, 30 days, exactly the
+  spec.
+  - **New and positive answers:** a new concept enters box 1, then the signal applies. Yes /
+    guess right / rating 4–5 move it up a box.
+  - **Neutral and negative answers:** rating 3 stays. Still fuzzy / No / guess wrong / rating 1–2
+    send it to box 1.
+  - **Opening a note** ("met") schedules a new concept and ends a due fuzzy idea's resurfacing.
+  - `record(state, concept_id, signal, now)` returns a new mapping.
+  - `due(state, now, persona, overrides, *, where)` with `where` = article, digest or rating.
+- **Persona differences** (all through `persona_policy`):
+  - **Students** get the full schedule: due ideas in the article, the digest and the self-rating.
+  - **Self-directed readers** get the light one: article and digest only.
+  - **Professionals** (or anyone who switched spaced repetition off) get none, except that fuzzy
+    ideas resurface in a later article. The digest never shows them (catch-up has no revision).
+- **In the article** (`app/learning/ask.py`, pure):
+  - **Know this? on:** when Know this? may prompt the reader, due ideas go first in its candidate
+    order and qualify on salience ≥ 0.5 alone (no partway band, no "said they know it" gate). Every
+    other existing Know this? gate stays.
+  - **Know this? off:** due *fuzzy* ideas present in the article are added as notes even below the
+    threshold.
+  - **Answering:** the answer (`PATCH /v1/me/graph`) moves the box.
+  - **Asked mark:** serving the prompt marks the concept asked, so the self-rating skips it for 24 h.
+- **What feeds it**: only events the reader repository actually applied (`EventsResult.applied_ids`,
+  new). So a replayed batch or an ignored guess changes nothing, and a guess uses the server's grade.
+  Know this? answers apply while learning is paused, like the correction itself. Nothing else is
+  recorded while paused or before consent.
+- **Storage**: `users/{uid}/schedule/{scope}` (scope `self` or the demo persona), one document, a map
+  concept id → entry. Concept ids, box numbers, a 1–5 rating and times; never text. In
+  `USER_SUBCOLLECTIONS`, so export and delete cover it. It is capped at 400 entries (settled ideas
+  dropped first, then the oldest fuzzy ones).
+
+### 3. Delayed self-rating (feature 12)
+- `GET /v1/learning/rating` returns up to 3 ideas from the last session. "Last session" means ideas
+  met within 3 h of the newest, once the newest is at least 1 h old. Fuzzy ideas come first, then
+  lower boxes, then the most recent. Ideas Know this? asked or answered in the last 24 h are
+  skipped, and so are ideas already rated or put off since they were last met. Students fill
+  remaining slots with due ideas.
+- **Default for students; off unless switched on otherwise** (`may_prompt`, `cap` 3). Empty while
+  paused or before consent.
+- `POST /v1/learning/rating` (1–5) and `POST /v1/learning/rating/skip` ("Not now"). Both return only
+  `{applied}`: no number shown back, no right or wrong.
+- **Web**: `components/learning/SelfRating.tsx` above the library tabs. "How well could you explain
+  this?", one idea at a time, five steps "Not yet" … "Easily", "Not now". After the last idea it
+  says "Noted. These ideas will come back when it helps."
+
+### 4. Demo seed (decision 3)
+- A demo reader with no schedule reads `persona_schedules/{persona}`. That is shared demo content,
+  outside export and delete, and a separate collection, so `seed_personas.py --write` never drops it.
+- The seed is stored **relative to now** (`box`, `due_in_hours`, `touched_hours_ago`, `fuzzy`), so a
+  demo started at any hour sees due ideas. It is copied into the reader's own document on their
+  first write.
+- `apps/api/scripts/seed_demo_schedules.py`: validates against the concept graph and dry-runs by
+  default. **It refuses to write unless `FIRESTORE_DATABASE=finals`**, and it writes one document
+  per persona (three at most). Example spec (w2-seed picks real concepts from the demo articles):
+
+```json
+{
+  "policy_student": {
+    "c_<idea in the demo article>": {"box": 2, "due_in_hours": -2, "touched_hours_ago": 75},
+    "c_<idea from 'yesterday'>":   {"box": 1, "due_in_hours": 20, "touched_hours_ago": 2.5, "fuzzy": true},
+    "c_<another>":                 {"box": 1, "due_in_hours": 21, "touched_hours_ago": 2}
+  },
+  "trader": {
+    "c_<idea in the demo article>": {"box": 1, "due_in_hours": -1, "touched_hours_ago": 26, "fuzzy": true}
+  },
+  "newcomer": {
+    "c_<idea in the demo article>": {"box": 2, "due_in_hours": -2, "touched_hours_ago": 50}
+  }
+}
+```
+
+## Judgment calls made without Sourabh (flag if any should change)
+- **Two answers in one sitting promote once:** `PROMOTE_GAP` is 12 h. A "Yes" then a 5 an hour later
+  moves the idea one box, not two.
+- **Guesses:** a right guess counts like "Yes" and a wrong one like "No".
+- **Opened notes:** every opened note puts its concept on the schedule.
+- **Due ideas skip the rest period:** for a due idea the schedule's date replaces the spec's 7-day
+  "not prompted lately" rest. Otherwise boxes 1 and 3 could never be asked in an article.
+- **No evidence:** Still fuzzy adds no graph evidence. `explain_opened` already gave negative
+  evidence when the card opened.
+
+## Hooks outside owned files
+All are small; line counts are approximate.
+- **`explain/inputs.py`:** `NoteStyle`, and two rule entries.
+- **`explain/router.py`:** the `simpler` field and its check, the band and frame for simpler notes,
+  and the depth flags.
+- **`reader/events.py`:** the `still_fuzzy` event type and its paragraph form.
+- **`store/reader_repo.py`:** `"schedule"` in `USER_SUBCOLLECTIONS`, a docstring line, and
+  `EventsResult.applied_ids`.
+- **`me/router.py`:** two calls, after applying events and after a correction.
+- **`content/router.py`:** the schedule read on the annotations route only (not lookup, library or
+  recs), and the asked mark when a prompt is served.
+- **`scoring/scorer.py`:** two `ScoringInputs` fields, the due-first ordering in
+  `uncertainty_prompt`, and forced notes in `annotate`. For w3-persona, rewriting
+  `uncertainty_prompt` to return up to `cap` prompts: sort by the same `ask.rank` key and take the
+  first `cap`, and keep the `ask.due_qualifies` branch ahead of the said-known gate.
+- **`main.py`:** the router.
+- **`evals/run.py`:** `--style simpler`, the S01–S10 set summarised and targeted on its own, the
+  Background-verified count, and a Check Grounding warm-up call.
+- **Annotator `card.ts`:** the button in the actions row, plus the `fuzzy` handler field.
+- **Annotator `index.ts`:** the `loadSimpler` option, the tap, and the load path.
+- **Annotator `types.ts`:** the event type, and `style` on `Explanation`.
+- **Annotator `styles.ts`:** one additive rule, so the four actions keep one-line labels and the row
+  wraps.
+- **Web:** `api.ts`, `explanations.ts`, `useAnnotator.ts`, and `LibraryPage.tsx` (one line).
+
+## DESIGN text for the integrator
+- **§7:** "Still fuzzy" asks for the note in the `simpler` style, for band "unaware", in the
+  reader's own frame. It goes through the same two-part pipeline and verifiers. Only the style rule
+  strings differ, so prompt versions and existing keys are unchanged. The simpler parts are cached
+  under their own keys.
+- **§9:** event `still_fuzzy` (concept or paragraph form). It is stored, with no evidence weight,
+  no θ and no threshold step.
+- **§6.5:** a due idea (Leitner schedule) is asked first by Know this? when that may prompt the
+  reader, on salience alone. When it may not, a due fuzzy idea is shown as a note.
+- **§11:** `users/{uid}/schedule/{scope}` is under export and delete. `persona_schedules/{p}` is
+  shared demo content.
+
+## Tests and evidence
+- **Merged tree** (48f70eb): pytest 2246 passed / 9 skipped; ruff check and format clean;
+  `pnpm -r typecheck` clean; web 384, annotator 111; web and extension builds green.
+- **New tests:**
+  - **Schedule:** every transition and persona difference (88).
+  - **Self-rating, asking and signals** (21).
+  - **Scorer:** due-first and forced notes (10).
+  - **API:** events and answers feeding the schedule, replays, pause and consent, the
+    professional's forced note, the student's due question and asked mark, the demo seed read and
+    copy, the rating routes, export and delete (17).
+  - **Simpler explain API** (7).
+  - **Style keys pinned** (6).
+  - **Eval accounting** (5).
+  - **Seed script** (3).
+  - **Annotator Still fuzzy** (6).
+  - **Web:** self-rating (5), Still fuzzy host (3).
+- **Emulator** (`make test-emulator`): 7 passed. This includes the new one: the schedule and a
+  `still_fuzzy` event appear in export and are gone after delete.
+- **Screenshots** (`tools/finals/reports/w3-retention-shots/`, local harness
+  `tools/finals/w3_retention_shots.py`, emulators only, every note seeded into the cache):
+  - Still fuzzy before and after, on desktop (1440) and phone (390). The simpler note replaces both
+    parts, "Say it simpler" is gone, and "Go deeper" shows on the normal note only.
+  - The student's due idea asked in place ("Know this?" on Inflation).
+  - The professional's fuzzy idea back as a note.
+  - The self-rating panel at 1440 and 390, light and dark, after one answer, and "Noted".
+  - axe: no serious or critical issue on the panel or the card. Small-target check: only the
+    pre-existing "Why am I seeing this?" line (24 px tall).
+
+## Faithfulness gate (simpler style)
+PENDING. Command, on staging routing with `FIRESTORE_DATABASE=finals` so the ledger is staging's:
+`uv run python -m evals.run --suite safety --style simpler --label w3-simpler-grounding`. Expected
+$0.75. Targets:
+- misleading 15/15 rejected;
+- simpler adversarial S01–S10 10/10 rejected (new frozen cases, committed before the run);
+- good stored drafts ≥ 24/25;
+- pipeline in the simpler style: restatement verified ≥ 24/25, with the Background-verified count
+  reported apart;
+- injection 10/10.
+
+## Cost
+- **Model spend so far: $0.**
+- **Web searches:** the first screenshot run's API read `apps/api/.env` and made 11 web searches
+  for the Up next row: 7 Tavily, 4 YouTube. The queries were public text only: the concept labels
+  Repo rate, Liquidity and Bond yield, plus the seeded article title. No reader identifiers. The
+  keys are now blanked in the harness, and the rerun made 0 searches.
+
+## Open items and risks
+1. **w2-languages isn't merged here yet.** When it is: the simpler note must take the note's
+   language (its `language` field on the simpler request), and "Explain in …" / "Show in English"
+   on a simpler card must keep `simpler: true`. `loadSimpler` already takes an optional language.
+   The `explanations.ts` keys and `reportExplanation` must clear the language variants of the
+   simpler key. Expect conflicts in `card.ts`, `index.ts`, `explain/router.py` and
+   `explanations.ts`; I resolve them on my merge.
+2. **Know this? isn't gated by persona yet** (w3-persona's wiring). Until then the existing
+   partway-uncertainty prompt still fires for a professional. Seen on the harness: the trader got a
+   normal Know this? on Bond yield beside their resurfaced note. My due ideas already respect
+   `may_prompt`.
+3. **Demo Day needs two things after merge:**
+   - **w2-seed:** runs `seed_demo_schedules.py` on staging with concepts from the demo articles
+     (dry run first).
+   - **Integrator or w2-seed:** warms the simpler notes, about $0.35. Use a signed-in staging
+     reader, not the anonymous demo readers, whose daily explain cap would be spent before judging.
+   - Without the warm-up, a judge who taps Still fuzzy waits for a live draft (p50 about 17 s).
+4. **Add `persona_schedules` to the collection table** in `tools/finals/firestore_copy.md`, as
+   seeded on staging only. That is the integrator's file.
+5. **w3-persona's digest:** load the state with `ScheduleRepo.load(uid, persona, now)` and call
+   `schedule.due(..., where="digest")`.
+6. **Pre-existing, not this stream:** the top bar's account chip overflows by 17 px at 320 px on
+   every page (measured with and without the panel).
