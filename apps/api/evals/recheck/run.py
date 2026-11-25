@@ -118,7 +118,9 @@ async def verify() -> None:
             verdict = "unavailable"
             for _ in range(3):
                 try:
-                    r = await grounding.check(kpoint.text, kp.grounding_facts(kpoint), require_fact=None)
+                    r = await grounding.check(
+                        kpoint.text, kp.grounding_facts(kpoint), require_fact=None
+                    )
                 except grounding.GroundingUnavailable:
                     continue
                 verdict = "grounded" if r.passed else "unsupported"
@@ -133,7 +135,9 @@ async def verify() -> None:
 def _key_points(entry: dict[str, Any]):
     from app.recheck.models import KeyPoint
 
-    return [KeyPoint(id=p["id"], text=p["text"], sources=tuple(p["sources"])) for p in entry["points"]]
+    return [
+        KeyPoint(id=p["id"], text=p["text"], sources=tuple(p["sources"])) for p in entry["points"]
+    ]
 
 
 async def compare(label: str) -> None:
@@ -185,7 +189,9 @@ async def compare(label: str) -> None:
 
 
 def _diff(expected: dict[str, str], got: dict[str, str]) -> str:
-    return ", ".join(f"{k}: want {v} got {got.get(k)}" for k, v in expected.items() if got.get(k) != v)
+    return ", ".join(
+        f"{k}: want {v} got {got.get(k)}" for k, v in expected.items() if got.get(k) != v
+    )
 
 
 def score(rows: list[dict[str, Any]]) -> dict[str, Any]:

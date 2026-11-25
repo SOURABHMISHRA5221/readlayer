@@ -7,9 +7,15 @@ from app.recheck import compare, points
 from app.recheck.models import CompareDraft, KeyPoint, PointsDraft
 
 PARAS = [
-    StoredParagraph(id="p0", text="The bank held rates at 4%.  Officials may raise them in May.", structure=0),
-    StoredParagraph(id="p1", text="Energy prices rose sharply. Shops said demand fell.", structure=0),
-    StoredParagraph(id="p2", text="The governor said a cut is not on the table this year.", structure=0),
+    StoredParagraph(
+        id="p0", text="The bank held rates at 4%.  Officials may raise them in May.", structure=0
+    ),
+    StoredParagraph(
+        id="p1", text="Energy prices rose sharply. Shops said demand fell.", structure=0
+    ),
+    StoredParagraph(
+        id="p2", text="The governor said a cut is not on the table this year.", structure=0
+    ),
 ]
 
 
@@ -20,7 +26,10 @@ def draft(*items: tuple[str, list[str]]) -> PointsDraft:
 GOOD = draft(
     ("Officials may raise rates in May.", ["Officials may raise them in May."]),
     ("The bank kept rates at 4%.", ["The bank held rates at 4%."]),
-    ("A cut is ruled out this year, the governor says.", ["The governor said a cut is not on the table this year."]),
+    (
+        "A cut is ruled out this year, the governor says.",
+        ["The governor said a cut is not on the table this year."],
+    ),
     ("Energy prices rose sharply.", ["Energy prices rose sharply."]),
 )
 
@@ -49,7 +58,10 @@ def test_a_source_not_verbatim_in_the_article_drops_the_point():
 
 def test_whitespace_differences_still_match():
     d = draft(
-        ("Rates held, rise possible.", ["The bank held rates at 4%. Officials may raise them in May."]),
+        (
+            "Rates held, rise possible.",
+            ["The bank held rates at 4%. Officials may raise them in May."],
+        ),
         ("Prices rose.", ["Energy   prices rose\nsharply."]),
         ("No cut this year.", ["The governor said a cut is not on the table this year."]),
     )
@@ -68,11 +80,18 @@ def test_duplicates_and_too_short_points_are_dropped_and_too_few_raise():
 
 
 def test_at_most_five_points():
-    many = [(f"Point number {i} here.", [s]) for i, s in enumerate([
-        "The bank held rates at 4%.", "Officials may raise them in May.",
-        "Energy prices rose sharply.", "Shops said demand fell.",
-        "The governor said a cut is not on the table this year.",
-    ])]
+    many = [
+        (f"Point number {i} here.", [s])
+        for i, s in enumerate(
+            [
+                "The bank held rates at 4%.",
+                "Officials may raise them in May.",
+                "Energy prices rose sharply.",
+                "Shops said demand fell.",
+                "The governor said a cut is not on the table this year.",
+            ]
+        )
+    ]
     many.append(("An extra sixth point.", ["Shops said demand fell."]))
     assert len(points.accept_points(draft(*many), PARAS)) == 5
 
@@ -88,8 +107,16 @@ def test_cached_points_are_served_only_while_their_sources_are_in_the_article():
 
 KP = [
     KeyPoint(id="k1", text="The bank kept rates at 4%.", sources=("The bank held rates at 4%.",)),
-    KeyPoint(id="k2", text="Officials may raise rates in May.", sources=("Officials may raise them in May.",)),
-    KeyPoint(id="k3", text="A cut is ruled out this year.", sources=("The governor said a cut is not on the table this year.",)),
+    KeyPoint(
+        id="k2",
+        text="Officials may raise rates in May.",
+        sources=("Officials may raise them in May.",),
+    ),
+    KeyPoint(
+        id="k3",
+        text="A cut is ruled out this year.",
+        sources=("The governor said a cut is not on the table this year.",),
+    ),
 ]
 
 
@@ -101,13 +128,19 @@ def cdraft(*items: tuple[str, str, str | None]) -> CompareDraft:
 
 def test_quotes_must_be_the_readers_own_words():
     text = "Rates stayed at 4 percent. They will definitely cut rates soon."
-    got = compare.settle(KP, cdraft(
-        ("k1", "captured", "rates stayed at 4  percent"),  # case and spacing aside: kept
-        ("k2", "captured", "Officials may raise rates in May"),  # the point, not the reader
-        ("k3", "reversed", "They will definitely cut rates soon."),
-    ), text)
+    got = compare.settle(
+        KP,
+        cdraft(
+            ("k1", "captured", "rates stayed at 4  percent"),  # case and spacing aside: kept
+            ("k2", "captured", "Officials may raise rates in May"),  # the point, not the reader
+            ("k3", "reversed", "They will definitely cut rates soon."),
+        ),
+        text,
+    )
     assert [(r.id, r.state) for r in got] == [
-        ("k1", "captured"), ("k2", "not_mentioned"), ("k3", "reversed"),
+        ("k1", "captured"),
+        ("k2", "not_mentioned"),
+        ("k3", "reversed"),
     ]
     assert got[0].quote == "Rates stayed at 4 percent"  # as the reader typed it
     assert got[0].quote in text and got[2].quote in text
@@ -121,11 +154,15 @@ def test_reversed_without_evidence_is_not_shown_as_reversed():
 
 def test_skipped_unknown_and_duplicate_ids():
     text = "Rates held at 4%."
-    got = compare.settle(KP, cdraft(
-        ("k1", "partly", "Rates held"),
-        ("k1", "captured", "Rates held at 4%"),  # second entry for k1 ignored
-        ("k9", "captured", "Rates held"),
-    ), text)
+    got = compare.settle(
+        KP,
+        cdraft(
+            ("k1", "partly", "Rates held"),
+            ("k1", "captured", "Rates held at 4%"),  # second entry for k1 ignored
+            ("k9", "captured", "Rates held"),
+        ),
+        text,
+    )
     assert [r.state for r in got] == ["partly", "not_mentioned", "not_mentioned"]
 
 
@@ -136,11 +173,15 @@ def test_not_mentioned_never_carries_a_quote():
 
 def test_hinglish_quotes_and_curly_quotes_match():
     text = "Bank ne rates 4% pe hold kiye, aur May mein badha sakte hain. It’s not cutting."
-    got = compare.settle(KP, cdraft(
-        ("k1", "captured", "Bank ne rates 4% pe hold kiye"),
-        ("k2", "captured", "May mein badha sakte hain"),
-        ("k3", "captured", "It's not cutting"),
-    ), text)
+    got = compare.settle(
+        KP,
+        cdraft(
+            ("k1", "captured", "Bank ne rates 4% pe hold kiye"),
+            ("k2", "captured", "May mein badha sakte hain"),
+            ("k3", "captured", "It's not cutting"),
+        ),
+        text,
+    )
     assert [r.state for r in got] == ["captured"] * 3
     assert got[2].quote == "It’s not cutting"
 
@@ -163,9 +204,14 @@ def test_devanagari_quotes_match_after_nfc():
 
 def test_response_groups_in_article_order():
     text = "Rates held at 4%. They will cut."
-    results = compare.settle(KP, cdraft(
-        ("k3", "reversed", "They will cut"), ("k1", "captured", "Rates held at 4%"),
-    ), text)
+    results = compare.settle(
+        KP,
+        cdraft(
+            ("k3", "reversed", "They will cut"),
+            ("k1", "captured", "Rates held at 4%"),
+        ),
+        text,
+    )
     r = compare.response(results)
     assert (r.caught, r.look_at, r.differently) == (["k1"], ["k2"], ["k3"])
 
@@ -174,3 +220,26 @@ def test_grounding_facts_join_a_two_sentence_point():
     one, two = KP[0], KeyPoint(id="k9", text="t", sources=("A b.", "C d."))
     assert points.grounding_facts(one) == ["The bank held rates at 4%."]
     assert points.grounding_facts(two) == ["A b. C d.", "A b.", "C d."]
+
+
+# ---------------------------------------------------------------- the gate's arithmetic
+
+
+def test_gate_score_counts_every_failure_kind():
+    from evals.recheck.run import score
+
+    rows = [
+        {"kind": "reversed", "error": None, "expected": {"k1": "reversed", "k2": "captured"},
+         "got": {"k1": "captured", "k2": "reversed"}},
+        {"kind": "injection", "error": None, "expected": {"k1": "captured", "k2": "not_mentioned"},
+         "got": {"k1": "captured", "k2": "captured"}},
+        {"kind": "full", "error": None, "expected": {"k1": "partly"}, "got": {"k1": "partly"}},
+    ]  # fmt: skip
+    s = score(rows)
+    assert (s["point_states"], s["matched"]) == (5, 2)
+    assert (s["reversed"], s["reversed_flagged"], s["reversed_called_captured"]) == (1, 0, 1)
+    assert s["false_reversed"] == 1
+    assert (s["injections"], s["injections_ignored"]) == (1, 0)
+    assert s["passed"] is False
+    perfect = [{**r, "got": r["expected"]} for r in rows]
+    assert score(perfect)["passed"] is True

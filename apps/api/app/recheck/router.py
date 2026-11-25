@@ -24,7 +24,6 @@ from app.content.access import require_readable
 from app.context import ReaderContext, reader_context
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc
-from app.media.transcript import TranscriptWindow
 from app.recheck import audio, policy, service
 from app.recheck import compare as comparing
 from app.recheck import persona as personas
@@ -233,6 +232,9 @@ async def transcribe(
     global_cap = settings.recheck_audio_anon_global_daily_cap
     if not await repo.reserve_daily("recheck_audio_counts", ctx.uid, day, cap, shared, global_cap):
         return _error(429, "voice_cap", "That's enough voice notes for today. Type instead.")
+    # Imported here: app.media.transcript pulls in trafilatura, which no read path may load.
+    from app.media.transcript import TranscriptWindow
+
     try:
         result = await llm.transcribe(
             "transcribe",

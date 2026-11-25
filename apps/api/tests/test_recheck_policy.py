@@ -45,7 +45,10 @@ def test_professional_hide_for_good_keeps_the_on_demand_link():
 def test_self_directed_is_off_until_switched_on():
     assert offer("self_directed") == "none"
     assert offer("self_directed", {"recheck": True}) == "prompt"
-    assert offer("self_directed", {"recheck": True}, reading(goal_subject=False, long_read=False)) == "prompt"
+    assert (
+        offer("self_directed", {"recheck": True}, reading(goal_subject=False, long_read=False))
+        == "prompt"
+    )
 
 
 @pytest.mark.parametrize("p", persona.PERSONAS)
@@ -61,7 +64,9 @@ def test_dont_show_again_turns_it_off_for_students_and_self_directed(p):
 # ---------------------------------------------------------------- the gates
 
 
-@pytest.mark.parametrize("p,ov", [("student", {}), ("professional", {}), ("self_directed", {"recheck": True})])
+@pytest.mark.parametrize(
+    "p,ov", [("student", {}), ("professional", {}), ("self_directed", {"recheck": True})]
+)
 def test_paused_or_first_article_gives_the_link_never_a_prompt(p, ov):
     assert offer(p, ov, reading(paused=True)) == "link"
     assert offer(p, ov, reading(first_article=True)) == "link"
