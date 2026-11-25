@@ -1,6 +1,114 @@
 # w3-growth report: knowledge growth view (feature 17)
 
-Status: PLAN rev 2 (plan-reviewer round 1: REVISE, 11 items applied below)
+Status: built and tested; plan-reviewer APPROVE (round 2, after 11 REVISE items). Cost $0.
+
+## What changed
+
+- **API, pure:** `apps/api/app/reader/growth.py` (new). The 8 ISO weeks (UTC) ending this week,
+  built from stored events: topics explored, ideas met, new to you, still-fuzzy marks and whether
+  they settled since, connections between subjects, goal groups (comfortable / met / ahead, using
+  the Goals card's own `is_known`), a subjects fallback, and persona shaping (intent, mode, layout,
+  open) with a `persona_policy` shim.
+- **API, store:** `apps/api/app/store/reader_history_repo.py` (new, read-only). The raw user doc,
+  events since a time (one `received_at >` range query), learning goals. No writes, so no new
+  collection and nothing new for export or delete.
+- **API, route:** `apps/api/app/me/growth.py` (new). `GET /v1/me/growth?persona=<demo key>`, plus
+  `part=mode`, which reads the profile doc only and no events. Hook: `app/main.py`, +2 lines.
+- **Web:** `src/components/profile/GrowthLayer.tsx`, `src/lib/growthApi.ts`, `src/styles/growth.css`
+  (all new). It is one native disclosure at the foot of the knowledge map. It is open by default
+  for students and self-directed readers and closed for professionals or anyone whose own choice is
+  off, and it fetches the data only once it is open. Lead column by persona, then a week-by-week
+  log, newest first, with quiet weeks folded into one muted line. Hook:
+  `src/components/profile/KnowledgeMap.tsx`, +2 lines (import plus `<GrowthLayer …/>`).
+- **Harness:** `tools/finals/w3_growth_shots.py` (new). Emulators only, on its own ports and Chrome
+  port, so it can run beside other streams.
+- **Tests:** `apps/api/tests/test_reader_growth.py` (38), `apps/api/tests/test_reader_growth_route.py`
+  (12), `apps/web/test/growth.test.tsx` (10).
+
+Copy follows decision 69 F (no general "read"): "How your knowledge has grown", "Where your
+curiosity led", "You spent time with 2 pieces". There are no scores, streaks, percentages, meters
+or filled/empty cells. The tests check the rendered text and the API body for "score", "streak",
+"mastery", "%" and "in a row".
+
+## Tests and evidence
+
+- API: `uv run pytest -q` gives **1701 passed, 8 skipped**. That is the finals baseline of 1651/7
+  plus this stream's 50, and the extra skip is the policy drift guard, which runs once
+  `persona_policy` exists. Ruff check and format are clean on the whole API and on the harness.
+- Web: `pnpm --filter web test` gives **374 passed (45 files)**, including the wording rule.
+  `pnpm -r typecheck` is green (annotator, extension, web) and `pnpm --filter web build` succeeds.
+- Emulator: there is no new Firestore write path. The harness ran the real route against the
+  Firestore emulator, so the `received_at` range query on `users/{uid}/events` and the goals read
+  were exercised for real. I did not add a `make test-emulator` case, because `tests/test_emulator.py`
+  isn't this stream's file.
+- Screenshots in `tools/finals/reports/w3-growth-shots/`, each at 1440 and 375, from the local
+  harness (emulators, local API and web; no staging, no production):
+  - `demo-self_directed-*` (and `-dark-*`): connections lead ("Economics → Tariff, by way of
+    Inflation"), still fuzzy, the week log with a folded quiet run and "Tariff, settled since".
+  - `demo-student-*`: anonymous demo student on the fallback, "Subjects you explored".
+  - `student-goal-*`: signed-in student with a goal. "Comfortable with GDP and Tariff" comes from two
+    real `POST /v1/events` knew_this answers; "Met so far" holds the rest.
+  - `professional-closed-*` (one line) and `professional-opened-*`.
+  - `results.json`: every shot has horizontal scroll 0 and axe serious or critical [], and no banned
+    words appear in the layer text. `GET …?part=mode` answers per persona are recorded too.
+
+## Cost
+$0. No model calls in code, tests or the harness.
+
+## Open risks and things the integrator must do
+
+1. **`intent_persona` must be a `UserProfile` field (w3-persona), or it gets wiped.** The harness
+   showed this: any profile rewrite through `UserProfile.model_dump()` (every applied event batch,
+   settings, consent) drops unknown fields. A reader's intent then resets to self_directed on their
+   next event. The same applies to the overrides field (item 2). Check both fields on `UserProfile`
+   after merging w3-persona.
+2. **Overrides field name is a guess.** `OVERRIDES_FIELD = "learning_overrides"` is set in
+   `app/me/growth.py`. If w3-persona stores the reader's on/off choices under another name, change
+   that constant, or the reader's choice for the growth view is ignored without any error.
+3. **Policy shim.** `persona_policy` wasn't on any branch while I built this (POLICY READY never
+   came). `growth.py` imports it inside `try/except ImportError`, with a fallback copied from spec
+   row 17. When POLICY READY merges: delete the shim and `FALLBACK_MODE`, import directly, and drop
+   `test_fallback_matches_the_policy_module`. Until then that test runs automatically once the module
+   exists and fails if the two disagree.
+4. **One-line hook requested in `reader_repo.py` (not my file).** Stamp demo readers' events with
+   their demo key: in `ReaderRepo.apply_events`, `_event_doc(e, now) | ({"persona": persona} if persona
+   else {})`. A demo key is not personal data. Without it, events from a demo session's other
+   personas are filtered by "concept is in this persona's graph". That fallback also drops "This is
+   wrong" and dismissed events whose concept has no edge (fine for older events, and expected).
+5. **w3-retention.** (a) Confirm the stored event type for Still fuzzy is `still_fuzzy` with a
+   `concept_id` (`growth.FUZZY_EVENT`); paragraph-level marks are skipped. (b) If self-rating 4–5 or
+   a Know-this "Yes" is stored as its own event type, add it to `growth.SETTLED_EVENTS`. (c) Wire
+   `coming_back` for students in `app/me/growth.py` from `app.learning.schedule.due(...)`. Until
+   then it is `null` and the web leaves the row out.
+6. **Stage risk: the student demo.** Demo readers are anonymous and can't keep goals, so an
+   anonymous student shows "Subjects you explored", not "Goal: …". Showing goals on stage needs a
+   signed-in demo account.
+7. **Small, known:** each edge keeps only its last 20 evidence items, so a heavily used old idea
+   could look "new to you" again. Each profile open reads every event from the last 8 weeks,
+   paragraph dwell included (fine at demo scale; a per-`rev` cache would fix it later). One choice
+   is broader than the approved plan: a connection's starting idea may be one the reader held
+   before the window, not only one met earlier inside it ("Economics led you into Tariff" holds
+   either way). It is tested.
+
+## w2-seed recipe (growth view for the three demo readers)
+
+The API always stamps `received_at` with the current time, so past weeks must be written straight to
+Firestore `finals`:
+- `users/{uid}/events/{fixed id}` with `type`, `concept_id`, `content_id`, `received_at` and `at` (a
+  past time), `expire_at = received_at + 90 days`, and `persona: "<demo key>"`.
+- Spread them over at least 5 of the last 8 weeks, with one or two quiet weeks between.
+- Cross-subject pairs checked against the current graph (snapshot 2026-11-24); meet the first idea
+  in an earlier week than the second:
+  - `c_central_bank` (Central bank, economics) → `c_repo_rate` (Repo rate, finance)
+  - `c_monetary_policy` (Monetary policy, economics) → `c_federal_funds_rate` (finance)
+  - `c_virus` (Virus, science) → `c_vaccine` (Vaccine, health)
+  - `c_equities` (Equities, finance) → `c_ipo` (IPO, business)
+- Two `still_fuzzy` marks. Settle one with a later `knew_this` event on the same concept.
+- Set `intent_persona` on `users/{uid}` **after** any events go through the API (risk 1), or after
+  w3-persona's field has merged.
+- A concept the persona template already seeds is never "new to you". Pick at least some ideas the
+  template doesn't hold.
+- `tools/finals/w3_growth_shots.py` (`write_reader`) does exactly this against the emulator.
 
 ## Plan
 
