@@ -24,6 +24,7 @@ translation. Never a uid, a band, a frame or reading history. Logs carry reason 
 import asyncio
 import hashlib
 import logging
+import re
 import threading
 import time
 from collections.abc import Awaitable, Callable, Sequence
@@ -40,11 +41,12 @@ from app.explain import checks, grounding
 from app.explain.grounding import GroundingResult
 from app.explain.grounding import Status as GroundingStatus
 from app.explain.models import Verdict
-from app.explain.translate_numbers import number_reasons
+from app.explain.translate_numbers import ascii_digits, number_reasons
 from app.reader.languages import LANGUAGES, NoteLanguage
 
 log = logging.getLogger(__name__)
 
+ROMAN_VERSION = "rom1"  # the romanize checks; part of the romanized entry's key
 RULE_VERSION = "tr2"  # the deterministic checks and their order; part of every translation key
 USD_PER_CHAR = 20 / 1_000_000  # Cloud Translation NMT list price ($20 per 1M characters)
 DEADLINE_S = 4.0  # the HTTP call, its one retry included
@@ -220,10 +222,14 @@ Transport = Callable[[dict[str, Any]], Awaitable[dict[str, Any]]]
 
 
 class CloudTranslateClient:
-    """POST v3 .../locations/global:translateText with the project's ADC (as grounding.py)."""
+    """POST v3 .../locations/global:{method} with the project's ADC (as grounding.py):
+    translateText for back-translations, romanizeText for Hindi in Roman letters."""
 
-    def __init__(self, project: str, *, http: httpx.AsyncClient | None = None) -> None:
+    def __init__(
+        self, project: str, *, method: str = "translateText", http: httpx.AsyncClient | None = None
+    ) -> None:
         self._project = project
+        self._method = method
         self._http = http or httpx.AsyncClient(timeout=DEADLINE_S)
         self._credentials: Any = None
         # One thread loads or refreshes the credentials; the others wait for it. Without this,
@@ -235,7 +241,7 @@ class CloudTranslateClient:
     def url(self) -> str:
         return (
             f"https://translation.googleapis.com/v3/projects/{self._project}"
-            "/locations/global:translateText"
+            f"/locations/global:{self._method}"
         )
 
     def _auth(self) -> dict[str, str]:
@@ -302,6 +308,38 @@ def get_transport() -> Transport:
     return _transport
 
 
+_romanize_transport: Transport | None = None
+
+
+def set_romanize_transport(transport: Transport | None) -> None:
+    global _romanize_transport
+    _romanize_transport = transport
+
+
+def get_romanize_transport() -> Transport:
+    global _romanize_transport
+    if _romanize_transport is None:
+        _romanize_transport = CloudTranslateClient(
+            get_settings().gcp_project, method="romanizeText"
+        )
+    return _romanize_transport
+
+
+def build_romanize_request(text: str) -> dict[str, Any]:
+    """The whole romanize body: the verified Hindi text and its language. Nothing else."""
+    return {"contents": [text[:MAX_CHARS]], "sourceLanguageCode": "hi"}
+
+
+def parse_romanized(response: Any) -> str:
+    try:
+        text = response["romanizations"][0]["romanizedText"]
+    except (KeyError, IndexError, TypeError) as exc:
+        raise TranslateUnavailable("unexpected response") from exc
+    if not isinstance(text, str) or not text.strip():
+        raise TranslateUnavailable("empty romanization")
+    return text
+
+
 def cost_of(text: str) -> float:
     return round(len(text[:MAX_CHARS]) * USD_PER_CHAR, 8)
 
@@ -335,11 +373,16 @@ class BackTranslation:
     latency_ms: float
 
 
-async def back_translate(
-    text: str, language: NoteLanguage, *, settings: Settings | None = None
+async def _cloud(
+    text: str,
+    body: dict[str, Any],
+    transport: Callable[[], Transport],
+    read: Callable[[Any], str],
+    what: str,
+    settings: Settings | None,
 ) -> BackTranslation:
-    """One Cloud Translation call into English, inside the daily budget and written to the
-    spend ledger at list price. The ONLY exception it raises is TranslateUnavailable."""
+    """One Cloud Translation call inside the daily budget, written to the spend ledger at list
+    price. The ONLY exception it raises is TranslateUnavailable; 401/403 starts the pause."""
     settings = settings or get_settings()
     started = time.perf_counter()
     try:
@@ -350,22 +393,57 @@ async def back_translate(
             if await store.get_today() >= settings.llm_daily_budget_usd:
                 raise TranslateUnavailable("budget")
             if not text.strip():
-                raise TranslateUnavailable("nothing to translate")
-            response = await get_transport()(build_request(text, language))
+                raise TranslateUnavailable("nothing to send")
+            response = await transport()(body)
             cost = cost_of(text)
             await store.add(cost, 0, 0)  # billed once answered
-            back = parse(response)
+            out = read(response)
     except TranslateUnavailable as exc:
         if str(exc) in ("http 401", "http 403"):
             _refuse_for(REFUSED_PAUSE_S)
-        log.warning("back-translation unavailable", extra={"reason": str(exc)})
+        log.warning(f"{what} unavailable", extra={"reason": str(exc)})
         raise
     except Exception as exc:  # a class name, never text
         reason = "timeout" if isinstance(exc, TimeoutError) else type(exc).__name__
-        log.warning("back-translation unavailable", extra={"reason": reason})
+        log.warning(f"{what} unavailable", extra={"reason": reason})
         raise TranslateUnavailable(reason) from exc
     latency = round((time.perf_counter() - started) * 1000, 1)
-    return BackTranslation(back, cost, latency)
+    return BackTranslation(out, cost, latency)
+
+
+async def back_translate(
+    text: str, language: NoteLanguage, *, settings: Settings | None = None
+) -> BackTranslation:
+    """The translation back into English, by Cloud Translation (not the writer)."""
+    body = build_request(text, language)
+    return await _cloud(text, body, get_transport, parse, "back-translation", settings)
+
+
+async def romanize(text: str, *, settings: Settings | None = None) -> BackTranslation:
+    """Verified Devanagari Hindi in Roman letters: a transliteration, never a new translation."""
+    body = build_romanize_request(text)
+    return await _cloud(
+        text, body, get_romanize_transport, parse_romanized, "romanization", settings
+    )
+
+
+_DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+_DIGITS = re.compile(r"\d+")
+
+
+def roman_reasons(devanagari: str, roman: str, english: str, terms: Sequence[str]) -> list[str]:
+    """A romanizer must keep every digit, keep the English terms and leave no Devanagari."""
+    reasons: list[str] = []
+    if _DIGITS.findall(ascii_digits(devanagari)) != _DIGITS.findall(ascii_digits(roman)):
+        reasons.append("roman_digits_changed: the romanized text changed a number")
+    reasons += term_reasons(english, roman, terms)
+    if _DEVANAGARI.search(roman):
+        reasons.append("roman_left_devanagari: the romanized text still has Devanagari")
+    return reasons
+
+
+def roman_key(translation_key_: str) -> str:
+    return sha1(f"rom|{translation_key_}|{ROMAN_VERSION}")
 
 
 # ---------------------------------------------------------------- checking one translation
@@ -581,6 +659,34 @@ def entry(
     if last and outcome.verified and last.result.grounding is not None:
         doc["grounding"] = grounding.background_record(last.result.grounding)
     return doc
+
+
+def roman_entry(
+    part: Part,
+    roman: str,
+    devanagari: str,
+    *,
+    english_key: str,
+    english: str,
+    span_hash: str,
+    now: datetime,
+) -> dict[str, Any]:
+    """A romanized Hindi part: tied to the exact Devanagari text it came from. Content only."""
+    return {
+        "part": "translation",
+        "of": part,
+        "language": "hi",
+        "script": "roman",
+        "english_key": english_key,
+        "english_sha1": sha1(english),
+        "source_sha1": sha1(devanagari),
+        "span_hash": span_hash,
+        "kind": "verified",
+        "verified": True,
+        "text": roman,
+        "prompt_version": ROMAN_VERSION,
+        "created_at": now,
+    }
 
 
 def served_text(doc: dict[str, Any] | None, english: str) -> str | None:

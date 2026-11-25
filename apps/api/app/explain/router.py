@@ -26,7 +26,7 @@ from app.explain.inputs import ExplainInputs, paragraph_inputs, span_inputs
 from app.explain.models import Mode
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc, Demand
-from app.reader import frames
+from app.reader import frames, languages
 from app.reader.events import ConceptRef, ReaderEvent
 from app.reader.frames import Frame
 from app.reader.model import BANDS, Band
@@ -44,8 +44,8 @@ router = APIRouter()
 
 ID_PATTERN = r"^[A-Za-z0-9_-]+$"
 # A card id names its two cache entries (restatement-background); a bare key is still accepted.
-# Finals w2-languages: plus the card's translation entries (up to four keys in all).
-KEY_PATTERN = r"^[0-9a-f]{40}(-[0-9a-f]{40}){0,3}$"
+# Finals w2-languages: plus the card's translation (and romanized) entries, up to six keys.
+KEY_PATTERN = r"^[0-9a-f]{40}(-[0-9a-f]{40}){0,5}$"
 
 
 class ExplainRequest(BaseModel):
@@ -59,6 +59,9 @@ class ExplainRequest(BaseModel):
     shift: Literal[-1, 0, 1] = 0
     # Decision 67 A3: the Background in the reader's own pick or in a frame from their map.
     frame: Literal["pick", "for_you"] = "pick"
+    # Finals w2-languages: the note-level choice ("Explain in हिन्दी" / "Show in English"); first
+    # in the resolution order. Only languages on offer.
+    language: languages.OfferedLanguage | None = None
 
     @model_validator(mode="after")
     def _one_target(self) -> "ExplainRequest":
@@ -116,6 +119,11 @@ class ExplainResponse(BaseModel):
     background_language: str = "en"
     translation: service.TranslationState = "none"
     original: OriginalText | None = None
+    # What the note's switch offers (`en` or the reader's own language) and how to name it; the
+    # note's topic for the "make this the default" question.
+    switch_to: str | None = None
+    switch_label: str | None = None
+    topic: str | None = None
 
 
 class CoverageResponse(BaseModel):
@@ -248,9 +256,12 @@ async def explain(
     repo = ExplainRepo(get_doc_store())
     reserve, refund = _quota(ctx, settings)
     served = await service.serve(inputs, repo, reserve=reserve, refund=refund)
+    topic = _note_domain(base)
+    language = languages.resolve(body.language, topic, ctx.user.topic_languages, ctx.user.language)
     local = await service.localise(
-        served, inputs, ctx.user.language, repo, reserve=reserve, refund=refund
-    )
+        served, inputs, language, repo, reserve=reserve, refund=refund,
+        script=ctx.user.script, think=ctx.user.note_think_language,
+    )  # fmt: skip
     ms = timer.ms()
     service.record_latency(served.cached, ms)
     log.info(
@@ -293,6 +304,9 @@ async def explain(
         background_language=local.background_language,
         translation=local.translation,
         original=OriginalText(**local.original) if local.original else None,
+        switch_to=local.switch_to,
+        switch_label=local.switch_label,
+        topic=topic,
     )
 
 

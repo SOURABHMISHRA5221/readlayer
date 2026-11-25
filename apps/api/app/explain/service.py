@@ -30,7 +30,7 @@ import logging
 import time
 from collections import deque
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import Any, Literal
 
@@ -48,7 +48,8 @@ from app.explain.models import (
     Restatement,
     Verdict,
 )
-from app.reader.languages import NoteLanguage, note_language
+from app.reader import languages
+from app.reader.languages import NoteLanguage, Script, note_language
 from app.store.explain_repo import ExplainRepo
 
 log = logging.getLogger(__name__)
@@ -562,9 +563,10 @@ _FIELD: dict[Part, str] = {"restatement": "author_says", "background": "backgrou
 
 @dataclass(frozen=True)
 class Localised:
-    """The card as the reader sees it: each verified part in their language when its
-    translation passed, else in English (finals w2-languages). `key` names every cache entry
-    behind the card, so "This is wrong" evicts the translations too."""
+    """The card as the reader sees it: each verified part in their language (and script) when
+    its translation passed, else in English (finals w2-languages). `key` names every cache entry
+    behind the card, so "This is wrong" evicts the translations too. `switch_to`: what the
+    note's switch offers (`en`, the reader's own language, or nothing)."""
 
     key: str
     explanation: Card | None
@@ -574,6 +576,8 @@ class Localised:
     original: dict[str, str] | None = None  # the English of the parts shown translated
     cost_usd: float = 0.0
     counts: dict[str, int] = field(default_factory=dict)
+    switch_to: str | None = None
+    switch_label: str | None = None
 
 
 # One translation per part per language per instance at a time (as `_inflight`).
@@ -613,13 +617,60 @@ def _tr_task(
     return task, True
 
 
+async def _romanized(
+    shown: dict[Part, str | None],
+    english: dict[Part, tuple[str, str]],
+    keys: dict[Part, str],
+    cacheable: set[Part],
+    inputs: ExplainInputs,
+    repo: ExplainRepo,
+) -> tuple[dict[Part, str | None], list[str]]:
+    """Hindi in Roman letters: the verified Devanagari text romanized by Cloud Translation, never
+    translated again. Cached next to its translation; any failure leaves that part English."""
+    terms = [c.label for c in inputs.concepts]
+    out = dict(shown)
+    roman_keys: list[str] = []
+    for p, text in shown.items():
+        if not text:
+            continue
+        rk = translate.roman_key(keys[p])
+        roman_keys.append(rk)
+        doc = await repo.get(rk)
+        if doc and doc.get("source_sha1") == translate.sha1(text) and doc.get("text"):
+            out[p] = doc["text"]
+            continue
+        try:
+            roman = (await translate.romanize(text)).text.strip()
+        except translate.TranslateUnavailable:
+            out[p] = None
+            continue
+        if translate.roman_reasons(text, roman, english[p][1], terms):
+            out[p] = None
+            continue
+        out[p] = roman
+        if p in cacheable:
+            await repo.put(rk, translate.roman_entry(
+                p, roman, text, english_key=english[p][0], english=english[p][1],
+                span_hash=inputs.span_hash, now=datetime.now(UTC),
+            ))  # fmt: skip
+    return out, roman_keys
+
+
+def _english_switch(card: Card | None, think: NoteLanguage | None, script: Script) -> Localised:
+    """An English card: its switch offers the reader's own language, if any is on offer."""
+    target = languages.switch_target(False, think)
+    return Localised(
+        "", card, switch_to=target, switch_label=languages.label(target, script) if target else None
+    )
+
+
 def _localised(
     served: Served,
     card: Card,
     english: dict[Part, tuple[str, str]],
     shown: dict[Part, str | None],
-    keys: dict[Part, str],
-    language: NoteLanguage,
+    keys: list[str],
+    lang_tag: str,
     made: list[translate.Outcome],
     capped: bool,
 ) -> Localised:
@@ -633,14 +684,18 @@ def _localised(
     update = {_FIELD[p]: shown[p] for p in done}
     original = {_FIELD[p]: english[p][1] for p in done}
     return Localised(
-        key="-".join(split_card_id(served.key)[:2] + [keys[p] for p in english]),
+        key="-".join(split_card_id(served.key)[:2] + keys),
         explanation=card.model_copy(update=update),
-        author_says_language=language if "restatement" in done else "en",
-        background_language=language if "background" in done else "en",
+        author_says_language=lang_tag if "restatement" in done else "en",
+        background_language=lang_tag if "background" in done else "en",
         translation=state,
         original=original or None,
         cost_usd=round(sum(o.cost_usd for o in made), 8),
         counts={f"translation_{o.part}_{o.reason}": 1 for o in made},
+        # A note showing a translation offers English; one showing English because its
+        # translation failed or was capped offers nothing (it would only fail again).
+        switch_to="en" if done else None,
+        switch_label="English" if done else None,
     )
 
 
@@ -653,20 +708,21 @@ async def localise(
     reserve: Callable[[], Awaitable[bool]],
     refund: Callable[[], Awaitable[None]],
     run: RunFn | None = None,
+    script: Script = "native",
+    think: NoteLanguage | None = None,
 ) -> Localised:
-    """The served English card in the reader's language, part by part. English readers, the
-    flag off, and definition-only cards come back unchanged. A translation miss on a card whose
-    English came from the cache reserves one unit of the reader's daily cap (refunded if no
-    model call ran); joining a running translation, or a request that already paid for the
-    English, costs nothing more. Past the cap (or on a capped English card) only cached
-    translations are used."""
+    """The served English card in the resolved language and script, part by part. The flag
+    off and definition-only cards come back unchanged; an English card only gains its switch.
+    A translation miss on a card whose English came from the cache reserves one unit of the
+    reader's daily cap (refunded if no model call ran); joining a running translation, or a
+    request that already paid for the English, costs nothing more. Past the cap (or on a capped
+    English card) only cached translations are used."""
     lang = note_language(language)
     card = served.explanation
-    unchanged = Localised(served.key, card)
-    if lang == "en" or not translate.enabled() or served.kind != "verified" or card is None:
-        return unchanged
-    if not card.author_says:
-        return unchanged
+    if not translate.enabled() or served.kind != "verified" or card is None or not card.author_says:
+        return Localised(served.key, card)
+    if lang == "en":
+        return replace(_english_switch(card, think, script), key=served.key)
     rkey, bkey = split_card_id(served.key)[:2]
     english: dict[Part, tuple[str, str]] = {"restatement": (rkey, card.author_says)}
     if card.background:
@@ -675,49 +731,59 @@ async def localise(
     keys = {p: translate.translation_key(k, text, lang, ver) for p, (k, text) in english.items()}
     docs = await asyncio.gather(*(repo.get(keys[p]) for p in english))
     shown: dict[Part, str | None] = {}
+    cacheable: set[Part] = set()  # parts whose translation is (or will be) in the cache
     missing: list[Part] = []
     for p, doc in zip(english, docs, strict=True):
         if doc is None:
             missing.append(p)
         else:
             shown[p] = translate.served_text(doc, english[p][1])
-    if not missing:
-        return _localised(served, card, english, shown, keys, lang, [], capped=False)
-    joining = all(keys[p] in _tr_inflight for p in missing)
-    paid = "generated" in served.counts  # this request already reserved for the English
-    reserved = False
-    if served.reason == "capped":
-        allowed = False
-    elif joining or paid:
-        allowed = True
-    else:
-        allowed = reserved = await reserve()
-    if not allowed:
-        return _localised(served, card, english, shown, keys, lang, [], capped=True)
-    run_ = run or llm.run_with_meta
-    tasks = {
-        p: _tr_task(
-            keys[p],
-            p,
-            english[p][1],
-            english[p][0],
-            lang,
-            inputs,
-            repo,
-            run_,
-            cache=p not in served.uncached,
-        )  # fmt: skip
-        for p in missing
-    }
-    outs = await asyncio.gather(*(asyncio.shield(t) for t, _ in tasks.values()))
+            cacheable.add(p)
     made: list[translate.Outcome] = []
-    for p, out in zip(tasks, outs, strict=True):
-        shown[p] = out.text
-        if tasks[p][1]:
-            made.append(out)
-    if reserved and (not made or all(o.nothing_ran for o in made)):
-        await refund()
-    return _localised(served, card, english, shown, keys, lang, made, capped=False)
+    capped = False
+    if missing:
+        joining = all(keys[p] in _tr_inflight for p in missing)
+        paid = "generated" in served.counts  # this request already reserved for the English
+        reserved = False
+        if served.reason == "capped":
+            allowed = False
+        elif joining or paid:
+            allowed = True
+        else:
+            allowed = reserved = await reserve()
+        capped = not allowed
+        if allowed:
+            run_ = run or llm.run_with_meta
+            tasks = {
+                p: _tr_task(
+                    keys[p],
+                    p,
+                    english[p][1],
+                    english[p][0],
+                    lang,
+                    inputs,
+                    repo,
+                    run_,
+                    cache=p not in served.uncached,
+                )  # fmt: skip
+                for p in missing
+            }
+            outs = await asyncio.gather(*(asyncio.shield(t) for t, _ in tasks.values()))
+            for p, out in zip(tasks, outs, strict=True):
+                shown[p] = out.text
+                if out.cacheable and p not in served.uncached:
+                    cacheable.add(p)
+                if tasks[p][1]:
+                    made.append(out)
+            if reserved and (not made or all(o.nothing_ran for o in made)):
+                await refund()
+    all_keys = [keys[p] for p in english]
+    if lang == "hi" and script == "roman":
+        shown, roman_keys = await _romanized(shown, english, keys, cacheable, inputs, repo)
+        all_keys += roman_keys
+    return _localised(
+        served, card, english, shown, all_keys, languages.tag(lang, script), made, capped
+    )
 
 
 def _log(inputs: ExplainInputs, outcome: PartOutcome) -> None:

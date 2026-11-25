@@ -200,9 +200,10 @@ def on_offer(enabled: bool) -> list[dict[str, Any]]:
 
 def settings_view(user: Any) -> dict[str, Any]:
     """The language settings as the profile and PATCH /me/settings return them."""
-    return {
-        "language": user.language,
+    think = user.note_think_language
+    return {  # a stored language no longer on offer shows as English, never as an error
+        "language": user.language if offered(user.language) else "en",
         "script": user.script,
-        "think_language": user.note_think_language,
-        "topic_languages": dict(user.topic_languages),
+        "think_language": think if think is not None and offered(think) else None,
+        "topic_languages": {t: c for t, c in user.topic_languages.items() if offered(c)},
     }
