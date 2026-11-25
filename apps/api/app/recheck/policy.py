@@ -59,9 +59,10 @@ def offer(
     mode = personas.mode(persona)
     if not personas.enabled(persona, overrides, exploring):
         return "none"  # not relevant, switched off, optional and not on, or paused (default mode)
-    if state.hidden:
-        # On demand is never taken away; for the others "Don't show again" turns it off.
-        return "link" if mode == "on_demand" else "none"
+    if state.hidden and mode == "on_demand":
+        return "link"  # "Don't offer again": no weekly prompt; on demand is never taken away
+    # Students and self-directed readers: "Don't show again" is learning_overrides["recheck"] =
+    # False, which `enabled` above already turned into "none".
     if not personas.may_prompt(persona, overrides, exploring) or not _gates(reading, state):
         return "link"  # paused, or a spec gate: available when asked, never offered
     if persona == "student":

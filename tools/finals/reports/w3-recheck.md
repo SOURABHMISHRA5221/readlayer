@@ -244,18 +244,24 @@ One commit on top of finals (merged into the branch first):
 - The `~offer` state is read, updated and written in one transaction
   (`service.apply_offer_action`), closing the reviewer's lost-write note.
 - Tests: `test_recheck_policy.py` rewritten on the shared module (pause, override off, each demo
-  intent, may_prompt gating, the shared constants, malformed raw fields), `test_recheck_api.py` +5 (each demo persona
-  through the route, a raw-profile student prompted, paused and switched off, the transactional
-  offer state). On the branch: pytest 2162 passed / 9 skipped, ruff clean, `make test-emulator`
-  8 passed. Web unchanged. Cost $0.
+  intent, may_prompt gating, the shared constants, malformed raw fields), `test_recheck_api.py`
+  +5 (each demo persona through the route, a raw-profile student prompted, paused and switched
+  off, the transactional offer state). Web unchanged. Cost $0.
 
-**For w3-persona (not done here, no write path exists yet):**
-1. "Don't show again" for students and self-directed readers is still kept in
-   `users/{uid}/rechecks/~offer.hidden`. When the Learning settings write path lands, the recheck
-   should write `learning_overrides["recheck"] = False` through it instead (the offer already
-   honours that override, so only the write moves). Professionals' "Don't offer again" stays in
-   `~offer` (it hides the weekly prompt, not the feature).
-2. Hazard: almost every `ReaderRepo` write of `users/{uid}` rebuilds the doc from
+**"Don't show again", after w3-persona landed (finals d07ff76 + 7e6ed51, merged into this
+branch as 1554b0e; the merge needed no conflict resolution):**
+1. For students and self-directed readers the tap now calls
+   `learning_repo.set_override(store, uid, "recheck", False)`, w3-persona's one write path, and no
+   longer sets `~offer.hidden`, so switching recheck back on in Learning settings (PATCH
+   /v1/me/learning) brings it back. A `PatchRejected` falls back to `~offer`. A professional's
+   "Don't offer again" still sets `~offer.hidden`: it hides the weekly prompt, the link stays.
+   `policy.offer` reads `~offer.hidden` for on-demand readers only. Demo readers' overrides are per
+   anonymous uid, so the personas in one browser session share the switch (fine for the demo).
+   Tests: a student's tap writes the override, the offer goes to none and PATCH brings it back; a
+   trader's tap keeps the link and writes no override.
+   On the branch after this: pytest 2258 passed / 10 skipped, ruff clean, `make test-emulator`
+   9 passed.
+2. (Resolved by w3-persona's fields, kept for the record) Hazard: almost every `ReaderRepo` write of `users/{uid}` rebuilds the doc from
    `UserProfile.model_dump()`, which drops undeclared fields: recorded events (any applied event,
    `reader_repo.py` ~449), `record_view` when it logs a prompt (~559), `correct`, consent,
    onboarding, calibration, redo and `update_settings`. So until `UserProfile` declares

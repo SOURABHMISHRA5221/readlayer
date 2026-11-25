@@ -24,11 +24,14 @@ from app.content.access import require_readable
 from app.context import ReaderContext, reader_context
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc
+from app.reader.onboarding_purpose import PatchRejected
+from app.reader.persona_policy import Persona
 from app.recheck import audio, policy, service
 from app.recheck import compare as comparing
 from app.recheck import persona as personas
 from app.recheck.config import RecheckSettings, get_recheck_settings
 from app.recheck.models import MAX_READER_CHARS, CompareResponse
+from app.store import learning_repo
 from app.store.content_repo import get_content_store
 from app.store.docstore import get_doc_store
 from app.store.reader_repo import ReaderRepo, user_path
@@ -137,10 +140,7 @@ async def get_offer(
 ) -> OfferOut:
     doc = await _doc(content_id, ctx)
     store = get_doc_store()
-    raw_user = await store.get(user_path(ctx.uid))
-    persona, overrides, exploring = personas.inputs(
-        raw_user, ctx.user, ctx.persona, _main_domain(doc)
-    )
+    persona, overrides, exploring = await _inputs(doc, ctx)
     hide = personas.hide_label(persona)
     if await service.known_none(doc, store):
         return OfferOut(offer="none", hide_label=hide)
@@ -150,6 +150,11 @@ async def get_offer(
     got = policy.offer(persona, overrides, reading, state, now, exploring)
     unskipped = policy.offer(persona, overrides, reading, _unskipped(state), now, exploring)
     return OfferOut(offer=got, skipped=got != unskipped, hide_label=hide)
+
+
+async def _inputs(doc: ContentDoc, ctx: ReaderContext) -> tuple[Persona, dict[str, bool], bool]:
+    raw_user = await get_doc_store().get(user_path(ctx.uid))
+    return personas.inputs(raw_user, ctx.user, ctx.persona, _main_domain(doc))
 
 
 def _unskipped(state: policy.OfferState) -> policy.OfferState:
@@ -163,10 +168,24 @@ async def post_offer(
     ctx: Annotated[ReaderContext, Depends(reader_context)],
     _: Annotated[RecheckSettings, Depends(_settings)],
 ) -> None:
-    await _doc(content_id, ctx)
+    doc = await _doc(content_id, ctx)
     if not ctx.user.may_record:
         return
-    await service.apply_offer_action(get_doc_store(), ctx.uid, body.action, datetime.now(UTC))
+    store = get_doc_store()
+    if body.action == "hide":
+        persona, _, _ = await _inputs(doc, ctx)
+        if personas.mode(persona) != "on_demand":
+            # Students and self-directed readers: "Don't show again" is their own switch, the one
+            # the Learning settings page shows (w3-persona's write path), so switching it back on
+            # there brings the recheck back. A professional's "Don't offer again" hides only the
+            # weekly prompt (the link stays) and lives in the offer state.
+            try:
+                await learning_repo.set_override(store, ctx.uid, "recheck", False)
+                log.info("recheck offer", extra={"action": "hide", "stored": "override"})
+                return
+            except PatchRejected as exc:
+                log.warning("recheck hide override refused", extra={"reason": str(exc)})
+    await service.apply_offer_action(store, ctx.uid, body.action, datetime.now(UTC))
     log.info("recheck offer", extra={"action": body.action})
 
 

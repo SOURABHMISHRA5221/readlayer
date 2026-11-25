@@ -521,3 +521,24 @@ def test_offer_actions_update_one_state_in_a_transaction(client, docs):
     assert state["last_prompted"] is not None and state["not_now_streak"] == 1
     assert client.post(url, json={"action": "accepted"}).status_code == 204
     assert docs.docs["users/demo1/rechecks/~offer"]["not_now_streak"] == 0
+
+
+def test_dont_show_again_writes_the_students_own_switch_and_settings_can_undo_it(client, docs):
+    student = _student(docs, "s6")
+    url = "/v1/recheck/art/offer"
+    assert student.get(url).json()["offer"] == "prompt"
+    assert student.post(url, json={"action": "hide"}).status_code == 204
+    assert docs.docs["users/s6"]["learning_overrides"]["recheck"] is False
+    assert "hidden" not in (docs.docs.get("users/s6/rechecks/~offer") or {})
+    assert student.get(url).json()["offer"] == "none"
+    r = student.patch("/v1/me/learning", json={"overrides": {"recheck": True}})
+    assert r.status_code == 200
+    assert student.get(url).json()["offer"] == "prompt"
+
+
+def test_a_professionals_dont_offer_again_keeps_the_link(client, docs):
+    url = "/v1/recheck/art/offer?persona=trader"
+    assert client.post(url, json={"action": "hide"}).status_code == 204
+    assert docs.docs["users/demo1/rechecks/~offer"]["hidden"] is True
+    assert "recheck" not in (docs.docs["users/demo1"].get("learning_overrides") or {})
+    assert client.get(url).json()["offer"] == "link"

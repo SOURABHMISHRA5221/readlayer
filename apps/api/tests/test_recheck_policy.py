@@ -60,8 +60,10 @@ def test_switched_off_in_settings_means_none(p):
 
 
 @pytest.mark.parametrize("p", ["student", "self_directed"])
-def test_dont_show_again_turns_it_off_for_students_and_self_directed(p):
-    assert offer(p, ON, state=OfferState(hidden=True)) == "none"
+def test_dont_show_again_is_the_readers_own_switch_for_students_and_self_directed(p):
+    assert offer(p, {"recheck": False}) == "none"  # what the tap writes
+    # the offer state's flag is the professional's only: switched back on in settings, it's back
+    assert offer(p, ON, state=OfferState(hidden=True)) == "prompt"
 
 
 # ---------------------------------------------------------------- pause, from the shared policy
