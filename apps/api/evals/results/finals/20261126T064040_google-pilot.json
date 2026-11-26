@@ -1,0 +1,237 @@
+{
+  "meta": {
+    "run": "google-pilot",
+    "location": "us-central1",
+    "metrics": [
+      "grounding_v1",
+      "hallucination_v1"
+    ],
+    "n_grounding": 10,
+    "n_hallucination": 10,
+    "estimate_usd": 0.186,
+    "cost_note": "upper-bound estimate; SDK returns no usage (see Cloud Monitoring)"
+  },
+  "rows": [
+    {
+      "id": "R080",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F027",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F003",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O05",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R084",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F036",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F016",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O07",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R105",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F029",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R080",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F027",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F003",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O05",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R084",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F036",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F016",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O07",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R105",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F029",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

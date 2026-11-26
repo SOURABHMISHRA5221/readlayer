@@ -40,5 +40,12 @@
   "estimate_usd": 0.0086,
   "actual_usd": 0.004054,
   "note": "20261126T063855_verify-real.json"
+ },
+ {
+  "run": "google-pilot",
+  "at": "2026-11-26T06:40:40+00:00",
+  "estimate_usd": 0.186,
+  "actual_usd": 0.186,
+  "note": "20261126T064040_google-pilot.json (estimate charged; usage unconfirmed)"
  }
 ]
