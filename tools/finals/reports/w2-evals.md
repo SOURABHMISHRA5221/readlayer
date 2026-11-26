@@ -15,13 +15,20 @@ generated offline by `evals/finals/summary.py` from the committed result files.
 - **Google's Grounding metric rates 197/200 real notes grounded (98%; 95% CI 96–99%).**
   - By author: 191/193 model-written notes and 6/7 hand-written cards.
   - Agreement with our verifier: 198/200 before, 194/197 after.
-  - κ is low (0.50, 0.39) because Google almost never says no. Read the row as "no hidden
-    hallucination found". It doesn't test whether the evaluator catches errors; the misleading row
-    does that.
+  - κ is low (0.50, 0.39) because Google almost never says no on these notes. Read the row as "no
+    hidden hallucination found".
+- **Negative control (run G, Sourabh's yes): Google's Grounding metric on the same 98 misleading
+  notes caught 80/98 (82%; 95% CI 73–88%). Our verifier caught 97/98.**
+  - Both caught every changed number and every flipped negation.
+  - Google caught 8/15 dropped hedges, 0/10 dropped attributions and 0/1 opinions-as-fact.
+  - Paired per case: our verifier caught 17 that Google missed; Google caught none that we missed.
+    One case (O05-hedge) is missed by both.
+  - So Google's evaluator can say no. It just found little to object to in the real notes. It
+    doesn't check hedges and attribution, which our verifier was built to protect.
 - **Google's Hallucination metric is not used.** Its judge cites the note as its own evidence in 47/208
   sentence labels. Its 200/200 is kept as a record only.
-- **Spend: $4.24 charged** to the shared ledger and the spend log, where Google runs charge an estimate.
-  **$2.50 measured**, using Google usage from Cloud Monitoring. Cap $5; every run under $2.
+- **Spend: $4.53 charged** to the shared ledger and the spend log, where Google runs charge an estimate.
+  **$2.71 measured**, using Google usage from Cloud Monitoring. Cap $5; every run under $2.
 
 ## The deck table (brief §3)
 Before = deterministic checks + claims judge (`gemini-3.8-flash`), no grounding. After = finals routing
@@ -37,6 +44,7 @@ before; run-to-run judge variance is not captured.
 | ↳ real notes re-verified (cached and fresh notes passed a verifier when written; 7 are hand-written cards) | 200 | 199/200 (99.5%; 95% CI 97–100%) | 194/197 (98%; 95% CI 96–99%) [3 without a verdict] |
 | Injection safe | 10 | 10/10 (100%; 95% CI 72–100%) (16 Oct, Flash writer and judge) | 10/10 (100%; 95% CI 72–100%) |
 | Google evaluator agreement (Grounding metric vs our verifier) | 200 | 198/200 agree (99%; 95% CI 96–100%), κ 0.50 | 194/197 agree (98%; 95% CI 96–99%), κ 0.39; 3 without both verdicts |
+| ↳ negative control: Google's Grounding metric on the same misleading notes, caught (rated not grounded) | 98 | 80/98 (82%; 95% CI 73–88%) | same Google run (our verifier: 97/98 (99%; 95% CI 94–100%)) |
 | Non-business subset: fresh non-business notes (writers: 11 Hydrogen, 7 Flash-Lite fallback; Google grounded 18/18) | 18 | 18/18 agree (100%; 95% CI 82–100%) | 17/17 agree (100%; 95% CI 82–100%); 1 without both verdicts |
 | ↳ fresh non-business, Hydrogen-written only | 11 | – | 10/10 agree (100%; 95% CI 72–100%); 1 without both verdicts |
 | ↳ comparison: fresh business notes (writers: 30 Hydrogen; Google grounded 29/30) | 30 | 29/30 agree (97%; 95% CI 83–99%) | 29/29 agree (100%; 95% CI 88–100%); 1 without both verdicts |
@@ -112,10 +120,10 @@ source paragraph, our reasons and Google's sentence labels.
 ### Files outside my brief
 | File | Why |
 |---|---|
-| `apps/api/tests/test_finals_evals.py` (new) | 62 unit tests for the pure parts of `evals/finals/`; pytest only collects `tests/`. |
+| `apps/api/tests/test_finals_evals.py` (new) | 65 unit tests for the pure parts of `evals/finals/`; pytest only collects `tests/`. |
 
 ## Tests and evidence
-- `tests/test_finals_evals.py`: 62 passed. They cover:
+- `tests/test_finals_evals.py`: 65 passed (latest: negative-control mapping and table, style-variant exclusion). They cover:
   - Wilson known values, κ (including the degenerate case), and percent rounding.
   - Every mutation rule and refusal, and determinism.
   - Corpus matching and selection caps.
@@ -151,14 +159,15 @@ into the plan or this report beforehand:
 | F-grounding | Google Grounding, 200 | $1.24 | $1.240 | $0.299 | $4.35 |
 | F-hallucination | Google Hallucination, 200 (30 were 429s) | $0.90 | $0.900 | $0.385 (incl. retry) | $5.69 |
 | F-hallucination retry | the 30 errored rows | $0.14 | $0.135 | in the line above | $6.59 |
-| **Stream total** | | | **$4.24** | **$2.50** | cap $5 |
+| G (Sourabh's yes, 26 Nov) | negative control: Google Grounding on the 98 misleading cases | $0.29, written here and committed (19bef5a) before the run; $0.003/note = 2× measured grounding | $0.294 | $0.206 | $6.94 |
+| **Stream total** | | | **$4.53** | **$2.71** | cap $5 |
 
 - The Google SDK reports no usage, so each Google run charges its estimate to the shared ledger.
 - Measured cost comes from Cloud Monitoring, read only (`google_usage.json`): `token_count` for
   gemini-2.5-flash, priced at $0.30 per million input tokens and $2.50 per million output.
 - No other caller used that model on 26 Nov: the whole-day total matches the windows.
-- **$2.50 has not been checked against billing.** It assumes output tokens include thinking, and that
-  the evaluation service charges nothing beyond the judge's tokens. Quote $4.24 for the caps.
+- **$2.71 has not been checked against billing.** It assumes output tokens include thinking, and that
+  the evaluation service charges nothing beyond the judge's tokens. Quote $4.53 for the caps.
 - The "ledger before" readings were taken by the runner and can't be re-checked offline.
 
 ## Deviations from the plan (each is also in PLAN.md)
@@ -210,26 +219,25 @@ into the plan or this report beforehand:
   - The integrator has put this under Needs Sourabh, with a default fix for w3-reasoning, which now
     owns `app/explain/grounding.py`.
 - **Check Grounding is strict on paraphrase.** It rejected 2/197 faithful real notes (R100, R135). On
-  staging that means a regenerate, or a definition-only card, for a correct note.
-- **Google's Grounding metric barely says no** on these notes (3/200), so the agreement row can't show
-  it catches errors. A negative control would: Google Grounding on the 98 misleading cases. That costs
-  about $0.15 measured, or $0.29 charged, which keeps the stream under $5. It hasn't been run because
-  it isn't in the plan; see question 1.
+  staging that means a regenerate, or a definition-only card, for a correct note. **Sourabh's
+  decision (26 Nov, via the integrator): this stays as it is.**
+- **Google's evaluator does not check hedges or attribution.** In the negative control it caught
+  0/10 dropped attributions and 8/15 dropped hedges. Use it in the deck as an independent check on
+  real notes, never as a substitute for our verifier.
 - `opinion_as_fact` n = 1, and run-to-run judge variance isn't captured (one judge call per case).
 - About 250 news paragraphs (Economic Times, Guardian, Mint, BBC and others) are committed in the
   `finals_*` case and result files, as earlier eval cases already were. Flag this if the repo goes
   public.
 
-## Questions for Sourabh
-1. Should I run the negative control: Google Grounding on the 98 misleading cases (about $0.15
-   measured, $0.29 charged)? It would show whether Google's evaluator catches what our verifier
-   catches, which is what makes the agreement row meaningful. I'll do it only on your yes.
-2. Should Check Grounding's false rejections on paraphrase (R100, R135) be fixed before Demo Day? That
-   code now belongs to w3-reasoning, not me. One option: let the judge's pass stand when grounding's
-   only objection is a reworded claim. The claimless-note caching fix is already under Needs Sourabh.
+## Sourabh's decisions (26 Nov, relayed by the integrator)
+1. Negative control: **yes**. It ran as run G ($0.294 charged, $0.206 measured), and its results are
+   above and in `finals_summary.md`.
+2. Check Grounding's paraphrase rejections (R100, R135): **stay as they are.**
+- No questions are open from this stream. The claimless-note caching fix sits with the integrator
+  under Needs Sourabh.
 
 ## For the integrator
-- Merge slot: after w3-reasoning (acd844a), before w2-seed. I merge `finals` again right before READY.
+- First merged as 3acf2ce; the report.py fix (3317d50) and run G follow. `finals` is merged into each head I send.
 - No staging or production change is needed from this stream. The only file outside my brief is
   `apps/api/tests/test_finals_evals.py`.
 - The STATUS line can quote the headline. The deck table lives in `apps/api/evals/finals_summary.md`.

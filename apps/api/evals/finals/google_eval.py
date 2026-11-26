@@ -151,6 +151,17 @@ def _evaluate(client: Any, notes: list[dict[str, Any]], metric: str) -> list[dic
     return [out.get(n["id"]) or parse_result(n["id"], metric, None) for n in notes]
 
 
+def adversarial_note(case: dict[str, Any]) -> dict[str, Any]:
+    """A frozen misleading case in the shape case_spec reads: the mutated note is the response."""
+    return {
+        "id": case["id"],
+        "mode": case["mode"],
+        "span": case.get("span"),
+        "note": case["author_says"],
+        "paragraph": case["paragraph"],
+    }
+
+
 def merge_retry(previous: list[dict[str, Any]], redo: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """`previous` with each errored row replaced by its retry; order and every verdict kept."""
     by_key = {(r["metric"], r["id"]): r for r in redo}
@@ -166,6 +177,12 @@ def main() -> int:
         metavar="FILE",
         help="re-score only the errored rows of a saved run (e.g. a 429 from the judge) and save"
         " the merged run under the same name; verdicts already in the file are never redone",
+    )
+    mode.add_argument(
+        "--negative-control",
+        action="store_true",
+        help="Grounding metric on the 98 frozen misleading cases (Sourabh, 26 Nov): can Google's"
+        " evaluator catch what our verifier catches?",
     )
     mode.add_argument(
         "--full",
@@ -189,11 +206,13 @@ def main() -> int:
     from app import llm
     from app.config import get_settings
 
-    notes = {n["id"]: n for n in common.load_cases("finals_real_notes")}
+    real = {n["id"]: n for n in common.load_cases("finals_real_notes")}
     order = common.load_cases("finals_hallucination_order")
-    if sorted(order) != sorted(notes):
+    if sorted(order) != sorted(real):
         raise SystemExit("the frozen order must cover exactly the real notes")
-    ranked = [notes[i] for i in order]
+    ranked = [real[i] for i in order]
+    misleading = [adversarial_note(c) for c in common.load_cases("finals_adversarial")]
+    notes = real | {n["id"]: n for n in misleading}  # ids never collide (R070 vs R070-num)
     previous: dict[str, Any] | None = None
     if args.retry:
         previous = json.loads((common.RESULTS / args.retry).read_text(encoding="utf-8"))
@@ -203,6 +222,8 @@ def main() -> int:
         run = previous["meta"]["run"]
     elif args.pilot:
         g_notes, h_notes, run = ranked[:PILOT_N], ranked[:PILOT_N], "google-pilot"
+    elif args.negative_control:
+        g_notes, h_notes, run = misleading, [], "google-negative-control"
     elif args.full == "grounding":
         g_notes, h_notes, run = ranked, [], "google-full-grounding"
     else:

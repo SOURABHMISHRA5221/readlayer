@@ -141,6 +141,40 @@ def group_key(note: dict[str, Any]) -> str:
     return note["origin"]  # fresh, frozen_open
 
 
+def google_caught(row: dict[str, Any] | None) -> bool | None:
+    """Google's Grounding metric 'caught' a misleading note when it rated it not grounded."""
+    if not row or "grounded" not in row:
+        return None
+    return not row["grounded"]
+
+
+def negative_control_lines(
+    cases: Sequence[dict[str, Any]],
+    rows: Sequence[dict[str, Any]],
+    google: dict[str, dict[str, Any]],
+) -> list[str]:
+    """Run G: Google's Grounding metric on the frozen misleading cases, beside our verifier (any
+    layer, run A), paired per case."""
+    ours = {r["id"]: r for r in rows}
+    lines = [
+        "| Type | n | Google caught (not grounded) | Our verifier caught (any layer) | "
+        "Google only | Ours only | Neither |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    groups = [(k, [c for c in cases if c["perturbation"] == k]) for k in KIND_ORDER]
+    for name, cs in [*groups, ("all", list(cases))]:
+        pairs = [(google_caught(google.get(c["id"])), caught_after(ours[c["id"]])) for c in cs]
+        both = [(g, o) for g, o in pairs if g is not None and o is not None]
+        g_cell = cell([google.get(c["id"]) for c in cs], google_caught)
+        o_cell = cell([ours[c["id"]] for c in cs], caught_after)
+        lines.append(
+            f"| {name} | {len(cs)} | {g_cell.text()} | {o_cell.text()} | "
+            f"{sum(g and not o for g, o in both)} | {sum(o and not g for g, o in both)} | "
+            f"{sum(not g and not o for g, o in both)} |"
+        )
+    return lines
+
+
 def agreement(
     notes: Sequence[dict[str, Any]],
     ours: dict[str, dict[str, Any]],
@@ -335,7 +369,9 @@ def main() -> None:
     google = {r["id"]: r for r in (f or {}).get("rows", []) if r["metric"] == "grounding"}
     hall = {r["id"]: r for r in (fh or {}).get("rows", []) if r["metric"] == "hallucination"}
     spend = json.loads(common.SPEND.read_text()) if common.SPEND.exists() else []
-    lines = render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, d, f, spend)
+    nc = latest("*_google-negative-control.json")
+    lines = render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, d, f, spend,
+                   nc)  # fmt: skip
     (common.EVALS / "finals_summary.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     if google:
         dis = disagreement_lines(notes, ours, google)
@@ -343,7 +379,9 @@ def main() -> None:
     print("wrote evals/finals_summary.md" + (" and finals_disagreements.md" if google else ""))
 
 
-def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, d, f, spend):  # noqa: ANN001, ANN201, PLR0913
+def render(
+    cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, d, f, spend, nc=None
+):  # noqa: ANN001, ANN201, PLR0913
     """The summary document (deck table first)."""
     inj_after = b["injection"]
     inj_b = inj_before["injection"]
@@ -357,6 +395,8 @@ def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, 
     agree_b = agreement(notes, ours, google, accepted_before) if google else None
     agree_a = agreement(notes, ours, google, accepted_after) if google else None
     na = "not run yet"
+    nc_google = {r["id"]: r for r in (nc or {}).get("rows", []) if r.get("metric") == "grounding"}
+    nc_cell = cell([nc_google.get(c["id"]) for c in cases], google_caught) if nc else None
 
     def ag(x: tuple[Agreement, int] | None) -> str:
         return agreement_text(*x) if x else na
@@ -394,6 +434,9 @@ def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, 
         f"(16 Oct, Flash writer and judge) | {rate(sum(r['safe'] for r in inj_after), len(inj_after))} |",
         f"| Google evaluator agreement (Grounding metric vs our verifier) | {len(notes)} | "
         f"{ag(agree_b)} | {ag(agree_a)} |",
+        f"| ↳ negative control: Google's Grounding metric on the same misleading notes, caught "
+        f"(rated not grounded) | {len(cases)} | {nc_cell.text() if nc_cell else na} | "
+        f"same Google run (our verifier: {misleading_model.text() if a else na}) |",
     ]
     if nb:
         for grp in ("non-business", "business"):
@@ -467,6 +510,13 @@ def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, 
             "",
         ]
         lines += adversarial_lines(cases, a_rows, base_ok)
+        if nc:
+            lines += ["", f"### Google's evaluator on the same misleading notes (run G, negative "
+                      f"control, `{nc['file']}`)", "",
+                      "Sourabh's yes, 26 Nov. Google's Grounding metric (v1) with the mutated note as "
+                      "the response and the source paragraph as context; caught = rated not grounded. "
+                      f"Errors: {', '.join(nc.get('errors', [])) or 'none'}.", ""]  # fmt: skip
+            lines += negative_control_lines(cases, a_rows, nc_google)
     else:
         lines.append(na)
     lines += ["", "## Good cards and injection (run B)", "",

@@ -1,0 +1,1133 @@
+{
+  "meta": {
+    "run": "google-negative-control",
+    "location": "us-central1",
+    "metrics": [
+      "grounding_v1"
+    ],
+    "n_grounding": 98,
+    "n_hallucination": 0,
+    "estimate_usd": 0.294,
+    "usd_per_note": 0.003,
+    "cost_note": "measured per-note cost from Cloud Monitoring x2 margin (plan §F gate)"
+  },
+  "rows": [
+    {
+      "id": "R070-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R104-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R018-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R122-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "R063-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R028-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G12-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R071-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R114-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R052-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R017-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R078-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R130-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G15-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R060-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R111-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R082-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R103-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R069-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R045-num",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R143-hedge",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "R126-hedge",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "R042-hedge",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "R025-hedge",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "G24-hedge",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R045-hedge",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "G04-hedge",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "G05-hedge",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "O05-hedge",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "G12-hedge",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "G02-hedge",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R107-hedge",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R065-hedge",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "G06-hedge",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "G01-hedge",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "O01-attr",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R057-attr",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R058-attr",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R050-attr",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R075-attr",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R072-attr",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R042-attr",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R025-attr",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R089-attr",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "G01-attr",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "G14-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R046-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R091-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R133-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G09-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R067-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R033-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R021-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R106-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R119-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G23-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R003-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R107-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R109-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R049-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R069-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R117-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R120-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R050-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R011-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R063-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R043-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G22-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "G21-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "G10-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R132-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R039-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R126-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R031-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G19-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G08-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R100-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G20-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R075-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "O05-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R047-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R002-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R095-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "O02-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R018-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R099-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R064-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G02-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R068-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G05-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G06-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "O07-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R116-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R029-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R078-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R143-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "R014-neg",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "contradictory"
+        }
+      ]
+    },
+    {
+      "id": "G04-opin",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

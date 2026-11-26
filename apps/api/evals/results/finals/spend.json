@@ -68,5 +68,12 @@
   "estimate_usd": 0.135,
   "actual_usd": 0.135,
   "note": "20261126T072018_google-full-hallucination.json (estimate charged)"
+ },
+ {
+  "run": "google-negative-control",
+  "at": "2026-11-26T08:00:09+00:00",
+  "estimate_usd": 0.294,
+  "actual_usd": 0.294,
+  "note": "20261126T080009_google-negative-control.json (estimate charged)"
  }
 ]
