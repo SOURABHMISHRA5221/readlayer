@@ -308,6 +308,8 @@ const CSS = `
   border-top: 1px solid var(--rl-hairline, #e7e1d6);
 }
 .rl-card__actions { display: flex; align-items: center; gap: 4px; }
+/* Finals w3-retention: four actions with Still fuzzy; labels stay on one line, the row wraps. */
+.rl-card__actions { flex-wrap: wrap; row-gap: 2px; } .rl-card__actions .rl-btn { white-space: nowrap; }
 .rl-card__note {
   margin-top: 8px !important;
   font: 400 11px/1.3 var(--rl-font-ui, system-ui, sans-serif);

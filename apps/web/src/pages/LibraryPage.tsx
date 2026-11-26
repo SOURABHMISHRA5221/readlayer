@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 
+import { SelfRating } from "../components/learning/SelfRating";
 import { Sidebar } from "../components/library/Sidebar";
 import { LibraryRow } from "../components/library/libraryRows";
 import { ERROR_COPY, StateView } from "../components/StateView";
@@ -140,6 +141,7 @@ export function LibraryPage({ url }: { url: URL }) {
             Writing on any subject, with quiet notes in the margin only where you need them. The author's words stay
             exactly as written.
           </p>
+          <SelfRating persona={persona} />
           <div className="tabs" role="tablist" aria-label="Library">
             {TABS.map((t, i) => (
               <button

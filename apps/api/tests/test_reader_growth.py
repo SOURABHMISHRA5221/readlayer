@@ -1,6 +1,5 @@
 """Knowledge growth view (finals feature 17): app/reader/growth.py, pure."""
 
-import importlib.util
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -8,7 +7,7 @@ import pytest
 from app.graph.graph import ConceptGraph
 from app.graph.models import Concept, ConceptGraphFile
 from app.reader import growth as gr
-from app.reader import model
+from app.reader import model, persona_policy
 from app.reader.model import Edge, Evidence
 from app.reader.state import ReaderState
 
@@ -358,35 +357,28 @@ def test_overrides_keep_only_boolean_choices():
     assert gr.overrides_of({"learning_overrides": ["x"]}, "learning_overrides") == {}
 
 
-@pytest.mark.skipif(
-    importlib.util.find_spec("app.reader.persona_policy") is None,
-    reason="w3-persona's policy module has not merged yet",
-)
-def test_fallback_matches_the_policy_module():  # pragma: no cover - drift guard for the shim
-    from app.reader import persona_policy
-
-    for intent in gr.INTENTS:
-        assert persona_policy.mode(intent, "growth_view") == gr.FALLBACK_MODE[intent]
-    assert dict(persona_policy.DEMO_INTENT) == dict(gr.FALLBACK_DEMO_INTENT)
-
-
 class _OnDemandIsEnabled:
-    """The real module's shape (w3-persona 9087f0f): `enabled` is True for on_demand, because it
-    answers "available", not "open by default"."""
+    """The real policy's modes, with `enabled` True for everything: it answers "available", not
+    "open by default", and is True for on_demand (persona_policy.enabled). Opening must not
+    depend on it."""
 
-    DEMO_INTENT = gr.FALLBACK_DEMO_INTENT
-
-    @staticmethod
-    def mode(persona, feature):
-        return gr.FALLBACK_MODE[persona]
+    DEMO_INTENT = persona_policy.DEMO_INTENT
+    mode = staticmethod(persona_policy.mode)
+    coerce_persona = staticmethod(persona_policy.coerce_persona)
 
     @staticmethod
     def enabled(persona, feature, overrides=None, exploring=False):
         return True
 
 
+def test_the_real_policy_says_on_demand_is_enabled_for_professionals():
+    # Why is_open doesn't use it: the module's own answer for the growth view.
+    assert persona_policy.mode("professional", "growth_view") == "on_demand"
+    assert persona_policy.enabled("professional", "growth_view") is True
+
+
 def test_a_professional_stays_closed_when_the_policy_calls_on_demand_enabled(monkeypatch):
-    monkeypatch.setattr(gr, "_policy", _OnDemandIsEnabled)
+    monkeypatch.setattr(gr, "policy", _OnDemandIsEnabled)
     assert not gr.is_open("professional")
     assert gr.is_open("student") and gr.is_open("self_directed")
     assert gr.is_open("professional", {"growth_view": True})

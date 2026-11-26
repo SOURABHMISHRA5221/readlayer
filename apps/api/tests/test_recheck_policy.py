@@ -1,16 +1,19 @@
-"""When the recheck is offered (persona_spec.md feature 10 and the learning-prompt gates)."""
+"""When the recheck is offered (persona_spec.md feature 10), on the shared persona policy."""
 
-import importlib.util
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 
 import pytest
 
+from app.reader import persona_policy
 from app.recheck import persona, policy
 from app.recheck.policy import OfferState, Reading
 
 NOW = datetime(2026, 11, 26, 12, tzinfo=UTC)
-EASY = Reading(goal_subject=True, long_read=True, first_article=False, paused=False)
+EASY = Reading(goal_subject=True, long_read=True, first_article=False)
 FRESH = OfferState()
+PAUSED = {"pause_all": True}
+ON = {"recheck": True}
 
 
 def offer(p, overrides=None, reading=EASY, state=FRESH, now=NOW):
@@ -32,10 +35,13 @@ def test_student_is_prompted_after_an_article_in_a_goal_subject_only():
 def test_professional_is_prompted_at_most_once_a_week_after_a_long_read():
     assert offer("professional") == "prompt"
     assert offer("professional", reading=reading(long_read=False)) == "link"
-    recent = OfferState(last_prompted=NOW - timedelta(days=6))
+    days = persona_policy.PROMPT_COOLDOWN_DAYS
+    recent = OfferState(last_prompted=NOW - timedelta(days=days - 1))
     assert offer("professional", state=recent) == "link"
-    week = OfferState(last_prompted=NOW - timedelta(days=7))
-    assert offer("professional", state=week) == "prompt"
+    assert (
+        offer("professional", state=OfferState(last_prompted=NOW - timedelta(days=days)))
+        == "prompt"
+    )
 
 
 def test_professional_hide_for_good_keeps_the_on_demand_link():
@@ -44,41 +50,56 @@ def test_professional_hide_for_good_keeps_the_on_demand_link():
 
 def test_self_directed_is_off_until_switched_on():
     assert offer("self_directed") == "none"
-    assert offer("self_directed", {"recheck": True}) == "prompt"
-    assert (
-        offer("self_directed", {"recheck": True}, reading(goal_subject=False, long_read=False))
-        == "prompt"
-    )
+    assert offer("self_directed", ON) == "prompt"
+    assert offer("self_directed", ON, reading(goal_subject=False, long_read=False)) == "prompt"
 
 
-@pytest.mark.parametrize("p", persona.PERSONAS)
+@pytest.mark.parametrize("p", ["professional", "student", "self_directed"])
 def test_switched_off_in_settings_means_none(p):
     assert offer(p, {"recheck": False}) == "none"
 
 
 @pytest.mark.parametrize("p", ["student", "self_directed"])
-def test_dont_show_again_turns_it_off_for_students_and_self_directed(p):
-    assert offer(p, {"recheck": True}, state=OfferState(hidden=True)) == "none"
+def test_dont_show_again_is_the_readers_own_switch_for_students_and_self_directed(p):
+    assert offer(p, {"recheck": False}) == "none"  # what the tap writes
+    # the offer state's flag is the professional's only: switched back on in settings, it's back
+    assert offer(p, ON, state=OfferState(hidden=True)) == "prompt"
 
 
-# ---------------------------------------------------------------- the gates
+# ---------------------------------------------------------------- pause, from the shared policy
 
 
-@pytest.mark.parametrize(
-    "p,ov", [("student", {}), ("professional", {}), ("self_directed", {"recheck": True})]
-)
-def test_paused_or_first_article_gives_the_link_never_a_prompt(p, ov):
-    assert offer(p, ov, reading(paused=True)) == "link"
+def test_pause_never_prompts_anyone():
+    assert offer("student", PAUSED) == "none"  # a default-mode prompt feature is off while paused
+    assert offer("self_directed", {**ON, **PAUSED}) == "none"  # pause beats an "on"
+    assert offer("professional", PAUSED) == "link"  # on demand stays available, never offered
+
+
+def test_the_shared_policy_decides_and_this_module_adds_only_the_spec_gates():
+    for p in ("professional", "student", "self_directed"):
+        for ov in ({}, ON, PAUSED, {"recheck": False}):
+            got = offer(p, ov)
+            if not persona_policy.enabled(p, "recheck", ov):
+                assert got == "none", (p, ov)
+            elif not persona_policy.may_prompt(p, "recheck", ov):
+                assert got in ("link", "none"), (p, ov)
+
+
+# ---------------------------------------------------------------- the spec's gates
+
+
+@pytest.mark.parametrize("p,ov", [("student", {}), ("professional", {}), ("self_directed", ON)])
+def test_the_first_article_gives_the_link_never_a_prompt(p, ov):
     assert offer(p, ov, reading(first_article=True)) == "link"
 
 
 def test_three_not_nows_in_a_row_halve_the_prompts():
+    assert policy.NOT_NOW_LIMIT == persona_policy.SKIP_STREAK_BEFORE_HALVING
     s = FRESH
-    for _ in range(3):
+    for _ in range(policy.NOT_NOW_LIMIT):
         assert offer("student", state=s) == "prompt"
         s = policy.after_action(s, "shown", NOW)
         s = policy.after_action(s, "not_now", NOW)
-    assert s.not_now_streak == 3
     seen = []
     for _ in range(4):
         o = offer("student", state=s)
@@ -87,16 +108,11 @@ def test_three_not_nows_in_a_row_halve_the_prompts():
     assert seen == ["prompt", "link", "prompt", "link"]
 
 
-def test_a_check_resets_the_streak():
-    s = OfferState(not_now_streak=5, skip_next=True)
-    s = policy.after_action(s, "checked", NOW)
+@pytest.mark.parametrize("action", ["checked", "accepted"])
+def test_a_check_or_a_yes_resets_the_streak(action):
+    s = policy.after_action(OfferState(not_now_streak=5, skip_next=True), action, NOW)
     assert (s.not_now_streak, s.skip_next) == (0, False)
     assert offer("student", state=s) == "prompt"
-
-
-def test_accepting_a_prompt_resets_the_streak_too():
-    s = policy.after_action(OfferState(not_now_streak=4, skip_next=True), "accepted", NOW)
-    assert (s.not_now_streak, s.skip_next) == (0, False)
 
 
 def test_unknown_action_raises():
@@ -112,41 +128,44 @@ DOMAIN = {"c_repo": "economy", "c_cpi": "economy", "c_vaccine": "health"}
 def test_goal_subject_by_target_by_target_domain_and_by_topic():
     concept_goal = [{"type": "learning", "targets": [{"concept_id": "c_repo"}]}]
     assert policy.goal_subject(["c_repo"], DOMAIN, concept_goal)
-    assert policy.goal_subject(["c_cpi"], DOMAIN, concept_goal)  # same domain
+    assert policy.goal_subject(["c_cpi"], DOMAIN, concept_goal)
     assert not policy.goal_subject(["c_vaccine"], DOMAIN, concept_goal)
-    topic_goal = [{"type": "learning", "topic": "health", "targets": []}]
-    assert policy.goal_subject(["c_vaccine"], DOMAIN, topic_goal)
-    habit = [{"type": "habit", "topic": "health"}]
-    assert not policy.goal_subject(["c_vaccine"], DOMAIN, habit)
+    assert policy.goal_subject(["c_vaccine"], DOMAIN, [{"type": "learning", "topic": "health"}])
+    assert not policy.goal_subject(["c_vaccine"], DOMAIN, [{"type": "habit", "topic": "health"}])
 
 
-# ---------------------------------------------------------------- the policy module
+# ---------------------------------------------------------------- inputs
 
 
-def test_fallback_row_matches_the_spec():
-    fb = persona._Fallback
-    assert [fb.mode(p, "recheck") for p in persona.PERSONAS] == ["on_demand", "default", "optional"]
+def test_inputs_read_the_raw_profile_until_the_model_has_the_fields():
+    profile = SimpleNamespace(learning_paused=False)
+    raw = {"intent_persona": "student", "learning_overrides": {"recheck": False, "junk": "x"}}
+    assert persona.inputs(raw, profile, None, None) == ("student", {"recheck": False}, False)
+    assert persona.inputs({}, profile, None, None) == ("self_directed", {}, False)
 
 
-@pytest.mark.skipif(
-    importlib.util.find_spec("app.reader.persona_policy") is None,
-    reason="w3-persona's policy module is not merged yet",
-)
-def test_the_real_policy_module_is_used_and_agrees_with_the_spec_row():
-    from app.reader import persona_policy
-
-    assert persona.policy is persona_policy
-    for p in persona.PERSONAS:
-        assert persona_policy.mode(p, "recheck") == persona._Fallback.mode(p, "recheck")
+def test_pause_comes_from_the_profile_flags_as_the_shared_policy_reads_them():
+    off = SimpleNamespace(learning_paused=False)
+    assert persona.inputs({}, SimpleNamespace(learning_paused=True), None, None)[1] == PAUSED
+    assert persona.inputs({"learning_paused": True}, off, None, None)[1] == PAUSED
+    assert persona.inputs({"prompts_paused": True}, off, None, None)[1] == PAUSED
+    # policy_inputs keeps only matrix features from learning_overrides: pause is a profile flag
+    assert persona.inputs({"learning_overrides": {"pause_all": True}}, off, None, None)[1] == {}
 
 
-def test_reader_persona_defaults_and_reads_the_profile_field():
-    class P:
-        intent_persona = "student"
+def test_demo_personas_take_their_intent_from_the_shared_map():
+    profile = SimpleNamespace(learning_paused=False)
+    raw = {"intent_persona": "student"}
+    for demo, intent in persona_policy.DEMO_INTENT.items():
+        assert persona.inputs(raw, profile, demo, None)[0] == intent  # the demo intent wins
 
-    class Q:
-        intent_persona = "astronaut"
 
-    assert persona.reader_persona(P()) == "student"
-    assert persona.reader_persona(Q()) == "self_directed"
-    assert persona.reader_persona(object()) == "self_directed"
+def test_hide_label_by_mode():
+    assert persona.hide_label("professional") == "Don't offer again"
+    assert persona.hide_label("student") == "Don't show again"
+
+
+def test_malformed_raw_fields_count_as_absent():
+    profile = SimpleNamespace(learning_paused=False)
+    raw = {"intent_persona": "student", "learning_overrides": "oops", "exploring_topics": 7}
+    assert persona.inputs(raw, profile, None, "economics") == ("student", {}, False)

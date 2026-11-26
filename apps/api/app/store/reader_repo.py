@@ -1,5 +1,7 @@
-"""Per-reader Firestore layout (DESIGN §4) — the only module that reads or writes `users/{uid}`
-apart from the rec-signal repository (app/recs/state.py), which shares USER_SUBCOLLECTIONS.
+"""Per-reader Firestore layout (DESIGN §4) — the only module that writes `users/{uid}` apart from
+the rec-signal repository (app/recs/state.py), which shares USER_SUBCOLLECTIONS. Reads also come
+from app/store/reader_history_repo.py (read-only: the profile doc, events and goals for the growth
+view, finals w3-growth).
 
 users/{uid}                    profile and settings (no email, no name)
 users/{uid}/domains/{domain}   theta, thinks_in, interest
@@ -19,6 +21,8 @@ users/{uid}/goal_resolve_counts/{d}  learning goals resolved that UTC day (M7.5 
 users/{uid}/onboarding_resolve_counts/{d}   onboarding free-text resolves that UTC day
 users/{uid}/onboarding_discover_counts/{d}  onboarding discover calls that started searches
 users/{uid}/push_tokens/{id}   devices with the weekly notification on (app/digest/push.py)
+users/{uid}/schedule/{scope}   Leitner schedule (app/store/schedule_repo.py): scope `self`, or a
+                               demo persona key
 users/{uid}/rechecks/{cid}     finals w3-recheck: key-point ids and their states only (never the
                                reader's text); `~offer` holds what they did with earlier offers
 users/{uid}/recheck_counts/{d} rechecks made that UTC day; recheck_audio_counts/{d} voice notes
@@ -34,10 +38,11 @@ import asyncio
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
+from app.graph.models import DOMAINS
 from app.reader import events as reader_events
 from app.reader.events import ConceptRef, EventOutcome, ReaderEvent
 from app.reader.model import Edge, Evidence
@@ -67,6 +72,7 @@ USER_SUBCOLLECTIONS = (
     "onboarding_resolve_counts",
     "onboarding_discover_counts",
     "push_tokens",
+    "schedule",
     "rechecks",
     "recheck_counts",
     "recheck_audio_counts",
@@ -81,6 +87,35 @@ FIRESTORE_DOC_LIMIT = 1_048_576
 
 Density = Literal["minimal", "balanced", "guided"]
 OnboardingOutcome = Literal["ok", "done", "unknown", "repeat", "limit"]
+
+
+def _known(*values: str) -> Callable[[Any], Any]:
+    """Finals w3-persona: a stored value outside `values` reads as None (not answered)."""
+    return lambda v: v if v in values else None
+
+
+def _bools(v: Any) -> dict[str, bool]:
+    """Finals w3-persona: only true/false entries of a stored overrides map."""
+    return {str(k): b for k, b in v.items() if isinstance(b, bool)} if isinstance(v, dict) else {}
+
+
+def _true_only(v: Any) -> bool:
+    """Finals w3-persona: only a stored True is True; anything else (None, "junk", 2) is False."""
+    return v is True
+
+
+MAX_EXPLORING_TOPICS = 12  # = onboarding_purpose.MAX_EXPLORING_TOPICS
+
+
+def _topics(v: Any) -> list[str]:
+    """Finals w3-persona: known domain ids only, deduped, capped; anything but a list is []."""
+    if not isinstance(v, list):
+        return []
+    out: list[str] = []
+    for d in v:
+        if isinstance(d, str) and d in DOMAINS and d not in out:
+            out.append(d)
+    return out[:MAX_EXPLORING_TOPICS]
 
 
 class UserProfile(BaseModel):
@@ -117,6 +152,25 @@ class UserProfile(BaseModel):
     formats: list[str] = Field(default_factory=list)
     # Finals w1-learning: "Guess first?" on partway concepts (app/scoring/guess.py).
     guess_first: Literal["off", "few", "always"] = "few"
+    # Finals w3-persona (app/reader/persona_policy.py, written by app/store/learning_repo.py):
+    # intent persona (None = never answered, read as self_directed), the reader's own feature
+    # on/off choices, "Pause all learning prompts" (unlike learning_paused, reading still counts),
+    # deeper-exploration topics and whether the persona-drift question was asked.
+    # Read tolerantly: an unknown stored value is "not answered", never a failed profile load.
+    intent_persona: Annotated[
+        Literal["professional", "student", "self_directed"] | None, BeforeValidator(_known(
+            "professional", "student", "self_directed"))
+    ] = None  # fmt: skip
+    student_subtype: Annotated[
+        Literal["beginner", "familiar", "new_discipline"] | None, BeforeValidator(_known(
+            "beginner", "familiar", "new_discipline"))
+    ] = None  # fmt: skip
+    learning_overrides: Annotated[dict[str, bool], BeforeValidator(_bools)] = Field(
+        default_factory=dict
+    )
+    prompts_paused: Annotated[bool, BeforeValidator(_true_only)] = False
+    exploring_topics: Annotated[list[str], BeforeValidator(_topics)] = Field(default_factory=list)
+    persona_drift_asked: Annotated[bool, BeforeValidator(_true_only)] = False
 
     @property
     def onboarding_open(self) -> bool:
@@ -303,6 +357,9 @@ class EventsResult:
     ignored: int
     paused: bool
     consent_required: bool = False
+    # Finals w3-retention: the ids stored this time (not replays, not ignored), so the schedule
+    # (app/learning) follows exactly the evidence the graph took.
+    applied_ids: tuple[str, ...] = ()
 
 
 class ReaderRepo:
@@ -404,8 +461,13 @@ class ReaderRepo:
             applied = set(out.applied)
             for e in fresh:
                 if e.id in applied:
-                    t.set(sub_path(uid, "events", e.id), _event_doc(e, now))
-            return EventsResult(len(out.applied), len(events) - len(out.applied), False)
+                    # A demo reader's events carry their demo key (not personal data), so one
+                    # session's personas keep separate histories (growth view, finals w3-growth).
+                    stamp = {"persona": persona} if persona is not None else {}
+                    t.set(sub_path(uid, "events", e.id), _event_doc(e, now) | stamp)
+            return EventsResult(
+                len(out.applied), len(events) - len(out.applied), False, applied_ids=out.applied
+            )
 
         return await self._store.run(body)
 

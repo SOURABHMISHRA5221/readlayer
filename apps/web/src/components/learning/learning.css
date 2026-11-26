@@ -1,0 +1,84 @@
+/* Delayed self-rating (finals w3-retention): a quiet aside above the library tabs. Tokens only;
+   both themes come from tokens.css. The scale reads as one instrument, low to high, with a
+   rising rule under it rather than five loose buttons. */
+.selfrate {
+  display: grid;
+  gap: var(--s2);
+  margin: var(--s4) 0 var(--s3);
+  padding: var(--s4) var(--s5) var(--s3);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: color-mix(in srgb, var(--accent-wash) 40%, var(--surface));
+  animation: selfrate-in var(--dur-slow) var(--ease) both;
+}
+.selfrate__eyebrow {
+  margin: 0;
+  font: 600 var(--text-micro) / 1 var(--font-ui);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--accent-ink);
+}
+.selfrate__lead {
+  margin: 0;
+  font: 400 var(--text-ui-sm) / 1.4 var(--font-ui);
+  color: var(--muted);
+}
+.selfrate--done .selfrate__lead { color: var(--ink); font-weight: 500; }
+.selfrate__idea {
+  margin: 0 0 var(--s1);
+  font: 700 22px / 1.2 var(--font-head);
+  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+  text-wrap: balance;
+}
+.selfrate__scale {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s1);
+}
+/* The rising rule: thin at "Not yet", full at "Easily". Decorative only. */
+.selfrate__scale::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -6px 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-line), var(--accent));
+  clip-path: polygon(0 66%, 100% 0, 100% 100%, 0 100%);
+  pointer-events: none;
+}
+.selfrate__step {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--s2) var(--s1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 var(--text-ui-sm) / 1.2 var(--font-ui);
+  cursor: pointer;
+  transition: transform var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease),
+    background var(--dur-fast) var(--ease);
+}
+.selfrate__step:hover { border-color: var(--accent-line); background: var(--accent-wash); transform: translateY(-1px); }
+.selfrate__step:active { transform: translateY(0); }
+.selfrate__step:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.selfrate__step:disabled { cursor: progress; opacity: 0.6; transform: none; }
+.selfrate__num { font: 700 15px / 1 var(--font-ui); color: var(--accent-ink); }
+.selfrate__word { color: var(--muted); font-size: var(--text-micro); }
+.selfrate__foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s3); }
+.selfrate__later { min-height: 44px; }
+.selfrate__error { margin: 0; font: 500 var(--text-ui-sm) / 1.4 var(--font-ui); color: var(--danger); }
+
+@media (max-width: 420px) {
+  .selfrate { padding: var(--s3) var(--s4) var(--s3); }
+  .selfrate__word { font-size: 11px; }
+}
+@keyframes selfrate-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .selfrate { animation: none; }
+  .selfrate__step { transition: none; }
+  .selfrate__step:hover { transform: none; }
+}

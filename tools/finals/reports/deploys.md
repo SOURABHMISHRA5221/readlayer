@@ -9,3 +9,8 @@
 - 2026-11-25T19:49Z staging deploy 340e176bb509: api https://readlayer-api-finals-d2sfihz3za-el.a.run.app
 - 2026-11-25T21:05Z staging deploy 26063a5ed11b: api https://readlayer-api-finals-d2sfihz3za-el.a.run.app, web https://readlayer-sourabh-26--finals-z8iq0tdm.web.app
 - 2026-11-25T21:10Z staging deploy 4145617472ae: api https://readlayer-api-finals-d2sfihz3za-el.a.run.app, web https://readlayer-sourabh-26--finals-z8iq0tdm.web.app
+- 2026-11-25T21:20Z staging deploy d0bc7a2f6ee4: api https://readlayer-api-finals-d2sfihz3za-el.a.run.app
+- 2026-11-26T06:25Z staging deploy c58c6735752d: api https://readlayer-api-finals-d2sfihz3za-el.a.run.app
+- 2026-11-26T06:34Z staging deploy 1f7452a96512: api https://readlayer-api-finals-d2sfihz3za-el.a.run.app, web https://readlayer-sourabh-26--finals-z8iq0tdm.web.app
+- 2026-11-26T06:39Z staging deploy 8dbed7a80071: api https://readlayer-api-finals-d2sfihz3za-el.a.run.app
+- 2026-11-26T06:51Z staging deploy 09e738a081e7: api https://readlayer-api-finals-d2sfihz3za-el.a.run.app, web https://readlayer-sourabh-26--finals-z8iq0tdm.web.app
