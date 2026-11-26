@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 
+import { Disclaimer } from "../../components/Disclaimer";
 import { domainLabel } from "../../lib/format";
 import { onboardingApi, type DiscoverItem } from "../../lib/onboardingApi";
 import type { Domain } from "../../lib/profileApi";
@@ -130,6 +131,7 @@ export function DiscoverScreen({ heading, topics, concepts, frame, onEdit, onFin
           {error}
         </p>
       )}
+      <Disclaimer className="welcome__disclaimer" />
       <div className="welcome__actions">
         {!line && (
           <button type="button" className="btn" onClick={onEdit}>

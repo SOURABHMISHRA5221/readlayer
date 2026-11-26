@@ -1,0 +1,291 @@
+{
+  "meta": {
+    "at": "2026-11-26T06:43:15.523867+00:00",
+    "dry_run": false,
+    "database": "finals",
+    "writer": "vertex_ai/gemini-4-hydrogen",
+    "judge": "vertex_ai/gemini-3.8-flash",
+    "preread_version": "preread-questions-v1+question-check-v2+qc1+cg1+pq1",
+    "why_version": "why-select-v1+why-followup-v1+question-check-v2+qc1+wt2",
+    "concurrency": 4
+  },
+  "spend_usd": 0.4524,
+  "preread": {
+    "articles": 0,
+    "with_questions": 0,
+    "questions_shown": 0,
+    "all_checks_pass": true,
+    "dropped": {},
+    "errors": 0,
+    "latency_p50_s": null,
+    "latency_p90_s": null
+  },
+  "why": {
+    "claims": 30,
+    "status": {
+      "none": 21,
+      "ok": 9
+    },
+    "all_verbatim": true,
+    "follow_ups_shown": 8,
+    "follow_ups_word_list_ok": true,
+    "latency_p50_s": 11.27,
+    "latency_p90_s": 42.12,
+    "follow_up_p50_s": 15.6,
+    "follow_up_p90_s": 74.95,
+    "mean_sentences": 0.5
+  },
+  "preread_rows": [],
+  "why_rows": [
+    {
+      "content_id": "2332418841faa08d5f5e157c2d038d1d",
+      "note": "11a3400d9476",
+      "latency_s": 11.76,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "4d7c11e050f4c29d06809b75d1703038",
+      "note": "aa3359dd63bd",
+      "latency_s": 11.24,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "99a2cb53f16256bd275bafd180364134",
+      "note": "08d6ae81ee68",
+      "latency_s": 10.78,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "1bff839e2ef3b017b35a89fce1653a26",
+      "note": "06f2331d4ca1",
+      "latency_s": 11.27,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "c0b2c0fd958bc15b88b4a27c6398bc65",
+      "note": "38e0d4fd820f",
+      "latency_s": 42.12,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "25e4b7ff272b0f77e88b456eef49aa1d",
+      "note": "3808c26744f4",
+      "latency_s": 11.75,
+      "status": "ok",
+      "all_verbatim": true,
+      "follow_up_latency_s": 14.7,
+      "follow_up_word_list_ok": true
+    },
+    {
+      "content_id": "89fd2f4cbaeeedbde658ca8576cbc8e2",
+      "note": "7a872e101d80",
+      "latency_s": 37.37,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "4a4a18915e77e0ae677f2f5c50e87b97",
+      "note": "884c2b8654a7",
+      "latency_s": 18.84,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "f8ef7b4a2da4b7441234a5b0aa867850",
+      "note": "0eed112eecd6",
+      "latency_s": 6.74,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "08b2c0939ae758066a81489513efe236",
+      "note": "52afb3871d01",
+      "latency_s": 7.31,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "5fa156f81445492e031dea9310363a2b",
+      "note": "5ee4c344896a",
+      "latency_s": 12.5,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "8a9a897a09714035c02846faeb72fc0e",
+      "note": "52dde304db3c",
+      "latency_s": 9.44,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "d530bb6b72478a1eeaa7388323194d9f",
+      "note": "1756b4846753",
+      "latency_s": 8.78,
+      "status": "ok",
+      "all_verbatim": true,
+      "follow_up_latency_s": 74.95,
+      "follow_up": null,
+      "follow_up_word_list_ok": true
+    },
+    {
+      "content_id": "ea17dcad903c7d6cc45bfe0bf00eb8a2",
+      "note": "1b0ecaad1a8a",
+      "latency_s": 15.44,
+      "status": "ok",
+      "all_verbatim": true,
+      "follow_up_latency_s": 15.32,
+      "follow_up_word_list_ok": true
+    },
+    {
+      "content_id": "05b436e3cd3188eb139689d75210fea8",
+      "note": "635ee1aad059",
+      "latency_s": 11.31,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "48c50380877e8e4ab18e958ee1a4fb93",
+      "note": "57d1e42e1524",
+      "latency_s": 8.95,
+      "status": "ok",
+      "all_verbatim": true,
+      "follow_up_latency_s": 14.45,
+      "follow_up_word_list_ok": true
+    },
+    {
+      "content_id": "6696fc8f25a4945a38667b61765a2952",
+      "note": "b704c2a8805a",
+      "latency_s": 9.21,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "d8bfd194493d99ad401a0129e4268ebb",
+      "note": "619597a1fed0",
+      "latency_s": 8.25,
+      "status": "ok",
+      "all_verbatim": true,
+      "follow_up_latency_s": 13.65,
+      "follow_up_word_list_ok": true
+    },
+    {
+      "content_id": "fb49a499327e2da11974cd1c718282fe",
+      "note": "120ba6d2dd9e",
+      "latency_s": 60.4,
+      "status": "ok",
+      "all_verbatim": true,
+      "follow_up_latency_s": 15.6,
+      "follow_up_word_list_ok": true
+    },
+    {
+      "content_id": "4d4ac0ad311194256d4b6482477561a6",
+      "note": "44e2fd71eed3",
+      "latency_s": 42.08,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "2332418841faa08d5f5e157c2d038d1d",
+      "note": "187a08b3f689",
+      "latency_s": 8.76,
+      "status": "ok",
+      "all_verbatim": true,
+      "follow_up_latency_s": 23.53,
+      "follow_up_word_list_ok": true
+    },
+    {
+      "content_id": "99a2cb53f16256bd275bafd180364134",
+      "note": "13eef7a84821",
+      "latency_s": 9.7,
+      "status": "ok",
+      "all_verbatim": true,
+      "follow_up_latency_s": 18.79,
+      "follow_up_word_list_ok": true
+    },
+    {
+      "content_id": "1bff839e2ef3b017b35a89fce1653a26",
+      "note": "61d43cbe0959",
+      "latency_s": 5.57,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "c0b2c0fd958bc15b88b4a27c6398bc65",
+      "note": "3aac473df4fc",
+      "latency_s": 10.89,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "25e4b7ff272b0f77e88b456eef49aa1d",
+      "note": "7f3d2aa9835b",
+      "latency_s": 7.21,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "89fd2f4cbaeeedbde658ca8576cbc8e2",
+      "note": "7b15ffe3bb4f",
+      "latency_s": 54.52,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "4a4a18915e77e0ae677f2f5c50e87b97",
+      "note": "9daa1b6d1f0e",
+      "latency_s": 15.63,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "f8ef7b4a2da4b7441234a5b0aa867850",
+      "note": "215d75bcf763",
+      "latency_s": 10.2,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    },
+    {
+      "content_id": "08b2c0939ae758066a81489513efe236",
+      "note": "8b5318bfa234",
+      "latency_s": 14.51,
+      "status": "ok",
+      "all_verbatim": true,
+      "follow_up_latency_s": 20.74,
+      "follow_up_word_list_ok": true
+    },
+    {
+      "content_id": "5fa156f81445492e031dea9310363a2b",
+      "note": "8e8c5844229a",
+      "latency_s": 18.97,
+      "status": "none",
+      "sentences": [],
+      "all_verbatim": true
+    }
+  ]
+}

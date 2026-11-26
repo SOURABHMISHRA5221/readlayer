@@ -2,19 +2,55 @@ import type { PrereadAnnotation } from "@readlayer/annotator";
 import { useId, useState } from "react";
 
 import { personaParam, type PersonaKey } from "../../lib/personas";
+import { useReasoning } from "../../lib/reasoningApi";
 import { navigate, withParams } from "../../lib/router";
+import "./prereadQuestions.css";
 
 type Step = PrereadAnnotation["steps"][number] & { known?: boolean };
 
-/** "Before you read" as a path (Design pass A2/C6): known steps ticked, the key idea last. */
+export const QUESTIONS_HEADING = "Questions this piece answers";
+
+/**
+ * "Before you read" as a path (Design pass A2/C6): known steps ticked, the key idea last. Finals
+ * w3-reasoning: with `contentId`, it also lists the article's pre-read questions (signposts, nothing
+ * to answer) and keeps the note cards' "Why would this be true?" source live; with no path
+ * (`item` null) it shows the questions alone, or nothing.
+ */
 interface PrereadPathProps {
-  item: PrereadAnnotation;
+  item: PrereadAnnotation | null;
   persona: PersonaKey | null;
   /** "Before you watch" / "Before you listen" on a transcript. */
   heading?: string;
+  contentId?: string;
 }
 
-export function PrereadPath({ item, persona, heading = "Before you read" }: PrereadPathProps) { // wording-ok: article format word (watch / listen siblings)
+export function PrereadPath({ item, persona, heading = "Before you read", contentId }: PrereadPathProps) { // wording-ok: article format word (watch / listen siblings)
+  const id = useId();
+  const questions = useReasoning(contentId, persona);
+  if (!item && questions.length === 0) return null;
+  return (
+    <section className="path" aria-labelledby={`${id}-h`}>
+      <h2 id={`${id}-h`} className="path__h">
+        {heading}
+      </h2>
+      {item && <PathSteps item={item} persona={persona} />}
+      {questions.length > 0 && (
+        <div className={`path__questions${item ? "" : " is-alone"}`}>
+          <h3 id={`${id}-q`} className="path__qh">
+            {QUESTIONS_HEADING}
+          </h3>
+          <ul aria-labelledby={`${id}-q`}>
+            {questions.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function PathSteps({ item, persona }: { item: PrereadAnnotation; persona: PersonaKey | null }) {
   const [open, setOpen] = useState<string | null>(null);
   const id = useId();
   const steps = item.steps as Step[];
@@ -23,10 +59,7 @@ export function PrereadPath({ item, persona, heading = "Before you read" }: Prer
   const href = (cid: string) => withParams(new URL(`/read/${cid}`, window.location.origin), { persona: personaParam(persona) });
   const openStep = steps.find((s) => s.concept_id === open);
   return (
-    <section className="path" aria-labelledby={`${id}-h`}>
-      <h2 id={`${id}-h`} className="path__h">
-        {heading}
-      </h2>
+    <>
       <p className="path__sub">
         {unknown > 1
           ? `This piece leans on ${item.label}. Here's the path to it, most basic first.`
@@ -72,6 +105,6 @@ export function PrereadPath({ item, persona, heading = "Before you read" }: Prer
           </>
         )}
       </div>
-    </section>
+    </>
   );
 }

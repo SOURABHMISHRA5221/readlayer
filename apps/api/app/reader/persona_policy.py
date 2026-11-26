@@ -222,6 +222,14 @@ def policy_inputs(
     return persona, overrides, exploring
 
 
+def reader_may_prompt(
+    user: object, demo_persona: str | None, domain: str | None, feature: Feature
+) -> bool:
+    """`may_prompt` for one reader and one article: `policy_inputs` then `may_prompt`."""
+    persona, overrides, exploring = policy_inputs(user, demo_persona, domain)
+    return may_prompt(persona, feature, overrides, exploring)
+
+
 def settings_features(persona: Persona) -> tuple[Feature, ...]:
     """What the Learning settings page lists for this persona: every matrix feature that isn't
     hidden for them, in matrix order."""

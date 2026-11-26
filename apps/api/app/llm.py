@@ -133,6 +133,12 @@ ROUTES: dict[str, Route] = {
     "landing_art": Route("model_image", None),
     "verify": Route("judge_model", None),  # the restatement's claims
     "verify_background": Route("judge_model", None),  # the Background
+    # Finals w3-reasoning: pre-read questions and the why-true follow-up are user-visible prose
+    # (writer, like restate); every question is then checked by the judge, which never falls back.
+    "preread_questions": Route("writer_model", "model_fast"),
+    "why_followup": Route("writer_model", "model_fast"),
+    "question_check": Route("judge_model", None),
+    "why_select": Route("judge_model", None),  # picks article sentences by number only
     # Finals w2-languages: a verified note part in the reader's language, then its own judge
     # (app/explain/translate.py). The writer translates (Sourabh, 2026-11-25: Hydrogen as briefed,
     # though 3.8 Flash measured 7 s); the judge never falls back. 30 s: Hydrogen measured p50 8 s,

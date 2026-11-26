@@ -28,6 +28,7 @@ from app.ingest.models import ContentDoc, Media, PendingDoc
 from app.learning import service as learning
 from app.learning.ask import InArticle
 from app.reader.model import Band
+from app.reader.persona_policy import reader_may_prompt
 from app.reader.state import Density, PersonaKey
 from app.scoring import scorer
 from app.scoring.guess import GuessMode
@@ -36,7 +37,22 @@ from app.scoring.scorer import Annotations, ExplainerRef, ScoringInputs
 from app.store.content_repo import get_content_store
 from app.store.docstore import get_doc_store
 from app.store.pending_repo import MAX_ATTEMPTS, get_pending_repo
-from app.store.reader_repo import ReaderRepo
+from app.store.reader_repo import ReaderRepo, UserProfile
+
+GUESS_ORDER: tuple[GuessMode, ...] = ("off", "few", "always")  # w3-persona: for the try-first cap
+
+
+def try_first_mode(user: UserProfile, allowed: bool) -> GuessMode:
+    """w3-persona: guesses only where the persona policy allows them, at most its cap ("few" =
+    GUESS_FEW = persona_policy.cap(..., "try_first"), pinned by a test). The reader's explicit
+    "on" on the Learning page beats an "off" left in the older guess_first setting."""
+    if not allowed:
+        return "off"
+    chosen = user.guess_first
+    if chosen == "off" and user.learning_overrides.get("try_first") is True:
+        chosen = "few"
+    return min(chosen, "few", key=GUESS_ORDER.index)
+
 
 log = logging.getLogger(__name__)
 
@@ -245,7 +261,8 @@ async def _inputs(ctx: ReaderContext, doc: ContentDoc, now: datetime) -> Scoring
         ),
         explainers=explainers,
         prompted_today=tuple(ctx.user.prompts.get(now.date().isoformat(), [])),
-        prompts_allowed=not ctx.user.learning_paused,
+        prompts_allowed=not ctx.user.learning_paused
+        and reader_may_prompt(ctx.user, ctx.persona, article_domain(doc, get_graph()), "know_this"),
     )
 
 
@@ -446,7 +463,11 @@ async def get_annotations(
     await refresh_growth(doc)
     density = density or ctx.density
     now = datetime.now(UTC)
-    setting = ctx.user.guess_first if guess else "off"
+    # w3-persona: "Try first" only where the persona policy allows it, at most its cap (2 = "few").
+    try_first = reader_may_prompt(
+        ctx.user, ctx.persona, article_domain(doc, get_graph()), "try_first"
+    )
+    setting = try_first_mode(ctx.user, guess and try_first)
     mode = mode_for(setting, ctx.user.learning_paused, ctx.user.may_record)
     due, schedule_state = await learning.in_article(ctx.uid, ctx.persona, ctx.user, doc, now)
     result = await score_for(ctx, doc, density, now, mode, due)
