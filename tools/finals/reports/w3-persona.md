@@ -49,6 +49,7 @@ Plan, the three plan-reviewer rounds (each REVISE applied) and the milestone-rev
 - To merge now: a9685cb wiring and digest (backend); 31f6fc7 web; 0f7a5fb demo goals; 182d7d3
   screenshots, chip styles, report; bf799e2 milestone-review fixes; plus the report and plan commit
   on top.
+- Demo template picker (Milestone 3): 120b1ec, on top of finals b4649fe (fast-forwarded first).
 - Merges of finals: 277e0b0 (be8e8d3) and 198ab5d (09e738a, which brings w3-retention).
   The branch was re-tested after that last merge (numbers below).
 
