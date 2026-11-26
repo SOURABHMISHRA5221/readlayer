@@ -237,6 +237,18 @@ into the plan or this report beforehand:
   w3-reasoning (`grounding.py`). The Hydrogen fallback at cold start belongs to whoever owns
   `app/llm.py` routing.
 
+## Post-merge fix (26 Nov, after 3acf2ce)
+- My rebuilt `report.md` made `apps/web/test/evalNumbers.test.ts` fail on finals. The "Judge
+  comparison" row the landing reads had picked w3-retention's simpler-style run (24/25, injection
+  9/10, old I07 canary) as the latest Flash run.
+- Fix: `report.py`'s `experimental()` now also counts a non-default explanation style
+  (`meta.style` other than normal) as an experiment, like frame and effort runs.
+  - The latest row is now `20261125T194355_w2-finals-grounding.json` (15/15, 25/25, 10/10), which
+    matches the committed `evals.json`.
+  - `evals.json` is untouched, so no landing number changes.
+  - There's a new test in `tests/test_finals_evals.py`.
+- Web: 408 passed. API: 2784 passed, 14 skipped.
+
 ## Milestone review
 - Round 1: **FIX.** The reviewer recomputed every number from the result JSONs, and they all match.
   It confirmed the freeze order, scope and privacy, and found tests green and spend under the caps.
