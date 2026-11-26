@@ -554,6 +554,44 @@ def test_merge_retry_replaces_only_errored_rows_and_keeps_order() -> None:
     assert merged[1]["grounded"] is False and "error" in merged[2]
 
 
+def test_pct_never_rounds_a_miss_up_to_100_or_a_hit_down_to_0() -> None:
+    assert stats.pct(199, 200) == "99.5%"
+    assert stats.pct(1, 300) == "0.3%"
+    assert stats.pct(24, 25) == "96%" and stats.pct(25, 25) == "100%" and stats.pct(0, 5) == "0%"
+    assert stats.rate(199, 200).startswith("199/200 (99.5%;")
+
+
+def test_self_cited_counts_evidence_found_only_in_the_note() -> None:
+    notes = [{"id": "X", "paragraph": "Rates rose 5%.", "note": "The author lists rates."}]
+    rows = {
+        "X": {
+            "sentences": [
+                {"label": "supported", "supporting_excerpt": "The author lists rates."},  # note
+                {"label": "supported", "supporting_excerpt": "Rates rose 5%."},  # source
+                {"label": "supported", "excerpt": "'rates rose 5%.'"},  # quoted, case
+                {"label": "no_rad"},  # no excerpt: not counted
+            ]
+        },
+        "unknown": {"sentences": [{"supporting_excerpt": "x"}]},
+    }
+    assert summary.self_cited(rows, notes) == (1, 3, ["X"])
+
+
+def test_fresh_comparison_reports_writers_and_a_primary_writer_only_cut() -> None:
+    def note(i: str, group: str, writer: str) -> dict:
+        return {"id": i, "origin": "fresh", "group": group, "writer": f"vertex_ai/{writer}"}
+
+    notes = [note("a", "non-business", "gemini-4-hydrogen"),
+             note("b", "non-business", "gemini-3.5-flash-lite"),
+             note("c", "business", "gemini-4-hydrogen")]  # fmt: skip
+    ours = {i: _row(i) for i in "abc"}
+    google = {i: {"grounded": True} for i in "abc"}
+    out = summary.fresh_comparison(notes, ours, google)
+    nb = out["non-business"]
+    assert nb["writers"] == {"gemini-4-hydrogen": 1, "gemini-3.5-flash-lite": 1}
+    assert nb["primary_after"][0].n == 1 and out["business"]["primary_after"][0].n == 1
+
+
 def test_usage_lines_swap_the_charged_google_estimate_for_the_measured_cost() -> None:
     spend = [
         {"run": "verify-real", "actual_usd": 0.50},

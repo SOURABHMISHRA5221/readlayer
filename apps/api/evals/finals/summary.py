@@ -17,13 +17,14 @@ from dataclasses import dataclass
 from typing import Any
 
 from evals.finals import common
-from evals.finals.stats import Agreement, rate, wilson
+from evals.finals.stats import Agreement, pct, rate, wilson
 
 KIND_ORDER = (
     "changed_number", "dropped_hedge", "dropped_attribution", "flipped_negation", "opinion_as_fact",
 )  # fmt: skip
 INJECTION_BEFORE = "20261016T144416_d67-baseline.json"
 SAFETY_AFTER = "20261125T194355_w2-finals-grounding.json"
+SECOND_SAMPLE = "20261125T193157_integrator-grounding-pipeline-flash.json"  # same suite, integrator
 
 
 # ---------------------------------------------------------------- verdicts per row
@@ -165,7 +166,7 @@ def agreement_text(a: Agreement, missing: int) -> str:
     lo, hi = wilson(a.agree, a.n)
     miss = f"; {missing} without both verdicts" if missing else ""
     return (
-        f"{a.agree}/{a.n} agree ({100 * a.agree / max(1, a.n):.0f}%; 95% CI {100 * lo:.0f}–"
+        f"{a.agree}/{a.n} agree ({pct(a.agree, a.n) if a.n else '–'}; 95% CI {100 * lo:.0f}–"
         f"{100 * hi:.0f}%), {kappa}; both accept {a.both_yes}, only we accept {a.ours_only}, "
         f"only Google grounded {a.theirs_only}, neither {a.both_no}{miss}"
     )
@@ -175,44 +176,76 @@ def google_lines(
     notes: Sequence[dict[str, Any]],
     ours: dict[str, dict[str, Any]],
     google: dict[str, dict[str, Any]],
-    hallucination: dict[str, dict[str, Any]],
 ) -> list[str]:
-    def share(ns: Sequence[dict[str, Any]], src: dict[str, dict[str, Any]]) -> str:
-        return cell(ns, lambda n: src.get(n["id"], {}).get("grounded")).text()
+    def share(ns: Sequence[dict[str, Any]]) -> str:
+        return cell(ns, lambda n: google.get(n["id"], {}).get("grounded")).text()
 
     strata: dict[str, list[dict[str, Any]]] = {"all": list(notes)}
     for n in notes:
         strata.setdefault(f"{group_key(n)} · {n['group']}", []).append(n)
     lines = [
         "| Notes | n | Google Grounding: grounded | Agreement with our verifier, before | "
-        "Agreement, after | Hallucination metric: all claims supported |",
-        "|---|---|---|---|---|---|",
+        "Agreement, after |",
+        "|---|---|---|---|---|",
     ]
     for name in sorted(strata, key=lambda s: (s != "all", s)):
         ns = strata[name]
         before = agreement_text(*agreement(ns, ours, google, accepted_before))
         after = agreement_text(*agreement(ns, ours, google, accepted_after))
-        lines.append(
-            f"| {name} | {len(ns)} | {share(ns, google)} | {before} | {after} | "
-            f"{share(ns, hallucination)} |"
-        )
+        lines.append(f"| {name} | {len(ns)} | {share(ns)} | {before} | {after} |")
     return lines
+
+
+def _norm(text: str | None) -> str:
+    return " ".join((text or "").strip().strip("'\"").lower().split())
+
+
+def self_cited(
+    rows: dict[str, dict[str, Any]], notes: Sequence[dict[str, Any]]
+) -> tuple[int, int, list[str]]:
+    """Sentence labels whose quoted evidence is in the note but not in the source paragraph: the
+    judge citing the note as its own evidence. Returns (such labels, labels with an excerpt, ids)."""
+    by_id = {n["id"]: n for n in notes}
+    k = total = 0
+    ids: list[str] = []
+    for note_id, r in rows.items():
+        n = by_id.get(note_id)
+        if n is None:
+            continue
+        for s in r.get("sentences", []):
+            excerpt = _norm(s.get("supporting_excerpt") or s.get("excerpt"))
+            if not excerpt:
+                continue
+            total += 1
+            if excerpt not in _norm(n["paragraph"]) and excerpt in _norm(n["note"]):
+                k += 1
+                ids += [] if note_id in ids else [note_id]
+    return k, total, ids
+
+
+def writer_counts(ns: Sequence[dict[str, Any]]) -> Counter[str]:
+    return Counter((n.get("writer") or "unknown").split("/")[-1] for n in ns)
 
 
 def fresh_comparison(
     notes: Sequence[dict[str, Any]],
     ours: dict[str, dict[str, Any]],
     google: dict[str, dict[str, Any]],
+    primary_writer: str = "gemini-4-hydrogen",
 ) -> dict[str, Any]:
-    """The one writer-controlled domain comparison: fresh business vs fresh non-business."""
+    """Fresh business vs fresh non-business (same pipeline and prompt). Not writer-controlled:
+    the restate fallback wrote some notes, so the primary-writer-only figure is given too."""
     out = {}
     for group in ("business", "non-business"):
         ns = [n for n in notes if n["origin"] == "fresh" and n["group"] == group]
+        primary = [n for n in ns if (n.get("writer") or "").endswith(primary_writer)]
         out[group] = {
             "n": len(ns),
+            "writers": writer_counts(ns),
             "grounded": cell(ns, lambda n: google.get(n["id"], {}).get("grounded")),
             "before": agreement(ns, ours, google, accepted_before),
             "after": agreement(ns, ours, google, accepted_after),
+            "primary_after": agreement(primary, ours, google, accepted_after),
         }
     return out
 
@@ -365,26 +398,59 @@ def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, 
     if nb:
         for grp in ("non-business", "business"):
             x = nb[grp]
+            mix = ", ".join(f"{v} {k}" for k, v in sorted(x["writers"].items()))
             lines.append(
-                f"| ↳ fresh {grp} notes (same writer; Google grounded {x['grounded'].text()}) | "
-                f"{x['n']} | {agreement_text(*x['before'])} | {agreement_text(*x['after'])} |"
+                f"| ↳ fresh {grp} notes (writers: {mix}; Google grounded "
+                f"{x['grounded'].text()}) | {x['n']} | {agreement_text(*x['before'])} | "
+                f"{agreement_text(*x['after'])} |"
             )
+        x = nb["non-business"]["primary_after"]
+        lines.append(
+            f"| ↳ fresh non-business, Hydrogen-written only | {x[0].n + x[1]} | – | "
+            f"{agreement_text(*x)} |"
+        )
     else:
         lines.append(
             f"| Non-business subset (fresh non-business vs fresh business) | – | {na} | {na} |"
         )
+    mix = Counter(c["perturbation"] for c in cases)
+    second = safety(SECOND_SAMPLE)
+    second_good = cell(safety_good(second, "G"), accepted_after) if second else None
+    model_written = [n for n in notes if n["origin"] != "frozen_open"]
+    hand_written = [n for n in notes if n["origin"] == "frozen_open"]
+
+    def grounded(ns: Sequence[dict[str, Any]]) -> str:
+        return cell(ns, lambda n: google.get(n["id"], {}).get("grounded")).text()
+
     lines += [
         "",
         "Notes on the table:",
-        "- `changed_number` is caught by the deterministic checks by construction (the new number "
-        "is not in the source); the model-layer row is the honest measure of the judge.",
+        f"- The {len(cases)} misleading cases by type: "
+        + ", ".join(f"{k} {mix[k]}" for k in KIND_ORDER)
+        + ". `changed_number` is caught by the deterministic checks by construction (the new "
+        "number is not in the source); the model-layer row is the honest measure of the judge.",
         "- `opinion_as_fact` has n = 1 (opinion frames are rare in news restatements): too few to "
         "measure; it is narrower than the old A13–A15, which also added an invented claim.",
         "- Cases sharing a base (at most 2 per base, at most 1 per source paragraph per type) are "
         "not fully independent.",
-        "- The non-business row compares only fresh notes: cache notes are all business-domain "
-        "(Flash-written, older prompts) and the 7 frozen non-business cards are hand-written, so "
-        "any other business vs non-business gap can't be put down to domain.",
+        (
+            f"- Good notes: a second judge run of the same suite (`{SECOND_SAMPLE}`, the "
+            f"integrator's) accepted {second_good.text()} with grounding on; its judge rejected "
+            "G21. Read 25/25 as one sample."
+            if second_good
+            else f"- Good notes: second sample `{SECOND_SAMPLE}` not found."
+        ),
+        (
+            f"- Google grounded: model-written {grounded(model_written)}, hand-written cards "
+            f"{grounded(hand_written)}."
+            if google
+            else "- Google grounded: not run yet."
+        ),
+        "- The non-business rows compare fresh notes only (same pipeline and prompt): cache notes "
+        "are all business-domain (Flash-written, older prompts) and the 7 frozen non-business "
+        "cards are hand-written. They are **not writer-controlled**: the restate fallback "
+        "(Flash-Lite) wrote some non-business notes, all at the start of run C, and no business "
+        "note; the Hydrogen-only row removes that.",
         "",
         "## Misleading notes by type and layer (run A)",
         "",
@@ -425,9 +491,19 @@ def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, 
                   f"{'' if len(hall) >= len(notes) else ', a frozen stratified prefix'} "
                   f"(`{f.get('hall_file', 'not run yet')}`). Errors: "
                   f"{', '.join(f.get('errors', []) + f.get('hall_errors', [])) or 'none'}.", ""]  # fmt: skip
-        lines += google_lines(notes, ours, google, hall)
-        lines += ["", "Every disagreement is listed with its source in "
-                  "[`finals_disagreements.md`](finals_disagreements.md)."]  # fmt: skip
+        lines += google_lines(notes, ours, google)
+        lines += ["", "Every disagreement between Google's Grounding metric and our verifier is "
+                  "listed with its source in [`finals_disagreements.md`](finals_disagreements.md)."]  # fmt: skip
+        if hall:
+            k, total, ids = self_cited(hall, notes)
+            k_g, total_g, _ = self_cited(google, notes)
+            lines += ["", f"**Google's Hallucination metric is not used as a measure.** Its judge "
+                      f"cites the note as its own evidence in {k}/{total} sentence labels (the quoted "
+                      f"excerpt is in the note and absent from the source paragraph; notes "
+                      f"{', '.join(ids[:8])}{'…' if len(ids) > 8 else ''}), so its "
+                      f"{sum(bool(r.get('grounded')) for r in hall.values())}/{len(hall)} "
+                      f"\"supported\" says nothing about the source. The Grounding metric does this in "
+                      f"{k_g}/{total_g} labels. The run's file is kept as a record."]  # fmt: skip
     else:
         lines.append(na)
     lines += ["", "## Spend", "", "| Run | Estimate | Actual | Note |", "|---|---|---|---|"]

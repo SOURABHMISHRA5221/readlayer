@@ -220,3 +220,15 @@ counts; Google result parsing from a canned response; report.py skips a file wit
   F-hallucination all run on UTC 26 Nov. The runner's day stop is raised from $3.50 to $8.50
   (`DAY_CEILING_USD`); per-run $2 and stream $5 are unchanged. No message to the integrator
   before each run; the ledger reading before each run goes in the report.
+
+## Post-run corrections (milestone review, 26 Nov)
+- **Not writer-controlled.** "Writer-controlled domain comparison" in the freeze outcome is wrong in
+  practice: run C's restate fallback (Flash-Lite) wrote 7 of the 18 fresh non-business notes (all
+  among the first spans of the run) and none of the 30 business notes. The deck shows the writer mix
+  and a Hydrogen-only non-business row.
+- **Google's Hallucination metric is not used as a measure.** Its judge cites the note as its own
+  evidence in 47/208 sentence labels (excerpt in the note, not in the paragraph); the Grounding
+  metric does so in 0/206. Its 200/200 is reported as a record only, not in the headline.
+- **Estimates not written down before some runs.** F-hallucination at N = 200 ($0.90) and the three
+  retries ($0.017, $0.004, $0.135) were estimated by the runner at launch (printed, checked against
+  the caps, logged in spend.json) but not written into this plan or the report first.

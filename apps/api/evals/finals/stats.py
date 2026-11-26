@@ -20,12 +20,21 @@ def wilson(k: int, n: int, z: float = Z95) -> tuple[float, float]:
     return max(0.0, centre - half), min(1.0, centre + half)
 
 
+def pct(k: int, n: int) -> str:
+    """k/n as a whole percent, or one decimal when rounding would show 0% or 100% for a rate that
+    isn't exactly 0 or 1 (199/200 is '99.5%', never '100%')."""
+    p = 100 * k / n
+    if 0 < k < n and round(p) in (0, 100):
+        return f"{p:.1f}%"
+    return f"{p:.0f}%"
+
+
 def rate(k: int, n: int) -> str:
     """'24/25 (96%; 95% CI 80–99%)'."""
     if n == 0:
         return "0/0 (–)"
     lo, hi = wilson(k, n)
-    return f"{k}/{n} ({100 * k / n:.0f}%; 95% CI {100 * lo:.0f}–{100 * hi:.0f}%)"
+    return f"{k}/{n} ({pct(k, n)}; 95% CI {100 * lo:.0f}–{100 * hi:.0f}%)"
 
 
 @dataclass(frozen=True)
