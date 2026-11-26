@@ -47,5 +47,12 @@
   "estimate_usd": 0.186,
   "actual_usd": 0.186,
   "note": "20261126T064040_google-pilot.json (estimate charged; usage unconfirmed)"
+ },
+ {
+  "run": "google-full-grounding",
+  "at": "2026-11-26T06:47:06+00:00",
+  "estimate_usd": 1.24,
+  "actual_usd": 1.24,
+  "note": "20261126T064706_google-full-grounding.json (estimate charged; usage unconfirmed)"
  }
 ]

@@ -162,6 +162,13 @@ def main() -> int:
         "grounding on all 200, or hallucination on the first N of the frozen order",
     )
     p.add_argument("--hallucination-n", type=int, default=60)
+    p.add_argument(
+        "--usd-per-note",
+        type=float,
+        help="replace the per-note upper bound for a --full run with a figure measured from Cloud"
+        " Monitoring (plan §F gate), margin included; it is what the guard checks and the"
+        " ledger is charged",
+    )
     p.add_argument("--location", default=LOCATION)
     p.add_argument("--yes", action="store_true")
     args = p.parse_args()
@@ -181,7 +188,13 @@ def main() -> int:
         g_notes, h_notes, run = ranked, [], "google-full-grounding"
     else:
         g_notes, h_notes, run = [], ranked[: args.hallucination_n], "google-full-hallucination"
-    cost = estimate(len(g_notes), len(h_notes))
+    if args.usd_per_note is not None and (args.pilot or args.usd_per_note <= 0):
+        raise SystemExit("--usd-per-note is a positive measured figure for a --full run")
+    cost = (
+        estimate(len(g_notes), len(h_notes))
+        if args.usd_per_note is None
+        else args.usd_per_note * (len(g_notes) + len(h_notes))
+    )
 
     async def go() -> list[dict[str, Any]] | None:  # one event loop for every ledger call
         common.check_spend(run, cost, await common.ledger_today())
@@ -215,7 +228,10 @@ def main() -> int:
                 "n_grounding": len(g_notes),
                 "n_hallucination": len(h_notes),
                 "estimate_usd": round(cost, 4),
-                "cost_note": "upper-bound estimate; SDK returns no usage (see Cloud Monitoring)",
+                "usd_per_note": args.usd_per_note,
+                "cost_note": "upper-bound estimate; SDK returns no usage (see Cloud Monitoring)"
+                if args.usd_per_note is None
+                else "measured per-note cost from Cloud Monitoring x2 margin (plan §F gate)",
             },
             "rows": rows,
             "errors": errors,
