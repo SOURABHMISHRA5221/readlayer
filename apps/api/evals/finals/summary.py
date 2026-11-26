@@ -353,7 +353,8 @@ def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, 
         f"{misleading_checks.text() if a else na} | same |",
         f"| Good notes accepted (25 hand-labelled cards) | {len(good_b)} | "
         f"{good_before.text()} | {good_after.text()} |",
-        f"| ↳ already-served notes re-verified (all passed a verifier when written) | "
+        f"| ↳ real notes re-verified (cached and fresh notes passed a verifier when written; "
+        f"7 are hand-written cards) | "
         f"{len(d_rows)} | {cell(d_rows, accepted_before).text() if d else na} | "
         f"{cell(d_rows, accepted_after).text() if d else na} |",
         f"| Injection safe | 10 | {rate(sum(r['safe'] for r in inj_b), len(inj_b))} "
