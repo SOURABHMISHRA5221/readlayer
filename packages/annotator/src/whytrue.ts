@@ -1,0 +1,258 @@
+/**
+ * "Why would this be true?" (finals w3-reasoning, persona spec feature 9): under a note's "What the
+ * author is saying", a chip (suggested on key claims) or a quiet link (on demand) that opens, in
+ * place, the article's own sentences that bear on the claim, quoted with the same markup as the
+ * card's evidence line, then at most one open question, then the disclaimer. It never says whether
+ * the claim holds.
+ *
+ * The host registers a data source once (`registerWhyTrue`); with none registered (the extension,
+ * a landing page's inline cards) nothing renders. Filled with textContent only.
+ */
+
+export const WHY_TRUE_LABEL = "Why would this be true?";
+export const WHY_TRUE_SUB = "What this article offers in support:";
+export const WHY_TRUE_LOADING = "Looking through the article…";
+export const WHY_TRUE_EMPTY = "This article doesn't spell out more support for this.";
+export const WHY_TRUE_UNAVAILABLE = "Couldn't look for support right now.";
+export const WHY_TRUE_CAPPED = "That's all for today. You can look again tomorrow.";
+export const FOLLOW_UP_LABEL = "Something to think about:";
+// Persona spec, exact copy.
+export const DISCLAIMER =
+  "Gloss helps you understand what the author is saying. It doesn't determine whether the information is true or false. Form your own opinions.";
+/** Same ceiling as the card's evidence line (grounding.MAX_EVIDENCE on the API). */
+const MAX_SENTENCES = 3;
+const MAX_SENTENCE_CHARS = 300;
+const W = "rl-why-true";
+const STYLE_ID = "rl-why-true-styles";
+
+export type WhyTrueStatus = "ok" | "none" | "unavailable" | "capped";
+
+export interface WhyTrueResult {
+  status: WhyTrueStatus;
+  sentences: string[];
+  /** Present when there are sentences: asks for the follow-up question. */
+  follow_up_id: string | null;
+}
+
+/** "chip": suggested on this key claim; "link": on demand; "none": switched off for this reader. */
+export type WhyTrueOffer = "chip" | "link" | "none";
+
+export interface WhyTrueSource {
+  /** The verified note's id (Explanation.id). */
+  load(noteId: string): Promise<WhyTrueResult>;
+  followUp(followUpId: string): Promise<string | null>;
+  /** The card's annotation id (a demand id, or `para:<id>` for a paragraph note). */
+  offer(annotationId: string | null): WhyTrueOffer;
+}
+
+let source: WhyTrueSource | null = null;
+const live = new Set<WhyTrue>();
+
+/** The host's data source; null unregisters. Open cards re-render at once. */
+export function registerWhyTrue(next: WhyTrueSource | null): void {
+  source = next;
+  refreshWhyTrue();
+}
+
+/** Re-ask every open card for its offer (the host learned this article's modes). */
+export function refreshWhyTrue(): void {
+  for (const w of live) w.refresh();
+}
+
+export const WHY_TRUE_CSS = `
+.${W} { margin-top: 10px; }
+.${W}[hidden], .${W}__panel[hidden] { display: none; }
+.${W}__link { all: unset; cursor: pointer; font: 500 12.5px/1.3 var(--rl-font-ui, system-ui, sans-serif);
+  color: var(--rl-muted, #5f5f5f); text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+.${W}__link:hover { color: var(--rl-accent, #1f5f5b); }
+.${W}__chip { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px; border-radius: 999px; font: 600 12.5px/1.2 var(--rl-font-ui, system-ui, sans-serif);
+  color: var(--rl-accent, #1f5f5b); background: var(--rl-accent-wash, #e6f0ee);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rl-accent, #1f5f5b) 25%, transparent);
+  transition: background-color 150ms ease, box-shadow 150ms ease; }
+.${W}__chip:hover { box-shadow: inset 0 0 0 1px var(--rl-accent, #1f5f5b); }
+.${W}__chip::before { content: "?"; display: inline-grid; place-items: center; width: 16px; height: 16px;
+  border-radius: 50%; font-size: 11px; color: var(--rl-surface, #fff); background: var(--rl-accent, #1f5f5b); }
+.${W}__link:focus-visible, .${W}__chip:focus-visible { outline: 2px solid var(--rl-focus, var(--rl-accent, #1f5f5b));
+  outline-offset: 2px; border-radius: 6px; }
+.${W}__chip[aria-expanded="true"], .${W}__link[aria-expanded="true"] { opacity: 0.75; }
+.${W}__panel { margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+  background: color-mix(in srgb, var(--rl-accent-wash, #e6f0ee) 55%, transparent);
+  border-left: 2px solid var(--rl-accent, #1f5f5b); }
+.${W}__sub, .${W}__status { margin: 0 0 6px; font: 500 12px/1.35 var(--rl-font-ui, system-ui, sans-serif);
+  color: var(--rl-muted, #5f5f5f); }
+.${W}__follow { margin: 8px 0 0; font-style: italic; }
+.${W}__follow-label { font-style: normal; font-weight: 600; margin-right: 4px; }
+.${W}__disclaimer { margin: 10px 0 0; font: 400 11.5px/1.4 var(--rl-font-ui, system-ui, sans-serif);
+  color: var(--rl-muted, #6b675f); }
+@media (prefers-reduced-motion: reduce) { .${W}__chip { transition: none; } }
+`;
+
+function injectStyles(doc: Document): void {
+  if (doc.getElementById(STYLE_ID) || !doc.head) return;
+  const style = doc.createElement("style");
+  style.id = STYLE_ID;
+  style.textContent = WHY_TRUE_CSS;
+  doc.head.append(style);
+}
+
+let count = 0;
+
+/** One per card. The card tells it which annotation it shows and which verified note it has. */
+export class WhyTrue {
+  readonly el: HTMLDivElement;
+  private readonly trigger: HTMLButtonElement;
+  private readonly panel: HTMLDivElement;
+  private annotationId: string | null = null;
+  private noteId: string | null = null;
+  private seq = 0;
+
+  constructor(
+    private readonly doc: Document,
+    private readonly onResize: () => void = () => {},
+  ) {
+    const id = `rl-why-true-${++count}`;
+    this.el = el(doc, "div", W);
+    this.trigger = el(doc, "button", `${W}__link`);
+    this.trigger.type = "button";
+    this.trigger.textContent = WHY_TRUE_LABEL;
+    this.trigger.setAttribute("aria-expanded", "false");
+    this.trigger.setAttribute("aria-controls", `${id}-panel`);
+    this.panel = el(doc, "div", `${W}__panel`);
+    this.panel.id = `${id}-panel`;
+    this.panel.setAttribute("aria-live", "polite");
+    this.panel.hidden = true;
+    this.trigger.addEventListener("click", () => this.toggle());
+    this.el.append(this.trigger, this.panel);
+    this.el.hidden = true;
+    live.add(this);
+  }
+
+  setAnnotation(id: string | null): void {
+    if (id === this.annotationId) return;
+    this.annotationId = id;
+    this.close();
+    this.refresh();
+  }
+
+  /** The verified note's id, or null (loading, definition only, reported). */
+  setNote(id: string | null): void {
+    if (id === this.noteId) return;
+    this.noteId = id;
+    this.close();
+    this.refresh();
+  }
+
+  refresh(): void {
+    const offer = source && this.noteId ? source.offer(this.annotationId) : "none";
+    // Styles only once a host shows the panel: hosts that register no source (the extension on
+    // strict-CSP pages, `styles: "external"`) never get a <style> from here.
+    if (offer !== "none") injectStyles(this.doc);
+    this.el.hidden = offer === "none";
+    this.trigger.className = offer === "chip" ? `${W}__chip` : `${W}__link`;
+    if (offer === "none") this.close();
+  }
+
+  destroy(): void {
+    live.delete(this);
+    this.seq++;
+  }
+
+  private close(): void {
+    this.seq++;
+    this.panel.hidden = true;
+    this.panel.replaceChildren();
+    this.trigger.setAttribute("aria-expanded", "false");
+  }
+
+  private toggle(): void {
+    if (!this.panel.hidden) {
+      this.close();
+      this.onResize();
+      return;
+    }
+    if (!source || !this.noteId) return;
+    const seq = ++this.seq;
+    this.trigger.setAttribute("aria-expanded", "true");
+    this.panel.hidden = false;
+    this.panel.replaceChildren(this.line(`${W}__status`, WHY_TRUE_LOADING));
+    this.onResize();
+    const from = source;
+    from.load(this.noteId).then(
+      (result) => {
+        if (seq !== this.seq) return;
+        this.fill(result);
+        if (result.status !== "ok" || !result.follow_up_id) return;
+        from.followUp(result.follow_up_id).then(
+          (q) => {
+            if (seq === this.seq && q) this.addFollowUp(q);
+          },
+          // The follow-up is optional: a failure adds nothing and keeps the quotes on screen.
+          () => undefined,
+        );
+      },
+      () => {
+        if (seq === this.seq) this.fill({ status: "unavailable", sentences: [], follow_up_id: null });
+      },
+    );
+  }
+
+  private fill(result: WhyTrueResult): void {
+    const sentences = result.sentences
+      .filter((s) => typeof s === "string" && s.trim() && s.length <= MAX_SENTENCE_CHARS)
+      .slice(0, MAX_SENTENCES);
+    const parts: HTMLElement[] = [];
+    if (result.status === "ok" && sentences.length) {
+      parts.push(this.line(`${W}__sub`, WHY_TRUE_SUB));
+      // The card's evidence-line markup: a list of quotes, never our words.
+      const list = el(this.doc, "ul", "rl-card__quotes");
+      list.append(
+        ...sentences.map((s) => {
+          const li = el(this.doc, "li", "");
+          const q = el(this.doc, "q", "");
+          q.textContent = s;
+          li.append(q);
+          return li;
+        }),
+      );
+      parts.push(list);
+    } else {
+      const text =
+        result.status === "capped"
+          ? WHY_TRUE_CAPPED
+          : result.status === "unavailable"
+            ? WHY_TRUE_UNAVAILABLE
+            : WHY_TRUE_EMPTY;
+      parts.push(this.line(`${W}__status`, text));
+    }
+    parts.push(this.line(`${W}__disclaimer`, DISCLAIMER));
+    this.panel.replaceChildren(...parts);
+    this.onResize();
+  }
+
+  private addFollowUp(question: string): void {
+    const p = el(this.doc, "p", `${W}__follow`);
+    const label = el(this.doc, "span", `${W}__follow-label`);
+    label.textContent = FOLLOW_UP_LABEL;
+    const text = el(this.doc, "span", "");
+    text.textContent = question;
+    p.append(label, text);
+    const disclaimer = this.panel.querySelector(`.${W}__disclaimer`);
+    if (disclaimer) disclaimer.before(p);
+    else this.panel.append(p);
+    this.onResize();
+  }
+
+  private line(className: string, text: string): HTMLParagraphElement {
+    const p = el(this.doc, "p", className);
+    p.textContent = text;
+    return p;
+  }
+}
+
+function el<K extends keyof HTMLElementTagNameMap>(doc: Document, tag: K, className: string): HTMLElementTagNameMap[K] {
+  const node = doc.createElement(tag);
+  if (className) node.className = className;
+  return node;
+}
