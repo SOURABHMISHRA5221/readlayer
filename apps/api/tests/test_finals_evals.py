@@ -535,3 +535,20 @@ def test_parse_explanation_flattens_the_agent_shape_and_tolerates_junk() -> None
     assert google_eval.parse_explanation(agent) == [{"sentence": "S.", "label": "no_rad"}]
     assert google_eval.parse_explanation("not json") == []
     assert google_eval.parse_explanation(None) == []
+
+
+def test_merge_retry_replaces_only_errored_rows_and_keeps_order() -> None:
+    previous = [
+        {"id": "A", "metric": "hallucination", "grounded": True, "score": 1.0},
+        {"id": "B", "metric": "hallucination", "error": "429"},
+        {"id": "C", "metric": "hallucination", "error": "429"},
+    ]
+    redo = [
+        {"id": "B", "metric": "hallucination", "grounded": False, "score": 0.0},
+        {"id": "C", "metric": "hallucination", "error": "429"},
+        {"id": "A", "metric": "hallucination", "grounded": False, "score": 0.0},  # never redone
+    ]
+    merged = google_eval.merge_retry(previous, redo)
+    assert [r["id"] for r in merged] == ["A", "B", "C"]
+    assert merged[0]["grounded"] is True  # an existing verdict is kept
+    assert merged[1]["grounded"] is False and "error" in merged[2]

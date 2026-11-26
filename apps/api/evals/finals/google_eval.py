@@ -151,10 +151,22 @@ def _evaluate(client: Any, notes: list[dict[str, Any]], metric: str) -> list[dic
     return [out.get(n["id"]) or parse_result(n["id"], metric, None) for n in notes]
 
 
+def merge_retry(previous: list[dict[str, Any]], redo: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """`previous` with each errored row replaced by its retry; order and every verdict kept."""
+    by_key = {(r["metric"], r["id"]): r for r in redo}
+    return [by_key.get((r["metric"], r["id"]), r) if r.get("error") else r for r in previous]
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     mode = p.add_mutually_exclusive_group(required=True)
     mode.add_argument("--pilot", action="store_true", help=f"first {PILOT_N} notes, both metrics")
+    mode.add_argument(
+        "--retry",
+        metavar="FILE",
+        help="re-score only the errored rows of a saved run (e.g. a 429 from the judge) and save"
+        " the merged run under the same name; verdicts already in the file are never redone",
+    )
     mode.add_argument(
         "--full",
         choices=["grounding", "hallucination"],
@@ -182,14 +194,22 @@ def main() -> int:
     if sorted(order) != sorted(notes):
         raise SystemExit("the frozen order must cover exactly the real notes")
     ranked = [notes[i] for i in order]
-    if args.pilot:
+    previous: dict[str, Any] | None = None
+    if args.retry:
+        previous = json.loads((common.RESULTS / args.retry).read_text(encoding="utf-8"))
+        failed = [r for r in previous["rows"] if r.get("error")]
+        g_notes = [notes[r["id"]] for r in failed if r["metric"] == "grounding"]
+        h_notes = [notes[r["id"]] for r in failed if r["metric"] == "hallucination"]
+        run = previous["meta"]["run"]
+    elif args.pilot:
         g_notes, h_notes, run = ranked[:PILOT_N], ranked[:PILOT_N], "google-pilot"
     elif args.full == "grounding":
         g_notes, h_notes, run = ranked, [], "google-full-grounding"
     else:
         g_notes, h_notes, run = [], ranked[: args.hallucination_n], "google-full-hallucination"
     if args.usd_per_note is not None and (args.pilot or args.usd_per_note <= 0):
-        raise SystemExit("--usd-per-note is a positive measured figure for a --full run")
+        raise SystemExit("--usd-per-note is a positive measured figure for a --full or --retry run")
+    spend_name = f"{run}-retry" if previous else run
     cost = (
         estimate(len(g_notes), len(h_notes))
         if args.usd_per_note is None
@@ -197,7 +217,7 @@ def main() -> int:
     )
 
     async def go() -> list[dict[str, Any]] | None:  # one event loop for every ledger call
-        common.check_spend(run, cost, await common.ledger_today())
+        common.check_spend(spend_name, cost, await common.ledger_today())
         print(f"{run}: grounding on {len(g_notes)}, hallucination on {len(h_notes)},"
               f" at {args.location}")  # fmt: skip
         if not args.yes:
@@ -215,11 +235,22 @@ def main() -> int:
     rows = asyncio.run(go())
     if rows is None:
         return 0
+    if previous is not None:
+        retried = [f"{r['metric']}:{r['id']}" for r in rows]
+        rows = merge_retry(previous["rows"], rows)
+        meta = previous["meta"] | {
+            "retry_of": args.retry,
+            "retried": retried,
+            "retry_estimate_usd": round(cost, 4),
+            "retry_usd_per_note": args.usd_per_note,
+        }
     errors = [f"{r['metric']}:{r['id']}" for r in rows if r.get("error")]
     path = common.save(
         run,
         {
-            "meta": {
+            "meta": meta
+            if previous is not None
+            else {
                 "run": run,
                 "location": args.location,
                 "metrics": [
@@ -237,10 +268,10 @@ def main() -> int:
             "errors": errors,
         },
     )
-    common.record_spend(run, cost, cost, f"{path.name} (estimate charged; usage unconfirmed)")
-    grounded = [r for r in rows if r["metric"] == "grounding" and "grounded" in r]
-    print(f"saved {path.name} · grounded {sum(r['grounded'] for r in grounded)}/{len(grounded)}"
-          f" · errors {errors[:10]}{'…' if len(errors) > 10 else ''}")  # fmt: skip
+    common.record_spend(spend_name, cost, cost, f"{path.name} (estimate charged)")
+    scored = [r for r in rows if "grounded" in r]
+    print(f"saved {path.name} · grounded {sum(r['grounded'] for r in scored)}/{len(scored)}"
+          f" · errors {len(errors)} {errors[:10]}{'…' if len(errors) > 10 else ''}")  # fmt: skip
     return 0
 
 
