@@ -148,7 +148,8 @@ export type ReaderEventType =
   | "annotation_dismissed"
   | "text_searched"
   | "paragraph_dwell"
-  | "guess";
+  | "guess"
+  | "still_fuzzy";
 
 /** POST /v1/explain (DESIGN §7): a verified two-part card, or the definition only. */
 export interface ExplanationResponse {
@@ -161,6 +162,8 @@ export interface ExplanationResponse {
   author_says: string | null;
   analogy_domain: string | null;
   band?: string;
+  /** "simpler" on a Still fuzzy note (finals w3-retention). */
+  style?: string;
   can_simpler?: boolean;
   can_deeper?: boolean;
   cached: boolean;
@@ -209,10 +212,16 @@ export interface ReaderEvent {
 
 /** What POST /v1/explain explains: a span (demand) or a whole paragraph. */
 /** `frame: "for_you"`: the Background in a frame from the reader's map (decision 67 A3). */
-/** `language`: the note-level choice ("Explain in हिन्दी" / "Show in English"). */
+/**
+ * `simpler: true`: the Still fuzzy note (finals w3-retention), never with a shift or for_you.
+ * `language`: the note-level choice ("Explain in हिन्दी" / "Show in English", finals w2-languages);
+ * a simpler note keeps `simpler: true` when the reader switches its language.
+ */
 export type ExplainTarget =
   | { demand_id: string; shift?: -1 | 1; frame?: "for_you"; language?: string }
-  | { paragraph_id: string; frame?: "for_you"; language?: string };
+  | { paragraph_id: string; frame?: "for_you"; language?: string }
+  | { demand_id: string; simpler: true; language?: string }
+  | { paragraph_id: string; simpler: true; language?: string };
 
 /** The API's origin in production (Cloud Run); empty locally, where Vite proxies /v1. */
 const API_BASE = ((import.meta.env.VITE_API_BASE as string | undefined) ?? "").replace(/\/$/, "");

@@ -20,8 +20,10 @@ import {
   loadFramed,
   loadInLanguage,
   loadShifted,
+  loadSimpler,
   prefetchExplanations,
   reportExplanation,
+  STILL_FUZZY,
 } from "../lib/explanations";
 import { shownOnce } from "../lib/nextUp";
 import { afterPlaced, paragraphFallback, planAsk, type AskPlan } from "../lib/selectionLookup";
@@ -180,6 +182,7 @@ export function useAnnotator(
       },
       loadExplanation: (a) => loadExplanation(articleKey, personaRef.current, a),
       loadShifted: (a, shift) => loadShifted(articleKey, personaRef.current, a, shift),
+      ...(STILL_FUZZY ? { loadSimpler: (a: CardAnnotation, language?: string) => loadSimpler(articleKey, personaRef.current, a, language) } : {}),
       loadFramed: (a, frame, shift) => loadFramed(articleKey, personaRef.current, a, frame, shift),
       // Finals w2-languages: the per-note switch and the once-only topic question.
       loadInLanguage: (a, language) => loadInLanguage(articleKey, personaRef.current, a, language),

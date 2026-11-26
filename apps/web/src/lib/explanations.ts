@@ -11,6 +11,11 @@ import type { PersonaKey } from "./personas";
  * forgotten so the next open tries again; the card shows the definition meanwhile.
  */
 export const PREFETCH_TOP = 3;
+/**
+ * Finals w3-retention: "Still fuzzy" replaces "Say it simpler" (Sourabh, 26 Nov). The off switch:
+ * false gives back "Say it simpler" and drops the Still fuzzy button (useAnnotator).
+ */
+export const STILL_FUZZY = true;
 
 const cache = new Map<string, Promise<Explanation>>();
 
@@ -33,7 +38,8 @@ const toExplanation = (r: Awaited<ReturnType<typeof api.explain>>): Explanation 
     author_says: r.author_says,
     analogy_domain: r.analogy_domain,
     band: r.band,
-    can_simpler: r.can_simpler,
+    style: r.style,
+    can_simpler: STILL_FUZZY ? false : r.can_simpler,
     can_deeper: r.can_deeper,
     frames: r.frames,
     evidence: r.evidence,
@@ -97,6 +103,30 @@ export function loadExplanation(
     if (prefetch && r.capped && cache.get(key) === pending) cache.delete(key);
     return toExplanation(r);
   });
+  cache.set(key, pending);
+  pending.catch(() => cache.delete(key));
+  return pending;
+}
+
+const simplerKey = (persona: PersonaKey | null, contentId: string, annotationId: string) =>
+  `${keyOf(persona, contentId, annotationId)}|simpler`;
+
+/** "Still fuzzy" (finals w3-retention): the simpler note, only on click, never prefetched. */
+export function loadSimpler(
+  contentId: string,
+  persona: PersonaKey | null,
+  annotation: CardAnnotation,
+  language?: string,
+): Promise<Explanation> {
+  const key = `${simplerKey(persona, contentId, annotation.id)}${language ? `|lang:${language}` : ""}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const lang = language ? { language } : {};
+  const target =
+    annotation.kind === "paragraph"
+      ? { paragraph_id: annotation.paragraph_id, simpler: true as const, ...lang }
+      : { demand_id: annotation.id, simpler: true as const, ...lang };
+  const pending = api.explain(contentId, target, persona).then(toExplanation);
   cache.set(key, pending);
   pending.catch(() => cache.delete(key));
   return pending;
@@ -169,6 +199,7 @@ export async function reportExplanation(
   for (const shift of [0, -1, 1]) {
     for (const frame of ["pick", "for_you"] as const) cache.delete(keyOf(persona, contentId, annotationId, shift, frame));
   }
+  cache.delete(simplerKey(persona, contentId, annotationId));
   await api.reportExplanation(
     explanationId,
     { event_id: crypto.randomUUID(), content_id: contentId, concept_id: conceptId },

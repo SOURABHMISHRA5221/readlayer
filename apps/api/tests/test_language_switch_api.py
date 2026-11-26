@@ -108,6 +108,19 @@ def test_show_in_english_wins_over_the_preference(on, client, fake):
     assert body["switch_to"] == "hi"  # think_language reads from the preference
 
 
+def test_a_still_fuzzy_note_comes_in_hindi_and_stays_simpler(on, client, fake):
+    """Merged with w3-retention: Explain in हिन्दी on a simpler note sends simpler and language."""
+    settings(client, think_language="hi")
+    english = explain(client, simpler=True).json()
+    assert english["style"] == "simpler" and english["switch_to"] == "hi"
+    body = explain(client, simpler=True, language="hi").json()
+    assert body["style"] == "simpler" and body["translation"] == "translated"
+    assert body["author_says"] == SAYS_HI and body["switch_to"] == "en"
+    assert body["can_simpler"] is False
+    normal = explain(client, language="hi").json()  # the simpler translation is its own entry
+    assert set(normal["id"].split("-")).isdisjoint(body["id"].split("-"))
+
+
 def test_a_failed_translation_offers_no_switch(on, client, fake):
     fake.script("verify_translation", [llm.LLMUnavailable("down")])
     settings(client, think_language="hi")

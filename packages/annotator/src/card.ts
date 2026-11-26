@@ -15,6 +15,7 @@ import {
   size,
 } from "@floating-ui/dom";
 
+import { fuzzyButtons } from "./fuzzy";
 import type {
   AnnotationDebug,
   AnnotatorEventType,
@@ -82,6 +83,8 @@ export interface CardHandlers {
   onShift?: (shift: -1 | 0 | 1) => void;
   /** Demo cards (a landing page): one call to action replaces Knew this / Helpful / This is wrong. */
   demo?: { label: string; onClick: () => void };
+  /** Finals w3-retention: a Still fuzzy action (fuzzy.ts); the host can load the simpler note. */
+  fuzzy?: boolean;
   /** Overrides for the restatement's heading and the footer line (a transcript: "speaker"). */
   labels?: CardLabels;
   /** The other analogy frame was chosen (decision 67 A4). */
@@ -342,7 +345,7 @@ export class Card {
     helpful.append(thumbIcon(doc), helpfulText);
     this.report = button(doc, "report_wrong", "rl-btn rl-btn--ghost rl-btn--quiet");
     this.report.textContent = "This is wrong";
-    this.buttons = [knew, this.report, helpful];
+    this.buttons = [knew, ...fuzzyButtons(doc, Boolean(handlers.fuzzy)), this.report, helpful];
     for (const b of this.buttons) {
       b.addEventListener("click", () => {
         b.setAttribute("aria-pressed", "true");
@@ -350,7 +353,7 @@ export class Card {
       });
     }
     const actions = el(doc, "div", `${C}__actions`);
-    actions.append(knew, this.report, helpful);
+    actions.append(...this.buttons);
     if (handlers.demo) {
       // A demo card records nothing: its only action leads to the real thing.
       const cta = el(doc, "button", "rl-btn rl-btn--demo");

@@ -213,6 +213,57 @@ describe("the switch and the topic question (scope change, 26 Nov)", () => {
     expect(line().hidden).toBe(true);
   });
 
+  it("Explain in हिन्दी on a Still fuzzy note loads the simpler note in Hindi, never the normal one", async () => {
+    const simplerCalls: (string | undefined)[] = [];
+    let inLanguage = 0;
+    await openWith(englishWithSwitch, {
+      loadSimpler: (_a: CardAnnotation, language?: string) => {
+        simplerCalls.push(language);
+        return Promise.resolve(language ? hindi({ topic: "finance", style: "simpler" }) : englishWithSwitch);
+      },
+      loadInLanguage: () => {
+        inLanguage += 1;
+        return Promise.resolve(hindi());
+      },
+      onLanguageSwitch: () => Promise.resolve(null),
+    });
+    card().querySelector<HTMLButtonElement>('[data-action="still_fuzzy"]')!.click();
+    await tick();
+    toggle().click(); // Explain in हिन्दी
+    await tick();
+    expect(simplerCalls).toEqual([undefined, "hi"]);
+    expect(inLanguage).toBe(0);
+    expect(texts()[1]!.textContent).toBe(SAYS_HI);
+  });
+
+  it("Show in English on a translated Still fuzzy note swaps in place and stays simpler", async () => {
+    let normal = 0;
+    let simpler = 0;
+    document.body.innerHTML = HTML;
+    const a = createAnnotator(document.getElementById("root")!, {
+      loadExplanation: () => {
+        normal += 1;
+        return Promise.resolve(hindi({ topic: "finance" }));
+      },
+      loadSimpler: () => {
+        simpler += 1;
+        return Promise.resolve(hindi({ topic: "finance", style: "simpler", author_says: "सरल।" }));
+      },
+      loadInLanguage: () => Promise.resolve(english()),
+      onLanguageSwitch: () => Promise.resolve(null),
+    });
+    await a.update([SPAN]);
+    a.open("yc");
+    await tick();
+    card().querySelector<HTMLButtonElement>('[data-action="still_fuzzy"]')!.click();
+    await tick();
+    expect(texts()[1]!.textContent).toBe("सरल।");
+    toggle().click(); // Show in English: the simpler note's own English, no reload
+    await tick();
+    expect(texts()[1]!.textContent).toBe(SAYS);
+    expect([normal, simpler]).toEqual([1, 1]);
+  });
+
   it("the third switch asks once; the answer goes to the host", async () => {
     const answers: boolean[] = [];
     await openWith(hindi({ topic: "finance" }), {

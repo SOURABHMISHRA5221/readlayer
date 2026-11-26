@@ -7,7 +7,7 @@ plan's cut order says; they never ran a gate). The article is never translated: 
 that already passed the English verifier is, and a translation is shown only if it passes its own
 checks; anything else shows the English part. Plan: `tools/finals/reports/w2-languages-plan.md`
 (Revision 1, then Revision 2 and 2.1 for the scope change; plan-reviewer APPROVE on both).
-Branch `worktree-w2-languages`, merged with `finals` 8dbed7a (merge b1504d3; brings in w3-persona's policy module and profile fields, w3-growth, w3-recheck and its follow-up, the $10/day staging budget).
+Branch `worktree-w2-languages`, merged with `finals` 09e738a (brings in w3-persona's policy module and profile fields, w3-growth, w3-recheck and its follow-up, the $10/day staging budget, and w3-retention). With w3-retention: a Still fuzzy note goes through the same language step, "Explain in हिन्दी" on it sends `simpler: true` with `language` (annotator `loadSimpler(a, language)`, web loader and hook), and "Show in English" swaps it in place; tested in the annotator and the API.
 
 ## Status at a glance
 | | Gate (24/25 good, every misleading caught) | Ships as |
@@ -163,16 +163,16 @@ S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06. **Judge limits:** it 
 
 
 ## Tests and evidence
-- API, on the head after merge b1504d3 plus the review fixes: `uv run pytest -q` 2423 passed,
-  12 skipped (finals baseline 1651 / 7 when the stream started); `ruff check` and
+- API, on the head after the w3-retention merge: `uv run pytest -q` 2593 passed,
+  13 skipped (finals baseline 1651 / 7 when the stream started); `ruff check` and
   `ruff format --check` clean. New: `test_languages.py` (resolve order, switch counting, labels,
   offered), `test_language_switch_api.py` (switch, note-level choice, topic default incl. English,
   validation, export, romanize, romanize in pieces under the 1024-byte limit, nothing to
   romanize fails, script change never re-translates), `test_translate*.py`.
-- `make test-emulator` (b1504d3): 11 passed, all streams' (the language settings, topic defaults and switch counter come back
+- `make test-emulator` (after the w3-retention merge): 12 passed, all streams' (the language settings, topic defaults and switch counter come back
   in export and are gone after delete; a translation entry is content-only, found by span,
   evicted to review).
-- Annotator: 121 passed. `pnpm -r typecheck`, web and extension builds green; font CSS chunks
+- Annotator: 129 passed (after the w3-retention merge, incl. the two Still fuzzy language tests). `pnpm -r typecheck`, web and extension builds green; font CSS chunks
   separate.
 - Screenshots (`tools/finals/reports/w2-languages-shots/`, the real annotator in a static harness
   with stubbed notes, headless Chromium): `hi-desktop-1280`, `hi-phone-390`,

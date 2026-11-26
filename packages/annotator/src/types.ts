@@ -67,6 +67,8 @@ export interface Explanation {
   author_says: string | null;
   /** The reader's frame the Background drew an analogy from, if any. */
   analogy_domain?: string | null;
+  /** "simpler" for a Still fuzzy note (finals w3-retention); otherwise the reader's own style. */
+  style?: string;
   /** The band the Background was written for, and whether a simpler / deeper one exists. */
   band?: string;
   can_simpler?: boolean;
@@ -169,7 +171,8 @@ export type AnnotatorEventType =
   | "annotation_dismissed"
   | "text_searched"
   | "paragraph_dwell"
-  | "guess";
+  | "guess"
+  | "still_fuzzy";
 
 export interface AnnotatorEvent {
   type: AnnotatorEventType;

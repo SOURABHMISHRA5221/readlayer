@@ -15,12 +15,12 @@ from app.reader.model import Edge
 
 EventType = Literal[
     "explain_opened", "knew_this", "explain_helpful", "report_wrong", "text_searched",
-    "annotation_dismissed", "paragraph_dwell", "article_helpful", "guess",
+    "annotation_dismissed", "paragraph_dwell", "article_helpful", "guess", "still_fuzzy",
 ]  # fmt: skip
 CONCEPT_EVENTS: frozenset[str] = frozenset(
     {
         "explain_opened", "knew_this", "explain_helpful", "report_wrong", "text_searched",
-        "annotation_dismissed", "guess",
+        "annotation_dismissed", "guess", "still_fuzzy",
     }
 )  # fmt: skip
 # Graded outcomes for the Elo θ update (DESIGN §4: knew_this, explain_opened; calibration in M7).
@@ -110,6 +110,15 @@ def apply_events(
             types.append(ev.type)
             contents.add(ev.content_id)
             continue
+        if ev.type == "still_fuzzy" and not ev.concept_id:
+            # Finals w3-retention: "Still fuzzy" on a paragraph note. Stored for the schedule
+            # (app/learning), which marks the paragraph's concepts; no evidence, no offset step.
+            if not (ev.content_id and ev.paragraph_id):
+                ignored.append(ev.id)
+                continue
+            applied.append(ev.id)
+            contents.add(ev.content_id)
+            continue
         if ev.type == "text_searched" and not ev.concept_id and ev.paragraph_id:
             # A look-up on a paragraph with no notes: moves threshold_offset (DESIGN §5), no
             # concept to give evidence to.
@@ -137,7 +146,7 @@ def apply_events(
         # A guess is evidence under its outcome's name (model.EVIDENCE_WEIGHTS); no θ move.
         kind = ("guess_correct" if ev.correct else "guess_wrong") if ev.type == "guess" else ev.type
         w = model.EVIDENCE_WEIGHTS.get(kind)
-        if w is None:  # report_wrong, annotation_dismissed: stored as events, no evidence
+        if w is None:  # report_wrong, annotation_dismissed, still_fuzzy: stored, no evidence
             continue
         th = new_theta.get(ref.domain, theta.get(ref.domain, 0.0))
         p0 = model.prior(th, ref.difficulty)

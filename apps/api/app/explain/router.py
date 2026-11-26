@@ -22,7 +22,7 @@ from app.content.access import require_readable
 from app.context import ReaderContext, reader_context, scope_persona
 from app.explain import coverage as page_coverage
 from app.explain import service, why
-from app.explain.inputs import ExplainInputs, paragraph_inputs, span_inputs
+from app.explain.inputs import ExplainInputs, NoteStyle, paragraph_inputs, span_inputs
 from app.explain.models import Mode
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc, Demand
@@ -31,7 +31,7 @@ from app.reader.events import ConceptRef, ReaderEvent
 from app.reader.frames import Frame
 from app.reader.model import BANDS, Band
 from app.reader.personas import PERSONA_THINKS_IN
-from app.reader.state import THINKS_IN, ExplanationStyle, PersonaKey, ThinksIn
+from app.reader.state import THINKS_IN, PersonaKey, ThinksIn
 from app.scoring import scorer
 from app.store.content_repo import get_content_store
 from app.store.docstore import get_doc_store
@@ -54,6 +54,9 @@ class ExplainRequest(BaseModel):
     content_id: str = Field(min_length=1, max_length=120, pattern=ID_PATTERN)
     demand_id: str | None = Field(default=None, min_length=1, max_length=32, pattern=ID_PATTERN)
     paragraph_id: str | None = Field(default=None, min_length=1, max_length=32, pattern=ID_PATTERN)
+    # Finals w3-retention, "Still fuzzy": both parts in the simpler style, written for band
+    # "unaware" in the reader's own pick, through the same verifier and cache. Span or paragraph.
+    simpler: bool = False
     # "Say it simpler" (-1) / "Go deeper" (+1): the Background one band from the reader's own,
     # through the same verified path and cache (keyed by band). Span mode only. Design pass A3.
     shift: Literal[-1, 0, 1] = 0
@@ -69,6 +72,8 @@ class ExplainRequest(BaseModel):
             raise ValueError("give exactly one of demand_id or paragraph_id")
         if self.shift and self.paragraph_id is not None:
             raise ValueError("shift applies to span notes only")
+        if self.simpler and (self.shift or self.frame != "pick"):
+            raise ValueError("a simpler note has no shift and uses your own frame")
         return self
 
 
@@ -102,7 +107,7 @@ class ExplainResponse(BaseModel):
     can_deeper: bool
     thinks_in: Frame | None  # the frame this Background was written in
     frames: FramesOut
-    style: ExplanationStyle
+    style: NoteStyle
     cached: bool
     capped: bool = (
         False  # the daily explain cap stopped a generation (definition or shared part only)
@@ -249,7 +254,13 @@ async def explain(
     base, why_line = await _inputs(body, ctx, datetime.now(UTC))
     own = BANDS.index(base.band)  # the reader's own band; a shift moves only the Background's
     inputs = replace(base, band=shifted(base.band, body.shift)) if body.shift else base
-    for_you = frames.for_you(ctx.state, get_graph(), _note_domain(base), datetime.now(UTC))
+    if body.simpler:  # finals w3-retention: the Still fuzzy note
+        inputs = replace(base, style="simpler", band=BANDS[0])
+    for_you = (
+        None
+        if body.simpler
+        else frames.for_you(ctx.state, get_graph(), _note_domain(base), datetime.now(UTC))
+    )
     use_for_you = body.frame == "for_you" and for_you is not None and for_you != base.thinks_in
     if use_for_you:
         inputs = replace(inputs, thinks_in=for_you)
@@ -293,8 +304,8 @@ async def explain(
         author_says=e.author_says if e else None,
         analogy_domain=e.analogy_domain if e else None,
         band=inputs.band,
-        can_simpler=inputs.mode == "span" and own > 0,
-        can_deeper=inputs.mode == "span" and own < len(BANDS) - 1,
+        can_simpler=not body.simpler and inputs.mode == "span" and own > 0,
+        can_deeper=not body.simpler and inputs.mode == "span" and own < len(BANDS) - 1,
         thinks_in=inputs.thinks_in,
         frames=offered,
         style=inputs.style,

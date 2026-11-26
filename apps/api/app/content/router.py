@@ -25,6 +25,8 @@ from app.graph.growth_need import needs_growth
 from app.graph.heldout import is_heldout
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc, Media, PendingDoc
+from app.learning import service as learning
+from app.learning.ask import InArticle
 from app.reader.model import Band
 from app.reader.state import Density, PersonaKey
 from app.scoring import scorer
@@ -265,11 +267,14 @@ def _record_latency(ms: float) -> None:
 
 async def score_for(
     ctx: ReaderContext, doc: ContentDoc, density: Density, now: datetime,
-    guess_mode: GuessMode = "off",
+    guess_mode: GuessMode = "off", due: InArticle | None = None,
 ) -> Annotations:  # fmt: skip
     """The reader's annotations for one article (also the recommender's triggers).
-    `guess_mode`: only the annotations route asks for "Guess first?" picks."""
+    `guess_mode`, `due`: only the annotations route asks for "Guess first?" picks and the
+    schedule's due ideas (finals w3-retention, app/learning)."""
     inputs = replace(await _inputs(ctx, doc, now), guess_mode=guess_mode)
+    if due is not None:
+        inputs = replace(inputs, prompt_due=due.prompt_due, force_notes=due.force_notes)
     started = time.perf_counter()
     result = scorer.annotate(doc, get_graph(), ctx.state, density, now, inputs)
     _record_latency((time.perf_counter() - started) * 1000)
@@ -443,7 +448,8 @@ async def get_annotations(
     now = datetime.now(UTC)
     setting = ctx.user.guess_first if guess else "off"
     mode = mode_for(setting, ctx.user.learning_paused, ctx.user.may_record)
-    result = await score_for(ctx, doc, density, now, mode)
+    due, schedule_state = await learning.in_article(ctx.uid, ctx.persona, ctx.user, doc, now)
+    result = await score_for(ctx, doc, density, now, mode, due)
     with_debug = debug and settings.env == "dev"
     # "Guess first?": on a note the reader gets anyway, or as an extra mark after the notes.
     guesses = {g.span.concept_id: g for g in result.guesses}
@@ -463,6 +469,9 @@ async def get_annotations(
         items.append(_preread_out(result.preread))
     if result.prompt is not None and not refresh:
         items.append(_prompt_out(result.prompt))
+        await learning.mark_asked(
+            ctx.uid, ctx.persona, schedule_state, result.prompt.concept_id, now
+        )
     # Annotation trend (DESIGN §15.2) and today's prompt log (§6.5).
     if not refresh:
         await ReaderRepo(get_doc_store()).record_view(
