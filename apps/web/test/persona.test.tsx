@@ -61,7 +61,14 @@ const DIGEST: Digest = {
   built_at: "2026-11-26T09:00:00Z",
   headline: "x",
   saved_ready: { count: 1, items: [{ id: "a".repeat(32), title: "Why prices rise", site: "Mint" }] },
-  revisit: { fuzzy: 1, guess_wrong: 0, ideas: [{ concept_id: "c_bond", label: "Bond", domain: "finance", reason: "fuzzy" }] },
+  revisit: {
+    fuzzy: 1,
+    guess_wrong: 1,
+    ideas: [
+      { concept_id: "c_bond", label: "Bond", domain: "finance", reason: "fuzzy" },
+      { concept_id: "c_yield", label: "Bond yield", domain: "finance", reason: "guess_wrong" },
+    ],
+  },
   notes: { this_week: 4, last_week: 6, direction: "fewer" },
 };
 
@@ -83,6 +90,8 @@ describe("digest by persona", () => {
     expect(h[0]).toMatch(/^Worth another look/);
     expect(h[1]).toMatch(/^Coming back/);
     expect(host.textContent).toContain("Repo rate");
+    // The spec: no scores, streaks or right/wrong wording anywhere (it leads the student's page).
+    expect(host.textContent).not.toMatch(/\bwrong\b|\bcorrect\b|\bright\b|\bscore|\bstreak/i);
   });
 
   it("exploration leads with what's ready and skips an empty due section", async () => {
@@ -145,6 +154,23 @@ describe("Learning settings", () => {
     const no = [...host.querySelectorAll("button")].find((b) => b.textContent === "No thanks")!;
     await act(async () => no.click());
     expect(learning.patches.at(-1)).toEqual({ drift: "decline" });
+  });
+
+  it("a student changes how well they know the subject from the profile", async () => {
+    learning.state = { ...PRO, persona: "student", student_subtype: null };
+    await render(<LearningSettings persona={null} />);
+    const familiar = [...host.querySelectorAll("label")].find((l) => l.textContent?.includes("already familiar"))!;
+    await act(async () => familiar.querySelector("input")!.click());
+    expect(learning.patches.at(-1)).toEqual({ student_subtype: "familiar" });
+  });
+
+  it("no familiarity question for other personas or demo readers", async () => {
+    learning.state = PRO;
+    await render(<LearningSettings persona={null} />);
+    expect(host.textContent).not.toContain("How well do you know the subject?");
+    learning.state = { ...PRO, persona: "student", persona_source: "demo" };
+    await render(<LearningSettings persona="policy_student" />);
+    expect(host.textContent).not.toContain("How well do you know the subject?");
   });
 
   it("a demo reader can't change why they read", async () => {

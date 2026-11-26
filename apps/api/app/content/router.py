@@ -35,9 +35,21 @@ from app.scoring.scorer import Annotations, ExplainerRef, ScoringInputs
 from app.store.content_repo import get_content_store
 from app.store.docstore import get_doc_store
 from app.store.pending_repo import MAX_ATTEMPTS, get_pending_repo
-from app.store.reader_repo import ReaderRepo
+from app.store.reader_repo import ReaderRepo, UserProfile
 
 GUESS_ORDER: tuple[GuessMode, ...] = ("off", "few", "always")  # w3-persona: for the try-first cap
+
+
+def try_first_mode(user: UserProfile, allowed: bool) -> GuessMode:
+    """w3-persona: guesses only where the persona policy allows them, at most its cap ("few" =
+    GUESS_FEW = persona_policy.cap(..., "try_first"), pinned by a test). The reader's explicit
+    "on" on the Learning page beats an "off" left in the older guess_first setting."""
+    if not allowed:
+        return "off"
+    chosen = user.guess_first
+    if chosen == "off" and user.learning_overrides.get("try_first") is True:
+        chosen = "few"
+    return min(chosen, "few", key=GUESS_ORDER.index)
 
 log = logging.getLogger(__name__)
 
@@ -449,9 +461,7 @@ async def get_annotations(
     try_first = reader_may_prompt(
         ctx.user, ctx.persona, article_domain(doc, get_graph()), "try_first"
     )
-    setting = (
-        min(ctx.user.guess_first, "few", key=GUESS_ORDER.index) if guess and try_first else "off"
-    )
+    setting = try_first_mode(ctx.user, guess and try_first)
     mode = mode_for(setting, ctx.user.learning_paused, ctx.user.may_record)
     result = await score_for(ctx, doc, density, now, mode)
     with_debug = debug and settings.env == "dev"

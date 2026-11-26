@@ -5,7 +5,9 @@ import {
   learningApi,
   PERSONA_LABEL,
   PURPOSES,
+  SUBTYPES,
   type FeatureState,
+  type StudentSubtype,
   type IntentPersona,
   type Learning,
   type LearningFeature,
@@ -87,6 +89,9 @@ export function LearningSettings({ persona, onChanged }: Props) {
       </h2>
       {learning.drift_offer && <DriftCard onAnswer={(drift) => void save({ drift })} />}
       <WhyYouRead persona={learning.persona} demo={demo} onPick={(intent_persona) => void save({ intent_persona })} />
+      {learning.persona === "student" && !demo && (
+        <Familiarity value={learning.student_subtype} onPick={(student_subtype) => void save({ student_subtype })} />
+      )}
       <label className="learning__pause">
         <input
           type="checkbox"
@@ -159,6 +164,22 @@ function WhyYouRead({ persona, demo, onPick }: { persona: IntentPersona; demo: b
           <label key={p} className="chip" data-on={p === persona} title={example(p)}>
             <input type="radio" name="why-you-read" checked={p === persona} onChange={() => onPick(p)} />
             <span>{PERSONA_LABEL[p]}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function Familiarity({ value, onPick }: { value: StudentSubtype | null; onPick: (s: StudentSubtype) => void }) {
+  return (
+    <fieldset className="learning__why">
+      <legend className="chips__legend">How well do you know the subject?</legend>
+      <div className="chips__row">
+        {SUBTYPES.map((s) => (
+          <label key={s.key} className="chip" data-on={s.key === value}>
+            <input type="radio" name="familiarity" checked={s.key === value} onChange={() => onPick(s.key)} />
+            <span>{s.label}</span>
           </label>
         ))}
       </div>

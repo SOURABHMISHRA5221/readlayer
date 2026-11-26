@@ -57,7 +57,7 @@ export const digestApi = {
 
 export const REASON_LABEL: Record<RevisitReason, string> = {
   fuzzy: "You said “Not really”",
-  guess_wrong: "Guessed wrong",
+  guess_wrong: "Another meaning fit better", // finals w3-persona: no right/wrong wording (spec)
 };
 
 /** "2026-W48" → "Week 48". */

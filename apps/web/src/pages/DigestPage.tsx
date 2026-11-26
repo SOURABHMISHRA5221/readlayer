@@ -102,7 +102,7 @@ function Revisit({ revisit }: { revisit: Digest["revisit"] }) {
         <p className="digest__empty">No idea tripped you up this week.</p>
       ) : (
         <>
-          <p className="digest__sub">Ideas you said weren't clear, or guessed wrong, in the last 7 days.</p>
+          <p className="digest__sub">Ideas you said weren't clear, or where another meaning fit better, in the last 7 days.</p>
           <ul className="digest__ideas">
             {revisit.ideas.map((idea) => (
               <li key={idea.concept_id} className="digest__idea">
