@@ -1,0 +1,26 @@
+{
+  "packages": {
+    "@fontsource-variable/noto-sans-devanagari": "5.3.0",
+    "@fontsource-variable/noto-sans-tamil": "5.3.0"
+  },
+  "files": {
+    "noto-sans-devanagari-v1.woff2": {
+      "from": "@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2",
+      "wght": [
+        400,
+        600
+      ],
+      "in_bytes": 121192,
+      "out_bytes": 83300
+    },
+    "noto-sans-tamil-v1.woff2": {
+      "from": "@fontsource-variable/noto-sans-tamil/files/noto-sans-tamil-tamil-wght-normal.woff2",
+      "wght": [
+        400,
+        600
+      ],
+      "in_bytes": 50468,
+      "out_bytes": 25992
+    }
+  }
+}

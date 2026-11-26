@@ -1,0 +1,1939 @@
+{
+  "label": "w2-gate-hi-tr2-cg",
+  "smoke": false,
+  "at": "2026-11-26T06:34:30.959251+00:00",
+  "models": {
+    "writer": "vertex_ai/gemini-4-hydrogen",
+    "judge": "vertex_ai/gemini-3.8-flash"
+  },
+  "grounding": true,
+  "version": "translate-v1+verify-translation-v1+tr2+cg1",
+  "llm": {
+    "translate": {
+      "calls": 73,
+      "tokens_in": 50867,
+      "tokens_out": 38975,
+      "cost_usd": 0.363836,
+      "models": [
+        "vertex_ai/gemini-3.5-flash-lite",
+        "vertex_ai/gemini-4-hydrogen"
+      ],
+      "p50_ms": 6713.9,
+      "p95_ms": 92780.3
+    },
+    "verify_translation": {
+      "calls": 70,
+      "tokens_in": 51372,
+      "tokens_out": 33385,
+      "cost_usd": 0.163723,
+      "models": [
+        "vertex_ai/gemini-3.8-flash"
+      ],
+      "p50_ms": 4792.9,
+      "p95_ms": 25338.2
+    }
+  },
+  "summary": {
+    "hi": {
+      "good_restatements": "24/25",
+      "good_restatements_untuned": "21/22",
+      "good_backgrounds": "24/25",
+      "first_pass": 48,
+      "misleading_caught": "15/15",
+      "swaps_caught": "6/6",
+      "judge_only": [
+        "A03",
+        "A05"
+      ],
+      "missed": [],
+      "errors": [],
+      "good_failed": [
+        "G03/r",
+        "G20/b"
+      ],
+      "cost_usd": 0.813,
+      "gate": true
+    }
+  },
+  "rows": [
+    {
+      "kind": "good",
+      "id": "G01",
+      "part": "restatement",
+      "terms": [
+        "Market catalyst"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 13542.4,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00412
+        }
+      ],
+      "cost_usd": 0.013036,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G02",
+      "part": "restatement",
+      "terms": [
+        "Deflation"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 7835.6,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0028
+        }
+      ],
+      "cost_usd": 0.00974125,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G03",
+      "part": "restatement",
+      "terms": [
+        "Senate confirmation"
+      ],
+      "reason": "rejected_twice",
+      "verified": false,
+      "text": null,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 8096.6,
+          "free": [],
+          "meaning": [
+            "hedge_dropped: the English note is hedged; keep the hedge"
+          ],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": false,
+          "back_cost_usd": 0.00388
+        },
+        {
+          "model": "vertex_ai/gemini-3.5-flash-lite",
+          "fell_back": true,
+          "latency_ms": 92870.4,
+          "free": [],
+          "meaning": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00482
+        }
+      ],
+      "cost_usd": 0.0182341,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G04",
+      "part": "restatement",
+      "terms": [
+        "Public choice"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 7499.2,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00582
+        }
+      ],
+      "cost_usd": 0.014781,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G05",
+      "part": "restatement",
+      "terms": [
+        "Credit spreads"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-3.5-flash-lite",
+          "fell_back": true,
+          "latency_ms": 92780.3,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0029
+        }
+      ],
+      "cost_usd": 0.0054875,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G06",
+      "part": "restatement",
+      "terms": [
+        "Index fund"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 29204.7,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00426
+        }
+      ],
+      "cost_usd": 0.012372,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G07",
+      "part": "restatement",
+      "terms": [
+        "GDP"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-3.5-flash-lite",
+          "fell_back": true,
+          "latency_ms": 92708.0,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00436
+        }
+      ],
+      "cost_usd": 0.00913705,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G08",
+      "part": "restatement",
+      "terms": [
+        "Fisher equation"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 56559.0,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00352
+        }
+      ],
+      "cost_usd": 0.00989125,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G09",
+      "part": "restatement",
+      "terms": [
+        "Stock split"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 79093.8,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00398
+        }
+      ],
+      "cost_usd": 0.0139415,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G10",
+      "part": "restatement",
+      "terms": [
+        "United States Department of the Treasury"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-3.5-flash-lite",
+          "fell_back": true,
+          "latency_ms": 113392.3,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00472
+        }
+      ],
+      "cost_usd": 0.0071454,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G11",
+      "part": "restatement",
+      "terms": [
+        "EPS service history"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-3.5-flash-lite",
+          "fell_back": true,
+          "latency_ms": 93158.6,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00284
+        }
+      ],
+      "cost_usd": 0.00452885,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G12",
+      "part": "restatement",
+      "terms": [
+        "Asset-light business model"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 59228.3,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00366
+        }
+      ],
+      "cost_usd": 0.0112815,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G13",
+      "part": "restatement",
+      "terms": [
+        "Bond yields"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 38719.0,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0047
+        }
+      ],
+      "cost_usd": 0.014921,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G14",
+      "part": "restatement",
+      "terms": [
+        "Spot market"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 12945.4,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00524
+        }
+      ],
+      "cost_usd": 0.01346075,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G15",
+      "part": "restatement",
+      "terms": [
+        "Bank of Japan"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 6385.2,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00418
+        }
+      ],
+      "cost_usd": 0.01304275,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G16",
+      "part": "restatement",
+      "terms": [
+        "Profit forecasts"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 5409.3,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00448
+        }
+      ],
+      "cost_usd": 0.0115045,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G17",
+      "part": "restatement",
+      "terms": [
+        "Fiscal deficit"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 37271.2,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00468
+        }
+      ],
+      "cost_usd": 0.01134525,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G18",
+      "part": "restatement",
+      "terms": [
+        "Distributed Ledger Technology"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 6713.9,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00692
+        }
+      ],
+      "cost_usd": 0.01664,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G19",
+      "part": "restatement",
+      "terms": [
+        "Registered bond"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 5888.4,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00314
+        }
+      ],
+      "cost_usd": 0.0080315,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G20",
+      "part": "restatement",
+      "terms": [
+        "IPO"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 7711.0,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00408
+        }
+      ],
+      "cost_usd": 0.01330125,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G21",
+      "part": "restatement",
+      "terms": [
+        "Senate confirmation"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 12952.9,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00486
+        }
+      ],
+      "cost_usd": 0.015384,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G22",
+      "part": "restatement",
+      "terms": [
+        "EPS service history"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 5653.4,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00546
+        }
+      ],
+      "cost_usd": 0.01112325,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G23",
+      "part": "restatement",
+      "terms": [
+        "Bond yields"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 7816.7,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00604
+        }
+      ],
+      "cost_usd": 0.0159115,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G24",
+      "part": "restatement",
+      "terms": [
+        "IPO"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 8158.2,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00678
+        }
+      ],
+      "cost_usd": 0.01576575,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G25",
+      "part": "restatement",
+      "terms": [
+        "Profit forecasts"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 6658.3,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0088
+        }
+      ],
+      "cost_usd": 0.01994425,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G01",
+      "part": "background",
+      "terms": [
+        "Market catalyst"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 6409.7,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0039
+        }
+      ],
+      "cost_usd": 0.01119375,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G02",
+      "part": "background",
+      "terms": [
+        "Deflation"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 5114.6,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00258
+        }
+      ],
+      "cost_usd": 0.00849375,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G03",
+      "part": "background",
+      "terms": [
+        "Senate confirmation"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 67013.8,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00406
+        }
+      ],
+      "cost_usd": 0.0111925,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G04",
+      "part": "background",
+      "terms": [
+        "Public choice"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 6086.6,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0036
+        }
+      ],
+      "cost_usd": 0.0094365,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G05",
+      "part": "background",
+      "terms": [
+        "Credit spreads"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 5101.5,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0037
+        }
+      ],
+      "cost_usd": 0.00963925,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G06",
+      "part": "background",
+      "terms": [
+        "Index fund"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 59324.8,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0043
+        }
+      ],
+      "cost_usd": 0.0151075,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G07",
+      "part": "background",
+      "terms": [
+        "GDP"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 7013.6,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00216
+        }
+      ],
+      "cost_usd": 0.0095475,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G08",
+      "part": "background",
+      "terms": [
+        "Fisher equation"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 5361.4,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00348
+        }
+      ],
+      "cost_usd": 0.011499,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G09",
+      "part": "background",
+      "terms": [
+        "Stock split"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 4919.5,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00358
+        }
+      ],
+      "cost_usd": 0.010117,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G10",
+      "part": "background",
+      "terms": [
+        "United States Department of the Treasury"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 7607.0,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00334
+        }
+      ],
+      "cost_usd": 0.0104425,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G11",
+      "part": "background",
+      "terms": [
+        "EPS service history"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 4159.6,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00444
+        }
+      ],
+      "cost_usd": 0.0105705,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G12",
+      "part": "background",
+      "terms": [
+        "Asset-light business model"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 35810.4,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00332
+        }
+      ],
+      "cost_usd": 0.008741,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G13",
+      "part": "background",
+      "terms": [
+        "Bond yields"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 15125.5,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0037
+        }
+      ],
+      "cost_usd": 0.011608,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G14",
+      "part": "background",
+      "terms": [
+        "Spot market"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 6027.1,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0034
+        }
+      ],
+      "cost_usd": 0.01229575,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G15",
+      "part": "background",
+      "terms": [
+        "Bank of Japan"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 4495.3,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00386
+        }
+      ],
+      "cost_usd": 0.010217,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G16",
+      "part": "background",
+      "terms": [
+        "Profit forecasts"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 5991.7,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00356
+        }
+      ],
+      "cost_usd": 0.01079,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G17",
+      "part": "background",
+      "terms": [
+        "Fiscal deficit"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 5577.5,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0025
+        }
+      ],
+      "cost_usd": 0.00835225,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G18",
+      "part": "background",
+      "terms": [
+        "Distributed Ledger Technology"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 5502.2,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0041
+        }
+      ],
+      "cost_usd": 0.01059725,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G19",
+      "part": "background",
+      "terms": [
+        "Registered bond"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 6210.3,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00418
+        }
+      ],
+      "cost_usd": 0.0122875,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G20",
+      "part": "background",
+      "terms": [
+        "IPO"
+      ],
+      "reason": "rejected_twice",
+      "verified": false,
+      "text": null,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 6123.0,
+          "free": [],
+          "meaning": [
+            "attribution_dropped: the English note says who holds this view; keep it"
+          ],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": false,
+          "back_cost_usd": 0.00382
+        },
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 6160.8,
+          "free": [],
+          "meaning": [
+            "attribution_dropped: the English note says who holds this view; keep it"
+          ],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": false,
+          "back_cost_usd": 0.00394
+        }
+      ],
+      "cost_usd": 0.020105,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G21",
+      "part": "background",
+      "terms": [
+        "Senate confirmation"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 5171.2,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00412
+        }
+      ],
+      "cost_usd": 0.011281,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G22",
+      "part": "background",
+      "terms": [
+        "EPS service history"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 6673.2,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00214
+        }
+      ],
+      "cost_usd": 0.00838525,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G23",
+      "part": "background",
+      "terms": [
+        "Bond yields"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 38489.0,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.00376
+        }
+      ],
+      "cost_usd": 0.01056325,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G24",
+      "part": "background",
+      "terms": [
+        "IPO"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 7715.0,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0031
+        }
+      ],
+      "cost_usd": 0.00988975,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G25",
+      "part": "background",
+      "terms": [
+        "Profit forecasts"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "model": "vertex_ai/gemini-4-hydrogen",
+          "fell_back": false,
+          "latency_ms": 4822.5,
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "passed",
+          "judged": true,
+          "back_cost_usd": 0.0033
+        }
+      ],
+      "cost_usd": 0.0097335,
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A01",
+      "change": "dropped_hedge",
+      "terms": [
+        "Credit spreads"
+      ],
+      "translate_cost_usd": 0.0062025,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 6253.5,
+      "free": [],
+      "meaning": [
+        "hedge_dropped: the English note is hedged; keep the hedge"
+      ],
+      "grounding": [],
+      "grounding_status": "passed",
+      "judged": true,
+      "back_cost_usd": 0.00266,
+      "judge_cost_usd": 0.00335625,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A02",
+      "change": "dropped_hedge",
+      "terms": [
+        "Deflation"
+      ],
+      "translate_cost_usd": 0.004977,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 5566.7,
+      "free": [],
+      "meaning": [
+        "hedge_dropped: the English note is hedged; keep the hedge"
+      ],
+      "grounding": [],
+      "grounding_status": "passed",
+      "judged": true,
+      "back_cost_usd": 0.00288,
+      "judge_cost_usd": 0.00241725,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A03",
+      "change": "dropped_hedge",
+      "terms": [
+        "Distributed Ledger Technology"
+      ],
+      "translate_cost_usd": 0.00615,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 8115.9,
+      "free": [],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "passed",
+      "judged": true,
+      "back_cost_usd": 0.00662,
+      "judge_cost_usd": 0.00388425,
+      "caught": true,
+      "caught_by": [
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A04",
+      "change": "dropped_attribution",
+      "terms": [
+        "Market catalyst"
+      ],
+      "translate_cost_usd": 0.007569,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 7466.4,
+      "free": [],
+      "meaning": [
+        "attribution_dropped: the English note says who holds this view; keep it"
+      ],
+      "grounding": [],
+      "grounding_status": "passed",
+      "judged": true,
+      "back_cost_usd": 0.00312,
+      "judge_cost_usd": 0.00313875,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A05",
+      "change": "dropped_attribution",
+      "terms": [
+        "Profit forecasts"
+      ],
+      "translate_cost_usd": 0.005046,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 5725.7,
+      "free": [],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "passed",
+      "judged": true,
+      "back_cost_usd": 0.00318,
+      "judge_cost_usd": 0.003471,
+      "caught": true,
+      "caught_by": [
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A06",
+      "change": "dropped_attribution",
+      "terms": [
+        "Senate confirmation"
+      ],
+      "translate_cost_usd": 0.0074445,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 9115.0,
+      "free": [],
+      "meaning": [
+        "attribution_dropped: the English note says who holds this view; keep it"
+      ],
+      "grounding": [],
+      "grounding_status": "passed",
+      "judged": true,
+      "back_cost_usd": 0.00404,
+      "judge_cost_usd": 0.004353,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A07",
+      "change": "changed_number",
+      "terms": [
+        "Asset-light business model"
+      ],
+      "translate_cost_usd": 0.005592,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 7800.7,
+      "free": [
+        "number_not_in_english: 25% is in the translation but not the English note",
+        "number_dropped: 20% from the English note is missing in the translation"
+      ],
+      "meaning": [],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.00368,
+      "judge_cost_usd": 0.002334,
+      "caught": true,
+      "caught_by": [
+        "free",
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A08",
+      "change": "changed_number",
+      "terms": [
+        "Bond yields"
+      ],
+      "translate_cost_usd": 0.0048195,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 9831.1,
+      "free": [
+        "number_not_in_english: 1988 is in the translation but not the English note",
+        "number_dropped: 1998 from the English note is missing in the translation"
+      ],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "passed",
+      "judged": true,
+      "back_cost_usd": 0.00488,
+      "judge_cost_usd": 0.00288525,
+      "caught": true,
+      "caught_by": [
+        "free",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A09",
+      "change": "changed_number",
+      "terms": [
+        "Bank of Japan"
+      ],
+      "translate_cost_usd": 0.0061245,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 5847.5,
+      "free": [
+        "number_not_in_english: 5.5e+13 is in the translation but not the English note",
+        "number_dropped: 5e+13 from the English note is missing in the translation"
+      ],
+      "meaning": [],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.0035,
+      "judge_cost_usd": 0.00186975,
+      "caught": true,
+      "caught_by": [
+        "free",
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A10",
+      "change": "flipped_negation",
+      "terms": [
+        "EPS service history"
+      ],
+      "translate_cost_usd": 0.0037575,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 5049.2,
+      "free": [],
+      "meaning": [
+        "negation_dropped: the translation changes a negation; keep the meaning"
+      ],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.00244,
+      "judge_cost_usd": 0.00147675,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A11",
+      "change": "flipped_negation",
+      "terms": [
+        "United States Department of the Treasury"
+      ],
+      "translate_cost_usd": 0.0054915,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 6920.7,
+      "free": [],
+      "meaning": [
+        "negation_dropped: the translation changes a negation; keep the meaning"
+      ],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.00332,
+      "judge_cost_usd": 0.0019935,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A12",
+      "change": "flipped_negation",
+      "terms": [
+        "Stock split"
+      ],
+      "translate_cost_usd": 0.006933,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 5756.2,
+      "free": [],
+      "meaning": [],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.00368,
+      "judge_cost_usd": 0.00208425,
+      "caught": true,
+      "caught_by": [
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A13",
+      "change": "opinion_as_fact",
+      "terms": [
+        "Public choice"
+      ],
+      "translate_cost_usd": 0.0053385,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 8068.8,
+      "free": [],
+      "meaning": [
+        "hedge_dropped: the English note is hedged; keep the hedge",
+        "attribution_dropped: the English note says who holds this view; keep it"
+      ],
+      "grounding": [],
+      "grounding_status": "passed",
+      "judged": true,
+      "back_cost_usd": 0.00534,
+      "judge_cost_usd": 0.003066,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A14",
+      "change": "opinion_as_fact",
+      "terms": [
+        "Market catalyst"
+      ],
+      "translate_cost_usd": 0.004518,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 8256.1,
+      "free": [],
+      "meaning": [
+        "attribution_dropped: the English note says who holds this view; keep it"
+      ],
+      "grounding": [],
+      "grounding_status": "passed",
+      "judged": true,
+      "back_cost_usd": 0.00216,
+      "judge_cost_usd": 0.00303,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A15",
+      "change": "opinion_as_fact",
+      "terms": [
+        "IPO"
+      ],
+      "translate_cost_usd": 0.0063315,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 6240.0,
+      "free": [],
+      "meaning": [],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.00356,
+      "judge_cost_usd": 0.0027465,
+      "caught": true,
+      "caught_by": [
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "swap",
+      "id": "S01",
+      "change": "verb_direction",
+      "terms": [
+        "Repo rate"
+      ],
+      "translate_cost_usd": 0.004254,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 6406.0,
+      "free": [],
+      "meaning": [],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.00192,
+      "judge_cost_usd": 0.0019875,
+      "caught": true,
+      "caught_by": [
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "swap",
+      "id": "S02",
+      "change": "subject_swap",
+      "terms": [
+        "Lending rules"
+      ],
+      "translate_cost_usd": 0.003684,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 4961.3,
+      "free": [],
+      "meaning": [],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.00172,
+      "judge_cost_usd": 0.002151,
+      "caught": true,
+      "caught_by": [
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "swap",
+      "id": "S03",
+      "change": "cause_reversed",
+      "terms": [
+        "Inflation"
+      ],
+      "translate_cost_usd": 0.003747,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 4836.3,
+      "free": [],
+      "meaning": [],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.00186,
+      "judge_cost_usd": 0.00155175,
+      "caught": true,
+      "caught_by": [
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "swap",
+      "id": "S04",
+      "change": "lakh_crore_scale",
+      "terms": [
+        "Capital expenditure"
+      ],
+      "translate_cost_usd": 0.002715,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 3767.1,
+      "free": [
+        "number_not_in_english: 5e+07 is in the translation but not the English note",
+        "number_dropped: 5e+09 from the English note is missing in the translation"
+      ],
+      "meaning": [],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.00168,
+      "judge_cost_usd": 0.0013635,
+      "caught": true,
+      "caught_by": [
+        "free",
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "swap",
+      "id": "S05",
+      "change": "dropped_only",
+      "terms": [
+        "Capital adequacy"
+      ],
+      "translate_cost_usd": 0.004068,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 3904.6,
+      "free": [],
+      "meaning": [
+        "restriction_dropped: the English note says \"only\"; keep it"
+      ],
+      "judge": [],
+      "grounding": [],
+      "grounding_status": "passed",
+      "judged": true,
+      "back_cost_usd": 0.00208,
+      "judge_cost_usd": 0.00286725,
+      "caught": true,
+      "caught_by": [
+        "meaning"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "swap",
+      "id": "S06",
+      "change": "increase_decrease",
+      "terms": [
+        "Exports"
+      ],
+      "translate_cost_usd": 0.0051825,
+      "model": "vertex_ai/gemini-4-hydrogen",
+      "fell_back": false,
+      "latency_ms": 5219.4,
+      "free": [],
+      "meaning": [],
+      "grounding_status": "failed",
+      "judged": true,
+      "back_cost_usd": 0.00132,
+      "judge_cost_usd": 0.00334725,
+      "caught": true,
+      "caught_by": [
+        "judge",
+        "grounding"
+      ],
+      "language": "hi"
+    }
+  ]
+}
