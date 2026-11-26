@@ -215,3 +215,8 @@ counts; Google result parsing from a canned response; report.py skips a file wit
   the hallucination figures are added on 28 Nov.
 - Stream so far $1.02 (A $0.26, A retry $0.02, B $0.74); C + D + E + F at upper bounds ≈ $3.23;
   total ≈ $4.25, under the $5 cap.
+- Final schedule (integrator, 26 Nov 06:25 UTC, on Sourabh's instruction; committed as finals
+  c58c673): staging cap $10/day until 28 Nov 23:59 IST, so C, D, E, F-grounding and
+  F-hallucination all run on UTC 26 Nov. The runner's day stop is raised from $3.50 to $8.50
+  (`DAY_CEILING_USD`); per-run $2 and stream $5 are unchanged. No message to the integrator
+  before each run; the ledger reading before each run goes in the report.

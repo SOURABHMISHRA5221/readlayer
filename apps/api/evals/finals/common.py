@@ -5,8 +5,8 @@ GROUNDING_CHECK_ENABLED=true and FIRESTORE_DATABASE=finals, set before settings 
 and asserted in every result's `meta`: the "after" column is staging with the flag on.
 
 Spend (FINALS MODE): a run over $2, or one that would take this stream over $5, never starts;
-`--yes` does not lift either. A run that would take the shared staging ledger past $3.50 today
-waits (agreed with w2-languages). Each run's estimate and actual go to results/finals/spend.json.
+`--yes` does not lift either. A run that would take the shared staging ledger past DAY_CEILING_USD
+today waits. Each run's estimate and actual go to results/finals/spend.json.
 """
 
 import json
@@ -28,7 +28,8 @@ SPEND = RESULTS / "spend.json"
 
 RUN_CAP_USD = 2.0
 STREAM_CAP_USD = 5.0
-DAY_CEILING_USD = 3.5  # of the shared $4 staging ledger
+# Of the shared staging ledger, $10/day until 28 Nov 23:59 IST (Sourabh, 26 Nov; was 3.5 of $4).
+DAY_CEILING_USD = 8.5
 ROUTING_KEYS = (
     "MODEL_FAST", "MODEL_QUALITY", "MODEL_WRITER", "MODEL_JUDGE", "MODEL_FALLBACK",
     "MODEL_PRICE_OVERRIDES", "LLM_DAILY_BUDGET_USD", "LLM_REASONING_EFFORT",
@@ -115,7 +116,9 @@ def check_spend(run: str, estimate_usd: float, ledger_today: float) -> None:
     if spent + estimate_usd > STREAM_CAP_USD:
         raise SpendRefused(f"{run}: would take the stream past $5; ask Sourabh")
     if ledger_today + estimate_usd > DAY_CEILING_USD:
-        raise SpendRefused(f"{run}: would take today's staging ledger past $3.50; wait a day")
+        raise SpendRefused(
+            f"{run}: would take today's staging ledger past ${DAY_CEILING_USD:.2f}; wait a day"
+        )
 
 
 def record_spend(run: str, estimate_usd: float, actual_usd: float, note: str = "") -> None:
