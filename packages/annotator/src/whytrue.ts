@@ -1,19 +1,21 @@
 /**
  * "Why would this be true?" (finals w3-reasoning, persona spec feature 9): under a note's "What the
- * author is saying", a chip (suggested on key claims) or a quiet link (on demand) that opens, in
- * place, the article's own sentences that bear on the claim, quoted with the same markup as the
- * card's evidence line, then at most one open question, then the disclaimer. It never says whether
- * the claim holds.
+ * author is saying", a quiet link (on demand) that opens, in place, "What the article says around
+ * this": the article's own sentences next to the claim, quoted with the card's evidence-line markup,
+ * then at most one open question, then the disclaimer. It never says whether the claim holds, and
+ * never calls the sentences evidence or support (Sourabh, 26 Nov). On a suggested key claim the
+ * link becomes a chip, but only once a background look has found sentences.
  *
  * The host registers a data source once (`registerWhyTrue`); with none registered (the extension,
  * a landing page's inline cards) nothing renders. Filled with textContent only.
  */
 
 export const WHY_TRUE_LABEL = "Why would this be true?";
-export const WHY_TRUE_SUB = "What this article offers in support:";
+export const WHY_TRUE_SUB = "What the article says around this";
 export const WHY_TRUE_LOADING = "Looking through the article…";
-export const WHY_TRUE_EMPTY = "This article doesn't spell out more support for this.";
-export const WHY_TRUE_UNAVAILABLE = "Couldn't look for support right now.";
+// Sourabh, 26 Nov: exact copy when asked on demand and no sentences are found.
+export const WHY_TRUE_EMPTY = "The article states this without giving its reasoning here.";
+export const WHY_TRUE_UNAVAILABLE = "Couldn't look through the article right now.";
 export const WHY_TRUE_CAPPED = "That's all for today. You can look again tomorrow.";
 export const FOLLOW_UP_LABEL = "Something to think about:";
 // Persona spec, exact copy.
@@ -34,7 +36,8 @@ export interface WhyTrueResult {
   follow_up_id: string | null;
 }
 
-/** "chip": suggested on this key claim; "link": on demand; "none": switched off for this reader. */
+/** "chip": a suggested key claim (shown as a chip only once sentences are found); "link": on
+ * demand; "none": switched off for this reader. */
 export type WhyTrueOffer = "chip" | "link" | "none";
 
 export interface WhyTrueSource {
@@ -56,7 +59,9 @@ export function registerWhyTrue(next: WhyTrueSource | null): void {
 
 /** Re-ask every open card for its offer (the host learned this article's modes). */
 export function refreshWhyTrue(): void {
-  for (const w of live) w.refresh();
+  // Only cards still on a page: a card whose page went away without destroy() must not look
+  // anything up (a suggested claim's background look is a paid call).
+  for (const w of live) if (w.el.isConnected) w.refresh();
 }
 
 export const WHY_TRUE_CSS = `
@@ -107,6 +112,9 @@ export class WhyTrue {
   private annotationId: string | null = null;
   private noteId: string | null = null;
   private seq = 0;
+  // The look made for a suggested claim, reused when the reader opens it (one call, not two).
+  private looked: { noteId: string; result: Promise<WhyTrueResult> } | null = null;
+  private found = false;
 
   constructor(
     private readonly doc: Document,
@@ -140,6 +148,8 @@ export class WhyTrue {
   setNote(id: string | null): void {
     if (id === this.noteId) return;
     this.noteId = id;
+    this.looked = null;
+    this.found = false;
     this.close();
     this.refresh();
   }
@@ -150,8 +160,27 @@ export class WhyTrue {
     // strict-CSP pages, `styles: "external"`) never get a <style> from here.
     if (offer !== "none") injectStyles(this.doc);
     this.el.hidden = offer === "none";
-    this.trigger.className = offer === "chip" ? `${W}__chip` : `${W}__link`;
+    if (offer === "chip") this.lookAhead();
+    this.trigger.className = offer === "chip" && this.found ? `${W}__chip` : `${W}__link`;
     if (offer === "none") this.close();
+  }
+
+  /** A suggested claim: look once in the background; the chip shows only if sentences came back. */
+  private lookAhead(): void {
+    if (!source || !this.noteId || this.looked?.noteId === this.noteId) return;
+    const noteId = this.noteId;
+    const result = source.load(noteId);
+    this.looked = { noteId, result };
+    result.then(
+      (r) => {
+        if (this.noteId !== noteId) return;
+        this.found = r.status === "ok" && r.sentences.length > 0;
+        this.refresh();
+      },
+      () => {
+        if (this.looked?.noteId === noteId) this.looked = null; // a click tries again
+      },
+    );
   }
 
   destroy(): void {
@@ -179,7 +208,8 @@ export class WhyTrue {
     this.panel.replaceChildren(this.line(`${W}__status`, WHY_TRUE_LOADING));
     this.onResize();
     const from = source;
-    from.load(this.noteId).then(
+    const pending = this.looked?.noteId === this.noteId ? this.looked.result : from.load(this.noteId);
+    pending.then(
       (result) => {
         if (seq !== this.seq) return;
         this.fill(result);
@@ -204,9 +234,12 @@ export class WhyTrue {
       .slice(0, MAX_SENTENCES);
     const parts: HTMLElement[] = [];
     if (result.status === "ok" && sentences.length) {
-      parts.push(this.line(`${W}__sub`, WHY_TRUE_SUB));
+      const sub = this.line(`${W}__sub`, WHY_TRUE_SUB);
+      sub.id = `${this.panel.id}-sub`;
+      parts.push(sub);
       // The card's evidence-line markup: a list of quotes, never our words.
       const list = el(this.doc, "ul", "rl-card__quotes");
+      list.setAttribute("aria-labelledby", sub.id);
       list.append(
         ...sentences.map((s) => {
           const li = el(this.doc, "li", "");

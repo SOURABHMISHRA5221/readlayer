@@ -6,20 +6,25 @@ Grounding cold-start fix (assigned by Sourabh on 26 Nov, outside the brief). Pla
 `tools/finals/reports/w3-reasoning-plan.md` (plan-reviewer APPROVE, round 3). Early milestone
 review: FIX, all seven non-gate items fixed in b2aeadd.
 
-## Questions for Sourabh
-1. **Why-true sentence selection (deviation, listed under Needs Sourabh in STATUS).** The brief
-   says the sentences are ranked by embeddings and Check Grounding support. In gate run 1, Check
-   Grounding cited nothing on 29 of 29 claims. It tests entailment, and an article's supporting
-   sentences (reasons, evidence, sources) don't entail its claim: support was 0.003 on a claim
-   with clear reason sentences. Now the embeddings shortlist goes to the judge model
-   (`why_select`), which answers with sentence numbers only, so every shown sentence is the
-   article's own text by construction. OK to keep? The alternative is to show nothing.
-2. **Why-true shows support on about 30% of claims** (12 of 40); the rest say "This article doesn't
-   spell out more support for this." That's honest, but a demo note may land on "none". Pick demo
-   notes from the 12 in the gate results, or warm specific demo notes first.
-3. **Pre-read is slow uncached:** p50 57 s, p90 108 s (Hydrogen reads the whole article, then up to
-   5 grounding and judge checks). Cached, it's instant. Sensex, GTA 6 and Polymarket plus 17 other
-   library articles are warm. Do any other demo articles need warming (≈ $0.045 each)?
+## Sourabh's decisions (26 Nov, via the integrator) and what changed for them
+1. **Why-true selection by the judge model is approved** (Check Grounding cited nothing on 29 of 29
+   claims in gate run 1: it tests entailment, and the article's neighbouring sentences don't entail
+   the claim; the judge-model pick passed the re-gate). The block is labelled **"What the article
+   says around this"**, never "evidence" or "support", in the UI copy, the aria labels and this
+   report.
+2. **The chip shows only on claims where sentences were found.** A suggested key claim starts as
+   the quiet link; the panel looks once in the background and turns it into a chip only when
+   sentences come back (that look is reused when the reader opens it). Asked on demand with none
+   found, the panel says exactly: "The article states this without giving its reasoning here."
+3. **Pre-warm the demo-path articles** (list from w2-seed): see "Pre-warm" below.
+4. **Claim-free notes are cached** (w2-evals' finding): when Check Grounding answers that no claim
+   in a note needs checking ("The author lists…", a heading) and the judge passed it, the note is
+   cached like any verified note; a real "unavailable" (timeout, error, empty or malformed answer)
+   stays uncached. No cache key or rule version change was needed: such notes were never cached
+   before, so there are no stale entries to retire.
+
+Open for Sourabh: about 70% of claims show no sentences (12 of 40 did); demo notes should come from
+the 12 in the gate results, or be warmed first.
 
 **Merge order:** this branch carries w3-persona's 9087f0f and 7545c8c, which are already on
 `finals` (abc57c7), so it merges cleanly.
@@ -41,16 +46,18 @@ on articles with no path.
 offsets: API only, no UI). The claim is resolved on the server, never client free text. The
 article's other sentences are ranked by embeddings (word overlap if embeddings fail), near-copies of
 the claim removed (cosine ≥ 0.92, or word overlap ≥ 0.8 with the claim or its own sentence), and the
-top 10 go to `why_select` on the judge model. It picks at most 3 that the article offers as a
-reason, evidence or source, by number only; numbers outside the list are dropped. Shown verbatim,
-re-checked on every serve. Selector unreachable = no sentences ("Couldn't look for support right
-now."), nothing cached. `POST /v1/reasoning/why/follow-up` makes at most one Socratic question from
-the stored sentences (task `why_followup`, then the word list and the judge), as a second call so
-the sentences never wait on the writer. The panel (`packages/annotator/src/whytrue.ts`) sits under
-"What the author is saying": a chip on suggested key claims, a quiet link otherwise, nothing when
-switched off or when the host registers no source (extension, landing cards). Quotes use the card's
-evidence-line markup, and the spec's disclaimer closes the panel. A failed follow-up leaves the
-quotes in place.
+top 10 go to `why_select` on the judge model, which picks at most 3 that the article gives next to
+the claim (a reason, a figure or event it reports, or who says it), by number only; numbers outside
+the list are dropped. Shown verbatim under "What the article says around this", re-checked on every
+serve. Selector unreachable = no sentences ("Couldn't look through the article right now."),
+nothing cached. None found: "The article states this without giving its reasoning here."
+`POST /v1/reasoning/why/follow-up` makes at most one Socratic question from the stored sentences
+(task `why_followup`, then the word list and the judge), as a second call so the sentences never
+wait on the writer. The panel (`packages/annotator/src/whytrue.ts`) sits under "What the author is
+saying": a quiet link on every verified note, a chip on suggested key claims once sentences are
+found, nothing when switched off or when the host registers no source (extension, landing cards).
+Quotes use the card's "From the article" list markup (`ul.rl-card__quotes`), labelled by the
+block's heading; the spec's disclaimer closes the panel. A failed follow-up leaves the quotes.
 
 **Persona gate.** Only `persona_policy.policy_inputs(ctx.user, ctx.persona, article main domain)`.
 `GET /v1/reasoning/modes` returns `{preread, why, suggest}`.
@@ -69,14 +76,33 @@ flight reserves nothing; a capped creator starts nothing. The unit is refunded o
 billed, as `service.serve` does. A failed cache write logs and still answers. `ratelimit.explain`
 covers the three generating routes.
 
-**Check Grounding cold start (b62dcc7, plus a test in the re-gate commit).**
-- Until a call has been answered (at most the first 8 attempts or 2 minutes, so an outage can't keep it slow), every call gets 12 s (13 s in total) instead of 4 s (5 s). This
-  covers the first concurrent burst in any process: the API server, or an eval CLI with no warm-up.
+**Check Grounding cold start (b62dcc7, the burst test in 0d58413, the window cap in 2660ce2, the
+deadline raise in the follow-up commit).**
+- Until a call has been answered (at most the first 8 attempts or 2 minutes, so an outage can't
+  keep it slow), every call gets 20 s (25 s in total) instead of 4 s (5 s). This covers the first
+  concurrent burst in any process: the API server, or an eval CLI with no warm-up.
 - Concurrent first calls share one ADC token fetch.
 - Startup makes one fixed-text warm-up call in the background (grounding on only, billed on the
   ledger, a few millionths of a dollar).
-- Local probe on a fresh client: 4 concurrent calls in 1.3–1.7 s, then 0.27 s warm. The laptop
-  didn't reproduce the > 4 s case, so check the first notes after a cold start on staging.
+- **Staging (rev `readlayer-api-finals-00039-6pn`, 26 Nov 07:29 UTC):** the warm-up was answered
+  (`warm: true`) after **11.0 s**: token fetch, TLS and the first ledger read. Under the old 4 s / 5 s
+  deadlines that first call times out, which is the cold-start failure. 11.0 s left little room
+  under the first fix's 12 s, so the first-call deadlines are now 20 s / 25 s. Local probe: 4
+  concurrent cold calls in 1.3–1.7 s, then 0.27 s warm.
+
+## Pre-warm (Sourabh's decision 3)
+w2-seed's demo path (`scripts/seed_finals_demo.py` on its branch, recipe `DEMO`): The Hindu "Stock
+markets close lower amid elevated crude oil, rising inflation" (`25e4b7ff…`, warm since gate run
+1), ET "Rate cut cycle near turning point…" (`a657ec2c…`) and ET fuel and finance shocks
+(`d7f28d43…`). The last two were warmed at 07:4x UTC 26 Nov: both show questions, 6 in all, every
+one passing all checks. Sensex, GTA 6, Polymarket and 17 other library articles are warm from gate
+run 1.
+
+**Demo catch for the integrator and w2-seed:** the only seeded demo reader is `newcomer`, whose
+intent persona is self-directed, so the policy shows pre-read questions only in deeper exploration
+for that article's topic. To show pre-read on stage, open the article as the `policy_student` demo
+reader (intent student, with at least one prior engaged article), or turn on deeper exploration
+for the newcomer's topic once w3-persona's toggle writes `exploring_topics`.
 
 ## Gate results
 
@@ -164,15 +190,17 @@ splitting keeps the text exactly as published), e.g. #6.
   `model_fast`), `question_check` (judge, no fallback) (983a015), and `why_select` (judge, no
   fallback) (d639adf). These sit beside w3-recheck's entries.
 - `packages/annotator/src/card.ts` (6fd2e1d), each marked `// w3-reasoning`: the `WhyTrue` import;
-  the `whyTrue` field; the constructor append after the evidence block; `setAnnotation` in `fill`;
+  the `whyTrue` field; the constructor append after the "From the article" block; `setAnnotation` in `fill`;
   `setNote` in `setExplanation`; `destroy` in `destroy`.
 - `packages/annotator/src/index.ts`: one export line (6fd2e1d).
 - `apps/web/src/pages/ReaderPage.tsx`: `{notesData?.preread && (` → `{notesData && (`, plus
   `contentId={article.id}` on the `PrereadPath` line (6fd2e1d).
-- `apps/api/app/explain/grounding.py`: the cold-start fix (b62dcc7), assigned by Sourabh.
+- `apps/api/app/explain/grounding.py`: the cold-start fix (b62dcc7, 2660ce2, follow-up) and `NothingToCheck`, assigned by Sourabh.
+- `apps/api/app/explain/service.py` (claim-free notes, follow-up commit): `_ground` maps `NothingToCheck` to status `no_claims` (2 lines); `restatement_doc` records `{"status": "no_claims"}` (2 lines); the `cacheable` docstring. Approved by Sourabh via the integrator.
+- `apps/api/app/explain/translate.py` (w2-languages' file, follow-up commit): the same `NothingToCheck` → `no_claims` mapping in its `_ground` (2 lines), so claim-free translated notes cache too.
 
-## Tests and evidence
-- API: `uv run pytest -q` 2240 passed / 10 skipped on the merged branch (cold-start tests included);
+## Tests and results
+- API: `uv run pytest -q` 2719 passed / 14 skipped on the merged branch (after w2-languages and w3-persona);
   `ruff check` and `ruff format --check` are clean.
 - New test files:
   - `test_reasoning_pure.py`: pure helpers.
@@ -184,12 +212,13 @@ splitting keeps the text exactly as published), e.g. #6.
     ok entry of this article, and capped; stale entries rebuilt; caches holding no reader id;
     prompt variable sets pinned.
   - `test_reasoning_emulator.py`.
+  - `test_grounding_no_claims.py`: a claims list needing no check is `NothingToCheck`; empty, missing or malformed stays unavailable; a claim-free note the judge passed is cached and served from cache; timeout, error and empty answer still never cached; a claim-free pre-read answer is dropped but cacheable.
   - `test_grounding_cold_start.py` (10): the long deadline until the first answer; concurrent cold
     calls; a failed first call stays cold; `check()` total deadline; one token fetch for 4 threads;
     the warm-up call and the ledger; warm-up never raises and is off with the check; the first
     concurrent burst after start.
 - `make test-emulator`: 7 passed.
-- Annotator vitest 114 (`whytrue.test.ts` 9); web vitest 387; `pnpm -r typecheck`; web and
+- Annotator vitest 140 (`whytrue.test.ts` 11, including chip only once sentences are found, one look reused, no "evidence" or "support" in its copy); web vitest 408; `pnpm -r typecheck`; web and
   extension builds green (on the merged branch).
 
 ## Spend log (estimate written before each run)
@@ -202,8 +231,10 @@ splitting keeps the text exactly as published), e.g. #6.
 | 26 Nov 06:3x | probes: 5 grounding calls (cold start), 1 why-true step-through | < $0.01 | < $0.01 | — |
 | 26 Nov 06:43 | why-true re-gate, 30 claims | $0.36 | ≈ $0.20 | $0.45 |
 | 26 Nov 06:45 | why-true re-gate, 10 more claims | $0.12 | ≈ $0.07 | $0.10 |
+| 26 Nov 07:3x | probe: 3 claim-free sentences to Check Grounding (response shape) | < $0.01 | < $0.01 | — |
+| 26 Nov 07:4x | pre-warm 2 demo-path articles (pre-read) | $0.09 | ≈ $0.06 | $0.06 |
 
-**Stream total ≈ $1.37 own**, against the $5 cap. Upper bound by ledger deltas: $3.85, which
+**Stream total ≈ $1.43 own**, against the $5 cap. Upper bound by ledger deltas: $3.91, which
 includes other streams' spend in the same windows. Each run was under $2. Staging ledger for 26 Nov
 read $4.35 after my last run; the cap is $10 per Sourabh.
 

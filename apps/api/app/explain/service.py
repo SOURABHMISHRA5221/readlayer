@@ -127,6 +127,8 @@ async def _ground(answer: str, facts: list[str], require_fact: int | None) -> Gr
     decides)."""
     try:
         result = await grounding.check(answer, facts, require_fact=require_fact)
+    except grounding.NothingToCheck:
+        return "no_claims", None  # answered, nothing factual to support: the judge decided
     except grounding.GroundingUnavailable:
         return "unavailable", None
     return ("passed" if result.passed else "failed"), result
@@ -242,7 +244,9 @@ class PartOutcome:
     def cacheable(self) -> bool:
         """Verified, or rejected twice (stores no draft). Never a transient failure: the judge
         or budget may be back on the next hover. The same goes for a restatement verified while
-        Check Grounding was unreachable: served, but the next request gets the full check."""
+        Check Grounding was unreachable: served, but the next request gets the full check.
+        "no_claims" (Check Grounding answered: nothing factual to check) is not unreachable, so
+        such a note is cached once the judge passes it."""
         if self.part == "restatement" and self.verified and self.grounding_status == "unavailable":
             return False
         return self.verified or self.reason == "rejected_twice"
@@ -425,6 +429,8 @@ def restatement_doc(
     doc = _base(inputs, outcome, version, now) | {"author_says": outcome.text}
     if outcome.grounding is not None:  # the per-claim citations, kept with the note
         doc["grounding"] = grounding.restatement_record(outcome.grounding, outcome.evidence)
+    elif outcome.grounding_status == "no_claims":  # the judge alone passed it, and why
+        doc["grounding"] = {"status": "no_claims", "rule": grounding.RULE_VERSION, "evidence": []}
     return doc
 
 
