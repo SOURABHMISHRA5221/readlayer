@@ -1,6 +1,7 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 
-import { PERSONAS, personaOf, type PersonaKey } from "../lib/personas";
+import { takeChipFocus } from "../lib/demoSetup";
+import { PERSONAS, personaOf, purposeLine, type PersonaKey } from "../lib/personas";
 import { Check, ChevronDown } from "./Icons";
 
 interface PersonaPickerProps {
@@ -8,10 +9,12 @@ interface PersonaPickerProps {
   onChange: (key: PersonaKey) => void;
   /** Hide the name next to the avatar (tight phone layouts). */
   compact?: boolean;
+  /** A demo template copy is running: the chip can't open (finals w3-persona). */
+  disabled?: boolean;
 }
 
 /** Avatar chip that opens a listbox of demo readers. Arrow keys, Home/End, Enter, Escape. */
-export function PersonaPicker({ value, onChange, compact = false }: PersonaPickerProps) {
+export function PersonaPicker({ value, onChange, compact = false, disabled = false }: PersonaPickerProps) {
   const [open, setOpen] = useState(false);
   const [focusIndex, setFocusIndex] = useState(0);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -32,6 +35,37 @@ export function PersonaPicker({ value, onChange, compact = false }: PersonaPicke
   useEffect(() => {
     if (open) listRef.current?.focus();
   }, [open]);
+
+  // Centred under the chip, but kept inside the screen: on a phone the chip sits right of centre
+  // and a centred 340 px menu ran 18 px past the edge.
+  useLayoutEffect(() => {
+    const menu = listRef.current;
+    const root = rootRef.current;
+    if (!open || !menu || !root) return;
+    const place = () => {
+      const gutter = 16;
+      const box = root.getBoundingClientRect();
+      const width = menu.offsetWidth;
+      const viewport = document.documentElement.clientWidth;
+      const centred = box.left + box.width / 2 - width / 2;
+      const left = Math.min(Math.max(gutter, centred), viewport - gutter - width);
+      // The CSS (and its open animation) shifts the menu left by half its width: keep that.
+      menu.style.left = `${left - box.left + width / 2}px`;
+    };
+    place();
+    // A phone turned sideways with the menu open moves the chip.
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [open]);
+
+  // A demo switch remounts every page (and this chip with it): the new chip takes focus back.
+  useEffect(() => {
+    if (takeChipFocus()) buttonRef.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
 
   const show = () => {
     setFocusIndex(Math.max(0, PERSONAS.findIndex((p) => p.key === value)));
@@ -82,6 +116,8 @@ export function PersonaPicker({ value, onChange, compact = false }: PersonaPicke
         aria-expanded={open}
         aria-controls={listId}
         aria-label={`Viewing as ${current.label}`}
+        data-persona-chip=""
+        disabled={disabled}
         onClick={() => (open ? setOpen(false) : show())}
         onKeyDown={onButtonKey}
       >
@@ -107,7 +143,7 @@ export function PersonaPicker({ value, onChange, compact = false }: PersonaPicke
           onKeyDown={onListKey}
         >
           <li className="persona__menu-head eyebrow" role="presentation">
-            Read as
+            View as
           </li>
           {PERSONAS.map((p, i) => (
             <li
@@ -124,6 +160,7 @@ export function PersonaPicker({ value, onChange, compact = false }: PersonaPicke
               <span className="persona__option-text">
                 <span className="persona__option-name">{p.label}</span>
                 <span className="persona__option-blurb">{p.blurb}</span>
+                <span className="persona__option-why">{purposeLine(p.key)}</span>
                 <span className="persona__option-strengths">
                   Strong in {p.strengths.join(" · ")}
                 </span>

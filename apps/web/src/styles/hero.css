@@ -208,6 +208,23 @@
   flex-wrap: nowrap;
   max-width: 100%;
 }
+/* Finals w3-persona: the persona's purpose answer. One fixed line, so toggling moves nothing. */
+.lp-demo__why {
+  margin: var(--s2) 0 0;
+  height: 1.4em;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 400 14px / 1.4 var(--font-ui);
+  color: var(--ink-soft);
+}
+/* Phones: two fixed lines, so the whole answer shows and toggling still moves nothing. */
+@media (max-width: 639px) {
+  .lp-demo__why {
+    height: 2.8em;
+    white-space: normal;
+  }
+}
 @media (max-width: 1023px) {
   .lp-demo__toggle .segmented__label {
     flex-basis: 100%;

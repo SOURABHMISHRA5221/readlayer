@@ -3,7 +3,7 @@ import type { MouseEvent, ReactNode, Ref } from "react";
 import { Margo, type MargoMood } from "../components/Margo";
 import { Segmented } from "../components/Segmented";
 import { Wordmark } from "../components/Wordmark";
-import type { PersonaKey } from "../lib/personas";
+import { purposeLine, type PersonaKey } from "../lib/personas";
 import { navigate } from "../lib/router";
 import note from "./demoNoteStatic.json";
 import evals from "./evals.json";
@@ -42,6 +42,10 @@ export function DemoFrame({ persona, onPersona, paragraphRef, noteRef, staticNot
     <figure className="lp-demo">
       <div className="lp-demo__toggle">
         <Segmented label="View as:" options={DEMO_PERSONAS} value={persona} onChange={onPersona} />
+        {/* Finals w3-persona: why this persona uses Gloss (their purpose answer) and their frame. */}
+        <p className="lp-demo__why" aria-live="polite">
+          {purposeLine(persona)} · thinks in {DEMO_PERSONAS.find((p) => p.key === persona)?.frame}
+        </p>
       </div>
       <div className="lp-demo__sheet">
         <p className="lp-demo__source">From {site} · real paragraph, real notes; the words are unchanged</p>

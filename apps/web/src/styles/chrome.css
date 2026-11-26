@@ -326,6 +326,16 @@
   font-size: var(--text-ui-sm);
   line-height: 1.4;
 }
+/* Finals w3-persona: the persona's answer to the purpose question, in its own voice. */
+.persona__option-why {
+  margin-top: var(--s1);
+  color: var(--accent-ink);
+  font: italic 400 var(--text-ui-sm) / 1.4 var(--font-read);
+}
+.persona__chip:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
 .persona__option-strengths {
   margin-top: var(--s1);
   color: var(--ink-soft);

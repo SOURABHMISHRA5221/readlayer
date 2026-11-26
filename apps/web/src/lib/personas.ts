@@ -1,33 +1,55 @@
-/** Demo personas mirror app/reader/personas.py: each is a seeded reader graph that learns per demo session. */
+/**
+ * Demo personas mirror app/reader/personas.py: each is a seeded reader graph that learns per demo
+ * session. Finals (Sourabh, 26 Nov): shown as Professional / Student / Explorer, in that order,
+ * each with its answer to the onboarding purpose question (`purpose`, a key of learningApi
+ * PURPOSES; `purposeLabel` is that label, kept here so the landing bundle doesn't import the API
+ * client, and a vitest keeps them equal). `template` is the server-side demo template the copy
+ * route takes (persona_policy DEMO_INTENT). The keys stay as they were: old ?persona= links work.
+ */
 export const PERSONAS = [
   {
-    key: "newcomer",
-    label: "Newcomer",
-    short: "Newcomer",
-    initials: "NC",
-    blurb: "A software engineer meeting economics and finance for the first time.",
-    strengths: ["Software", "Business basics"],
-  },
-  {
     key: "trader",
-    label: "Markets trader",
-    short: "Trader",
-    initials: "MT",
-    blurb: "Lives in markets and company results; policy is a blind spot.",
+    label: "Professional",
+    short: "Professional",
+    initials: "PR",
+    blurb: "A markets trader who follows cricket; policy is a blind spot.",
     strengths: ["Finance", "Business"],
+    template: "professional",
+    purpose: "keep_up_field",
+    purposeLabel: "Keep up with my field",
   },
   {
     key: "policy_student",
-    label: "Policy student",
-    short: "Policy",
-    initials: "PS",
-    blurb: "Follows central banks and budgets for fun; markets jargon is new.",
+    label: "Student",
+    short: "Student",
+    initials: "ST",
+    blurb: "Studies policy and law; markets jargon is new.",
     strengths: ["Policy", "Economics"],
+    template: "student",
+    purpose: "studying",
+    purposeLabel: "I'm studying a subject",
+  },
+  {
+    key: "newcomer",
+    label: "Explorer",
+    short: "Explorer",
+    initials: "EX",
+    blurb: "A software engineer exploring economics and finance for the first time.",
+    strengths: ["Software", "Business basics"],
+    template: "self_directed",
+    purpose: "curious",
+    purposeLabel: "I'm curious about new subjects",
   },
 ] as const;
 
 export type Persona = (typeof PERSONAS)[number];
 export type PersonaKey = Persona["key"];
+export type DemoTemplate = Persona["template"];
+
+/** The line that says why this persona uses Gloss: their answer to the purpose question. */
+export function purposeLine(key: PersonaKey): string {
+  return `Why they use Gloss: “${personaOf(key).purposeLabel}”`;
+}
 
 export const DENSITIES = [
   { key: "minimal", label: "Fewer" },
@@ -49,7 +71,7 @@ export function parseDensity(value: string | null): Density {
 }
 
 export function personaOf(key: PersonaKey): Persona {
-  return PERSONAS.find((p) => p.key === key) ?? PERSONAS[0];
+  return PERSONAS.find((p) => p.key === key) ?? PERSONAS.find((p) => p.key === DEFAULT_PERSONA)!;
 }
 
 /** The persona a reader views as: demo (anonymous) readers only; signed-in readers are themselves. */
