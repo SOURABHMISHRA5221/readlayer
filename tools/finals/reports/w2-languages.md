@@ -18,7 +18,9 @@ Branch `worktree-w2-languages`, merged with `finals` 09e738a (brings in w3-perso
 | Tamil, Mandarin, Malay | not run (cut by the scope change) | not offered |
 
 ## Needs Sourabh
-Each question has a default, so nothing waits on the answer: the integrator can merge as is.
+**All answered (26 Nov, via the integrator): Sourabh approved the defaults and all twelve
+deviations, including deviation 3 (the target language and script reach the translate prompt)
+after the integrator's privacy check.** Kept below for the record.
 1. **Hindi: offered fully, or as beta?** Default: offered fully if the fresh gate (frozen `tr2`,
    Check Grounding on) reaches 24/25 or better on good restatements with every misleading note and
    swap caught; beta (the card says so, like Hinglish) if it misses. **Result: 24/25, 15/15, 6/6,
