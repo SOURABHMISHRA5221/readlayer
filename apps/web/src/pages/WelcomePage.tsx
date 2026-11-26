@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { NoteLanguage } from "../components/profile/NoteLanguage";
 import { countryFromLocale } from "../lib/country";
 import { markFeedStale } from "../lib/feedStale";
 import { profileApi } from "../lib/profileApi";
@@ -113,6 +114,7 @@ export default function WelcomePage() {
           quickCheck={!redo}
         />
       )}
+      {screen === "discover" && <NoteLanguage compact />}
     </Shell>
   );
 }

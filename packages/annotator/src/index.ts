@@ -8,6 +8,7 @@ import { indexText, resolveInText, type TextRange } from "./anchor";
 import { createAsk, type AnswerFn, type Ask } from "./ask";
 import { Card, SHEET_QUERY, type CardLabels, type CardMode, type SidenoteBox } from "./card";
 import { createGuesses } from "./guess";
+import type { LanguageAsk } from "./language";
 import { MARK_CLASS, markId, unwrap, wrapRange } from "./mark";
 import { createMarker, paragraphCard, PMARK_CLASS } from "./paragraph";
 import { watchSelection, type SelectionAsk } from "./select";
@@ -44,6 +45,7 @@ export { PARAGRAPH_TITLE, paragraphCard } from "./paragraph";
 export { SELECT_CLASS, type SelectionAsk } from "./select";
 export { PREREAD_HEADING, renderPreread, type PrereadHandle, type PrereadOptions } from "./preread";
 export { GUESS_CHIP, GUESS_CSS } from "./guess";
+export type { LanguageAsk } from "./language";
 export { FUZZY_LABEL } from "./fuzzy";
 export { registerWhyTrue, refreshWhyTrue, WHY_TRUE_LABEL, type WhyTrueOffer, type WhyTrueResult, type WhyTrueSource } from "./whytrue";
 
@@ -87,6 +89,12 @@ export interface AnnotatorOptions {
    * chosen, later cards on the page open in that frame (with `shift`, simpler/deeper keep it).
    */
   loadFramed?: (annotation: CardAnnotation, frame: FrameChoice, shift: -1 | 0 | 1) => Promise<Explanation>;
+  /** Finals w2-languages: the note in another language ("Explain in हिन्दी"; the API checks it). */
+  loadInLanguage?: (annotation: CardAnnotation, language: string) => Promise<Explanation>;
+  /** A language switch was pressed; resolves to the once-only "make it the default" question. */
+  onLanguageSwitch?: (annotation: CardAnnotation, topic: string, to: string) => Promise<LanguageAsk | null>;
+  /** The reader answered that question. */
+  onLanguageAnswer?: (ask: LanguageAsk, accept: boolean) => void;
   /** The reader switched the frame for this page (the host may prefetch in it). */
   onFrameChoice?: (frame: FrameChoice) => void;
   /** "Up next" chips for the open card (decision 67 N2), read when a card opens. */
@@ -276,11 +284,26 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
       if (target) loadInto(target.annotation, shiftNow);
     },
     onNextUp: (chip) => options.onNextUp?.(chip),
+    onLanguage: (action) => {
+      const target = active && lookup(active.id);
+      if (!target) return;
+      const a = target.annotation;
+      if (action.kind === "explain") loadInto(a, shiftNow, action.to);
+      const topic = shown.get(a.id)?.topic ?? a.domain ?? null;
+      if (!topic || !options.onLanguageSwitch) return;
+      options.onLanguageSwitch(a, topic, action.to).then(
+        (ask) => {
+          if (ask && active?.id === a.id) card.askLanguage(ask, (accept) => options.onLanguageAnswer?.(ask, accept));
+        },
+        () => undefined, // the count is a nicety: a failed report changes nothing on the card
+      );
+    },
     labels: options.labels,
     demo: options.actions === "demo" ? options.demoAction ?? { label: "Try it on any article", onClick: () => undefined } : undefined,
   }, inline);
   card.enableShift(Boolean(options.loadShifted));
   card.enableFrames(Boolean(options.loadFramed));
+  card.enableExplainIn(Boolean(options.loadInLanguage));
 
   /** What a card shows and what it hangs from: a span's first segment or a paragraph marker. */
   function lookup(id: string): { annotation: CardAnnotation; anchor: HTMLElement } | null {
@@ -372,15 +395,19 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     emit(event("annotation_dismissed", entry.annotation));
   }
 
-  function loadInto(annotation: CardAnnotation, requested: -1 | 0 | 1 = 0): void {
+  function loadInto(annotation: CardAnnotation, requested: -1 | 0 | 1 = 0, language?: string): void {
     const shifted = options.loadShifted;
     const framed = options.loadFramed;
-    // Still fuzzy pressed on this note: its simpler note, at no shift (finals w3-retention).
+    const inLanguage = options.loadInLanguage;
+    // Still fuzzy pressed on this note: its simpler note, at no shift (finals w3-retention), in the
+    // language asked for, if any (finals w2-languages: a switch keeps the note simpler).
     const simpler = pressed.get(annotation.id)?.has("still_fuzzy") ? options.loadSimpler : undefined;
     const shift = simpler ? 0 : requested;
     const load: ((a: CardAnnotation) => Promise<Explanation>) | undefined =
       simpler
-        ? (a) => simpler(a)
+        ? (a) => simpler(a, language)
+        : language && inLanguage
+        ? (a) => inLanguage(a, language)
         : frameChoice === "for_you" && framed
         ? (a) => framed(a, "for_you", shift)
         : shift && shifted

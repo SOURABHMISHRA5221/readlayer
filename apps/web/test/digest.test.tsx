@@ -154,7 +154,7 @@ describe("the digest page", () => {
     expect(host.textContent).toMatch(/And 1 more in your saved list\./);
     expect([...host.querySelectorAll(".digest__idea")].map((e) => e.textContent)).toEqual([
       "Bondfinance · You said “Not really”",
-      "Bond yieldfinance · Guessed wrong",
+      "Bond yieldfinance · Another meaning fit better",
     ]);
     expect(host.textContent).toMatch(/No AI wrote this page\./);
   });

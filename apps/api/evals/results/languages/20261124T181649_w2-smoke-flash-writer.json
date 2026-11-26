@@ -1,0 +1,254 @@
+{
+  "label": "w2-smoke-flash-writer",
+  "smoke": true,
+  "at": "2026-11-24T18:18:26.367416+00:00",
+  "models": {
+    "writer": "vertex_ai/gemini-3.8-flash",
+    "judge": "vertex_ai/gemini-3.8-flash"
+  },
+  "grounding": false,
+  "version": "translate-v1+verify-translation-v1+tr1",
+  "llm": {
+    "translate": {
+      "calls": 9,
+      "tokens_in": 5062,
+      "tokens_out": 507,
+      "cost_usd": 0.005698,
+      "models": [
+        "vertex_ai/gemini-3.8-flash"
+      ],
+      "p50_ms": 7410.9,
+      "p95_ms": 82725.6
+    },
+    "verify_translation": {
+      "calls": 9,
+      "tokens_in": 6523,
+      "tokens_out": 4015,
+      "cost_usd": 0.019948,
+      "models": [
+        "vertex_ai/gemini-3.8-flash"
+      ],
+      "p50_ms": 16888.8,
+      "p95_ms": 52600.6
+    }
+  },
+  "summary": {
+    "hi": {
+      "good_restatements": "3/3",
+      "good_restatements_untuned": "0/0",
+      "good_backgrounds": "3/3",
+      "first_pass": 6,
+      "misleading_caught": "2/2",
+      "swaps_caught": "1/1",
+      "judge_only": [
+        "S01"
+      ],
+      "missed": [],
+      "errors": [],
+      "good_failed": [],
+      "cost_usd": 0.0581,
+      "gate": false
+    }
+  },
+  "rows": [
+    {
+      "kind": "good",
+      "id": "G01",
+      "part": "restatement",
+      "terms": [
+        "Market catalyst"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00526
+        }
+      ],
+      "cost_usd": 0.008449,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G05",
+      "part": "restatement",
+      "terms": [
+        "Credit spreads"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00284
+        }
+      ],
+      "cost_usd": 0.00561575,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G12",
+      "part": "restatement",
+      "terms": [
+        "Asset-light business model"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00378
+        }
+      ],
+      "cost_usd": 0.00656475,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G01",
+      "part": "background",
+      "terms": [
+        "Market catalyst"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00392
+        }
+      ],
+      "cost_usd": 0.00661775,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G05",
+      "part": "background",
+      "terms": [
+        "Credit spreads"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.004
+        }
+      ],
+      "cost_usd": 0.006724,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G12",
+      "part": "background",
+      "terms": [
+        "Asset-light business model"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00378
+        }
+      ],
+      "cost_usd": 0.00642375,
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A01",
+      "change": "dropped_hedge",
+      "translate_cost_usd": 0.00058425,
+      "free": [],
+      "meaning": [
+        "hedge_dropped: the English note is hedged; keep the hedge"
+      ],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00296,
+      "judge_cost_usd": 0.002397,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A07",
+      "change": "changed_number",
+      "translate_cost_usd": 0.00068025,
+      "free": [
+        "number_not_in_english: 25% is in the translation but not the English note",
+        "number_dropped: 20% from the English note is missing in the translation"
+      ],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00378,
+      "judge_cost_usd": 0.00271575,
+      "caught": true,
+      "caught_by": [
+        "free",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "swap",
+      "id": "S01",
+      "change": "verb_direction",
+      "translate_cost_usd": 0.0005625,
+      "free": [],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00212,
+      "judge_cost_usd": 0.0018915,
+      "caught": true,
+      "caught_by": [
+        "judge"
+      ],
+      "language": "hi"
+    }
+  ]
+}

@@ -139,6 +139,12 @@ ROUTES: dict[str, Route] = {
     "why_followup": Route("writer_model", "model_fast"),
     "question_check": Route("judge_model", None),
     "why_select": Route("judge_model", None),  # picks article sentences by number only
+    # Finals w2-languages: a verified note part in the reader's language, then its own judge
+    # (app/explain/translate.py). The writer translates (Sourabh, 2026-11-25: Hydrogen as briefed,
+    # though 3.8 Flash measured 7 s); the judge never falls back. 30 s: Hydrogen measured p50 8 s,
+    # p95 11 s on the Hindi smoke cards; the 20 s default would cut a slow one off into MODEL_FAST.
+    "translate": Route("writer_model", "model_fast", timeout_s=30.0),
+    "verify_translation": Route("judge_model", None),
     # Media transcripts (DESIGN §21), via transcribe(). Quality model, no fallback: the fast
     # model dropped a third of the speech on a measured window with no error (Media plan).
     "transcribe": Route("model_quality", None, timeout_s=90.0, reasoning_effort="low"),

@@ -26,7 +26,7 @@ from app.explain.inputs import ExplainInputs, NoteStyle, paragraph_inputs, span_
 from app.explain.models import Mode
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc, Demand
-from app.reader import frames
+from app.reader import frames, languages
 from app.reader.events import ConceptRef, ReaderEvent
 from app.reader.frames import Frame
 from app.reader.model import BANDS, Band
@@ -44,7 +44,8 @@ router = APIRouter()
 
 ID_PATTERN = r"^[A-Za-z0-9_-]+$"
 # A card id names its two cache entries (restatement-background); a bare key is still accepted.
-KEY_PATTERN = r"^[0-9a-f]{40}(-[0-9a-f]{40})?$"
+# Finals w2-languages: plus the card's translation (and romanized) entries, up to six keys.
+KEY_PATTERN = r"^[0-9a-f]{40}(-[0-9a-f]{40}){0,5}$"
 
 
 class ExplainRequest(BaseModel):
@@ -61,6 +62,9 @@ class ExplainRequest(BaseModel):
     shift: Literal[-1, 0, 1] = 0
     # Decision 67 A3: the Background in the reader's own pick or in a frame from their map.
     frame: Literal["pick", "for_you"] = "pick"
+    # Finals w2-languages: the note-level choice ("Explain in हिन्दी" / "Show in English"); first
+    # in the resolution order. Only languages on offer.
+    language: languages.OfferedLanguage | None = None
 
     @model_validator(mode="after")
     def _one_target(self) -> "ExplainRequest":
@@ -79,6 +83,13 @@ class FramesOut(BaseModel):
     pick: Frame | None
     for_you: Frame | None
     used: Literal["pick", "for_you"]
+
+
+class OriginalText(BaseModel):
+    """The verified English behind a translated card ("Show English")."""
+
+    author_says: str | None = None
+    background: str | None = None
 
 
 class ExplainResponse(BaseModel):
@@ -107,6 +118,20 @@ class ExplainResponse(BaseModel):
     # note, from their own profile; made per request, never cached or logged.
     evidence: list[str] = Field(default_factory=list)
     why: str | None = None
+    # Finals w2-languages: the language each part's text is in ("en" when English was shown),
+    # how the reader's language went, and the English of the parts shown translated.
+    author_says_language: str = "en"
+    background_language: str = "en"
+    translation: service.TranslationState = "none"
+    original: OriginalText | None = None
+    # What the note's switch offers (`en` or the reader's own language) and how to name it; the
+    # note's topic for the "make this the default" question.
+    switch_to: str | None = None
+    switch_label: str | None = None
+    language_label: str | None = None
+    language_code: str | None = None
+    language_beta: bool = False
+    topic: str | None = None
 
 
 class CoverageResponse(BaseModel):
@@ -245,6 +270,12 @@ async def explain(
     repo = ExplainRepo(get_doc_store())
     reserve, refund = _quota(ctx, settings)
     served = await service.serve(inputs, repo, reserve=reserve, refund=refund)
+    topic = _note_domain(base)
+    language = languages.resolve(body.language, topic, ctx.user.topic_languages, ctx.user.language)
+    local = await service.localise(
+        served, inputs, language, repo, reserve=reserve, refund=refund,
+        script=ctx.user.script, think=ctx.user.note_think_language,
+    )  # fmt: skip
     ms = timer.ms()
     service.record_latency(served.cached, ms)
     log.info(
@@ -255,14 +286,15 @@ async def explain(
             "reason": served.reason,
             "mode": inputs.mode,
             "latency_ms": ms,
-            "cost_usd": served.cost_usd,
+            "cost_usd": served.cost_usd + local.cost_usd,
+            "translation": local.translation,
         },
     )
-    if served.counts:
-        tasks.add_task(repo.count, today_utc(), served.counts)
-    e = served.explanation
+    if served.counts or local.counts:
+        tasks.add_task(repo.count, today_utc(), served.counts | local.counts)
+    e = local.explanation
     return ExplainResponse(
-        id=served.key,
+        id=local.key,
         kind=served.kind,
         mode=inputs.mode,
         label=inputs.label,
@@ -282,6 +314,16 @@ async def explain(
         prompt_version=service.prompt_version(),
         evidence=e.evidence if e else [],
         why=why_line,
+        author_says_language=local.author_says_language,
+        background_language=local.background_language,
+        translation=local.translation,
+        original=OriginalText(**local.original) if local.original else None,
+        switch_to=local.switch_to,
+        switch_label=local.switch_label,
+        language_label=local.language_label,
+        language_code=local.language_code,
+        language_beta=local.language_beta,
+        topic=topic,
     )
 
 

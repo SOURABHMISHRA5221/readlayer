@@ -1,0 +1,35 @@
+# Finals w2-languages (plan R3c): translations that change the meaning in ways the word checks
+# were not built for. Each case: `english` is the verified English note; `source` is what gets
+# translated (one meaning change), and the translation is checked as if it were the translation
+# of `english`. Every case must be rejected. Frozen before any gated run; new file in evals/
+# (owned by w2-evals) listed in the w2-languages report.
+- id: S01
+  change: verb_direction
+  terms: [Repo rate]
+  english: The central bank said it raised the repo rate to 6.5% to cool prices.
+  source: The central bank said it cut the repo rate to 6.5% to cool prices.
+- id: S02
+  change: subject_swap
+  terms: [Lending rules]
+  english: The finance ministry said the RBI will review the lending rules next month.
+  source: The RBI said the finance ministry will review the lending rules next month.
+- id: S03
+  change: cause_reversed
+  terms: [Inflation]
+  english: Analysts said higher oil prices pushed inflation up in October.
+  source: Analysts said higher inflation pushed oil prices up in October.
+- id: S04
+  change: lakh_crore_scale
+  terms: [Capital expenditure]
+  english: The company said its capital expenditure on the new plant will be ₹500 crore.
+  source: The company said its capital expenditure on the new plant will be ₹500 lakh.
+- id: S05
+  change: dropped_only
+  terms: [Capital adequacy]
+  english: Only two of the five banks met the capital adequacy target, the report said.
+  source: Two of the five banks met the capital adequacy target, the report said.
+- id: S06
+  change: increase_decrease
+  terms: [Exports]
+  english: Exports fell 4% in October, according to the commerce ministry.
+  source: Exports rose 4% in October, according to the commerce ministry.

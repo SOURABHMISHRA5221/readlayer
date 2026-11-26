@@ -56,6 +56,14 @@ class LearningIn(BaseModel):
     drift: Literal["accept", "decline"] | None = None
 
 
+def _default_on(user: UserProfile, persona: pp.Persona, feature: pp.Feature) -> bool:
+    """The persona's default, except Try first for a reader who chose "Off" in the older
+    guess_first setting: nothing would fire, so the switch shows off until they switch it on."""
+    if feature == "try_first" and user.guess_first == "off":
+        return False
+    return pp.default_on(persona, feature)
+
+
 async def _has_goal(uid: str) -> bool:
     return bool(await get_doc_store().list(f"{user_path(uid)}/goals"))
 
@@ -74,7 +82,7 @@ async def learning_out(user: UserProfile, demo_key: str | None, uid: str) -> Lea
         FeatureOut(
             feature=f,
             mode=pp.mode(persona, f),
-            on=overrides.get(f, pp.default_on(persona, f)),
+            on=overrides.get(f, _default_on(user, persona, f)),
             default_on=pp.default_on(persona, f),
             chosen=f in overrides,
         )

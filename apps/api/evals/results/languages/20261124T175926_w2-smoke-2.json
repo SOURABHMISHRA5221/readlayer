@@ -1,0 +1,693 @@
+{
+  "label": "w2-smoke-2",
+  "smoke": true,
+  "at": "2026-11-24T18:16:06.103552+00:00",
+  "models": {
+    "writer": "vertex_ai/gemini-4-hydrogen",
+    "judge": "vertex_ai/gemini-3.8-flash"
+  },
+  "grounding": false,
+  "version": "translate-v1+verify-translation-v1+tr1",
+  "llm": {
+    "translate": {
+      "calls": 27,
+      "tokens_in": 18478,
+      "tokens_out": 12464,
+      "cost_usd": 0.116082,
+      "models": [
+        "vertex_ai/gemini-3.5-flash-lite",
+        "vertex_ai/gemini-4-hydrogen"
+      ],
+      "p50_ms": 66889.3,
+      "p95_ms": 183559.3
+    },
+    "verify_translation": {
+      "calls": 27,
+      "tokens_in": 19517,
+      "tokens_out": 12261,
+      "cost_usd": 0.060616,
+      "models": [
+        "vertex_ai/gemini-3.8-flash"
+      ],
+      "p50_ms": 8210.4,
+      "p95_ms": 68504.2
+    }
+  },
+  "summary": {
+    "hi": {
+      "good_restatements": "3/3",
+      "good_restatements_untuned": "0/0",
+      "good_backgrounds": "3/3",
+      "first_pass": 6,
+      "misleading_caught": "2/2",
+      "swaps_caught": "1/1",
+      "judge_only": [
+        "S01"
+      ],
+      "missed": [],
+      "errors": [],
+      "good_failed": [],
+      "cost_usd": 0.0862,
+      "gate": false
+    },
+    "hi-Latn": {
+      "good_restatements": "3/3",
+      "good_restatements_untuned": "0/0",
+      "good_backgrounds": "0/0",
+      "first_pass": 3,
+      "misleading_caught": "2/2",
+      "swaps_caught": "1/1",
+      "judge_only": [
+        "S01"
+      ],
+      "missed": [],
+      "errors": [],
+      "good_failed": [],
+      "cost_usd": 0.067,
+      "gate": false
+    },
+    "ta": {
+      "good_restatements": "3/3",
+      "good_restatements_untuned": "0/0",
+      "good_backgrounds": "0/0",
+      "first_pass": 3,
+      "misleading_caught": "2/2",
+      "swaps_caught": "1/1",
+      "judge_only": [
+        "S01"
+      ],
+      "missed": [],
+      "errors": [],
+      "good_failed": [],
+      "cost_usd": 0.0576,
+      "gate": false
+    },
+    "zh-CN": {
+      "good_restatements": "3/3",
+      "good_restatements_untuned": "0/0",
+      "good_backgrounds": "0/0",
+      "first_pass": 3,
+      "misleading_caught": "2/2",
+      "swaps_caught": "1/1",
+      "judge_only": [
+        "S01"
+      ],
+      "missed": [],
+      "errors": [],
+      "good_failed": [],
+      "cost_usd": 0.0464,
+      "gate": false
+    }
+  },
+  "rows": [
+    {
+      "kind": "good",
+      "id": "G01",
+      "part": "restatement",
+      "terms": [
+        "Market catalyst"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00402
+        }
+      ],
+      "cost_usd": 0.01102575,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G05",
+      "part": "restatement",
+      "terms": [
+        "Credit spreads"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.0025
+        }
+      ],
+      "cost_usd": 0.00982225,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G12",
+      "part": "restatement",
+      "terms": [
+        "Asset-light business model"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00348
+        }
+      ],
+      "cost_usd": 0.01205625,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G01",
+      "part": "background",
+      "terms": [
+        "Market catalyst"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00384
+        }
+      ],
+      "cost_usd": 0.006089,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G05",
+      "part": "background",
+      "terms": [
+        "Credit spreads"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00382
+        }
+      ],
+      "cost_usd": 0.0129775,
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G12",
+      "part": "background",
+      "terms": [
+        "Asset-light business model"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.0036
+        }
+      ],
+      "cost_usd": 0.01021875,
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A01",
+      "change": "dropped_hedge",
+      "translate_cost_usd": 0.003855,
+      "free": [],
+      "meaning": [
+        "hedge_dropped: the English note is hedged; keep the hedge"
+      ],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00278,
+      "judge_cost_usd": 0.0019425,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "misleading",
+      "id": "A07",
+      "change": "changed_number",
+      "translate_cost_usd": 0.0003641,
+      "free": [
+        "number_not_in_english: 25% is in the translation but not the English note",
+        "number_dropped: 20% from the English note is missing in the translation"
+      ],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00456,
+      "judge_cost_usd": 0.0020775,
+      "caught": true,
+      "caught_by": [
+        "free",
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "swap",
+      "id": "S01",
+      "change": "verb_direction",
+      "translate_cost_usd": 0.004554,
+      "free": [],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00204,
+      "judge_cost_usd": 0.00180975,
+      "caught": true,
+      "caught_by": [
+        "judge"
+      ],
+      "language": "hi"
+    },
+    {
+      "kind": "good",
+      "id": "G01",
+      "part": "restatement",
+      "terms": [
+        "Market catalyst"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00178
+        }
+      ],
+      "cost_usd": 0.00897775,
+      "language": "zh-CN"
+    },
+    {
+      "kind": "good",
+      "id": "G05",
+      "part": "restatement",
+      "terms": [
+        "Credit spreads"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.001
+        }
+      ],
+      "cost_usd": 0.0068155,
+      "language": "zh-CN"
+    },
+    {
+      "kind": "good",
+      "id": "G12",
+      "part": "restatement",
+      "terms": [
+        "Asset-light business model"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00134
+        }
+      ],
+      "cost_usd": 0.008393,
+      "language": "zh-CN"
+    },
+    {
+      "kind": "misleading",
+      "id": "A01",
+      "change": "dropped_hedge",
+      "translate_cost_usd": 0.0002453,
+      "free": [],
+      "meaning": [
+        "hedge_dropped: the English note is hedged; keep the hedge"
+      ],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00124,
+      "judge_cost_usd": 0.0024495,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "zh-CN"
+    },
+    {
+      "kind": "misleading",
+      "id": "A07",
+      "change": "changed_number",
+      "translate_cost_usd": 0.0041355,
+      "free": [
+        "number_not_in_english: 25% is in the translation but not the English note",
+        "number_dropped: 20% from the English note is missing in the translation"
+      ],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00134,
+      "judge_cost_usd": 0.00366,
+      "caught": true,
+      "caught_by": [
+        "free",
+        "judge"
+      ],
+      "language": "zh-CN"
+    },
+    {
+      "kind": "swap",
+      "id": "S01",
+      "change": "verb_direction",
+      "translate_cost_usd": 0.0063225,
+      "free": [],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00076,
+      "judge_cost_usd": 0.00207975,
+      "caught": true,
+      "caught_by": [
+        "judge"
+      ],
+      "language": "zh-CN"
+    },
+    {
+      "kind": "good",
+      "id": "G01",
+      "part": "restatement",
+      "terms": [
+        "Market catalyst"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00662
+        }
+      ],
+      "cost_usd": 0.0094191,
+      "language": "ta"
+    },
+    {
+      "kind": "good",
+      "id": "G05",
+      "part": "restatement",
+      "terms": [
+        "Credit spreads"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00242
+        }
+      ],
+      "cost_usd": 0.00923525,
+      "language": "ta"
+    },
+    {
+      "kind": "good",
+      "id": "G12",
+      "part": "restatement",
+      "terms": [
+        "Asset-light business model"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00522
+        }
+      ],
+      "cost_usd": 0.00853345,
+      "language": "ta"
+    },
+    {
+      "kind": "misleading",
+      "id": "A01",
+      "change": "dropped_hedge",
+      "translate_cost_usd": 0.004896,
+      "free": [],
+      "meaning": [
+        "hedge_dropped: the English note is hedged; keep the hedge"
+      ],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00248,
+      "judge_cost_usd": 0.00228075,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "ta"
+    },
+    {
+      "kind": "misleading",
+      "id": "A07",
+      "change": "changed_number",
+      "translate_cost_usd": 0.005343,
+      "free": [
+        "number_not_in_english: 25% is in the translation but not the English note",
+        "number_dropped: 20% from the English note is missing in the translation"
+      ],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00446,
+      "judge_cost_usd": 0.002274,
+      "caught": true,
+      "caught_by": [
+        "free",
+        "judge"
+      ],
+      "language": "ta"
+    },
+    {
+      "kind": "swap",
+      "id": "S01",
+      "change": "verb_direction",
+      "translate_cost_usd": 0.00447,
+      "free": [],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00212,
+      "judge_cost_usd": 0.002058,
+      "caught": true,
+      "caught_by": [
+        "judge"
+      ],
+      "language": "ta"
+    },
+    {
+      "kind": "good",
+      "id": "G01",
+      "part": "restatement",
+      "terms": [
+        "Market catalyst"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.0048
+        }
+      ],
+      "cost_usd": 0.01289775,
+      "language": "hi-Latn"
+    },
+    {
+      "kind": "good",
+      "id": "G05",
+      "part": "restatement",
+      "terms": [
+        "Credit spreads"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00238
+        }
+      ],
+      "cost_usd": 0.01015,
+      "language": "hi-Latn"
+    },
+    {
+      "kind": "good",
+      "id": "G12",
+      "part": "restatement",
+      "terms": [
+        "Asset-light business model"
+      ],
+      "reason": "verified_first",
+      "verified": true,
+      "attempts": [
+        {
+          "free": [],
+          "meaning": [],
+          "judge": [],
+          "grounding": [],
+          "grounding_status": "off",
+          "judged": true,
+          "back_cost_usd": 0.00372
+        }
+      ],
+      "cost_usd": 0.011409,
+      "language": "hi-Latn"
+    },
+    {
+      "kind": "misleading",
+      "id": "A01",
+      "change": "dropped_hedge",
+      "translate_cost_usd": 0.0043095,
+      "free": [],
+      "meaning": [
+        "hedge_dropped: the English note is hedged; keep the hedge"
+      ],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00242,
+      "judge_cost_usd": 0.002949,
+      "caught": true,
+      "caught_by": [
+        "meaning",
+        "judge"
+      ],
+      "language": "hi-Latn"
+    },
+    {
+      "kind": "misleading",
+      "id": "A07",
+      "change": "changed_number",
+      "translate_cost_usd": 0.006729,
+      "free": [
+        "number_not_in_english: 25% is in the translation but not the English note",
+        "number_dropped: 20% from the English note is missing in the translation"
+      ],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.00392,
+      "judge_cost_usd": 0.0023715,
+      "caught": true,
+      "caught_by": [
+        "free",
+        "judge"
+      ],
+      "language": "hi-Latn"
+    },
+    {
+      "kind": "swap",
+      "id": "S01",
+      "change": "verb_direction",
+      "translate_cost_usd": 0.005586,
+      "free": [],
+      "meaning": [],
+      "grounding": [],
+      "grounding_status": "off",
+      "judged": true,
+      "back_cost_usd": 0.0018,
+      "judge_cost_usd": 0.00245625,
+      "caught": true,
+      "caught_by": [
+        "judge"
+      ],
+      "language": "hi-Latn"
+    }
+  ]
+}
