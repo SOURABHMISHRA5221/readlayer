@@ -460,7 +460,10 @@ def romanize_pieces(text: str) -> list[str]:
 
 async def romanize(text: str, *, settings: Settings | None = None) -> BackTranslation:
     """Verified Devanagari Hindi in Roman letters: a transliteration, never a new translation.
-    Long text goes in pieces under the byte limit; any piece failing fails the whole."""
+    Long text goes in pieces under the byte limit; any piece failing fails the whole. (A run of
+    over 1000 bytes with no space, never seen in a note, is cut hard and gains a space.)"""
+    if not text.strip():
+        raise TranslateUnavailable("nothing to send")
     outs = await asyncio.gather(
         *(
             _cloud(p, build_romanize_request(p), get_romanize_transport, parse_romanized,

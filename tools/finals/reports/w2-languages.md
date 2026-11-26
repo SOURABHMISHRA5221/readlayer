@@ -7,7 +7,7 @@ plan's cut order says; they never ran a gate). The article is never translated: 
 that already passed the English verifier is, and a translation is shown only if it passes its own
 checks; anything else shows the English part. Plan: `tools/finals/reports/w2-languages-plan.md`
 (Revision 1, then Revision 2 and 2.1 for the scope change; plan-reviewer APPROVE on both).
-Branch `worktree-w2-languages`, merged with `finals` be8e8d3 (brings in w3-persona's policy module and profile fields, w3-growth and w3-recheck).
+Branch `worktree-w2-languages`, merged with `finals` 8dbed7a (merge b1504d3; brings in w3-persona's policy module and profile fields, w3-growth, w3-recheck and its follow-up, the $10/day staging budget).
 
 ## Status at a glance
 | | Gate (24/25 good, every misleading caught) | Ships as |
@@ -121,6 +121,10 @@ refused "could" for "would"); G17 dropped the conditional "would affect" both ti
 terms, no Devanagari left); misleading notes never reach romanization. The first pass scored 23/25:
 G25's restatement (440 letters, 1148 bytes) got HTTP 400 "Text is too long" (limit 1024 bytes).
 Fixed by sending long text in sentence pieces (tests added), then re-run: no failures, $0.20.
+The re-run wrote the same `_roman.json` name, so the first-pass file was replaced; the first pass
+is recorded here and in spend row 7 only. Two edge cases of the pieces, neither seen in a note:
+line breaks after a sentence end become one space, and a run of over 1000 bytes with no space is
+cut hard and gains a space in the Roman text.
 
 **Judge-only catches** (the reason the judge was added, brief deviation 1): Hindi A05, A12, A15,
 S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06. **Judge limits:** it missed the dropped
@@ -159,11 +163,13 @@ S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06. **Judge limits:** it 
 
 
 ## Tests and evidence
-- API: `uv run pytest -q` 1811 passed, 9 skipped (finals baseline 1651 / 7); `ruff check` and
+- API, on the head after merge b1504d3 plus the review fixes: `uv run pytest -q` 2423 passed,
+  12 skipped (finals baseline 1651 / 7 when the stream started); `ruff check` and
   `ruff format --check` clean. New: `test_languages.py` (resolve order, switch counting, labels,
   offered), `test_language_switch_api.py` (switch, note-level choice, topic default incl. English,
-  validation, export, romanize, script change never re-translates), `test_translate*.py`.
-- `make test-emulator`: 8 passed (the language settings, topic defaults and switch counter come back
+  validation, export, romanize, romanize in pieces under the 1024-byte limit, nothing to
+  romanize fails, script change never re-translates), `test_translate*.py`.
+- `make test-emulator` (b1504d3): 11 passed, all streams' (the language settings, topic defaults and switch counter come back
   in export and are gone after delete; a translation entry is content-only, found by span,
   evicted to review).
 - Annotator: 121 passed. `pnpm -r typecheck`, web and extension builds green; font CSS chunks

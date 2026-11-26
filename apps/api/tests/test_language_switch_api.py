@@ -278,3 +278,8 @@ async def test_romanize_sends_each_piece_and_joins_the_answers(on, spend):
     assert out.text == " ".join(f"piece{i}" for i in range(len(pieces)))
     assert sorted(b["contents"][0] for b in r.bodies) == sorted(pieces)
     assert all(len(b["contents"][0].encode()) <= 1024 for b in r.bodies)
+
+
+async def test_romanizing_nothing_fails_rather_than_showing_an_empty_part(on, spend):
+    with pytest.raises(translate.TranslateUnavailable):
+        await translate.romanize("   ")
