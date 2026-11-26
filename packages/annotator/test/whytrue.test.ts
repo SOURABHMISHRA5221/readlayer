@@ -52,14 +52,34 @@ describe("why would this be true", () => {
     expect(box().hidden).toBe(true);
   });
 
-  it("is a quiet link on demand and a chip on a suggested key claim", async () => {
-    registerWhyTrue(source("link"));
+  it("is a quiet link on demand, and looks nothing up until asked", async () => {
+    const s = source("link");
+    registerWhyTrue(s);
     await open();
     expect(box().hidden).toBe(false);
     expect(trigger().className).toBe("rl-why-true__link");
     expect(trigger().textContent).toBe(copy.WHY_TRUE_LABEL);
-    registerWhyTrue(source("chip"));
+    expect(s.load).not.toHaveBeenCalled();
+  });
+
+  it("shows the chip on a suggested claim only once sentences are found, and reuses that look", async () => {
+    const s = source("chip", OK);
+    registerWhyTrue(s);
+    await open();
+    await tick();
     expect(trigger().className).toBe("rl-why-true__chip");
+    trigger().click();
+    await tick();
+    expect(s.load).toHaveBeenCalledTimes(1);
+    expect(panel().querySelectorAll("q")).toHaveLength(2);
+  });
+
+  it("keeps a suggested claim as a quiet link when no sentences are found", async () => {
+    registerWhyTrue(source("chip", { status: "none", sentences: [], follow_up_id: null }));
+    await open();
+    await tick();
+    expect(box().hidden).toBe(false);
+    expect(trigger().className).toBe("rl-why-true__link");
   });
 
   it("is hidden when the reader switched it off, and on a definition-only note", async () => {
@@ -83,6 +103,8 @@ describe("why would this be true", () => {
     expect(s.followUp).toHaveBeenCalledWith("f1");
     const quotes = Array.from(panel().querySelectorAll("ul.rl-card__quotes > li > q")).map((q) => q.textContent);
     expect(quotes).toEqual(OK.sentences);
+    const list = panel().querySelector("ul.rl-card__quotes")!;
+    expect(document.getElementById(list.getAttribute("aria-labelledby")!)!.textContent).toBe(copy.WHY_TRUE_SUB);
     const follow = panel().querySelector(".rl-why-true__follow")!;
     expect(follow.textContent).toBe(`${copy.FOLLOW_UP_LABEL}What would need to hold for rates to stay there?`);
     const last = panel().lastElementChild!;
@@ -155,7 +177,10 @@ describe("why would this be true", () => {
     ];
     for (const text of fixed) {
       expect(text).not.toMatch(/\b(true|false|correct|wrong|verified|fact-?check)\b/i);
+      expect(text).not.toMatch(/\b(evidence|support)/i); // Sourabh, 26 Nov
     }
+    expect(copy.WHY_TRUE_SUB).toBe("What the article says around this");
+    expect(copy.WHY_TRUE_EMPTY).toBe("The article states this without giving its reasoning here.");
     // The heading and the spec's disclaimer are the only places "true" appears.
     expect(copy.WHY_TRUE_LABEL).toBe("Why would this be true?");
     expect(copy.DISCLAIMER).toBe(

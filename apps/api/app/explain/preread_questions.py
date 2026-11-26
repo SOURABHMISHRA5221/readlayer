@@ -28,7 +28,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app import llm
 from app.explain import grounding, question_check
-from app.explain.grounding import GroundingUnavailable
+from app.explain.grounding import GroundingUnavailable, NothingToCheck
 from app.ingest.models import ContentDoc
 
 log = logging.getLogger(__name__)
@@ -276,6 +276,8 @@ async def _check_one(
         return "grounding_unavailable", 0.0
     try:
         checked = await ground(item.answer, list(texts), require_fact=None)
+    except NothingToCheck:
+        return "not_grounded", 0.0  # an answer with no factual claim answers nothing: drop it
     except GroundingUnavailable:
         return "grounding_unavailable", 0.0
     if not grounded_in(checked, index):

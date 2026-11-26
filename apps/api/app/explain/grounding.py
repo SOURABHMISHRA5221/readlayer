@@ -40,8 +40,8 @@ TOTAL_DEADLINE_S = 5.0  # the budget read, the call and the ledger write togethe
 # fetch an ADC token and open the TLS connection, and the first ~4 concurrent ones outlasted
 # DEADLINE_S, so those notes went unchecked and uncached. Until one call has succeeded, calls
 # get these deadlines instead; startup makes that first call itself (`start_warm_up`).
-FIRST_DEADLINE_S = 12.0
-FIRST_TOTAL_DEADLINE_S = 13.0
+FIRST_DEADLINE_S = 20.0  # staging rev 00039: the first call took 11.0 s (token, TLS, ledger)
+FIRST_TOTAL_DEADLINE_S = 25.0
 # The cold window ends at the first answer, or after this many attempts or seconds, whichever comes
 # first: in an outage the long deadline must not apply for the whole life of the instance.
 FIRST_CALLS = 8
@@ -54,11 +54,18 @@ MAX_EVIDENCE_CHARS = 300  # a longer "sentence" (a transcript with no stops) is 
 _SCOPE = "https://www.googleapis.com/auth/cloud-platform"
 _PARAGRAPH_FACT = 0
 
-Status = Literal["off", "passed", "failed", "unavailable"]
+Status = Literal["off", "passed", "failed", "unavailable", "no_claims"]
 
 
 class GroundingUnavailable(Exception):
     """The check could not be made (HTTP error, timeout, budget, or nothing to check)."""
+
+
+class NothingToCheck(GroundingUnavailable):
+    """The API answered, and every claim it found needs no grounding check ("The author lists…",
+    a heading): there is no factual claim to support. Not an outage. A verified note with this
+    result is cached like any other (Sourabh, 26 Nov; w2-evals' finding), while a real
+    "unavailable" (timeout, error, malformed or empty answer) stays uncached."""
 
 
 @dataclass(frozen=True)
@@ -103,15 +110,18 @@ def build_request(answer: str, facts: Sequence[str]) -> dict[str, Any]:
 def parse(response: dict[str, Any], *, require_fact: int | None) -> GroundingResult:
     """Claims the API checked, each supported or not. `require_fact`: the fact that must be
     among a claim's citations (the whole paragraph); None = any citation supports the claim.
-    Raises GroundingUnavailable when no claim was checked: that is "not checked", never a pass."""
+    Raises GroundingUnavailable when no claim was checked: that is "not checked", never a pass;
+    NothingToCheck (a kind of it) when the answer lists claims and none needs checking."""
     chunks = response.get("citedChunks")
     chunks = chunks if isinstance(chunks, list) else []
     raw = response.get("claims")
     claims: list[GroundedClaim] = []
+    not_required = 0
     for c in raw if isinstance(raw, list) else []:
         if not isinstance(c, dict):
             raise GroundingUnavailable("malformed claim")  # half-read is not checked
         if c.get("groundingCheckRequired") is False:
+            not_required += 1
             continue
         cited = c.get("citationIndices")
         cited = cited if isinstance(cited, list) else []
@@ -126,6 +136,8 @@ def parse(response: dict[str, Any], *, require_fact: int | None) -> GroundingRes
                 facts=tuple(facts),
             )
         )
+    if not claims and isinstance(raw, list) and raw and not_required == len(raw):
+        raise NothingToCheck("no claim needs checking")
     if not claims:
         raise GroundingUnavailable("no claim was checked")
     support = response.get("supportScore")
