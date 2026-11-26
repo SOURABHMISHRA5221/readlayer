@@ -125,10 +125,10 @@ async def run_why(doc: ContentDoc, note: dict[str, Any], repo: ReasoningRepo, dr
         return row | {"skipped": "claim not resolvable"}
     row["claim"] = claim.text
     if dry:
-        return row | {"would": "rank, ground, follow up; write reasoning_why"}
+        return row | {"would": "rank, select, follow up; write reasoning_why"}
     settings = get_settings()
     started = time.perf_counter()
-    result = await why_true.build(doc, claim, grounding_on=True)
+    result = await why_true.build(doc, claim)
     row["latency_s"] = round(time.perf_counter() - started, 2)
     row |= {"status": result.status, "sentences": list(result.sentences)}
     texts = [p.text for p in doc.paragraphs]
@@ -184,7 +184,7 @@ async def main_async(args: argparse.Namespace) -> int:
     print(f"expected writes: <= {len(picked)} reasoning_preread, <= {len(claims)} reasoning_why")
     spend = llm.get_spend_store()
     before = await spend.get_today()
-    estimate = len(picked) * USD_PER_ARTICLE + len(claims) * USD_PER_CLAIM
+    estimate = (0 if args.why_only else len(picked) * USD_PER_ARTICLE) + len(claims) * USD_PER_CLAIM
     print(
         f"ledger today ${before:.4f}, estimate ${estimate:.2f},"
         f" cap ${settings.llm_daily_budget_usd}"
@@ -192,7 +192,11 @@ async def main_async(args: argparse.Namespace) -> int:
     if not args.dry_run and before + estimate > settings.llm_daily_budget_usd:
         print("refusing: this run would take the shared staging ledger past its daily cap")
         return 3
-    pre = await bounded([run_preread(d, repo, args.dry_run) for d, _ in picked])
+    pre = (
+        []
+        if args.why_only
+        else await bounded([run_preread(d, repo, args.dry_run) for d, _ in picked])
+    )
     why = await bounded([run_why(d, n, repo, args.dry_run) for d, n in claims])
     after = await spend.get_today()
     pre_lat = [r["latency_s"] for r in pre if "latency_s" in r]
@@ -273,6 +277,7 @@ def main() -> int:
     parser.add_argument("--claims", type=int, default=30)
     parser.add_argument("--content-ids", nargs="*", default=None)
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument("--why-only", action="store_true", help="skip pre-read (already gated)")
     args = parser.parse_args()
     settings = get_settings()
     if settings.firestore_database != "finals":

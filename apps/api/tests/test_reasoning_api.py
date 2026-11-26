@@ -58,6 +58,7 @@ class ReasonLLM:
             "preread_questions": [GOOD_DRAFT],
             "question_check": [{"issue": "none", "reason": ""}],
             "why_followup": [FOLLOW_UP],
+            "why_select": [{"picks": [{"index": 1, "relation": "reason"}]}],
         }
         self.calls: list[dict] = []
 
@@ -360,45 +361,52 @@ def test_a_capped_creator_starts_nothing_and_a_failed_run_is_refunded():
 # ---------------------------------------------------------------- why would this be true?
 
 
-def test_why_on_a_note_shows_verbatim_cited_sentences_and_caches_them(client, fake, ground, docs):
+def test_why_on_a_note_shows_the_selected_sentences_verbatim_and_caches_them(
+    client, fake, ground, docs
+):
     out = post(client, "why", {"content_id": "art", "note_id": NOTE}).json()
     assert out["status"] == "ok" and out["follow_up_id"]
     assert out["sentences"]
     texts = [P0, P1, P2]
     assert all(any(s in t for t in texts) for s in out["sentences"])
     assert all(s not in P0 for s in out["sentences"])  # the note's own paragraph is excluded
-    assert fake.calls == []  # no model call for the sentences
+    select = next(c for c in fake.calls if c["task"] == "why_select")
+    assert set(select["vars"]) == why_true.SELECT_VAR_KEYS
+    assert select["vars"]["claim"] == CLAIM and "[1] " in select["vars"]["sentences"]
+    assert "demo1" not in str(fake.calls)
+    assert ground.calls == []  # Check Grounding is not part of why-true (gate run 1)
     assert counted(docs) == 1
     entry = docs.docs[f"reasoning_why/{out['follow_up_id']}"]
     assert entry["claim_source"] == "note" and entry["sentences"] == out["sentences"]
     again = post(client, "why", {"content_id": "art", "note_id": NOTE}).json()
-    assert again == out and len(ground.calls) == 1 and counted(docs) == 1
+    assert again == out and fake.count("why_select") == 1 and counted(docs) == 1
 
 
-def test_why_with_nothing_cited_is_none_and_cached(client, ground, docs, monkeypatch):
-    async def cites_nothing(answer, facts, **_):
-        return GroundingResult(0.1, (GroundedClaim(answer, 0.1, False, ()),))
-
-    monkeypatch.setattr(grounding, "check", cites_nothing)
+@pytest.mark.parametrize(
+    "picks",
+    [[], [{"index": 99, "relation": "reason"}]],
+    ids=["nothing picked", "a number outside the list"],
+)
+def test_why_with_nothing_selected_is_none_and_cached(client, fake, docs, picks):
+    fake.script("why_select", [{"picks": picks}])
     out = post(client, "why", {"content_id": "art", "note_id": NOTE}).json()
     assert out == {"status": "none", "sentences": [], "follow_up_id": None}
     assert any(k.startswith("reasoning_why/") for k in docs.docs)
 
 
-def test_why_unavailable_without_grounding_is_never_cached_and_refunds(
-    client, ground, docs, monkeypatch
-):
-    ground.fail = True
+def test_why_with_the_selector_unreachable_is_never_cached_and_refunds(client, fake, docs):
+    fake.script("why_select", [llm.LLMUnavailable("down")])
     out = post(client, "why", {"content_id": "art", "note_id": NOTE}).json()
     assert out == {"status": "unavailable", "sentences": [], "follow_up_id": None}
     assert not any(k.startswith("reasoning_why/") for k in docs.docs) and counted(docs) == 0
+
+
+def test_why_works_with_check_grounding_off(client, monkeypatch):
     monkeypatch.setenv("GROUNDING_CHECK_ENABLED", "false")
     from app.config import get_settings
 
     get_settings.cache_clear()
-    ground.fail = False
-    out = post(client, "why", {"content_id": "art", "note_id": NOTE}).json()
-    assert out["status"] == "unavailable" and len(ground.calls) == 1
+    assert post(client, "why", {"content_id": "art", "note_id": NOTE}).json()["status"] == "ok"
 
 
 @pytest.mark.parametrize(
@@ -413,13 +421,14 @@ def test_why_needs_a_verified_note_of_this_article(client, docs, entry_change):
     assert post(client, "why", {"content_id": "art", "note_id": NOTE}).status_code == 404
 
 
-def test_why_on_a_selection_uses_the_whole_sentence_and_excludes_it(client, ground):
+def test_why_on_a_selection_uses_the_whole_sentence_and_excludes_it(client, fake):
     start = P2.index("Bank shares")
     body = {"content_id": "art", "paragraph_id": "p2", "start": start, "end": start + 5}
     out = post(client, "why", body).json()
-    assert ground.calls[0][0] == "Bank shares fell 2% after the news."
-    assert "Bank shares fell 2% after the news." not in ground.calls[0][1]
-    assert out["status"] in ("ok", "none")
+    select = next(c for c in fake.calls if c["task"] == "why_select")
+    assert select["vars"]["claim"] == "Bank shares fell 2% after the news."
+    assert "Bank shares fell 2% after the news." not in select["vars"]["sentences"]
+    assert out["status"] == "ok"
 
 
 @pytest.mark.parametrize(
@@ -436,19 +445,20 @@ def test_a_why_request_names_exactly_one_claim_and_never_free_text(client, body)
     assert post(client, "why", body).status_code == 422
 
 
-def test_embeddings_rank_the_shortlist_when_available(client, ground, monkeypatch):
+def test_embeddings_rank_the_shortlist_when_available(client, fake, monkeypatch):
     seen = []
 
     async def embed(texts, *, task_type, settings=None):
         seen.append((task_type, len(texts)))
-        vectors = [[1.0, 0.0] if "inflation" in t else [0.6, 0.8] for t in texts]
+        doc_vectors = [[1.0, 0.0] if "inflation" in t else [0.0, 1.0] for t in texts]
+        vectors = [[0.8, 0.6]] if task_type == "RETRIEVAL_QUERY" else doc_vectors
         return llm.EmbedResult(vectors, "m", 1, 0.0)
 
     monkeypatch.setattr(llm, "embed", embed)
     post(client, "why", {"content_id": "art", "note_id": NOTE})
     post(client, "why", {"content_id": "art", "paragraph_id": "p2", "start": 0, "end": 4})
     assert seen[0] == ("RETRIEVAL_DOCUMENT", 4) and seen[1] == ("RETRIEVAL_QUERY", 1)
-    assert ground.calls  # the shortlist went to grounding
+    assert fake.count("why_select") == 2  # each shortlist went to the selector
 
 
 # ---------------------------------------------------------------- follow-up
@@ -522,11 +532,11 @@ def test_follow_up_respects_the_cap(client, docs, monkeypatch, fake):
     assert fake.count("why_followup") == 0
 
 
-def test_stale_why_entries_are_rebuilt_after_a_reingest(client, ground, docs):
+def test_stale_why_entries_are_rebuilt_after_a_reingest(client, fake, docs):
     key = _why_id(client)
     docs.docs[f"reasoning_why/{key}"]["fingerprint"] = "old"
     post(client, "why", {"content_id": "art", "note_id": NOTE})
-    assert len(ground.calls) == 2
+    assert fake.count("why_select") == 2
 
 
 def test_the_reasoning_caches_hold_no_reader_identifier(client, docs):

@@ -237,11 +237,21 @@ def test_near_copies_of_the_claim_never_reach_the_shortlist():
     assert wt.shortlist(texts[1:], [0.5], "Something else entirely here.", texts[1:], True) == []
 
 
-def test_rank_cited_orders_by_citations_then_score():
-    short = [4, 7, 2]  # fact f is candidate short[f]
-    scores = [0.0, 0.0, 0.9, 0.0, 0.5, 0.0, 0.0, 0.8]
-    result = grounded([0, 1], [1], [2, 5])  # fact 5 doesn't exist: ignored
-    assert wt.rank_cited(result, short, scores) == [7, 2, 4]
+def test_the_selector_sees_numbered_sentences_and_its_numbers_map_back():
+    assert wt.numbered(["A one.", "B two."]) == "[1] A one.\n[2] B two."
+    short = [4, 7, 2]  # number n is candidate short[n - 1]
+    sel = wt.Selection(picks=[
+        wt.Pick(index=2, relation="reason"), wt.Pick(index=9, relation="source"),
+        wt.Pick(index=2, relation="evidence"), wt.Pick(index=1, relation="evidence"),
+    ])  # fmt: skip
+    assert wt.picked(sel, short) == [7, 4]  # out of range and repeats dropped
+
+
+def test_the_selection_schema_holds_numbers_only():
+    with pytest.raises(ValueError):
+        wt.Selection.model_validate({"picks": [{"index": 1, "relation": "reason", "text": "x"}]})
+    with pytest.raises(ValueError):
+        wt.Selection.model_validate({"picks": [{"index": 1, "relation": "true"}]})
 
 
 def test_verbatim_keeps_only_article_text_within_the_evidence_limits():

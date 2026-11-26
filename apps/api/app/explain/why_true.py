@@ -6,9 +6,15 @@ exactly as the author wrote them. Never a verdict: the panel never says whether 
 
 Ranking: the article's other sentences by cosine to the claim (MODEL_EMBED, the embeddings the
 graph and onboarding already use; word overlap when embeddings are unavailable). Sentences that
-merely repeat the claim are removed, the top TOP_K go to Check Grounding with the claim as the
-answer, and what it cites is shown, most-cited first, then by cosine. Grounding off or unreachable
-means no sentences at all ("unavailable"): similarity alone is not support.
+merely repeat the claim are removed, and the judge model (task `why_select`) picks, from the top
+TOP_K, at most three that the article offers as backing for it: a reason, evidence or a source.
+It answers with sentence numbers only, so what is shown is the article's own text by
+construction. Judge unreachable = no sentences ("unavailable"), never cached: similarity alone is
+not support.
+
+Why not Check Grounding (gate run 1, 26 Nov): it tests entailment, and an article's supporting
+sentences don't entail its claim, so it cited nothing on 29 of 29 claims (support ≈ 0.003 where
+clear reason sentences existed). Grounding still guards every note's restatement upstream.
 
 The Socratic follow-up is a second step (`follow_up`), made from the cached sentences, so the
 sentences never wait on the writer model. At most one question, checked by `question_check`
@@ -21,7 +27,7 @@ cached verified restatement. Prompts get article text only.
 import hashlib
 import logging
 from collections import OrderedDict
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Literal
@@ -31,15 +37,14 @@ from pydantic import BaseModel, ConfigDict, Field
 from app import llm
 from app.explain import grounding, question_check
 from app.explain.checks import words
-from app.explain.grounding import GroundingUnavailable
 from app.explain.inputs import locate, split_sentences
 from app.ingest.models import ContentDoc
 
 log = logging.getLogger(__name__)
 
-RULE_VERSION = "wt1"
+RULE_VERSION = "wt2"
 MAX_SHOWN = grounding.MAX_EVIDENCE
-TOP_K = 8
+TOP_K = 10
 MIN_SENTENCE_CHARS = 20
 MAX_SENTENCE_CHARS = grounding.MAX_EVIDENCE_CHARS
 MAX_CLAIM_CHARS = 1500
@@ -47,6 +52,7 @@ NEAR_COPY_COSINE = 0.92  # a candidate this close to the claim restates it: not 
 NEAR_COPY_OVERLAP = 0.8
 VECTOR_CACHE_SIZE = 32
 FOLLOW_UP_VAR_KEYS = frozenset({"claim", "sentences"})  # a test pins these: content only
+SELECT_VAR_KEYS = frozenset({"claim", "sentences"})
 
 Status = Literal["ok", "none", "unavailable"]
 ClaimSource = Literal["note", "selection"]
@@ -187,17 +193,19 @@ def shortlist(
     return sorted(keep, key=lambda i: (-scores[i], i))[:k]
 
 
-def rank_cited(
-    result: grounding.GroundingResult, short: Sequence[int], scores: Sequence[float]
-) -> list[int]:
-    """Candidate indices Check Grounding cited for any claim, most-cited first, then by score.
-    `short[f]` is the candidate behind fact f."""
-    counts: dict[int, int] = {}
-    for c in result.claims:
-        for f in c.facts:
-            if 0 <= f < len(short):
-                counts[short[f]] = counts.get(short[f], 0) + 1
-    return sorted(counts, key=lambda i: (-counts[i], -scores[i], i))
+def numbered(texts: Sequence[str]) -> str:
+    """The shortlist as the selector sees it: "[1] ..." lines, numbered from 1."""
+    return "\n".join(f"[{i}] {t}" for i, t in enumerate(texts, start=1))
+
+
+def picked(selection: "Selection", short: Sequence[int]) -> list[int]:
+    """Candidate indices behind the selector's numbers, in its order: in range, deduplicated, at
+    most MAX_SHOWN. A number outside the list is dropped, never guessed at."""
+    out: list[int] = []
+    for pick in selection.picks:
+        if 1 <= pick.index <= len(short) and short[pick.index - 1] not in out:
+            out.append(short[pick.index - 1])
+    return out[:MAX_SHOWN]
 
 
 def verbatim(sentences: Sequence[str], doc: ContentDoc) -> list[str]:
@@ -219,8 +227,8 @@ def fingerprint(doc: ContentDoc) -> str:
 
 def version() -> str:
     return (
-        f"{llm.load_prompt('why_followup').version}+{question_check.version()}"
-        f"+{grounding.RULE_VERSION}+{RULE_VERSION}"
+        f"{llm.load_prompt('why_select').version}+{llm.load_prompt('why_followup').version}"
+        f"+{question_check.version()}+{RULE_VERSION}"
     )
 
 
@@ -302,20 +310,24 @@ async def similarity(
 
 # ---------------------------------------------------------------- the build
 
-GroundFn = Callable[..., Awaitable[grounding.GroundingResult]]
+
+class Pick(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    index: int = Field(ge=1, le=1000)  # out-of-range numbers are dropped by `picked`
+    relation: Literal["reason", "evidence", "source"]
 
 
-async def build(
-    doc: ContentDoc,
-    claim: Claim,
-    *,
-    grounding_on: bool,
-    ground: GroundFn | None = None,
-) -> Result:
-    """The supporting sentences. Unavailable (grounding off or unreachable) is never cached."""
-    ground = ground or grounding.check
-    if not grounding_on:
-        return Result((), "unavailable", False)
+class Selection(BaseModel):
+    """What `why_select` returns: sentence numbers only, never text."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    picks: list[Pick] = Field(default_factory=list, max_length=10)  # `picked` keeps 3
+
+
+async def build(doc: ContentDoc, claim: Claim) -> Result:
+    """The supporting sentences. Unavailable (the selector unreachable) is never cached."""
     pool = candidates(doc, claim)
     texts = [c.text for c in pool]
     if not texts:
@@ -325,11 +337,16 @@ async def build(
     if not short:
         return Result((), "none", True, cost)
     try:
-        checked = await ground(claim.text, [texts[i] for i in short], require_fact=None)
-    except GroundingUnavailable:
+        result = await llm.run_with_meta(
+            "why_select",
+            Selection,
+            {"claim": claim.text, "sentences": numbered([texts[i] for i in short])},
+        )
+    except Exception as exc:  # unreachable, over budget or malformed: show nothing, cache nothing
+        log.warning("why-true selector unavailable", extra={"error_class": type(exc).__name__})
         return Result((), "unavailable", False, cost)
-    cost += checked.cost_usd
-    shown = tuple(verbatim([texts[i] for i in rank_cited(checked, short, scores)], doc))
+    cost += result.meta.cost_usd
+    shown = tuple(verbatim([texts[i] for i in picked(result.output, short)], doc))
     status: Status = "ok" if shown else "none"
     log.info(
         "why true",

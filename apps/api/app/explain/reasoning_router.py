@@ -290,7 +290,7 @@ async def why(
         return _why_out(hit.status, hit.sentences, key)
 
     async def make() -> tuple[WhyResponse, float]:
-        result = await why_true.build(doc, claim, grounding_on=settings.grounding_check_enabled)
+        result = await why_true.build(doc, claim)
         stored = False
         if result.cacheable:
             entry = why_true.entry(doc, claim, result, datetime.now(UTC))
