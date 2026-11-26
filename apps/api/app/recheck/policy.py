@@ -2,9 +2,10 @@
 
 persona_spec.md, feature 10: student default after each article in a goal subject;
 professional on demand, offered at most once a week after a long read and hidden for good with
-one tap; self-directed optional (off until the reader switches it on). Gates for any learning
-prompt: not while learning is paused, not on the reader's first article, and after three "Not
-now" in a row only every other eligible article.
+one tap; self-directed optional (off until the reader switches it on). Availability, the
+reader's own switches and "Pause all learning prompts" come from the shared policy
+(`persona_policy.enabled` / `may_prompt`); the spec's other gates are checked here: not on the
+reader's first article, and after three "Not now" in a row only every other eligible article.
 
 Offer = "prompt" (the question is asked), "link" (a quiet "Put it in your own words" the reader
 can use; never a prompt), or "none".
@@ -18,13 +19,14 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Any, Literal
 
+from app.reader import persona_policy
+from app.reader.persona_policy import Persona
 from app.recheck import persona as personas
-from app.recheck.persona import Persona
 
 Offer = Literal["prompt", "link", "none"]
 LONG_READ_WORDS = 1000
-PROFESSIONAL_EVERY = timedelta(days=7)
-NOT_NOW_LIMIT = 3
+PROFESSIONAL_EVERY = timedelta(days=persona_policy.PROMPT_COOLDOWN_DAYS)
+NOT_NOW_LIMIT = persona_policy.SKIP_STREAK_BEFORE_HALVING
 
 
 @dataclass(frozen=True)
@@ -44,7 +46,6 @@ class Reading:
     goal_subject: bool
     long_read: bool
     first_article: bool
-    paused: bool
 
 
 def offer(
@@ -56,26 +57,24 @@ def offer(
     exploring: bool = False,
 ) -> Offer:
     mode = personas.mode(persona)
-    if mode == "not_relevant" or overrides.get(personas.FEATURE) is False:
-        return "none"  # switched off in Learning settings
-    on = personas.enabled(persona, overrides, exploring)
-    if mode == "optional" and not on:
-        return "none"
-    if state.hidden:
-        # On demand is never taken away; for the others "Don't show again" turns it off.
-        return "link" if mode == "on_demand" else "none"
-    if not _may_prompt(reading, state):
-        return "link"
+    if not personas.enabled(persona, overrides, exploring):
+        return "none"  # not relevant, switched off, optional and not on, or paused (default mode)
+    if state.hidden and mode == "on_demand":
+        return "link"  # "Don't offer again": no weekly prompt; on demand is never taken away
+    # Students and self-directed readers: "Don't show again" is learning_overrides["recheck"] =
+    # False, which `enabled` above already turned into "none".
+    if not personas.may_prompt(persona, overrides, exploring) or not _gates(reading, state):
+        return "link"  # paused, or a spec gate: available when asked, never offered
     if persona == "student":
         return "prompt" if reading.goal_subject else "link"
     if mode == "on_demand":
         due = state.last_prompted is None or now - state.last_prompted >= PROFESSIONAL_EVERY
         return "prompt" if reading.long_read and due else "link"
-    return "prompt" if on else "link"
+    return "prompt"
 
 
-def _may_prompt(reading: Reading, state: OfferState) -> bool:
-    if reading.paused or reading.first_article:
+def _gates(reading: Reading, state: OfferState) -> bool:
+    if reading.first_article:
         return False
     return not (state.not_now_streak >= NOT_NOW_LIMIT and state.skip_next)
 
