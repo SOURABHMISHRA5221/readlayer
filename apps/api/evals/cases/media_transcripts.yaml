@@ -74,7 +74,7 @@
   kind: youtube
   url: https://www.youtube.com/watch?v=rrkrvAUbU9Y
   duration_s: 1117
-  reference: none (videos.list: 1117 s, language en; checked 2026-10-14)
+  reference: "none (videos.list: 1117 s, language en; checked 2026-10-14)"
   expect:
     language: en
     words_min: 2600

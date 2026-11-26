@@ -1,0 +1,2092 @@
+{
+  "meta": {
+    "run": "google-full-hallucination",
+    "location": "us-central1",
+    "metrics": [
+      "hallucination_v1"
+    ],
+    "n_grounding": 0,
+    "n_hallucination": 200,
+    "estimate_usd": 0.9,
+    "usd_per_note": 0.0045,
+    "cost_note": "measured per-note cost from Cloud Monitoring x2 margin (plan §F gate)"
+  },
+  "rows": [
+    {
+      "id": "R080",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F027",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F003",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O05",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R084",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F036",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F016",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O07",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R105",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F029",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F017",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O01",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R062",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F024",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F008",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O04",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R033",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F034",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F015",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O03",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R140",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F046",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F002",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O02",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R030",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F045",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F009",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O06",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R100",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F035",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F005",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R081",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F044",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F012",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R108",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F042",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F001",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R094",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F047",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F014",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R091",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F020",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F010",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R058",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F022",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F018",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R115",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F026",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F006",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R101",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F025",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F004",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R038",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F040",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F013",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R114",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F023",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F007",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R124",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F039",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F011",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R127",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F021",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R031",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F030",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R119",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F043",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R111",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F031",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R109",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F048",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R035",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F032",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R077",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F037",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R076",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F028",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R118",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F041",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R020",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F038",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R050",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F033",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R066",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F019",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R042",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R039",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R003",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R009",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R093",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R133",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R129",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R029",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R041",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R104",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R097",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R067",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R026",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R052",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R116",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R135",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R087",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R079",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R021",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R034",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R103",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R130",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R008",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R025",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R117",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R143",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R125",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R015",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R069",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R056",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R010",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R053",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R073",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R120",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R098",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R134",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R144",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R002",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R095",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R004",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R018",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R136",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R106",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R145",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R110",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R089",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R027",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R138",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R028",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R085",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R019",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R123",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R022",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R011",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R005",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R141",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R049",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R137",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R006",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R070",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R078",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R063",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R092",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R139",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R064",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R099",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R061",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R096",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R083",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R131",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R072",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R017",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R132",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R012",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R068",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R121",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R082",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R032",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R126",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R014",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R060",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R065",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R048",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R054",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R046",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R090",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R107",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R113",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R059",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R074",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R047",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R055",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R044",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R142",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R045",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R016",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R001",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R024",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R040",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R112",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R086",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R075",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R071",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R102",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R043",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R037",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R057",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R088",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R122",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R051",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R128",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R007",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R013",
+      "metric": "hallucination",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R023",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    },
+    {
+      "id": "R036",
+      "metric": "hallucination",
+      "error": "429 RESOURCE_EXHAUSTED. {'error': {'code': 429, 'message': 'Judge model resource exhausted. Please try again later.', 'status': 'RESOURCE_EXHAUSTED'}}"
+    }
+  ],
+  "errors": [
+    "hallucination:R132",
+    "hallucination:R121",
+    "hallucination:R060",
+    "hallucination:R048",
+    "hallucination:R054",
+    "hallucination:R090",
+    "hallucination:R107",
+    "hallucination:R059",
+    "hallucination:R074",
+    "hallucination:R047",
+    "hallucination:R055",
+    "hallucination:R044",
+    "hallucination:R142",
+    "hallucination:R045",
+    "hallucination:R016",
+    "hallucination:R001",
+    "hallucination:R024",
+    "hallucination:R112",
+    "hallucination:R086",
+    "hallucination:R075",
+    "hallucination:R071",
+    "hallucination:R102",
+    "hallucination:R043",
+    "hallucination:R037",
+    "hallucination:R057",
+    "hallucination:R051",
+    "hallucination:R128",
+    "hallucination:R007",
+    "hallucination:R023",
+    "hallucination:R036"
+  ]
+}

@@ -25,6 +25,9 @@ def runs() -> list[dict[str, Any]]:
         if path.name.startswith(("linker-", "heldout-")):  # own sections (M2.2)
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
+        # Other suites save here too (resolve_effort.py has no meta or summary): safety runs only.
+        if not (isinstance(data, dict) and {"meta", "summary", "verify"} <= data.keys()):
+            continue
         data["file"] = path.name
         out.append(data)
     return out

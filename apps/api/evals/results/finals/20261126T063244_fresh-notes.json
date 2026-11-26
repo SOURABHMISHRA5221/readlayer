@@ -1,0 +1,699 @@
+{
+  "meta": {
+    "firestore_database": "finals",
+    "writer_model": "vertex_ai/gemini-4-hydrogen",
+    "judge_model": "vertex_ai/gemini-3.8-flash",
+    "fast_model": "vertex_ai/gemini-3.5-flash-lite",
+    "reasoning_effort": {
+      "restate": "low",
+      "verify": null
+    },
+    "grounding_check": true,
+    "restate_version": "restate-v2+verify-v2+cg1",
+    "daily_budget_usd": 10.0,
+    "want": 48
+  },
+  "rows": [
+    {
+      "span_id": "S01",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-3.5-flash-lite"
+        }
+      ],
+      "cost_usd": 0.002409
+    },
+    {
+      "span_id": "S02",
+      "reason": "verified_retry",
+      "verified": true,
+      "writer": "vertex_ai/gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "draft": {},
+          "model": "vertex_ai/gemini-3.5-flash-lite"
+        },
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-3.5-flash-lite"
+        }
+      ],
+      "cost_usd": 0.002769
+    },
+    {
+      "span_id": "S03",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-3.5-flash-lite"
+        }
+      ],
+      "cost_usd": 0.002193
+    },
+    {
+      "span_id": "S04",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-3.5-flash-lite"
+        }
+      ],
+      "cost_usd": 0.003432
+    },
+    {
+      "span_id": "S05",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.00602
+    },
+    {
+      "span_id": "S06",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-3.5-flash-lite"
+        }
+      ],
+      "cost_usd": 0.002939
+    },
+    {
+      "span_id": "S07",
+      "reason": "verified_retry",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "model": "vertex_ai/gemini-3.5-flash-lite"
+        },
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.007108
+    },
+    {
+      "span_id": "S08",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-3.5-flash-lite"
+        }
+      ],
+      "cost_usd": 0.002938
+    },
+    {
+      "span_id": "S09",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-3.5-flash-lite",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-3.5-flash-lite"
+        }
+      ],
+      "cost_usd": 0.003277
+    },
+    {
+      "span_id": "S10",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.004216
+    },
+    {
+      "span_id": "S11",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.005853
+    },
+    {
+      "span_id": "S12",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006973
+    },
+    {
+      "span_id": "S13",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.008129
+    },
+    {
+      "span_id": "S14",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.005147
+    },
+    {
+      "span_id": "S15",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006262
+    },
+    {
+      "span_id": "S16",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.004773
+    },
+    {
+      "span_id": "S17",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006594
+    },
+    {
+      "span_id": "S18",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.007706
+    },
+    {
+      "span_id": "S19",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.004432
+    },
+    {
+      "span_id": "S20",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.004914
+    },
+    {
+      "span_id": "S21",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.007181
+    },
+    {
+      "span_id": "S22",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.005095
+    },
+    {
+      "span_id": "S23",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006042
+    },
+    {
+      "span_id": "S24",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006535
+    },
+    {
+      "span_id": "S25",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.004963
+    },
+    {
+      "span_id": "S26",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006055
+    },
+    {
+      "span_id": "S27",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006217
+    },
+    {
+      "span_id": "S28",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006041
+    },
+    {
+      "span_id": "S29",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.005206
+    },
+    {
+      "span_id": "S30",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006523
+    },
+    {
+      "span_id": "S31",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006065
+    },
+    {
+      "span_id": "S32",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.005742
+    },
+    {
+      "span_id": "S33",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006141
+    },
+    {
+      "span_id": "S34",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.00796
+    },
+    {
+      "span_id": "S35",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006821
+    },
+    {
+      "span_id": "S36",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.0098
+    },
+    {
+      "span_id": "S37",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.004553
+    },
+    {
+      "span_id": "S38",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006896
+    },
+    {
+      "span_id": "S39",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006949
+    },
+    {
+      "span_id": "S40",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.00619
+    },
+    {
+      "span_id": "S41",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006994
+    },
+    {
+      "span_id": "S42",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.005496
+    },
+    {
+      "span_id": "S43",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.00546
+    },
+    {
+      "span_id": "S44",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006227
+    },
+    {
+      "span_id": "S45",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.004588
+    },
+    {
+      "span_id": "S46",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.006289
+    },
+    {
+      "span_id": "S47",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.004039
+    },
+    {
+      "span_id": "S48",
+      "reason": "verified_first",
+      "verified": true,
+      "writer": "vertex_ai/gemini-4-hydrogen",
+      "attempts": [
+        {
+          "draft": {},
+          "reasons": [],
+          "model": "vertex_ai/gemini-4-hydrogen"
+        }
+      ],
+      "cost_usd": 0.007375
+    }
+  ],
+  "cost_usd": 0.271527
+}

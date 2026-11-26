@@ -288,3 +288,25 @@ signed-in reader, as agreed.
 the recheck unavailable for students and self-directed readers (no link either), while a
 professional keeps the link. The spec says pause stops prompts; if students should keep the quiet
 link while paused, that is a one-line change in `policy.offer`.
+
+## Follow-up: demo readers' goals (after w3-persona f28f546)
+- `router._reading` loads `users/{uid}/goals` when `ctx.persona is None or
+  demo_goals(ctx.caller)` (`app.me.goals.demo_goals`: an anonymous caller with
+  `DEMO_GOALS_ENABLED`, on in staging). Finals (up to f4b34e8) merged into the branch; `main.py`
+  checked:
+  every router alias is imported once and included once.
+- With the flag on, `policy_student` gets the real prompt on an article in its goal's subject,
+  **but only after that demo persona has opened one other article** (the spec's first-article
+  gate; a demo reader's history lives per persona in `demo_graphs/{persona}`).
+  **Demo script (policy_student, flag on):**
+  1. A demo reader can't type a learning goal (free-text goals are signed-in only, 403). The goal
+     comes from the saves offer: save 3 articles in one topic (economics for the RBI article) and
+     accept the "make this a goal" offer that appears (`/me/saved/shape`, `GOAL_SAVES` = 3). A
+     habit goal can't trigger the prompt.
+  2. Open any other article and stay on at least one paragraph for a second, so the event batch
+     marks it engaged in this persona's graph.
+  3. Open the demo article (in the goal's topic) and scroll to the end: the prompt appears.
+  Warm the article's key points first (integrator step 5) so the check is quick. Goals are per anonymous uid, so all three personas share them; only the
+  student uses the goal-subject rule.
+- Test: `test_demo_student_goal_counts_only_with_demo_goals` (flag off → link, on → prompt).
+  Branch after this: pytest 2625 passed / 13 skipped, ruff clean, `make test-emulator` 12 passed. Cost $0.
