@@ -360,7 +360,7 @@ def test_offer_for_the_default_reader_is_none_and_actions_are_recorded(client, d
     )
 
 
-def test_a_student_with_a_goal_in_the_articles_subject_is_prompted(client, docs, monkeypatch):
+def test_a_student_with_a_goal_in_the_articles_subject_is_prompted(client, docs):
     signed = TestClient(app, headers=auth("s1"))
     from tests.fakes import consented
 
@@ -460,7 +460,7 @@ def test_no_offer_once_an_article_is_known_to_have_no_recheck(client, fake, docs
     user |= {"intent_persona": "student", "learning_overrides": {"recheck": True}}
     from app.recheck import policy
 
-    monkeypatch.setattr(policy, "_may_prompt", lambda reading, state: True)
+    monkeypatch.setattr(policy, "_gates", lambda reading, state: True)
     monkeypatch.setattr(policy, "goal_subject", lambda *a: True)
     offer = "/v1/recheck/art/offer?persona=newcomer"
     assert client.get(offer).json()["offer"] == "prompt"
@@ -474,3 +474,104 @@ def test_an_unforeseen_failure_still_refunds_the_check(client, fake, docs):
     with pytest.raises(RuntimeError):
         check(client)
     assert docs.docs["users/demo1/recheck_counts/" + _day()]["count"] == 0
+
+
+# ---------------------------------------------------------------- shared persona policy
+
+
+@pytest.mark.parametrize(
+    "demo,expected", [("newcomer", "none"), ("trader", "link"), ("policy_student", "link")]
+)
+def test_demo_personas_take_their_intent_from_the_shared_policy(client, demo, expected):
+    # trader is a professional (a short first article: the link); policy_student is a student who
+    # can't hold goals as a demo reader (the link); newcomer is self-directed with it off.
+    r = client.get(f"/v1/recheck/art/offer?persona={demo}")
+    assert r.json()["offer"] == expected
+    label = "Don't offer again" if demo == "trader" else "Don't show again"
+    assert r.json()["hide_label"] == label
+
+
+def _student(docs, uid: str, **raw) -> TestClient:
+    from tests.fakes import consented
+
+    signed = TestClient(app, headers=auth(uid))
+    consented(signed)
+    docs.docs[f"users/{uid}/goals/g1"] = {"type": "learning", "topic": "economics", "targets": []}
+    docs.docs[f"users/{uid}"] |= {
+        "intent_persona": "student",
+        "engaged": {"other": "2026-11-20T00:00:00+00:00"},
+        **raw,
+    }
+    return signed
+
+
+def test_a_student_from_the_raw_profile_is_prompted_and_a_paused_one_is_not(client, docs):
+    assert _student(docs, "s3").get("/v1/recheck/art/offer").json()["offer"] == "prompt"
+    paused = _student(docs, "s4", prompts_paused=True)
+    assert paused.get("/v1/recheck/art/offer").json()["offer"] == "none"
+    off = _student(docs, "s5", learning_overrides={"recheck": False})
+    assert off.get("/v1/recheck/art/offer").json()["offer"] == "none"
+
+
+def test_offer_actions_update_one_state_in_a_transaction(client, docs):
+    url = "/v1/recheck/art/offer?persona=newcomer"
+    assert client.post(url, json={"action": "shown"}).status_code == 204
+    assert client.post(url, json={"action": "not_now"}).status_code == 204
+    state = docs.docs["users/demo1/rechecks/~offer"]
+    assert state["last_prompted"] is not None and state["not_now_streak"] == 1
+    assert client.post(url, json={"action": "accepted"}).status_code == 204
+    assert docs.docs["users/demo1/rechecks/~offer"]["not_now_streak"] == 0
+
+
+def test_dont_show_again_writes_the_students_own_switch_and_settings_can_undo_it(client, docs):
+    student = _student(docs, "s6")
+    url = "/v1/recheck/art/offer"
+    assert student.get(url).json()["offer"] == "prompt"
+    assert student.post(url, json={"action": "hide"}).status_code == 204
+    assert docs.docs["users/s6"]["learning_overrides"]["recheck"] is False
+    assert "hidden" not in (docs.docs.get("users/s6/rechecks/~offer") or {})
+    assert student.get(url).json()["offer"] == "none"
+    r = student.patch("/v1/me/learning", json={"overrides": {"recheck": True}})
+    assert r.status_code == 200
+    assert student.get(url).json()["offer"] == "prompt"
+
+
+def test_a_professionals_dont_offer_again_keeps_the_link(client, docs):
+    url = "/v1/recheck/art/offer?persona=trader"
+    assert client.post(url, json={"action": "hide"}).status_code == 204
+    assert docs.docs["users/demo1/rechecks/~offer"]["hidden"] is True
+    assert "recheck" not in (docs.docs["users/demo1"].get("learning_overrides") or {})
+    assert client.get(url).json()["offer"] == "link"
+
+
+def test_demo_personas_share_switches_so_a_students_hide_also_hides_the_traders_link(client, docs):
+    # Accepted (integrator: demo overrides are per anonymous uid, personas share toggles). Pinned so
+    # the demo script's warning stays true: don't tap "Don't show again" on stage.
+    student, trader = (
+        "/v1/recheck/art/offer?persona=policy_student",
+        "/v1/recheck/art/offer?persona=trader",
+    )
+    assert client.get(trader).json()["offer"] == "link"
+    assert client.post(student, json={"action": "hide"}).status_code == 204
+    assert docs.docs["users/demo1"]["learning_overrides"]["recheck"] is False
+    assert client.get(student).json()["offer"] == "none"
+    assert client.get(trader).json()["offer"] == "none"
+    assert (
+        client.patch(
+            "/v1/me/learning?persona=trader", json={"overrides": {"recheck": True}}
+        ).status_code
+        == 200
+    )
+    assert client.get(trader).json()["offer"] == "link"
+
+
+def test_a_refused_hide_is_a_422_not_a_silent_success(client, monkeypatch):
+    from app.reader.onboarding_purpose import PatchRejected
+    from app.store import learning_repo
+
+    async def refuse(*_a, **_k):
+        raise PatchRejected("feature_not_relevant")
+
+    monkeypatch.setattr(learning_repo, "set_override", refuse)
+    r = client.post("/v1/recheck/art/offer?persona=policy_student", json={"action": "hide"})
+    assert r.status_code == 422 and r.json()["detail"] == "hide_refused"
