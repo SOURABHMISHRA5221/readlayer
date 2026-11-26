@@ -26,5 +26,19 @@
   "estimate_usd": 0.459,
   "actual_usd": 0.271527,
   "note": "20261126T063244_fresh-notes.json"
+ },
+ {
+  "run": "verify-real",
+  "at": "2026-11-26T06:38:55+00:00",
+  "estimate_usd": 0.5867,
+  "actual_usd": 0.480763,
+  "note": "20261126T063855_verify-real.json"
+ },
+ {
+  "run": "verify-real-retry",
+  "at": "2026-11-26T06:39:24+00:00",
+  "estimate_usd": 0.0086,
+  "actual_usd": 0.004054,
+  "note": "20261126T063855_verify-real.json"
  }
 ]
