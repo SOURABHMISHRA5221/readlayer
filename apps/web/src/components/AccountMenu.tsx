@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import { api } from "../lib/api";
 import { signOutUser, useSession } from "../lib/auth";
+import { useDemoSetup } from "../lib/demoSetup";
 import { navigate } from "../lib/router";
 
 type Step = { kind: "menu" } | { kind: "confirm-delete" } | { kind: "busy"; label: string } | { kind: "error"; message: string };
@@ -45,8 +46,12 @@ export function AccountMenu() {
     return () => document.removeEventListener("pointerdown", onDown);
   }, [open, step.kind]);
 
+  // Finals w3-persona: End demo waits while a demo template copy may still be writing.
+  const setup = useDemoSetup();
+
   if (session.status !== "signed_in") return null;
   const demo = session.isDemo;
+  const copying = demo && (setup.status === "copying" || setup.settling);
 
   const close = () => {
     setOpen(false);
@@ -150,8 +155,9 @@ export function AccountMenu() {
                 </button>
               )}
               {demo ? (
-                <button type="button" className="account__action" onClick={deleteAndLeave}>
-                  End demo
+                // A copy landing after DELETE /v1/me would re-create the visitor's data: wait for it.
+                <button type="button" className="account__action" onClick={deleteAndLeave} disabled={copying}>
+                  {copying ? "End demo (wait for the copy)" : "End demo"}
                 </button>
               ) : (
                 <button type="button" className="account__action" onClick={() => run("Signing out…", signOutUser, "Sign-out failed. Try again.")}>

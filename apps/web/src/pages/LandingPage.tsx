@@ -18,6 +18,7 @@ import { MiniDemo } from "../landing/MiniDemo";
 import { REPO_URL } from "../landing/links";
 import { WatchAndListen } from "../landing/WatchListen";
 import { signInError, signInWithGoogle, startDemo } from "../lib/auth";
+import { abandonDemo, beginDemo, sendCopy } from "../lib/demoSetup";
 import { personaParam, type PersonaKey } from "../lib/personas";
 import { matchRoute, navigate, rememberReturn, withParams } from "../lib/router";
 import "../landing/landing.css";
@@ -77,12 +78,19 @@ function LandingPage({ url }: { url: URL }) {
     setError(null);
     // The persona goes in the URL first: the app renders as soon as the session exists.
     navigate(withParams(url, { persona: personaParam(persona) }), { replace: true });
+    // Finals w3-persona: with demo templates on, the app mounts inert under the setup overlay
+    // from its first frame, and the copy is sent once the anonymous token exists. This function
+    // keeps running after the landing unmounts.
+    const copying = beginDemo(persona);
     try {
       await startDemo();
     } catch (e) {
+      if (copying) abandonDemo();
       setError(signInError(e) ?? "The demo didn't start. Try again.");
       setBusy(null);
+      return;
     }
+    if (copying) sendCopy();
   };
 
   const ctas = <HeroCtas onDemo={demo} onGoogle={google} busy={busy} error={error} />;

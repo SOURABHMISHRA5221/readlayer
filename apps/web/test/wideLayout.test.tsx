@@ -159,7 +159,7 @@ describe("library sidebar on a wide screen", () => {
   it("names the demo persona and keeps it on the link to the full map", async () => {
     stub(1280);
     await mount({ persona: "trader", demo: true });
-    expect(headings()).toContain("Markets trader's map this week");
+    expect(headings()).toContain("Professional's map this week");
     expect(graphCalls()).toEqual(["/v1/me/graph?view=overview&persona=trader"]);
     expect(paths).toContain("/v1/me/profile?persona=trader");
     expect(host.querySelector(".weekmap__link")?.getAttribute("href")).toBe("/profile?persona=trader#kmap-title");

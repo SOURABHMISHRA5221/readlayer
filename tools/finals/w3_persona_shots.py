@@ -21,6 +21,7 @@ LLM_DAILY_BUDGET_USD=0 so llm.py refuses any call before it leaves the process).
 
     # only the Learning section shots again, merged into results.json: `pages learning`
     # only the three digest shots again, merged the same way: `pages digest`
+    # only the demo template picker (web started with VITE_DEMO_TEMPLATES=1): `pages picker`
 
 SHOTS_OUT gets the screenshots and results.json; SHOTS_PROFILE is the throwaway Chrome profile.
 """
@@ -442,14 +443,155 @@ async def drift(page: cdp.Page) -> None:
     record("drift: delete reader", (await page.api(API, "DELETE", "/v1/me"))["status"])
 
 
+# ---------------------------------------------------------------- 5. demo template picker
+
+
+async def overlay_shots(page: cdp.Page, name: str) -> None:
+    """The viewport (the overlay is fixed) at each width, light, plus dark at phone width."""
+    out = {}
+    for width, dark in [(1440, False), (375, False), (375, True)]:
+        await page.viewport(width, 900, dark=dark)
+        # The app's theme is an attribute (lib/theme.ts), not only the media query.
+        theme = json.dumps("dark" if dark else "light")
+        await page.eval(f"document.documentElement.dataset.theme = {theme}; 'ok'")
+        await asyncio.sleep(0.5)
+        png = f"{name}-{width}{'-dark' if dark else ''}"
+        await page.shot(png)
+        found = await page.audit()
+        out[png] = {"hscroll": found["hscroll"], "axe": found["axe"],
+                    "console_errors": await errors(page)}  # fmt: skip
+    await page.eval("document.documentElement.dataset.theme = 'light'; 'ok'")
+    await page.viewport(1440, 900)
+    record(f"shot:{name}", out)
+
+
+LABEL = {"professional": "Professional", "student": "Student", "self_directed": "Explorer"}
+
+
+async def text_of(page: cdp.Page, selector: str) -> str | None:
+    return await page.eval(f"document.querySelector({json.dumps(selector)})?.innerText ?? null")
+
+
+async def copy_answer(page: cdp.Page, status: int, body: object, hold: bool = False,
+                      headers: dict | None = None) -> None:  # fmt: skip
+    answer = {"status": status, "body": body, "hold": hold, "headers": headers or {}}
+    await page.eval(f"window.__copy = {json.dumps(answer)}; 'ok'")
+
+
+async def picker(page: cdp.Page) -> None:
+    """Landing "View as", Try the demo through the setup overlay (held, slow, landed), the header
+    menu, a failed switch and a rate-limited one. The copy route is answered in the page."""
+    await page.reset_auth(W)
+    await page.viewport(1440, 900)
+    await page.goto(W + "/", wait=2)
+    await page.wait_for(".lp-side__cols")
+    for _, intent in PERSONAS:
+        label = LABEL[intent]
+        await page.click_text(".lp-demo__toggle [role=radio]", label, wait=0.8)
+        record(f"landing why ({label})", await text_of(page, ".lp-demo__why"))
+        await shot_region(page, f"picker-landing-{intent}", ".lp-demo__toggle", ".lp-demo__sheet")
+    await page.viewport(1440, 900)
+    await page.click_text(".lp-demo__toggle [role=radio]", "Professional", wait=0.5)
+
+    # Try the demo as Professional: the copy is held, so the overlay stays up.
+    pro = {"template": "professional", "persona": "trader", "intent_persona": "professional",
+           "purpose": "keep_up_field"}  # fmt: skip
+    await copy_answer(page, 200, pro, hold=True)
+    await page.click_text("button", "Try it as a demo consumer", wait=1.5)
+    await page.wait_for(".demo-setup[data-visible=true]", timeout=10)
+    record("landing: copy request bodies", await page.eval("window.__copyCalls"))
+    record("landing: page inert under the overlay",
+           await page.eval("document.querySelector('.demo-setup-host').inert"))  # fmt: skip
+    await overlay_shots(page, "picker-copying")
+    await asyncio.sleep(6.5)
+    record("landing: slow line", await text_of(page, ".demo-setup [role=status]"))
+    await overlay_shots(page, "picker-slow")
+    await page.eval("window.__release(); 'ok'")
+    await asyncio.sleep(2)
+    record("landing: after the copy", await page.eval(
+        "({url: location.search, overlay: !!document.querySelector('.demo-setup'),"
+        " inert: document.querySelector('.demo-setup-host').inert})"))  # fmt: skip
+
+    # The header menu, opened fresh at each width (the viewport; the menu hangs off the top bar).
+    await page.wait_for("[data-persona-chip]")
+    menu = {}
+    for width in WIDTHS:
+        await page.viewport(width, 900)
+        await asyncio.sleep(0.5)
+        await page.eval("document.querySelector('[data-persona-chip]').click(); 'ok'")
+        await asyncio.sleep(0.6)
+        await page.shot(f"picker-menu-{width}")
+        found = await page.audit()
+        box = await page.eval(
+            "(() => { const r = document.querySelector('.persona__menu').getBoundingClientRect();"
+            " return [Math.round(r.left), Math.round(r.right)]; })()"
+        )
+        menu[width] = {"png": f"picker-menu-{width}.png", "menu_left_right": box,
+                       "hscroll": found["hscroll"], "axe": found["axe"]}  # fmt: skip
+        await page.eval("document.querySelector('[data-persona-chip]').click(); 'ok'")
+        await asyncio.sleep(0.3)
+    record("shot:picker-menu", menu)
+    await page.viewport(1440, 900)
+    await page.eval("document.querySelector('[data-persona-chip]').click(); 'ok'")
+    await asyncio.sleep(0.5)
+
+    # Switch to Student: the server fails. The URL stays on Professional.
+    await copy_answer(page, 503, {"detail": "copy_failed"})
+    await page.click_text(".persona__option", "Student", wait=1.5)
+    record("switch failed: url", await page.eval("location.search"))
+    await overlay_shots(page, "picker-failed")
+    await page.click_text(".demo-setup button", "Continue without it", wait=1)
+    record("switch failed then Continue: url", await page.eval("location.search"))
+
+    # Switch to Explorer: rate limited.
+    await copy_answer(page, 429, {"detail": "too_many"}, headers={"Retry-After": "20"})
+    await page.eval("document.querySelector('[data-persona-chip]').click(); 'ok'")
+    await asyncio.sleep(0.5)
+    await page.click_text(".persona__option", "Explorer", wait=1.5)
+    record("switch busy: line", await text_of(page, ".demo-setup [role=alert]"))
+    await overlay_shots(page, "picker-busy")
+    await page.click_text(".demo-setup button", "Continue without it", wait=1)
+
+    # Switch to Student, landing this time: the page refetches as the Student.
+    student = {"template": "student", "persona": "policy_student", "purpose": "studying"}
+    await copy_answer(page, 200, student)
+    await page.eval("document.querySelector('[data-persona-chip]').click(); 'ok'")
+    await asyncio.sleep(0.5)
+    await page.click_text(".persona__option", "Student", wait=2)
+    record("switch landed", await page.eval(
+        "({url: location.search,"
+        " chip: document.querySelector('[data-persona-chip]').getAttribute('aria-label'),"
+        " focused: document.activeElement?.hasAttribute('data-persona-chip')})"))  # fmt: skip
+    await full_shots(page, "picker-after-switch", W + "/?persona=policy_student", ".topbar")
+    record("picker: end demo", (await page.api(API, "DELETE", "/v1/me"))["status"])
+
+
+# Answers the copy route inside the page (local harness only): window.__copy sets the status,
+# body and headers; `hold` waits for window.__release(). Everything else goes to the network.
+COPY_ROUTE_JS = """(() => { const real = window.fetch.bind(window); window.__copyCalls = [];
+  window.fetch = async (input, init) => {
+    const url = typeof input === 'string' ? input : input.url;
+    if (!url.includes('/v1/demo/template')) return real(input, init);
+    window.__copyCalls.push(init && init.body);
+    if ((window.__copy || {}).hold) await new Promise((r) => { window.__release = r; });
+    const c = window.__copy || {status: 404, body: {detail: 'Not Found'}, headers: {}};
+    return new Response(JSON.stringify(c.body), {status: c.status,
+      headers: Object.assign({'Content-Type': 'application/json'}, c.headers || {})});
+  }; })();"""
+PICKER_ONLY = sys.argv[2:3] == ["picker"]
+
+
 async def pages() -> None:
     need_emulator()
     cdp.launch()
     page, ws = await cdp.open_page()
     await page.send("Page.addScriptToEvaluateOnNewDocument", source=ERRORS_JS)
+    await page.send("Page.addScriptToEvaluateOnNewDocument", source=COPY_ROUTE_JS)
     try:
         steps = (
-            (demo_reader, drift)
+            (picker,)
+            if PICKER_ONLY
+            else (demo_reader, drift)
             if LEARNING_ONLY
             else (demo_reader,)
             if DIGEST_ONLY
@@ -463,7 +605,7 @@ async def pages() -> None:
     finally:
         cdp.OUT.mkdir(parents=True, exist_ok=True)
         path = cdp.OUT / "results.json"
-        partial = LEARNING_ONLY or DIGEST_ONLY
+        partial = LEARNING_ONLY or DIGEST_ONLY or PICKER_ONLY
         old = json.loads(path.read_text()) if partial and path.exists() else {}
         path.write_text(json.dumps(old | results, indent=2, default=str) + "\n")
         await ws.close()

@@ -1,0 +1,176 @@
+{
+  "landing why (Professional)": "Why they use Gloss: \u201cKeep up with my field\u201d \u00b7 thinks in cricket",
+  "shot:picker-landing-professional": {
+    "1440": {
+      "png": "picker-landing-professional-1440.png",
+      "height": 316,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "picker-landing-professional-375.png",
+      "height": 461,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "landing why (Student)": "Why they use Gloss: \u201cI'm studying a subject\u201d \u00b7 thinks in law",
+  "shot:picker-landing-student": {
+    "1440": {
+      "png": "picker-landing-student-1440.png",
+      "height": 346,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "picker-landing-student-375.png",
+      "height": 461,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "landing why (Explorer)": "Why they use Gloss: \u201cI'm curious about new subjects\u201d \u00b7 thinks in software",
+  "shot:picker-landing-self_directed": {
+    "1440": {
+      "png": "picker-landing-self_directed-1440.png",
+      "height": 346,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "picker-landing-self_directed-375.png",
+      "height": 461,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "landing: copy request bodies": [
+    "{\"template\":\"professional\"}"
+  ],
+  "landing: page inert under the overlay": true,
+  "shot:picker-copying": {
+    "picker-copying-1440": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "picker-copying-375": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "picker-copying-375-dark": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "landing: slow line": "Still copying, almost there.",
+  "shot:picker-slow": {
+    "picker-slow-1440": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "picker-slow-375": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "picker-slow-375-dark": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "landing: after the copy": {
+    "url": "?persona=trader",
+    "overlay": false,
+    "inert": false
+  },
+  "shot:picker-menu": {
+    "1440": {
+      "png": "picker-menu-1440.png",
+      "menu_left_right": [
+        1023,
+        1363
+      ],
+      "hscroll": 0,
+      "axe": []
+    },
+    "375": {
+      "png": "picker-menu-375.png",
+      "menu_left_right": [
+        19,
+        359
+      ],
+      "hscroll": 0,
+      "axe": []
+    }
+  },
+  "switch failed: url": "?persona=trader",
+  "shot:picker-failed": {
+    "picker-failed-1440": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "picker-failed-375": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "picker-failed-375-dark": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "switch failed then Continue: url": "?persona=trader",
+  "switch busy: line": "Try again in 19 seconds. Nothing changed: you're still on the same demo.",
+  "shot:picker-busy": {
+    "picker-busy-1440": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "picker-busy-375": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "picker-busy-375-dark": {
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "switch landed": {
+    "url": "?persona=policy_student",
+    "chip": "Viewing as Student",
+    "focused": true
+  },
+  "shot:picker-after-switch": {
+    "1440": {
+      "png": "picker-after-switch-1440.png",
+      "rendered": true,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "picker-after-switch-375.png",
+      "rendered": true,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "picker: end demo": 204
+}

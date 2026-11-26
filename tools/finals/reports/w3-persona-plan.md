@@ -196,3 +196,153 @@ wording goes to Sourabh as report question 6). Should fix: Try first could show 
 report accuracy and this record (fixed). Non-blocking, left open: NotifyPanel's message for
 `digest_off`; the Margo bubble above the purpose question; a demo reader on /welcome hitting 403
 on the purpose save (demo readers don't reach /welcome).
+
+## Milestone 3: demo template picker (integrator task, 26 Nov; Sourabh's demo-templates decision)
+
+Source: integrator message 26 Nov, and STATUS "Decision (Sourabh, 2026-11-26) · demo readers become
+three server-side templates". w2-seed builds `demo_templates/{professional,student,self_directed}`
+and the copy route; this milestone is the web side only. No API code here, no model calls, $0.
+
+### Contract (proposed to w2-seed 26 Nov; this section is updated to whatever they confirm)
+- `POST /v1/demo/template` `{"template": "professional"|"student"|"self_directed"}`, anonymous token.
+- 200 `{template, persona, intent_persona, purpose, copied_at, replaced}`; `persona` is the legacy
+  demo key the web keeps sending as `?persona=` (trader / policy_student / newcomer).
+- 404 `templates_off` or `template_missing` → silent fallback: the old `?persona=` demo, as today.
+- 401 / 403 `demo_only` → fallback too (never block the visitor). 429 → "Too many switches" with
+  the Retry-After seconds. 5xx, network error or a 20 s timeout → failure state (below).
+
+### Mapping, one table (`lib/personas.ts`)
+| legacy key | label | template | purpose shown | frame |
+|---|---|---|---|---|
+| trader | Professional | professional | Keep up with my field | cricket |
+| policy_student | Student | student | I'm studying a subject | law |
+| newcomer | Explorer | self_directed | I'm curious about new subjects | software |
+Display order Professional, Student, Explorer. `DEFAULT_PERSONA` stays `newcomer` (no `?persona=`
+means Explorer, so old links and the static first paint keep working); `personaOf` falls back to
+the default by key, not to index 0. The purpose label comes from `PURPOSES` in learningApi.ts
+(one source); the 200's `purpose` wins when present.
+
+### UI
+1. Landing "View as" toggle (`landing/demoPersonas.ts`, `Hero.tsx`): labels Professional / Student /
+   Explorer; under the toggle one line "Uses Gloss to: Keep up with my field · thinks in cricket".
+   demo.json (generated) is not touched: its labels are the frames, and the landing test now checks
+   `DEMO_PERSONAS[i].frameLabel === demo.json label` and the key set, not the order.
+2. Header persona menu (`PersonaPicker.tsx`): same labels; each option shows the purpose line
+   ("Uses Gloss to: …") above the existing "Strong in …" line. Disabled while a copy runs.
+3. `lib/demoTemplate.ts` (new): `copyTemplate(persona, signal)` → a typed outcome
+   `copied | fallback | busy(retryAfterS) | failed`; `classify(status, detail)` is pure.
+4. `lib/demoSetup.ts` (new): a tiny external store (`useSyncExternalStore`):
+   `{status: idle|copying|failed|busy, persona, generation}`. `setupDemo(persona)` ignores calls while
+   copying; on `copied` bumps `generation`; on `fallback` returns to idle with no visible change.
+5. `components/DemoSetup.tsx` (new) + `styles/persona.css`: an overlay over the page (content stays
+   mounted underneath), fading in after 300 ms so a fast 404 shows nothing. Copy: "Setting up the
+   Professional demo", the purpose line, "Copying a sample history: saved items, ideas due for a
+   revisit, a digest." After 6 s: "Still copying, almost there." Failure: "That sample history
+   didn't load." with Try again and "Continue without it" (→ idle, plain `?persona=` demo).
+   Busy: "Too many switches. Try again in N seconds." role=status / alert, focus moves to the
+   overlay heading, Escape does nothing while copying.
+6. `App.tsx` `SignedIn`: renders `<DemoSetup />` for demo sessions and keys the route content by
+   `generation`, so every page remounts and refetches once a copy lands. (App.tsx is outside the
+   original brief; this task needs it. Listed in the report.)
+7. Landing `demo()`: navigate with `?persona=`, `startDemo()`, then `setupDemo(persona)`; the store
+   outlives the landing unmount. TopBar `setPersona`: navigate as today, then `setupDemo(k)`, using
+   the 200's `persona` if it differs.
+8. End demo: unchanged (DELETE /v1/me deletes users/{uid}, which holds the copy; w2-seed confirms).
+
+### Tests (vitest)
+- `classify`: every status/detail → outcome; Retry-After parsing; timeout → failed.
+- Store: copying → copied bumps generation; 404 → idle, no generation bump; second call while
+  copying is ignored; failed → retry → copied; continue → idle.
+- PersonaPicker: three labels in order, purpose line per option, disabled while copying.
+- Landing: toggle labels, purpose line follows the toggle; Try the demo calls the route with the
+  toggled template after `startDemo` (mocked), and a 404 leaves `?persona=` as the only effect.
+- DemoSetup: hidden for the first 300 ms, slow line after 6 s, failure buttons, busy seconds.
+- landingHero label test updated as above; wording test stays green.
+
+### Screenshots (local harness, CDP Fetch interception of the copy route; $0)
+Landing toggle on each persona; header menu open; overlay loading and slow; failure; busy; the
+library after a (mocked) copy. Phone width 390 and desktop 1280, light and dark for the overlay.
+
+### Risks
+- The route isn't merged yet: every non-200 except 429/5xx falls back silently, so merge order
+  doesn't matter. Once merged, the integrator checks the live 200 shape against this section.
+- Reads made under the overlay during a copy may see the pre-copy state; the generation remount
+  refetches everything once the copy lands.
+- The extension popup keeps its own persona labels (not in scope); noted for the integrator.
+
+### plan-reviewer REVISE (Milestone 3), 12 items, all applied; they override the text above
+1. Student frame is "law" (personas.py PERSONA_THINKS_IN, demo.json). The landing test compares
+   `DEMO_PERSONAS[i].frame` to demo.json's `frame` and its label to `frameLabel`; demo.json stays
+   out of the HeroStatic bundle.
+2. index.html is regenerated with `UPDATE_HERO=1` vitest and committed. The purpose line has a
+   fixed one-line box (no layout shift at 390 px).
+3. `short`, `initials` (PR / ST / EX) and `blurb` change too. Sidebar ("Professional's map this
+   week"), ProfilePage and ConnectPage take the new label: accepted wording; wideLayout.test.tsx
+   expectation updated.
+4. Lead-in is `Why they use Gloss: "I'm studying a subject"` (landing and picker).
+5. `setupDemo(persona, {previous})` owns the switch: the URL changes only once the copy is
+   accepted (200) or falls back; on busy, failed or Continue after a header switch, the URL stays
+   on the previous persona. On a first copy from the landing, Continue keeps the requested persona.
+   TopBar no longer navigates itself for demo sessions. Tests: busy keeps the old persona; failed then
+   Continue keeps the old persona.
+6. The landing calls `beginDemo(persona)` synchronously before `await startDemo()` (status copying,
+   no request yet); the store sends the POST once the anonymous token exists, and resets to idle
+   if `startDemo` throws. While copying, route content is `inert` from the first frame; only the
+   visual fade waits 300 ms. Told w2-seed: the copy must cope with a first-event `demo_graphs`
+   write landing at the same moment.
+7. End demo is disabled while a copy runs (AccountMenu.tsx touched). The store aborts any copy in
+   flight and resets status, persona and generation when the session uid changes or ends. Tests:
+   End demo disabled while copying; reset on sign-out.
+8. Overlay: `role="dialog"`, `aria-modal="true"`, `aria-labelledby` the heading; a polite status
+   region for progress, `role="alert"` for failure; focus moves to the heading when it becomes
+   visible; Escape = Continue in failure and busy, nothing while copying; reduced motion = no
+   fade. After a generation remount, focus returns to the persona chip (`data-persona-chip`).
+   Vitest for that.
+9. `copyTemplate` uses `api.raw.request` and parses `detail` and `Retry-After` itself
+   (recheckApi pattern). `classify`: any 404/405, 401, 403 and other unknown 4xx except 429 →
+   fallback; 429 → busy; 5xx, network error, timeout → failed. Each case tested.
+10. Asked w2-seed to confirm the copy replaces (so Try again after a timeout is safe) and to set a
+    rate limit that survives a rehearsal (3 switches + 1 retry). Acceptance check recorded.
+11. Extra tests: SignedIn remounts on a generation bump and not on fallback; TopBar sends the
+    matching template; compact chip shows the new short name and initials; the route is never
+    called for a signed-in (Google) session.
+12. Handover notes: a reload during a copy loses the overlay and doesn't retry (run sheet: wait for
+    it); an anonymous session left from an earlier day never gets copied and keeps old timestamps
+    (rehearse with a fresh session); the extension's persona labels (messages.ts, popup.ts) still say
+    Newcomer / Policy student.
+
+### plan-reviewer REVISE (Milestone 3, 2nd pass), 5 items + 2 nits, all applied
+1. Session binding: the reset lives in an effect in `DemoSetup.tsx` (mounted only inside
+   `SignedIn`, which gets `uid`), not a raw auth subscription; auth.ts is untouched. Its first
+   mount binds the store to that uid (`bindUid(uid)`; no reset). A later different uid, or the
+   unmount on sign-out, calls `resetDemo()` (abort + clear). The landing's flow is `beginDemo(p)`
+   (status copying, no request) → `await startDemo()` → `sendCopy()`; the landing's async
+   function survives its own unmount. Vitest: begin while signed out → signed in as A → the POST
+   is sent and not aborted; uid B or sign-out aborts it.
+2. Each copy has a request id; an outcome whose id isn't current is dropped. The request signal
+   is `AbortSignal.any([reset, AbortSignal.timeout(20_000)])`; only a `TimeoutError` maps to
+   `failed`, an `AbortError` from a reset is silent. Tests: reset then old 200 → no bump, no
+   navigate; reset then old abort → no failed state.
+3. Picking the persona already shown while idle does nothing (in `setupDemo`, so every caller
+   gets it). Test in the TopBar suite.
+4. Route content is `inert` whenever status isn't idle (copying, failed, busy); only the 300 ms
+   fade is tied to copying. Asserted in the DemoSetup vitest.
+5. Build flag `VITE_DEMO_TEMPLATES` ("1" = on, default off). Off: `beginDemo`/`setupDemo` skip
+   the route and the overlay entirely and keep today's `?persona=` flow exactly. Integrator sets
+   it in the staging web build (deploy_staging.sh line 95, integrator-owned). Test: flag off → no
+   POST, no overlay. Risk noted: with the flag on and the API flag off, a cold first click sits
+   under the overlay before falling back.
+Nits: the landing toggle opening on Explorer (its last segment) is intended: Explorer stays the
+default so the static first paint and old links don't change. The three purpose labels live in
+`personas.ts` (no learningApi import into the hero bundle) with a vitest that they equal the
+`PURPOSES` labels.
+
+### plan-reviewer REVISE (Milestone 3, 3rd pass), 1 item, applied (overrides 2nd-pass item 1)
+StrictMode (main.tsx) runs effects mount → cleanup → mount, so no reset may hang on an unmount.
+a. DemoSetup's effect only calls `bindUid(uid)`: same uid again does nothing; a different bound
+   uid resets. The cleanup does nothing.
+b. Sign-out resets from the top-level `App` (never unmounts): an effect on `session.status`
+   calls `resetDemo()` when it becomes "signed_out".
+c. `<DemoSetup />` is a sibling outside the content keyed by `generation`.
+d. The "begin signed out → signed in as A → POST sent, not aborted" and "generation bump remounts
+   the content" vitests render inside `<StrictMode>`.

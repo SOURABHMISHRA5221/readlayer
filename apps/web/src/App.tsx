@@ -1,9 +1,11 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 
+import { DemoSetup } from "./components/DemoSetup";
 import { StateView } from "./components/StateView";
 import { HeroStatic } from "./landing/Hero";
 import { useSession } from "./lib/auth";
 import { bootsToLanding } from "./lib/boot";
+import { resetDemo, useDemoSetup } from "./lib/demoSetup";
 import { profileApi } from "./lib/profileApi";
 import { registerWhenLoaded } from "./lib/pwa";
 import { sharedUrl, sharePath, stashSharedUrl, takeSharedUrl } from "./lib/share";
@@ -81,7 +83,12 @@ const loading = (
 export function App() {
   const url = useUrl();
   const session = useSession();
+  const setup = useDemoSetup();
   useEffect(() => registerWhenLoaded(), []); // installable app + the digest notification
+  // Sign-out (End demo included) forgets any demo template copy; App never unmounts.
+  useEffect(() => {
+    if (session.status === "signed_out") resetDemo();
+  }, [session.status]);
   // A link shared to Gloss while signed out waits in this tab (the link only, never the other
   // app's title or text) and opens once the reader is in.
   const sharedWhileOut = session.status === "signed_out" && matchRoute(url.pathname).name === "share";
@@ -117,7 +124,17 @@ export function App() {
       </Suspense>
     );
   }
-  return <SignedIn url={url} uid={session.uid} isDemo={session.isDemo} />;
+  // Finals w3-persona: a demo template copy keys the pages by `generation` (each refetches once
+  // it lands) and makes them inert while the overlay is up; the overlay sits outside that key.
+  const settingUp = session.isDemo && setup.status !== "idle";
+  return (
+    <>
+      <div className="demo-setup-host" key={setup.generation} inert={settingUp}>
+        <SignedIn url={url} uid={session.uid} isDemo={session.isDemo} />
+      </div>
+      {session.isDemo && <DemoSetup uid={session.uid} />}
+    </>
+  );
 }
 
 function SignedIn({ url, uid, isDemo }: { url: URL; uid: string; isDemo: boolean }) {
