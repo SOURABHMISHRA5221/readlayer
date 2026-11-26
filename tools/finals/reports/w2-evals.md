@@ -152,6 +152,7 @@ into the plan or this report beforehand:
 | F-hallucination | Google Hallucination, 200 (30 were 429s) | $0.90 | $0.900 | $0.385 (incl. retry) | $5.69 |
 | F-hallucination retry | the 30 errored rows | $0.14 | $0.135 | in the line above | $6.59 |
 | **Stream total** | | | **$4.24** | **$2.50** | cap $5 |
+| G (Sourabh's yes, 26 Nov) | negative control: Google Grounding on the 98 misleading cases | **$0.29** written here before the run ($0.003/note = 2× measured grounding) | pending | pending | $6.94 |
 
 - The Google SDK reports no usage, so each Google run charges its estimate to the shared ledger.
 - Measured cost comes from Cloud Monitoring, read only (`google_usage.json`): `token_count` for

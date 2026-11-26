@@ -551,6 +551,16 @@ def test_parse_explanation_flattens_the_agent_shape_and_tolerates_junk() -> None
     assert google_eval.parse_explanation(None) == []
 
 
+def test_negative_control_sends_the_mutated_note_against_its_source() -> None:
+    case = {"id": "R070-num", "mode": "span", "span": "repo rate", "perturbation": "changed_number",
+            "original": "Rates rose 25 bps.", "author_says": "Rates rose 20 bps.",
+            "paragraph": "Rates rose 25 bps on Friday."}  # fmt: skip
+    note = google_eval.adversarial_note(case)
+    spec = google_eval.case_spec(note, "grounding")
+    assert spec["response"] == "Rates rose 20 bps." and spec["context"] == case["paragraph"]
+    assert spec["eval_case_id"] == "R070-num"
+
+
 def test_merge_retry_replaces_only_errored_rows_and_keeps_order() -> None:
     previous = [
         {"id": "A", "metric": "hallucination", "grounded": True, "score": 1.0},
