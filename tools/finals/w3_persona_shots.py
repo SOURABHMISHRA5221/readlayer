@@ -20,6 +20,7 @@ LLM_DAILY_BUDGET_USD=0 so llm.py refuses any call before it leaves the process).
       uv run --project apps/api python tools/finals/w3_persona_shots.py pages
 
     # only the Learning section shots again, merged into results.json: `pages learning`
+    # only the three digest shots again, merged the same way: `pages digest`
 
 SHOTS_OUT gets the screenshots and results.json; SHOTS_PROFILE is the throwaway Chrome profile.
 """
@@ -74,6 +75,8 @@ addEventListener('error', (e) => window.__errs.push('error: ' + e.message));
 addEventListener('unhandledrejection', (e) => window.__errs.push('rejection: ' + String(e.reason).slice(0, 300)));"""
 # `pages learning` reruns only the Learning section shots, merged into the existing results.
 LEARNING_ONLY = sys.argv[2:3] == ["learning"]
+# `pages digest` reruns only the three digest shots, the same way.
+DIGEST_ONLY = sys.argv[2:3] == ["digest"]
 # How the Learning chips are drawn: native inputs hidden, no fieldset border, a check on the
 # chosen chip (the welcome page's chip look).
 CHIP_STYLE_JS = """(() => { const sec = document.querySelector('.learning'); if (!sec) return null;
@@ -308,49 +311,37 @@ async def demo_reader(page: cdp.Page) -> None:
             API, "PATCH", f"/v1/me/graph/c_repo?persona={key}", {"state": "unknown"}
         )
         record(f"{key}: not really on c_repo", fuzzy["status"])
-        # 2. the Learning section
-        await page.viewport(1440, 900)
-        await page.goto(W + f"/profile?persona={key}", wait=2.5)
-        ok = await page.wait_for(".learning")
-        learning = (await page.api(API, "GET", f"/v1/me/learning?persona={key}"))["body"] or {}
-        record(f"{key}: GET /v1/me/learning", {
-            "rendered": ok, "persona": learning.get("persona"), "source": learning.get("persona_source"),
-            "features": [(f["feature"], f["mode"], f["on"]) for f in learning.get("features", [])],
-            "exploring_topics": learning.get("exploring_topics"),
-            "digest_flavour": learning.get("digest_flavour")})  # fmt: skip
-        if intent == "self_directed":
-            await page.click_text(".learning__explore label.chip", "Science", 1.0)
-            topics = (await page.api(API, "GET", f"/v1/me/learning?persona={key}"))["body"]
-            record(f"{key}: picked Science topic", topics.get("exploring_topics"))
-        await page.eval(
-            "document.querySelector('.learning').scrollIntoView({block: 'start'}); 'ok'"
-        )
-        await shot_region(page, f"learning-{intent}", ".learning")
-        record(f"{key}: chip style", await page.eval(CHIP_STYLE_JS))
-        text = await page.eval("document.querySelector('.learning').innerText")
-        banned = [
-            w for w in ("score", "streak", "mastery", "%", "correct", "wrong") if w in text.lower()
-        ]
-        record(f"{key}: learning text", {"banned": banned, "head": text[:300]})
+        if not DIGEST_ONLY:
+            await learning_section(page, key, intent)
         if LEARNING_ONLY:
             continue
 
-        # 3. the digest
+        # 3. the digest (a student also gets one idea due on their schedule: "Coming back")
+        if intent == "student":
+            await seed_due(uid, key)
         digest = await page.api(API, "GET", f"/v1/me/digest?persona={key}")
         b = digest["body"] or {}
         record(f"{key}: GET /v1/me/digest", {
             "status": digest["status"], "flavour": b.get("flavour"), "sections": b.get("sections"),
             "headline": b.get("headline"), "saved_count": (b.get("saved_ready") or {}).get("count"),
-            "revisit": {k: (b.get("revisit") or {}).get(k) for k in ("fuzzy", "guess_wrong")}})  # fmt: skip
+            "revisit": b.get("revisit"), "due": b.get("due")})  # fmt: skip
         await full_shots(page, f"digest-{intent}", W + f"/digest?persona={key}", ".digest__title")
         order = await page.eval(
             "[...document.querySelectorAll('.digest__grid .digest__h')].map(h => h.innerText)"
         )
         flavour = await page.eval("document.querySelector('.digest__flavour')?.innerText")
-        record(f"{key}: digest page order", {"flavour_line": flavour, "headings": order})
+        text = await page.eval("document.body.innerText")
+        record(f"{key}: digest page", {
+            "flavour_line": flavour, "headings": order,
+            "wrong_anywhere": "wrong" in text.lower(),
+            "revisit_sub": await page.eval(
+                "document.querySelector('#digest-revisit')?.parentElement"
+                ".querySelector('.digest__sub')?.innerText ?? null"),
+            "idea_meta": await page.eval(
+                "[...document.querySelectorAll('.digest__idea')].map(i => i.innerText)")})  # fmt: skip
 
     # 4. the reader footer
-    if LEARNING_ONLY:
+    if LEARNING_ONLY or DIGEST_ONLY:
         record("end demo", (await page.api(API, "DELETE", "/v1/me"))["status"])
         return
     cid = url_hash(ARTICLES[0][0])
@@ -369,6 +360,42 @@ async def demo_reader(page: cdp.Page) -> None:
     else:
         record("reader: page text", await page.eval("document.body.innerText.slice(0, 500)"))
     record("end demo", (await page.api(API, "DELETE", "/v1/me"))["status"])
+
+
+async def seed_due(uid: str, key: str) -> None:
+    """One idea due today on the demo persona's schedule (w3-retention): "still fuzzy" on
+    Inflation three days ago puts it in box 1, due a day later."""
+    from app.learning import schedule
+
+    then = datetime.now(UTC) - timedelta(days=3)
+    state = schedule.record({}, "c_inflation", "still_fuzzy", then)
+    await write_doc(f"users/{uid}/schedule/{key}", {"entries": schedule.to_doc(state)},
+                    merge=False)  # fmt: skip
+
+
+async def learning_section(page: cdp.Page, key: str, intent: str) -> None:
+    # 2. the Learning section
+    await page.viewport(1440, 900)
+    await page.goto(W + f"/profile?persona={key}", wait=2.5)
+    ok = await page.wait_for(".learning")
+    learning = (await page.api(API, "GET", f"/v1/me/learning?persona={key}"))["body"] or {}
+    record(f"{key}: GET /v1/me/learning", {
+            "rendered": ok, "persona": learning.get("persona"), "source": learning.get("persona_source"),
+            "features": [(f["feature"], f["mode"], f["on"]) for f in learning.get("features", [])],
+            "exploring_topics": learning.get("exploring_topics"),
+            "digest_flavour": learning.get("digest_flavour")})  # fmt: skip
+    if intent == "self_directed":
+        await page.click_text(".learning__explore label.chip", "Science", 1.0)
+        topics = (await page.api(API, "GET", f"/v1/me/learning?persona={key}"))["body"]
+        record(f"{key}: picked Science topic", topics.get("exploring_topics"))
+    await page.eval("document.querySelector('.learning').scrollIntoView({block: 'start'}); 'ok'")
+    await shot_region(page, f"learning-{intent}", ".learning")
+    record(f"{key}: chip style", await page.eval(CHIP_STYLE_JS))
+    text = await page.eval("document.querySelector('.learning').innerText")
+    banned = [
+        w for w in ("score", "streak", "mastery", "%", "correct", "wrong") if w in text.lower()
+    ]
+    record(f"{key}: learning text", {"banned": banned, "head": text[:300]})
 
 
 # ---------------------------------------------------------------- 2b. drift card
@@ -421,7 +448,13 @@ async def pages() -> None:
     page, ws = await cdp.open_page()
     await page.send("Page.addScriptToEvaluateOnNewDocument", source=ERRORS_JS)
     try:
-        steps = (demo_reader, drift) if LEARNING_ONLY else (onboarding, demo_reader, drift)
+        steps = (
+            (demo_reader, drift)
+            if LEARNING_ONLY
+            else (demo_reader,)
+            if DIGEST_ONLY
+            else (onboarding, demo_reader, drift)
+        )
         for step in steps:
             try:
                 await step(page)
@@ -430,7 +463,8 @@ async def pages() -> None:
     finally:
         cdp.OUT.mkdir(parents=True, exist_ok=True)
         path = cdp.OUT / "results.json"
-        old = json.loads(path.read_text()) if LEARNING_ONLY and path.exists() else {}
+        partial = LEARNING_ONLY or DIGEST_ONLY
+        old = json.loads(path.read_text()) if partial and path.exists() else {}
         path.write_text(json.dumps(old | results, indent=2, default=str) + "\n")
         await ws.close()
         cdp.stop()

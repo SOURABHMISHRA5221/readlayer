@@ -136,8 +136,23 @@
     "saved_count": 0,
     "revisit": {
       "fuzzy": 1,
-      "guess_wrong": 1
-    }
+      "guess_wrong": 1,
+      "ideas": [
+        {
+          "concept_id": "c_repo",
+          "label": "Repo rate",
+          "domain": "policy",
+          "reason": "fuzzy"
+        },
+        {
+          "concept_id": "c_yield",
+          "label": "Bond yield",
+          "domain": "finance",
+          "reason": "guess_wrong"
+        }
+      ]
+    },
+    "due": []
   },
   "shot:digest-professional": {
     "1440": {
@@ -256,12 +271,33 @@
       "saved",
       "notes"
     ],
-    "headline": "2 ideas are worth another look, and you needed fewer notes than last week.",
+    "headline": "2 ideas are worth another look, 1 idea is coming back for a revisit, and you needed fewer notes than last week.",
     "saved_count": 0,
     "revisit": {
       "fuzzy": 1,
-      "guess_wrong": 1
-    }
+      "guess_wrong": 1,
+      "ideas": [
+        {
+          "concept_id": "c_repo",
+          "label": "Repo rate",
+          "domain": "policy",
+          "reason": "fuzzy"
+        },
+        {
+          "concept_id": "c_yield",
+          "label": "Bond yield",
+          "domain": "finance",
+          "reason": "guess_wrong"
+        }
+      ]
+    },
+    "due": [
+      {
+        "concept_id": "c_inflation",
+        "label": "Inflation",
+        "domain": "economics"
+      }
+    ]
   },
   "shot:digest-student": {
     "1440": {
@@ -388,8 +424,23 @@
     "saved_count": 0,
     "revisit": {
       "fuzzy": 1,
-      "guess_wrong": 1
-    }
+      "guess_wrong": 1,
+      "ideas": [
+        {
+          "concept_id": "c_repo",
+          "label": "Repo rate",
+          "domain": "policy",
+          "reason": "fuzzy"
+        },
+        {
+          "concept_id": "c_yield",
+          "label": "Bond yield",
+          "domain": "finance",
+          "reason": "guess_wrong"
+        }
+      ]
+    },
+    "due": []
   },
   "shot:digest-self_directed": {
     "1440": {
@@ -518,5 +569,45 @@
       "\"\u2713\""
     ],
     "chip_radius": "999px"
+  },
+  "trader: digest page": {
+    "flavour_line": "Catch-up: what's ready and how your week went.",
+    "headings": [
+      "Ready for you\n0",
+      "Notes you needed"
+    ],
+    "wrong_anywhere": false,
+    "revisit_sub": null,
+    "idea_meta": []
+  },
+  "policy_student: digest page": {
+    "flavour_line": "Revision first: ideas worth another look, then what's ready.",
+    "headings": [
+      "Worth another look\n2",
+      "Coming back\n1",
+      "Ready for you\n0",
+      "Notes you needed"
+    ],
+    "wrong_anywhere": false,
+    "revisit_sub": "Ideas you said weren't clear, or where another meaning fit better, in the last 7 days.",
+    "idea_meta": [
+      "Repo rate\npolicy \u00b7 You said \u201cNot really\u201d",
+      "Bond yield\nfinance \u00b7 Another meaning fit better",
+      "Inflation\neconomics"
+    ]
+  },
+  "newcomer: digest page": {
+    "flavour_line": "Exploration first: what's ready to open, then ideas to revisit.",
+    "headings": [
+      "Ready for you\n0",
+      "Worth another look\n2",
+      "Notes you needed"
+    ],
+    "wrong_anywhere": false,
+    "revisit_sub": "Ideas you said weren't clear, or where another meaning fit better, in the last 7 days.",
+    "idea_meta": [
+      "Repo rate\npolicy \u00b7 You said \u201cNot really\u201d",
+      "Bond yield\nfinance \u00b7 Another meaning fit better"
+    ]
   }
 }

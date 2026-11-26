@@ -28,6 +28,16 @@ Plan, the three plan-reviewer rounds (each REVISE applied) and the milestone-rev
    They're now "Another meaning fit better" and "...or where another meaning fit better". Please OK
    or reword.
 
+7. **Know this? gates.** Should Know this? get the spec's first-article, 7-day and skip-halving
+   gates after Demo Day? (They'd hide it for a fresh demo reader unless the seed adds an earlier
+   article.) Or are its current limits (one per article view, three a day) enough for the demo?
+
+## Rehearsal notes
+- A demo reader's three personas share one users/{uid} doc. A Learning switch flipped under one
+  persona (Try first, pause, a topic) applies to all three, and so does a demo goal. Reset
+  between run-throughs, or use a fresh demo reader.
+- The trader shows no guesses and no Know this? (question 5).
+
 ## Commits (worktree-w3-persona)
 - 9087f0f policy module, 7545c8c policy_inputs helper: on finals as abc57c7. w3-reasoning merged
   both by SHA, so never rewrite them.
@@ -48,6 +58,13 @@ Plan, the three plan-reviewer rounds (each REVISE applied) and the milestone-rev
 - The try-first cap is the "few" guess mode (`GUESS_FEW` = 2) rather than a call to
   `persona_policy.cap`; a test pins `cap(student|self_directed, "try_first") == GUESS_FEW`.
 - The Know this? cap stays at 1 per article (question 3).
+- **Know this? misses spec gates 4 and 5** (integrator's review). The scorer's
+  `uncertainty_prompt` doesn't check "not the reader's first article", "concept not prompted in the
+  last 7 days" (only w3-retention's `ask.ignored_lately` covers scheduled ideas) or "skipped 3 times
+  in a row, then frequency halves". It keeps its own limits: one per article view, three a day,
+  none while paused. Try first does meet those gates. Not coded now: the scorer is shared, it's
+  close to freeze, and a first-article gate would hide Know this? for a fresh demo reader on stage.
+  See question 7.
 
 ## What changed
 ### Policy (`app/reader/persona_policy.py`, pure)
@@ -169,9 +186,11 @@ professional, policy_student student, newcomer self_directed) and the spec's gat
   errors. `results.json` records each check.
   "Ready for you" is 0 on the digests: the seeded saves aren't at the right level for these readers.
   "Coming back" is empty until w3-retention merges.
-- `digest-*.png` and their `results.json` entries predate bf799e2, so the student digest still shows
-  the old "Guessed wrong" label there. The code and vitest have the new copy; re-shoot with
-  `tools/finals/w3_persona_shots.py pages` if needed for judging.
+- The `digest-*.png` shots were re-taken after bf799e2 and w3-retention's merge
+  (`w3_persona_shots.py pages digest`, $0). Student: Worth another look (with "Another meaning fit
+  better"), Coming back (Inflation, a seeded due idea), Ready, Notes. "wrong" appears on none of
+  the three pages (`results.json`: `wrong_anywhere: false`). The "Get this every week" panel is
+  gone because w3-growth's 0b3dd46 hides it when push isn't configured.
 - `LearningPrefs.tsx` is no longer mounted (left in place, unused).
 - milestone-reviewer: FIX, then SHIP at addc513.
 - The harness found the Learning chips unstyled on the profile (welcome.css loads only on
