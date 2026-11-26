@@ -169,6 +169,11 @@ professional, policy_student student, newcomer self_directed) and the spec's gat
   errors. `results.json` records each check.
   "Ready for you" is 0 on the digests: the seeded saves aren't at the right level for these readers.
   "Coming back" is empty until w3-retention merges.
+- `digest-*.png` and their `results.json` entries predate bf799e2, so the student digest still shows
+  the old "Guessed wrong" label there. The code and vitest have the new copy; re-shoot with
+  `tools/finals/w3_persona_shots.py pages` if needed for judging.
+- `LearningPrefs.tsx` is no longer mounted (left in place, unused).
+- milestone-reviewer: FIX, then SHIP at addc513.
 - The harness found the Learning chips unstyled on the profile (welcome.css loads only on
   /welcome). Fixed with scoped `.learning .chip` rules in persona.css, then re-shot and checked.
 
