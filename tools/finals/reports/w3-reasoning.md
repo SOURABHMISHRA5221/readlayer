@@ -90,6 +90,20 @@ deadline raise in the follow-up commit).**
   under the first fix's 12 s, so the first-call deadlines are now 20 s / 25 s. Local probe: 4
   concurrent cold calls in 1.3–1.7 s, then 0.27 s warm.
 
+## Pre-warm (Sourabh's decision 3)
+w2-seed's demo path (`scripts/seed_finals_demo.py` on its branch, recipe `DEMO`): The Hindu "Stock
+markets close lower amid elevated crude oil, rising inflation" (`25e4b7ff…`, warm since gate run
+1), ET "Rate cut cycle near turning point…" (`a657ec2c…`) and ET fuel and finance shocks
+(`d7f28d43…`). The last two were warmed at 07:4x UTC 26 Nov: both show questions, 6 in all, every
+one passing all checks. Sensex, GTA 6, Polymarket and 17 other library articles are warm from gate
+run 1.
+
+**Demo catch for the integrator and w2-seed:** the only seeded demo reader is `newcomer`, whose
+intent persona is self-directed, so the policy shows pre-read questions only in deeper exploration
+for that article's topic. To show pre-read on stage, open the article as the `policy_student` demo
+reader (intent student, with at least one prior engaged article), or turn on deeper exploration
+for the newcomer's topic once w3-persona's toggle writes `exploring_topics`.
+
 ## Gate results
 
 **Pre-read** (gate run 1, 06:28–06:42 UTC 26 Nov, `evals/results/reasoning_gate/20261126T063442.json`):
@@ -217,8 +231,10 @@ splitting keeps the text exactly as published), e.g. #6.
 | 26 Nov 06:3x | probes: 5 grounding calls (cold start), 1 why-true step-through | < $0.01 | < $0.01 | — |
 | 26 Nov 06:43 | why-true re-gate, 30 claims | $0.36 | ≈ $0.20 | $0.45 |
 | 26 Nov 06:45 | why-true re-gate, 10 more claims | $0.12 | ≈ $0.07 | $0.10 |
+| 26 Nov 07:3x | probe: 3 claim-free sentences to Check Grounding (response shape) | < $0.01 | < $0.01 | — |
+| 26 Nov 07:4x | pre-warm 2 demo-path articles (pre-read) | $0.09 | ≈ $0.06 | $0.06 |
 
-**Stream total ≈ $1.37 own**, against the $5 cap. Upper bound by ledger deltas: $3.85, which
+**Stream total ≈ $1.43 own**, against the $5 cap. Upper bound by ledger deltas: $3.91, which
 includes other streams' spend in the same windows. Each run was under $2. Staging ledger for 26 Nov
 read $4.35 after my last run; the cap is $10 per Sourabh.
 
