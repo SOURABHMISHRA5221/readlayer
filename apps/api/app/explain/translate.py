@@ -537,6 +537,8 @@ class CheckResult:
 async def _ground(back: str, english: str) -> tuple[GroundingStatus, GroundingResult | None]:
     try:
         result = await grounding.check(back, [english], require_fact=0)
+    except grounding.NothingToCheck:  # w3-reasoning: claim-free notes cache (Sourabh, 26 Nov)
+        return "no_claims", None
     except grounding.GroundingUnavailable:
         return "unavailable", None
     return ("passed" if result.passed else "failed"), result
