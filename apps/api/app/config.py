@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     # Online concept growth (M2.2, DESIGN §2): new concepts from an ingest's unlinked demands.
     # Off until the seeded graph is serving (deploy.env.yaml); also the demo kill switch.
     growth_enabled: bool = False
+    # Finals w3-persona (Sourabh, 26 Nov): demo readers may hold goals, staging only. Never set in
+    # production. Demo readers save goals only from paths with no model call (app/me/goals.py).
+    demo_goals_enabled: bool = False
     growth_per_article: int = 5
     growth_per_uid_day: int = 25  # per reader, Google or anonymous (decision 35)
     growth_per_day: int = 100  # all readers together
