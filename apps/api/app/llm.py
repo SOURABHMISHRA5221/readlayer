@@ -138,6 +138,7 @@ ROUTES: dict[str, Route] = {
     "preread_questions": Route("writer_model", "model_fast"),
     "why_followup": Route("writer_model", "model_fast"),
     "question_check": Route("judge_model", None),
+    "why_select": Route("judge_model", None),  # picks article sentences by number only
     # Media transcripts (DESIGN §21), via transcribe(). Quality model, no fallback: the fast
     # model dropped a third of the speech on a measured window with no error (Media plan).
     "transcribe": Route("model_quality", None, timeout_s=90.0, reasoning_effort="low"),
