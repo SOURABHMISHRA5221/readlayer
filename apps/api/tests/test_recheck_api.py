@@ -575,3 +575,32 @@ def test_a_refused_hide_is_a_422_not_a_silent_success(client, monkeypatch):
     monkeypatch.setattr(learning_repo, "set_override", refuse)
     r = client.post("/v1/recheck/art/offer?persona=policy_student", json={"action": "hide"})
     assert r.status_code == 422 and r.json()["detail"] == "hide_refused"
+
+
+@pytest.fixture
+def demo_goals_flag(monkeypatch, request):
+    """DEMO_GOALS_ENABLED for one test; the settings cache is cleared before and after."""
+    from app import config
+
+    monkeypatch.setenv("DEMO_GOALS_ENABLED", request.param)
+    config.get_settings.cache_clear()
+    yield request.param
+    config.get_settings.cache_clear()
+
+
+@pytest.mark.parametrize(
+    "demo_goals_flag,expected",
+    [("false", "link"), ("true", "prompt")],
+    indirect=["demo_goals_flag"],
+)
+def test_demo_student_goal_counts_only_with_demo_goals(client, docs, demo_goals_flag, expected):
+    url = "/v1/recheck/art/offer?persona=policy_student"
+    docs.docs["users/demo1/goals/g1"] = {"type": "learning", "topic": "economics", "targets": []}
+    # a demo reader's history lives in its demo graph, per persona: past its first article
+    from datetime import UTC, datetime
+
+    graph = docs.docs.get("users/demo1/demo_graphs/policy_student") or {}
+    docs.docs["users/demo1/demo_graphs/policy_student"] = graph | {
+        "engaged": {"other": datetime(2026, 11, 20, tzinfo=UTC)}
+    }
+    assert client.get(url).json()["offer"] == expected

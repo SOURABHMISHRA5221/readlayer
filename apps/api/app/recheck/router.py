@@ -24,6 +24,7 @@ from app.content.access import require_readable
 from app.context import ReaderContext, reader_context
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc
+from app.me.goals import demo_goals
 from app.reader.onboarding_purpose import PatchRejected
 from app.reader.persona_policy import Persona
 from app.recheck import audio, policy, service
@@ -105,7 +106,9 @@ async def _reading(doc: ContentDoc, ctx: ReaderContext) -> policy.Reading:
     graph = get_graph()
     concepts = [d.target_id for d in doc.demands if d.target_id]
     domains = {c: n.domain for c in concepts if (n := graph.get(c)) is not None}
-    goals = [] if ctx.persona is not None else await _goals(ctx.uid)
+    # Demo readers hold goals only with DEMO_GOALS_ENABLED (shared by their three personas).
+    read_goals = ctx.persona is None or demo_goals(ctx.caller)
+    goals = await _goals(ctx.uid) if read_goals else []
     for goal in goals:
         for t in goal.get("targets", []):
             cid = t.get("concept_id") if isinstance(t, dict) else None
