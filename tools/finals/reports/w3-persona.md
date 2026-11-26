@@ -1,6 +1,7 @@
 # w3-persona report
 
-Plan and the three plan-reviewer rounds: `tools/finals/reports/w3-persona-plan.md`.
+Plan, the three plan-reviewer rounds (each REVISE applied) and the milestone-reviewer round:
+`tools/finals/reports/w3-persona-plan.md`.
 
 ## Questions for Sourabh
 1. ~~Pause~~ **Approved by Sourabh (26 Nov, via the integrator):** "Pause all learning prompts" is the
@@ -13,17 +14,40 @@ Plan and the three plan-reviewer rounds: `tools/finals/reports/w3-persona-plan.m
    the student cap of 3 is effectively 1. Raising it means the scorer and reader UI must take
    several prompts. Left as is this close to freeze.
 4. **"Always" for guesses** now reads as "A few" (2), to keep the spec's try-first cap. The
-   Learning page replaces the Off / A few / Always box with one Try first switch. The old
-   `guess_first` setting still exists, so "Off" there still turns guesses off.
+   Learning page replaces the Off / A few / Always box with one Try first switch (LearningPrefs is
+   no longer mounted). A reader whose stored `guess_first` is "off" sees Try first as off; switching
+   it on wins over that old "off".
+5. **The demo changes (please confirm before rehearsal).** Through `DEMO_INTENT`, trader is
+   professional: **no guesses and no Know this? by default**, and a catch-up digest. The rehearsed
+   "same article, two readers" (docs/recording.md: newcomer vs trader) will show that. newcomer
+   (self-directed) gets Know this?, but Try first only after switching it on
+   (`PATCH /v1/me/learning?persona=newcomer {"overrides":{"try_first":true}}`) or deeper exploration
+   on the topic. policy_student gets both. w2-seed has been told.
+6. **Digest wording.** w1-reach's missed-guess label "Guessed wrong" and the subline "...or
+   guessed wrong" now lead the student's digest, against the spec's "no right/wrong wording".
+   They're now "Another meaning fit better" and "...or where another meaning fit better". Please OK
+   or reword.
 
 ## Commits (worktree-w3-persona)
 - 9087f0f policy module, 7545c8c policy_inputs helper: on finals as abc57c7. w3-reasoning merged
   both by SHA, so never rewrite them.
 - 2c2608c profile fields and `/v1/me/learning`: on finals as d07ff76. 3c12159 tolerant fields:
-  cherry-picked onto finals as 7e6ed51.
-- a9685cb guess-first and Know this? on the policy, digest by persona (backend). NOT on finals yet.
-- 31f6fc7 web: purpose question, Learning settings, digest flavours, disclaimer. NOT on finals yet.
-- Merge of finals be8e8d3 (clean).
+  cherry-picked onto finals as 7e6ed51 (it shows as a duplicate change on merge; git handles it).
+- To merge now: a9685cb wiring and digest (backend); 31f6fc7 web; 0f7a5fb demo goals; 182d7d3
+  screenshots, chip styles, report; bf799e2 milestone-review fixes; plus the report and plan commit
+  on top.
+- Merges of finals: 277e0b0 (be8e8d3) and 198ab5d (09e738a, which brings w3-retention).
+  The branch was re-tested after that last merge (numbers below).
+
+## Deviations from the plan
+- Digest GET has no `off: true` (plan B). A reader who switched the digest off still sees their
+  page; only "Send it to me now" refuses, with 409 `digest_off`. NotifyPanel shows that as "couldn't
+  be sent"; low risk, since push isn't set up on staging.
+- The profile offers the three personas ("Keep up", "Study", "Explore"), not the six purposes (those
+  are in onboarding), plus the familiarity question for students.
+- The try-first cap is the "few" guess mode (`GUESS_FEW` = 2) rather than a call to
+  `persona_policy.cap`; a test pins `cap(student|self_directed, "try_first") == GUESS_FEW`.
+- The Know this? cap stays at 1 per article (question 3).
 
 ## What changed
 ### Policy (`app/reader/persona_policy.py`, pure)
@@ -92,13 +116,16 @@ professional, policy_student student, newcomer self_directed) and the spec's gat
   goals or the saves offer cover the demo.
 
 ## Outside-file edits (hooks)
-- `app/config.py` (+3), `app/me/goals.py` (gate helper and 4 call sites), `app/me/saved.py`
+- `app/config.py` (+3), `app/me/goals.py` (gate helper and 3 call sites: list, create, delete), `app/me/saved.py`
   (2 lines), `tools/finals/deploy.finals.env.yaml` (+6): demo goals.
 - `app/main.py`: import and include of the learning router (2 lines).
 - `app/store/reader_repo.py`: the field block plus four small tolerant validators (asked for by the
   integrator).
-- `app/content/router.py`: the 2 gates above, plus a `GUESS_ORDER` constant and one import.
-- `app/digest/router.py`: flavour, sections and due on the response; the digest_off check on send.
+- `app/content/router.py`: the 2 gates above, a `GUESS_ORDER` constant, `try_first_mode()`, imports.
+- `app/digest/router.py`: flavour, sections and due on the response (due from w3-retention's
+  schedule, try/except so a schedule error empties that section only); the digest_off check on send.
+- `apps/web/src/lib/digestApi.ts` and `DigestPage.tsx`: the missed-guess label and subline lose
+  "wrong" (question 6); `test/digest.test.tsx` expectation updated.
 - `apps/web/src/pages/ReaderPage.tsx`: 1 mount and 1 import. `ProfilePage.tsx`: mount swapped
   (LearningPrefs to LearningSettings). `DigestPage.tsx`: `DigestSections` replaces the fixed
   grid. `welcome/AboutScreen.tsx`: the purpose question and its save. `welcome/DiscoverScreen.tsx`:
@@ -108,31 +135,27 @@ professional, policy_student student, newcomer self_directed) and the spec's gat
   switches Try first on).
 
 ## For the integrator
-- **Conflict with w3-retention in `content/router.py`.** It rewrites the same `get_annotations`
-  lines (`mode`, `score_for`, its `learning.in_article` call). Keep both: compute the persona
-  try-first gate before `mode_for`, and pass retention's due ideas to `score_for`. Retention's
-  `ask.in_article` already applies `may_prompt(..., "know_this")`, which matches the
-  `prompts_allowed` gate here.
-- **Due ideas in the digest**, once `app.learning` is on finals: in `digest/router.build_digest`,
-  inside try/except, `state = await app.learning.service.repo().load(ctx.uid, persona, now)`, then
-  `due=build.due_ideas(schedule.due(state, now, persona, overrides, where="digest"), graph)`.
-  Retention already returns [] for professionals.
+- **w3-retention is merged into this branch (198ab5d).** `content/router.py` auto-merged as
+  intended: the persona try-first gate runs before `mode_for`, and retention's due ideas pass to
+  `score_for`. Retention's `ask.in_article` already applies `may_prompt(..., "know_this")`,
+  consistent with the `prompts_allowed` gate. The digest's "Coming back" section now reads
+  `schedule.due(..., where="digest")` (test: a student's due idea appears; a professional's never).
 - `update_learning` rewrites the whole doc via `UserProfile.model_dump`, as `update_settings`
   does, so w2-languages' fields must be on the same model; they are, once merged.
 - All demo personas of one anonymous reader share one users/{uid} doc, so an override set under
   one applies to all three.
 
 ## Tests and evidence
-- API: pytest 2268 passed / 10 skipped on the branch after merging finals; ruff clean.
-  `make test-emulator` 9 passed (incl. `test_learning_emulator.py`: real transactions, export,
-  delete).
+- After merging finals 09e738a (198ab5d) and the review fixes: API pytest 2459 passed / 11 skipped;
+  ruff clean; `make test-emulator` 10 passed (incl. `test_learning_emulator.py`: real
+  transactions, export, delete); web vitest 406 passed; `pnpm -r typecheck` and
+  `pnpm --filter web build` green.
 - Policy: every matrix cell, cap, override, pause and exploring case (`test_persona_policy.py`).
   Purpose and patches: `test_onboarding_purpose.py`. API: `test_learning_api.py`, including junk
   values across all six fields. Wiring: `test_persona_wiring.py`. Digest: `test_digest_flavour.py`.
-- Web: vitest 396 passed (`test/persona.test.tsx`: the three digest flavours, settings switches and
-  read-only rows, pause, drift, demo lock, purpose follow-up, disclaimer byte-exact).
-  `pnpm -r typecheck` and `pnpm --filter web build` green.
-- API after the demo goals commit: 2273 passed / 10 skipped.
+- Web: `test/persona.test.tsx`: the three digest flavours (with a banned-word check), settings
+  switches and read-only rows, pause, drift, demo lock, the profile familiarity question, purpose
+  follow-up, disclaimer byte-exact.
 - Screenshots in `tools/finals/reports/w3-persona-shots/`, each at 1440 and 375, taken on a local
   harness (emulators, local API with `LLM_DAILY_BUDGET_USD=0`, vite, headless Chrome), $0, with
   `tools/finals/w3_persona_shots.py`:

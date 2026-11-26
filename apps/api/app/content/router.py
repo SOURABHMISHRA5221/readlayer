@@ -53,6 +53,7 @@ def try_first_mode(user: UserProfile, allowed: bool) -> GuessMode:
         chosen = "few"
     return min(chosen, "few", key=GUESS_ORDER.index)
 
+
 log = logging.getLogger(__name__)
 
 ID_PATTERN = r"^[A-Za-z0-9_-]+$"

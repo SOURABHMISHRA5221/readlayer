@@ -84,7 +84,9 @@ def test_an_old_guess_off_shows_try_first_off_until_switched_on(env, seen):  # n
     assert c.patch("/v1/me/settings", json={"guess_first": "off"}).status_code == 200
     spans(c)
     assert seen[-1][1] == "off"
-    row = next(f for f in c.get("/v1/me/learning").json()["features"] if f["feature"] == "try_first")
+    row = next(
+        f for f in c.get("/v1/me/learning").json()["features"] if f["feature"] == "try_first"
+    )
     assert (row["on"], row["chosen"]) == (False, False)  # the switch matches what happens
     body = c.patch("/v1/me/learning", json={"overrides": {"try_first": True}}).json()
     assert next(f for f in body["features"] if f["feature"] == "try_first")["on"] is True

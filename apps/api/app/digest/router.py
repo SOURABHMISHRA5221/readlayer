@@ -23,6 +23,8 @@ from app.content import catalog
 from app.context import ReaderContext, hidden_ids, reader_context
 from app.digest import build, push
 from app.graph.loader import get_graph
+from app.learning import schedule
+from app.learning import service as learning_service
 from app.me.router import require_consent
 from app.reader import persona_policy
 from app.store.docstore import get_doc_store
@@ -104,14 +106,27 @@ async def build_digest(ctx: ReaderContext, now: datetime) -> build.Digest:
     # week's dwell and note events); wrong_guesses keeps the wrong ones and revisit the last 7 days.
     guesses = await store.list_where(f"{user_path(ctx.uid)}/events", "type", "guess")
     guessed_wrong = build.wrong_guesses(doc for _, doc in guesses)
-    persona, _, _ = persona_policy.policy_inputs(ctx.user, ctx.persona, None)  # w3-persona
+    persona, overrides, _ = persona_policy.policy_inputs(ctx.user, ctx.persona, None)  # w3-persona
     return build.Digest(
         saved=build.saved_ready(saved, docs, graph, ctx.state, now, readiness=readiness),
         revisit=build.revisit(ctx.state.edges, graph, now, guessed_wrong=guessed_wrong),
         notes=build.notes_trend(await ReaderRepo(store).get_weekly(ctx.uid), now),
         flavour=persona_policy.digest_flavour(persona),
-        # due=build.due_ideas(<w3-retention schedule.due(...)>, graph) once app.learning merges
+        due=build.due_ideas(await _due(ctx, persona, overrides, now), graph),
     )
+
+
+async def _due(
+    ctx: ReaderContext, persona: persona_policy.Persona, overrides: dict[str, bool], now: datetime
+) -> list[str]:
+    """w3-retention's ideas coming due, for the digest (none for professionals or with spaced
+    repetition off). A schedule that can't be read leaves the section empty, never the page."""
+    try:
+        state = await learning_service.repo().load(ctx.uid, ctx.persona, now)
+        return schedule.due(state, now, persona, overrides, where="digest")
+    except Exception as exc:  # the digest still answers without its "coming back" section
+        log.warning("digest due failed", extra={"error": type(exc).__name__})
+        return []
 
 
 @router.get("/me/digest", response_model=DigestOut)

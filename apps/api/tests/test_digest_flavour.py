@@ -18,6 +18,7 @@ from app.digest.build import (
 )
 from app.main import app
 from tests.fakes import auth, consented
+from tests.test_guess_api import env  # noqa: F401  (a fixture: the small graph with c_bond)
 
 NOW = datetime(2026, 11, 26, 9, tzinfo=UTC)
 
@@ -87,3 +88,33 @@ def test_demo_readers_digest_follows_their_demo_persona():
     c = TestClient(app, headers=auth("a-digest", anonymous=True))
     assert c.get("/v1/me/digest?persona=trader").json()["flavour"] == "catch_up"
     assert c.get("/v1/me/digest?persona=policy_student").json()["flavour"] == "revision"
+
+
+def _seed_due(uid, concept="c_bond"):
+    """One idea marked fuzzy 3 days ago: box 1 (1 day), so due now (w3-retention's schedule)."""
+    import asyncio
+    from datetime import timedelta
+
+    from app.learning import schedule
+    from app.store.docstore import get_doc_store
+    from app.store.schedule_repo import schedule_path
+
+    then = datetime.now(UTC) - timedelta(days=3)
+    state = schedule.record({}, concept, "still_fuzzy", then)
+
+    async def body(t):
+        t.set(schedule_path(uid, None), {"entries": schedule.to_doc(state)})
+
+    asyncio.run(get_doc_store().run(body))
+
+
+def test_due_ideas_reach_a_students_digest_not_a_professionals(env):  # noqa: F811
+    student = consented(TestClient(app, headers=auth("g-due-student")))
+    student.patch("/v1/me/learning", json={"purpose": "exam"})
+    _seed_due("g-due-student")
+    assert [d["concept_id"] for d in student.get("/v1/me/digest").json()["due"]] == ["c_bond"]
+
+    pro = consented(TestClient(app, headers=auth("g-due-pro")))
+    pro.patch("/v1/me/learning", json={"purpose": "keep_up_field"})
+    _seed_due("g-due-pro")
+    assert pro.get("/v1/me/digest").json()["due"] == []
