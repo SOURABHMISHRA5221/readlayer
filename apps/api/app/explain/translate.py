@@ -419,11 +419,59 @@ async def back_translate(
     return await _cloud(text, body, get_transport, parse, "back-translation", settings)
 
 
+# romanizeText refuses more than 1024 bytes of content ("Text is too long. Total text length: 1148
+# Maximum: 1024", measured 26 Nov on a 440-character Hindi note; Devanagari is 3 bytes a letter).
+ROMANIZE_MAX_BYTES = 1000
+_SENTENCE_END = re.compile(r"(?<=[।॥.?!])\s+")
+
+
+def _byte_cut(text: str, limit: int) -> list[str]:
+    """Split at spaces into pieces of at most `limit` bytes; a run with no space is cut hard."""
+    pieces: list[str] = []
+    current = ""
+    for word in text.split(" "):
+        candidate = f"{current} {word}" if current else word
+        if len(candidate.encode()) <= limit:
+            current = candidate
+            continue
+        if current:
+            pieces.append(current)
+        while len(word.encode()) > limit:
+            cut = len(word.encode()[:limit].decode(errors="ignore"))
+            pieces.append(word[:cut])
+            word = word[cut:]
+        current = word
+    return pieces + ([current] if current else [])
+
+
+def romanize_pieces(text: str) -> list[str]:
+    """The text in pieces romanizeText accepts: whole sentences where they fit, joined back with
+    one space. Transliteration is letter by letter, so pieces romanize the same as the whole."""
+    pieces: list[str] = []
+    for sentence in _SENTENCE_END.split(text.strip()):
+        for part in _byte_cut(sentence, ROMANIZE_MAX_BYTES):
+            joined = f"{pieces[-1]} {part}" if pieces else part
+            if pieces and len(joined.encode()) <= ROMANIZE_MAX_BYTES:
+                pieces[-1] = joined
+            else:
+                pieces.append(part)
+    return pieces
+
+
 async def romanize(text: str, *, settings: Settings | None = None) -> BackTranslation:
-    """Verified Devanagari Hindi in Roman letters: a transliteration, never a new translation."""
-    body = build_romanize_request(text)
-    return await _cloud(
-        text, body, get_romanize_transport, parse_romanized, "romanization", settings
+    """Verified Devanagari Hindi in Roman letters: a transliteration, never a new translation.
+    Long text goes in pieces under the byte limit; any piece failing fails the whole."""
+    outs = await asyncio.gather(
+        *(
+            _cloud(p, build_romanize_request(p), get_romanize_transport, parse_romanized,
+                   "romanization", settings)
+            for p in romanize_pieces(text)
+        )
+    )  # fmt: skip
+    return BackTranslation(
+        " ".join(o.text.strip() for o in outs),
+        round(sum(o.cost_usd for o in outs), 8),
+        max((o.latency_ms for o in outs), default=0.0),
     )
 
 

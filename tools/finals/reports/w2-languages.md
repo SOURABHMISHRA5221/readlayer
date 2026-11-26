@@ -12,8 +12,8 @@ Branch `worktree-w2-languages`, merged with `finals` be8e8d3 (brings in w3-perso
 ## Status at a glance
 | | Gate (24/25 good, every misleading caught) | Ships as |
 |---|---|---|
-| Hindi, Devanagari | tr1 (frozen) 21/25, swap missed; tr2 re-scored 25/25, 15/15, 6/6 (rules shaped by that run); fresh tr2 run: see "Per-language results" | offered (Sourabh to confirm after the fresh run) |
-| Hindi, Roman letters | romanization of the verified Devanagari notes: see "Per-language results" | offered with Hindi |
+| Hindi, Devanagari | **fresh gate on frozen tr2, Check Grounding on: 24/25 good (21/22 without the smoke cards), Backgrounds 24/25, misleading 15/15, swaps 6/6: passes** (earlier: tr1 21/25, swap missed; tr2 re-score 25/25) | **offered** (Sourabh's default: full if the fresh gate passes) |
+| Hindi, Roman letters | romanization of the fresh gate's verified notes: **24/25 good, Backgrounds 24/25**, every verified note romanized cleanly (after the byte-limit fix) | **offered** with Hindi |
 | Hinglish (the card says "Hinglish is in beta.") | tr2 held out, grounding off: 23/25 good (20/22 without the smoke cards), 15/15 misleading, 6/6 swaps (one short of 24; see the S05 caveat below) | **beta** (the brief allows beta; plan T1 said not offered: deviation 10) |
 | Tamil, Mandarin, Malay | not run (cut by the scope change) | not offered |
 
@@ -21,8 +21,8 @@ Branch `worktree-w2-languages`, merged with `finals` be8e8d3 (brings in w3-perso
 Each question has a default, so nothing waits on the answer: the integrator can merge as is.
 1. **Hindi: offered fully, or as beta?** Default: offered fully if the fresh gate (frozen `tr2`,
    Check Grounding on) reaches 24/25 or better on good restatements with every misleading note and
-   swap caught; beta (the card says so, like Hinglish) if it misses. The result is under
-   "Per-language results".
+   swap caught; beta (the card says so, like Hinglish) if it misses. **Result: 24/25, 15/15, 6/6,
+   so offered fully.** Sourabh approved the defaults (via the integrator, 26 Nov).
 2. **Hinglish as beta: OK?** It missed its held-out gate by one (23/25; deviation 10). Default:
    beta, with "Hinglish is in beta." on every Hinglish card. The other choice is not offered at all,
    which leaves Hindi readers with Devanagari and Roman Hindi only.
@@ -63,7 +63,9 @@ now on? Yes / No, ask each time" (`POST /v1/me/language/topic`). Consent first, 
 4. **Hindi in Roman letters** = Cloud Translation `romanizeText` on the verified Devanagari text
    (same cache entry as Devanagari readers use), never a new translation; checks: digit sequences
    identical, English terms kept, no Devanagari left; cached under its own key with the source
-   text's hash. Measured: "vishleshakon ne kaha ki RBI repo rate (repo dar) mein 25 aadhar ank ki
+   text's hash. romanizeText refuses more than 1024 bytes (a 440-letter Hindi note is 1148), so
+   long text goes in sentence pieces of at most 1000 bytes, romanized together and joined; any
+   piece failing shows English. Measured: "vishleshakon ne kaha ki RBI repo rate (repo dar) mein 25 aadhar ank ki
    badhotari kar sakta hai."
 
 **Cache**: same `explanations` collection, `part: "translation"`; key = English part key + the
@@ -91,7 +93,17 @@ that script arrives; Roman Hindi and Hinglish need none.
   judge calls where the judge had never run (`..._tr2.json`): good **25/25**, Backgrounds 24/25
   (G20, the "admitted" trigger, left as is), misleading 15/15, swaps 6/6. Because the rules were
   shaped by this data, this number is not the gate.
-- Fresh gated run on frozen `tr2` (UTC 26 Nov), **with Check Grounding on, as staging now runs (340e176)**: FRESH_HINDI
+- Fresh gated run on frozen `tr2` (UTC 26 Nov), **with Check Grounding on, as staging now runs (340e176)**,
+  `20261126T062614_w2-gate-hi-tr2-cg.json`, no rule or prompt change since 797e31c: good
+  restatements **24/25** (21/22 without the three smoke cards), Backgrounds **24/25**, misleading
+  **15/15**, swaps **6/6**, no errors, $0.81. **Gate passes.** The two failures are safe-direction
+  rejections: G03 restatement, the same case as Hinglish ("would end up stalling" became "will
+  stall", hedge dropped; the retry said "could", which the judge refused); G20 Background, the
+  known "admitted to trading" attribution false trigger. Judge-only catches this run: A03, A05.
+  **Fallbacks:** five restatement translations (G03 retry, G05, G07, G10, G11) waited for Hydrogen
+  until the route gave up (about 93 s each, 113 s once) and were written by Flash Lite; four of them
+  passed every check. Hydrogen-written restatements alone: 20/21. So the gate covers the pipeline
+  as deployed, fallback included; the latency risk is under "Open risks".
 
 **Hinglish**, gated on frozen `tr2` (797e31c), the held-out test of `tr2`,
 `20261125T193256_w2-gate-hinglish.json`, Check Grounding off: good **23/25** (20/22 without the
@@ -103,7 +115,12 @@ up stalling" became a plain "will stall" (hedge dropped) and, on retry, "could d
 refused "could" for "would"); G17 dropped the conditional "would affect" both times. One short of
 24/25: **ships as beta.**
 
-**Hindi in Roman letters**: ROMAN_RESULT
+**Hindi in Roman letters**, `--romanize` on the fresh gate's verified notes
+(`20261126T062614_w2-gate-hi-tr2-cg_roman.json`): good restatements **24/25**, Backgrounds
+**24/25**, i.e. every note verified in Devanagari romanized and passed the Roman checks (digits,
+terms, no Devanagari left); misleading notes never reach romanization. The first pass scored 23/25:
+G25's restatement (440 letters, 1148 bytes) got HTTP 400 "Text is too long" (limit 1024 bytes).
+Fixed by sending long text in sentence pieces (tests added), then re-run: no failures, $0.20.
 
 **Judge-only catches** (the reason the judge was added, brief deviation 1): Hindi A05, A12, A15,
 S01, S02, S03, S06; Hinglish A03, A15, S01, S02, S03, S06. **Judge limits:** it missed the dropped
@@ -224,7 +241,11 @@ Not touched: `apps/api/deploy.env.yaml`, `Makefile`, CI, `docs/`, `app/reader/pr
 
 ## Open risks
 - An uncached translated card adds a writer call, Cloud Translation and the judge on top of the
-  English (~10–20 s measured; minutes under Vertex congestion, then a fallback). Warm demo notes.
+  English (~10–20 s measured; minutes under Vertex congestion, then a fallback). In the fresh gate
+  5 of 50 first translations waited about 93 s for Hydrogen before Flash Lite wrote them (they
+  then passed), so a cold Hindi card can take well over a minute and a half. **Warm every demo
+  note in Hindi**; if the wait matters off-demo, moving `translate` to gemini-3.8-flash
+  (measured 7 s, same smoke results) is Sourabh's call, as on 25 Nov.
 - The topic question appears on the third same-way switch in a topic: demo scripts should not hit
   it by accident (w2-seed's script warns).
 - The extension gets translated notes from the same API (the settings are server side) and
@@ -245,7 +266,8 @@ Not touched: `apps/api/deploy.env.yaml`, `Makefile`, CI, `docs/`, `app/reader/pr
 | 5 | Gated Hindi run: 25 good restatements and 25 Backgrounds (with retry), 15 misleading and 6 swaps (once, every layer). About 71 translations. (The first scheduled attempt never ran: the session restarted.) | ≈ $0.70; limit $2 | $0.87 (ledger 0 → 1.04 for UTC 25 Nov, including any other stream's spend). `evals/results/languages/20261125T192001_w2-gate-hi.json`. Gate failed: restatements 21/25, swap S05 missed; see "Per-language results". |
 | 5b | Re-judge after the tr2 rule change: the frozen `verify_translation` judge on the stored Hindi good attempts it never saw (a word check had failed first) that pass the tr2 checks; no new translations. About 14 judge calls. | ≈ $0.04; limit $2 | $0.033 (13 calls). `..._w2-gate-hi_tr2.json` |
 | 6 | Gated Hinglish run on tr2 (frozen 797e31c, the held-out test of tr2): 25 restatements with retry, 15 misleading and 6 swaps once with every layer. Ledger before: $1.92 for UTC 25 Nov. | ≈ $0.45; limit $2; run only if ledger + estimate ≤ $3.00 | $0.59 (ledger 1.92 → 2.70; w2-evals' suite overlapped and ended at 3.30). `20261125T193256_w2-gate-hinglish.json` |
-| 7 | UTC 26 Nov: fresh Hindi gate on frozen tr2 with Check Grounding on (staging since 340e176; ≈ $0.0003 per call), then `--romanize` on its verified notes (Cloud Translation only). The 00:05 schedule never fired (the laptop slept through the timer); run by hand from 06:3x UTC. Sourabh raised the shared staging cap to $10/day until 28 Nov 23:59 IST (via the integrator), so the guard is `LLM_DAILY_BUDGET_USD=10` and the run starts only if the ledger is ≤ $7. | ≈ $0.87 + $0.35 list; limit $2 each | pending |
+| 7 | UTC 26 Nov: fresh Hindi gate on frozen tr2 with Check Grounding on (staging since 340e176; ≈ $0.0003 per call), then `--romanize` on its verified notes (Cloud Translation only). The 00:05 schedule never fired (the laptop slept through the timer); run by hand from 06:3x UTC. Sourabh raised the shared staging cap to $10/day until 28 Nov 23:59 IST (via the integrator), so the guard is `LLM_DAILY_BUDGET_USD=10` and the run starts only if the ledger is ≤ $7. | ≈ $0.87 + $0.35 list; limit $2 each | $0.81 gate + $0.19 romanize (ledger 0.00 at 06:26 UTC, 3.24 at the end, other streams running in parallel). Gate passes; romanize 23/25 with one 400, fixed in 7b. |
+| 7b | `--romanize` again on run 7's verified notes after the romanizeText byte-limit fix (run 7's G25 answered 400 "Text is too long": 1148 bytes, limit 1024). Cloud Translation only, no model call. | ≈ $0.19; limit $2 | $0.20; 24/25 and 24/25, no errors. Ledger 3.77 at 06:38 UTC (all streams). |
 | – | Tamil, Chinese, Malay gated runs | – | not run: cut by the 26 Nov scope change |
 
-Stream total so far: about $1.96 of the $5 limit (runs 1–6); with run 7 ≈ $3.2.
+Stream total: about $3.16 of the $5 limit (runs 1–7b).

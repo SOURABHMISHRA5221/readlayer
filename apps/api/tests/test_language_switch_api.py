@@ -247,3 +247,34 @@ def test_roman_checks():
     )
     assert translate.roman_reasons("दर", "दर", "Rate", [])[0].startswith("roman_left_devanagari")
     assert translate.roman_reasons("repo rate (रेपो दर)", "repo dar", "the repo rate", ["Repo rate"])
+
+
+LONG_SENTENCE = "विश्लेषकों ने कहा कि बिक्री की वृद्धि इस अवधि में तेज हुई और अनुमान से बेहतर रही।"
+
+
+def test_a_long_note_is_romanized_in_pieces_under_the_byte_limit():
+    """romanizeText refuses more than 1024 bytes ("Text is too long", measured on G25: 440
+    Devanagari characters, 1148 bytes). Long text goes in sentence pieces, joined back."""
+    text = " ".join([LONG_SENTENCE] * 6)
+    assert len(text.encode()) > translate.ROMANIZE_MAX_BYTES
+    pieces = translate.romanize_pieces(text)
+    assert len(pieces) > 1
+    assert all(len(p.encode()) <= translate.ROMANIZE_MAX_BYTES for p in pieces)
+    assert " ".join(pieces) == text
+    no_break = "क" * 2000  # no sentence end and no space: cut hard, nothing lost
+    assert "".join(translate.romanize_pieces(no_break)) == no_break
+    assert translate.romanize_pieces("छोटा वाक्य।") == ["छोटा वाक्य।"]
+
+
+async def test_romanize_sends_each_piece_and_joins_the_answers(on, spend):
+    text = " ".join([LONG_SENTENCE] * 6)
+    pieces = translate.romanize_pieces(text)
+    r = Romanizer({p: f"piece{i}" for i, p in enumerate(pieces)})
+    translate.set_romanize_transport(r)
+    try:
+        out = await translate.romanize(text)
+    finally:
+        translate.set_romanize_transport(None)
+    assert out.text == " ".join(f"piece{i}" for i in range(len(pieces)))
+    assert sorted(b["contents"][0] for b in r.bodies) == sorted(pieces)
+    assert all(len(b["contents"][0].encode()) <= 1024 for b in r.bodies)

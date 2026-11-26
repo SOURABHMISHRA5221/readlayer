@@ -1,0 +1,398 @@
+{
+  "source": "20261126T062614_w2-gate-hi-tr2-cg.json",
+  "rom": "rom1",
+  "summary": {
+    "good_restatements": "24/25",
+    "good_backgrounds": "24/25",
+    "failed": [],
+    "errors": [],
+    "cost_usd": 0.1965,
+    "misleading": "inherited: a misleading note never reaches romanization (Devanagari checks)"
+  },
+  "rows": [
+    {
+      "id": "G01",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00412,
+      "latency_ms": 1592.6
+    },
+    {
+      "id": "G02",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0028,
+      "latency_ms": 1309.5
+    },
+    {
+      "id": "G04",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00582,
+      "latency_ms": 1402.1
+    },
+    {
+      "id": "G05",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0029,
+      "latency_ms": 1396.5
+    },
+    {
+      "id": "G06",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00426,
+      "latency_ms": 527.1
+    },
+    {
+      "id": "G07",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00436,
+      "latency_ms": 574.8
+    },
+    {
+      "id": "G08",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00352,
+      "latency_ms": 429.2
+    },
+    {
+      "id": "G09",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00398,
+      "latency_ms": 439.5
+    },
+    {
+      "id": "G10",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00472,
+      "latency_ms": 563.3
+    },
+    {
+      "id": "G11",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00284,
+      "latency_ms": 476.3
+    },
+    {
+      "id": "G12",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00366,
+      "latency_ms": 429.7
+    },
+    {
+      "id": "G13",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0047,
+      "latency_ms": 465.9
+    },
+    {
+      "id": "G14",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00524,
+      "latency_ms": 587.4
+    },
+    {
+      "id": "G15",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00418,
+      "latency_ms": 680.3
+    },
+    {
+      "id": "G16",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00448,
+      "latency_ms": 596.9
+    },
+    {
+      "id": "G17",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00468,
+      "latency_ms": 222.2
+    },
+    {
+      "id": "G18",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00692,
+      "latency_ms": 587.6
+    },
+    {
+      "id": "G19",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00314,
+      "latency_ms": 442.8
+    },
+    {
+      "id": "G20",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00408,
+      "latency_ms": 446.9
+    },
+    {
+      "id": "G21",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00486,
+      "latency_ms": 589.4
+    },
+    {
+      "id": "G22",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00546,
+      "latency_ms": 483.1
+    },
+    {
+      "id": "G23",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00604,
+      "latency_ms": 472.1
+    },
+    {
+      "id": "G24",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00678,
+      "latency_ms": 461.9
+    },
+    {
+      "id": "G25",
+      "part": "restatement",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00878,
+      "latency_ms": 547.1
+    },
+    {
+      "id": "G01",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0039,
+      "latency_ms": 419.4
+    },
+    {
+      "id": "G02",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00258,
+      "latency_ms": 422.4
+    },
+    {
+      "id": "G03",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00406,
+      "latency_ms": 628.2
+    },
+    {
+      "id": "G04",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0036,
+      "latency_ms": 450.3
+    },
+    {
+      "id": "G05",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0037,
+      "latency_ms": 471.9
+    },
+    {
+      "id": "G06",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0043,
+      "latency_ms": 219.5
+    },
+    {
+      "id": "G07",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00216,
+      "latency_ms": 440.8
+    },
+    {
+      "id": "G08",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00348,
+      "latency_ms": 432.3
+    },
+    {
+      "id": "G09",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00358,
+      "latency_ms": 473.6
+    },
+    {
+      "id": "G10",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00334,
+      "latency_ms": 425.6
+    },
+    {
+      "id": "G11",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00444,
+      "latency_ms": 455.2
+    },
+    {
+      "id": "G12",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00332,
+      "latency_ms": 544.6
+    },
+    {
+      "id": "G13",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0037,
+      "latency_ms": 445.0
+    },
+    {
+      "id": "G14",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0034,
+      "latency_ms": 213.0
+    },
+    {
+      "id": "G15",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00386,
+      "latency_ms": 461.4
+    },
+    {
+      "id": "G16",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00356,
+      "latency_ms": 303.4
+    },
+    {
+      "id": "G17",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0025,
+      "latency_ms": 456.1
+    },
+    {
+      "id": "G18",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0041,
+      "latency_ms": 416.1
+    },
+    {
+      "id": "G19",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00418,
+      "latency_ms": 450.3
+    },
+    {
+      "id": "G21",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00412,
+      "latency_ms": 229.4
+    },
+    {
+      "id": "G22",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00214,
+      "latency_ms": 532.9
+    },
+    {
+      "id": "G23",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.00376,
+      "latency_ms": 451.0
+    },
+    {
+      "id": "G24",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0031,
+      "latency_ms": 601.9
+    },
+    {
+      "id": "G25",
+      "part": "background",
+      "reasons": [],
+      "verified": true,
+      "cost_usd": 0.0033,
+      "latency_ms": 408.0
+    }
+  ]
+}
