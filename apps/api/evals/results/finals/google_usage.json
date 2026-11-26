@@ -5,7 +5,8 @@
  "windows": [
   {"run": "google-pilot", "utc": "06:39:00-06:43:00", "input": 28079, "output": 11567, "notes": "10 x grounding + 10 x hallucination"},
   {"run": "google-full-grounding", "utc": "06:46:00-06:50:00", "input": 174902, "output": 98794, "notes": "200 x grounding"},
-  {"run": "google-full-hallucination (+ retry)", "utc": "07:17:00-07:22:00", "input": 331938, "output": 113990, "notes": "200 x hallucination, 30 of them 429 then retried; the retry's tokens fall in the same aligned window"}
+  {"run": "google-full-hallucination (+ retry)", "utc": "07:17:00-07:22:00", "input": 331938, "output": 113990, "notes": "200 x hallucination, 30 of them 429 then retried; the retry's tokens fall in the same aligned window"},
+  {"run": "google-negative-control", "utc": "07:40:00-08:10:00", "input": 56692, "output": 75482, "notes": "98 x grounding on the misleading cases (run 07:59:37-08:00:10); taken as whole day 00:00-08:10 minus whole day 00:00-07:40, because the run's own window still lacked its input series when read"}
  ],
- "whole_day": {"utc": "00:00:00-07:40:00", "input": 535212, "output": 224351}
+ "whole_day": {"utc": "00:00:00-08:10:00", "input": 591904, "output": 299833}
 }
