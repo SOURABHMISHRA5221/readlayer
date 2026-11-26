@@ -16,15 +16,12 @@ import { isIos } from "../../lib/share";
 /**
  * "Get this every week": the opt-in web push for the digest (finals w1-reach). Off until the
  * consumer turns it on; the notification only says "Your week in Gloss" and opens this page.
+ * A build without a push key (Demo Day, 26 Nov decision) shows no notifications block at all.
  */
 
 const IOS_LINE = "On iPhone, notifications work only after you add Gloss to your Home Screen.";
 
-const BLOCKED: Record<Exclude<PushSupport, "ok">, { title: string; body: string }> = {
-  not_configured: {
-    title: "Notifications aren't set up in this build",
-    body: "The digest is always here on this page.",
-  },
+const BLOCKED: Record<Exclude<PushSupport, "ok" | "not_configured">, { title: string; body: string }> = {
   unsupported: {
     title: "This browser can't show notifications from Gloss",
     body: "The digest is always here on this page. On a phone, add Gloss to your Home Screen and try again from there.",
@@ -66,10 +63,13 @@ export function NotifyPanel() {
     }
   }, [uid]);
 
+  const configured = support !== "not_configured";
+
   useEffect(() => {
+    if (!configured) return; // nothing is shown, so nothing to ask the server
     setHere(localPushToken(uid) !== null);
     void refresh();
-  }, [uid, refresh]);
+  }, [uid, refresh, configured]);
 
   const run = async (kind: Exclude<Busy, null>, action: () => Promise<string>, failure: string) => {
     setBusy(kind);
@@ -120,6 +120,8 @@ export function NotifyPanel() {
       },
       "The notification couldn't be sent. Try again in a moment.",
     );
+
+  if (support === "not_configured") return null;
 
   const elsewhere = state ? state.devices - (here ? 1 : 0) : 0;
   const blocked = support === "ok" ? null : BLOCKED[support];

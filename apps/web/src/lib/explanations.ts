@@ -1,6 +1,7 @@
 import type { CardAnnotation, Explanation, FrameChoice } from "@readlayer/annotator";
 
 import { api } from "./api";
+import { loadNoteFont } from "./noteFonts";
 import type { PersonaKey } from "./personas";
 
 /**
@@ -10,6 +11,11 @@ import type { PersonaKey } from "./personas";
  * forgotten so the next open tries again; the card shows the definition meanwhile.
  */
 export const PREFETCH_TOP = 3;
+/**
+ * Finals w3-retention: "Still fuzzy" replaces "Say it simpler" (Sourabh, 26 Nov). The off switch:
+ * false gives back "Say it simpler" and drops the Still fuzzy button (useAnnotator).
+ */
+export const STILL_FUZZY = true;
 
 const cache = new Map<string, Promise<Explanation>>();
 
@@ -21,19 +27,60 @@ const keyOf = (
   frame: FrameChoice = "pick",
 ) => `${persona ?? "me"}|${contentId}|${annotationId}|${shift}|${frame}`;
 
-const toExplanation = (r: Awaited<ReturnType<typeof api.explain>>): Explanation => ({
-  id: r.id,
-  kind: r.kind,
-  background: r.background,
-  author_says: r.author_says,
-  analogy_domain: r.analogy_domain,
-  band: r.band,
-  can_simpler: r.can_simpler,
-  can_deeper: r.can_deeper,
-  frames: r.frames,
-  evidence: r.evidence,
-  why: r.why,
-});
+const toExplanation = (r: Awaited<ReturnType<typeof api.explain>>): Explanation => {
+  // Finals w2-languages: a translated part brings its script's font, once.
+  loadNoteFont(r.author_says_language);
+  loadNoteFont(r.background_language);
+  return {
+    id: r.id,
+    kind: r.kind,
+    background: r.background,
+    author_says: r.author_says,
+    analogy_domain: r.analogy_domain,
+    band: r.band,
+    style: r.style,
+    can_simpler: STILL_FUZZY ? false : r.can_simpler,
+    can_deeper: r.can_deeper,
+    frames: r.frames,
+    evidence: r.evidence,
+    why: r.why,
+    author_says_language: r.author_says_language,
+    background_language: r.background_language,
+    translation: r.translation,
+    original: r.original,
+    switch_to: r.switch_to,
+    switch_label: r.switch_label,
+    language_label: r.language_label,
+    language_code: r.language_code,
+    language_beta: r.language_beta,
+    topic: r.topic,
+  };
+};
+
+/** The note in another language ("Explain in हिन्दी" / "Show in English"): on click only. */
+export function loadInLanguage(
+  contentId: string,
+  persona: PersonaKey | null,
+  annotation: CardAnnotation,
+  language: string,
+): Promise<Explanation> {
+  const key = `${keyOf(persona, contentId, annotation.id)}|lang:${language}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const target =
+    annotation.kind === "paragraph"
+      ? { paragraph_id: annotation.paragraph_id, language }
+      : { demand_id: annotation.id, language };
+  const pending = api.explain(contentId, target, persona).then(toExplanation);
+  cache.set(key, pending);
+  pending.catch(() => cache.delete(key));
+  return pending;
+}
+
+/** Forget every loaded note (finals w2-languages: after the reader changes their language). */
+export function clearExplanations(): void {
+  cache.clear();
+}
 
 export function loadExplanation(
   contentId: string,
@@ -56,6 +103,30 @@ export function loadExplanation(
     if (prefetch && r.capped && cache.get(key) === pending) cache.delete(key);
     return toExplanation(r);
   });
+  cache.set(key, pending);
+  pending.catch(() => cache.delete(key));
+  return pending;
+}
+
+const simplerKey = (persona: PersonaKey | null, contentId: string, annotationId: string) =>
+  `${keyOf(persona, contentId, annotationId)}|simpler`;
+
+/** "Still fuzzy" (finals w3-retention): the simpler note, only on click, never prefetched. */
+export function loadSimpler(
+  contentId: string,
+  persona: PersonaKey | null,
+  annotation: CardAnnotation,
+  language?: string,
+): Promise<Explanation> {
+  const key = `${simplerKey(persona, contentId, annotation.id)}${language ? `|lang:${language}` : ""}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const lang = language ? { language } : {};
+  const target =
+    annotation.kind === "paragraph"
+      ? { paragraph_id: annotation.paragraph_id, simpler: true as const, ...lang }
+      : { demand_id: annotation.id, simpler: true as const, ...lang };
+  const pending = api.explain(contentId, target, persona).then(toExplanation);
   cache.set(key, pending);
   pending.catch(() => cache.delete(key));
   return pending;
@@ -125,9 +196,10 @@ export async function reportExplanation(
   explanationId: string,
   conceptId: string | null,
 ): Promise<void> {
-  for (const shift of [0, -1, 1]) {
-    for (const frame of ["pick", "for_you"] as const) cache.delete(keyOf(persona, contentId, annotationId, shift, frame));
-  }
+  // Every loaded variant of this note: shifts, frames, the simpler note and each language of them
+  // (w2-languages `|lang:`, w3-retention `|simpler`). Keys are `persona|content|annotation|…`.
+  const prefix = `${persona ?? "me"}|${contentId}|${annotationId}|`;
+  for (const key of [...cache.keys()]) if (key.startsWith(prefix)) cache.delete(key);
   await api.reportExplanation(
     explanationId,
     { event_id: crypto.randomUUID(), content_id: contentId, concept_id: conceptId },

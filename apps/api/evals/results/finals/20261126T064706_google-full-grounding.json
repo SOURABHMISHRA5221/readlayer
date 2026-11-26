@@ -1,0 +1,2246 @@
+{
+  "meta": {
+    "run": "google-full-grounding",
+    "location": "us-central1",
+    "metrics": [
+      "grounding_v1"
+    ],
+    "n_grounding": 200,
+    "n_hallucination": 0,
+    "estimate_usd": 1.24,
+    "cost_note": "upper-bound estimate; SDK returns no usage (see Cloud Monitoring)"
+  },
+  "rows": [
+    {
+      "id": "R080",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F027",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F003",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O05",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R084",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F036",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F016",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O07",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R105",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F029",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F017",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O01",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R062",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F024",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F008",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O04",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R033",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F034",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F015",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O03",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R140",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F046",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F002",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O02",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R030",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F045",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F009",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "O06",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "R100",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F035",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F005",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R081",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F044",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F012",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R108",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F042",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F001",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R094",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F047",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "F014",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R091",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F020",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F010",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R058",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F022",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F018",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R115",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F026",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F006",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R101",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F025",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F004",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R038",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F040",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F013",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R114",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F023",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F007",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R124",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F039",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F011",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R127",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F021",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R031",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F030",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R119",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F043",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R111",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F031",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R109",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F048",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R035",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F032",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R077",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F037",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R076",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F028",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R118",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F041",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R020",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F038",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R050",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F033",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R066",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "F019",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R042",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R039",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R003",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R009",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R093",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R133",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R129",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R029",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R041",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R104",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R097",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R067",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R026",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R052",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R116",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R135",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R087",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R079",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R021",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R034",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R103",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R130",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R008",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R025",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R117",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R143",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R125",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R015",
+      "metric": "grounding",
+      "score": 0.0,
+      "grounded": false,
+      "sentences": [
+        {
+          "label": "unsupported",
+          "excerpt": null
+        }
+      ]
+    },
+    {
+      "id": "R069",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R056",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R010",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R053",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R073",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R120",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R098",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R134",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R144",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R002",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R095",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R004",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R018",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R136",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R106",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R145",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R110",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R089",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R027",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R138",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R028",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R085",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R019",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R123",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R022",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R011",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R005",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R141",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R049",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R137",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R006",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R070",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        },
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R078",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R063",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R092",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R139",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R064",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R099",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R061",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R096",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R083",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R131",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R072",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R017",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R132",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R012",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R068",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R121",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R082",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R032",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R126",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R014",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R060",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R065",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R048",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R054",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R046",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R090",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R107",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R113",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R059",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R074",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R047",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R055",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R044",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R142",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R045",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R016",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R001",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R024",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R040",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R112",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R086",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R075",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R071",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R102",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R043",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R037",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R057",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R088",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R122",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R051",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R128",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R007",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R013",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R023",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    },
+    {
+      "id": "R036",
+      "metric": "grounding",
+      "score": 1.0,
+      "grounded": true,
+      "sentences": [
+        {
+          "label": "supported"
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

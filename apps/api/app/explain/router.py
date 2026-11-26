@@ -22,16 +22,16 @@ from app.content.access import require_readable
 from app.context import ReaderContext, reader_context, scope_persona
 from app.explain import coverage as page_coverage
 from app.explain import service, why
-from app.explain.inputs import ExplainInputs, paragraph_inputs, span_inputs
+from app.explain.inputs import ExplainInputs, NoteStyle, paragraph_inputs, span_inputs
 from app.explain.models import Mode
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc, Demand
-from app.reader import frames
+from app.reader import frames, languages
 from app.reader.events import ConceptRef, ReaderEvent
 from app.reader.frames import Frame
 from app.reader.model import BANDS, Band
 from app.reader.personas import PERSONA_THINKS_IN
-from app.reader.state import THINKS_IN, ExplanationStyle, PersonaKey, ThinksIn
+from app.reader.state import THINKS_IN, PersonaKey, ThinksIn
 from app.scoring import scorer
 from app.store.content_repo import get_content_store
 from app.store.docstore import get_doc_store
@@ -44,7 +44,8 @@ router = APIRouter()
 
 ID_PATTERN = r"^[A-Za-z0-9_-]+$"
 # A card id names its two cache entries (restatement-background); a bare key is still accepted.
-KEY_PATTERN = r"^[0-9a-f]{40}(-[0-9a-f]{40})?$"
+# Finals w2-languages: plus the card's translation (and romanized) entries, up to six keys.
+KEY_PATTERN = r"^[0-9a-f]{40}(-[0-9a-f]{40}){0,5}$"
 
 
 class ExplainRequest(BaseModel):
@@ -53,11 +54,17 @@ class ExplainRequest(BaseModel):
     content_id: str = Field(min_length=1, max_length=120, pattern=ID_PATTERN)
     demand_id: str | None = Field(default=None, min_length=1, max_length=32, pattern=ID_PATTERN)
     paragraph_id: str | None = Field(default=None, min_length=1, max_length=32, pattern=ID_PATTERN)
+    # Finals w3-retention, "Still fuzzy": both parts in the simpler style, written for band
+    # "unaware" in the reader's own pick, through the same verifier and cache. Span or paragraph.
+    simpler: bool = False
     # "Say it simpler" (-1) / "Go deeper" (+1): the Background one band from the reader's own,
     # through the same verified path and cache (keyed by band). Span mode only. Design pass A3.
     shift: Literal[-1, 0, 1] = 0
     # Decision 67 A3: the Background in the reader's own pick or in a frame from their map.
     frame: Literal["pick", "for_you"] = "pick"
+    # Finals w2-languages: the note-level choice ("Explain in हिन्दी" / "Show in English"); first
+    # in the resolution order. Only languages on offer.
+    language: languages.OfferedLanguage | None = None
 
     @model_validator(mode="after")
     def _one_target(self) -> "ExplainRequest":
@@ -65,6 +72,8 @@ class ExplainRequest(BaseModel):
             raise ValueError("give exactly one of demand_id or paragraph_id")
         if self.shift and self.paragraph_id is not None:
             raise ValueError("shift applies to span notes only")
+        if self.simpler and (self.shift or self.frame != "pick"):
+            raise ValueError("a simpler note has no shift and uses your own frame")
         return self
 
 
@@ -74,6 +83,13 @@ class FramesOut(BaseModel):
     pick: Frame | None
     for_you: Frame | None
     used: Literal["pick", "for_you"]
+
+
+class OriginalText(BaseModel):
+    """The verified English behind a translated card ("Show English")."""
+
+    author_says: str | None = None
+    background: str | None = None
 
 
 class ExplainResponse(BaseModel):
@@ -91,7 +107,7 @@ class ExplainResponse(BaseModel):
     can_deeper: bool
     thinks_in: Frame | None  # the frame this Background was written in
     frames: FramesOut
-    style: ExplanationStyle
+    style: NoteStyle
     cached: bool
     capped: bool = (
         False  # the daily explain cap stopped a generation (definition or shared part only)
@@ -102,6 +118,20 @@ class ExplainResponse(BaseModel):
     # note, from their own profile; made per request, never cached or logged.
     evidence: list[str] = Field(default_factory=list)
     why: str | None = None
+    # Finals w2-languages: the language each part's text is in ("en" when English was shown),
+    # how the reader's language went, and the English of the parts shown translated.
+    author_says_language: str = "en"
+    background_language: str = "en"
+    translation: service.TranslationState = "none"
+    original: OriginalText | None = None
+    # What the note's switch offers (`en` or the reader's own language) and how to name it; the
+    # note's topic for the "make this the default" question.
+    switch_to: str | None = None
+    switch_label: str | None = None
+    language_label: str | None = None
+    language_code: str | None = None
+    language_beta: bool = False
+    topic: str | None = None
 
 
 class CoverageResponse(BaseModel):
@@ -224,7 +254,13 @@ async def explain(
     base, why_line = await _inputs(body, ctx, datetime.now(UTC))
     own = BANDS.index(base.band)  # the reader's own band; a shift moves only the Background's
     inputs = replace(base, band=shifted(base.band, body.shift)) if body.shift else base
-    for_you = frames.for_you(ctx.state, get_graph(), _note_domain(base), datetime.now(UTC))
+    if body.simpler:  # finals w3-retention: the Still fuzzy note
+        inputs = replace(base, style="simpler", band=BANDS[0])
+    for_you = (
+        None
+        if body.simpler
+        else frames.for_you(ctx.state, get_graph(), _note_domain(base), datetime.now(UTC))
+    )
     use_for_you = body.frame == "for_you" and for_you is not None and for_you != base.thinks_in
     if use_for_you:
         inputs = replace(inputs, thinks_in=for_you)
@@ -234,6 +270,12 @@ async def explain(
     repo = ExplainRepo(get_doc_store())
     reserve, refund = _quota(ctx, settings)
     served = await service.serve(inputs, repo, reserve=reserve, refund=refund)
+    topic = _note_domain(base)
+    language = languages.resolve(body.language, topic, ctx.user.topic_languages, ctx.user.language)
+    local = await service.localise(
+        served, inputs, language, repo, reserve=reserve, refund=refund,
+        script=ctx.user.script, think=ctx.user.note_think_language,
+    )  # fmt: skip
     ms = timer.ms()
     service.record_latency(served.cached, ms)
     log.info(
@@ -244,14 +286,15 @@ async def explain(
             "reason": served.reason,
             "mode": inputs.mode,
             "latency_ms": ms,
-            "cost_usd": served.cost_usd,
+            "cost_usd": served.cost_usd + local.cost_usd,
+            "translation": local.translation,
         },
     )
-    if served.counts:
-        tasks.add_task(repo.count, today_utc(), served.counts)
-    e = served.explanation
+    if served.counts or local.counts:
+        tasks.add_task(repo.count, today_utc(), served.counts | local.counts)
+    e = local.explanation
     return ExplainResponse(
-        id=served.key,
+        id=local.key,
         kind=served.kind,
         mode=inputs.mode,
         label=inputs.label,
@@ -261,8 +304,8 @@ async def explain(
         author_says=e.author_says if e else None,
         analogy_domain=e.analogy_domain if e else None,
         band=inputs.band,
-        can_simpler=inputs.mode == "span" and own > 0,
-        can_deeper=inputs.mode == "span" and own < len(BANDS) - 1,
+        can_simpler=not body.simpler and inputs.mode == "span" and own > 0,
+        can_deeper=not body.simpler and inputs.mode == "span" and own < len(BANDS) - 1,
         thinks_in=inputs.thinks_in,
         frames=offered,
         style=inputs.style,
@@ -271,6 +314,16 @@ async def explain(
         prompt_version=service.prompt_version(),
         evidence=e.evidence if e else [],
         why=why_line,
+        author_says_language=local.author_says_language,
+        background_language=local.background_language,
+        translation=local.translation,
+        original=OriginalText(**local.original) if local.original else None,
+        switch_to=local.switch_to,
+        switch_label=local.switch_label,
+        language_label=local.language_label,
+        language_code=local.language_code,
+        language_beta=local.language_beta,
+        topic=topic,
     )
 
 

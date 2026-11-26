@@ -1,0 +1,80 @@
+{
+  "meta": {
+    "at": "2026-11-26T07:38:26.973219+00:00",
+    "dry_run": false,
+    "database": "finals",
+    "writer": "vertex_ai/gemini-4-hydrogen",
+    "judge": "vertex_ai/gemini-3.8-flash",
+    "preread_version": "preread-questions-v1+question-check-v2+qc1+cg1+pq1",
+    "why_version": "why-select-v1+why-followup-v1+question-check-v2+qc1+wt2",
+    "concurrency": 4
+  },
+  "spend_usd": 0.0603,
+  "preread": {
+    "articles": 2,
+    "with_questions": 2,
+    "questions_shown": 6,
+    "all_checks_pass": true,
+    "dropped": {},
+    "errors": 0,
+    "latency_p50_s": 40.34,
+    "latency_p90_s": 40.34
+  },
+  "why": {
+    "claims": 0,
+    "status": {},
+    "all_verbatim": true,
+    "follow_ups_shown": 0,
+    "follow_ups_word_list_ok": true,
+    "latency_p50_s": null,
+    "latency_p90_s": null,
+    "follow_up_p50_s": null,
+    "follow_up_p90_s": null,
+    "mean_sentences": null
+  },
+  "preread_rows": [
+    {
+      "content_id": "a657ec2c9a417148e1b596fc4343f0bc",
+      "latency_s": 33.21,
+      "shown": [
+        {
+          "sentence_in_paragraph": true,
+          "word_list_ok": true
+        },
+        {
+          "sentence_in_paragraph": true,
+          "word_list_ok": true
+        },
+        {
+          "sentence_in_paragraph": true,
+          "word_list_ok": true
+        }
+      ],
+      "dropped": {},
+      "cacheable": true,
+      "cost_usd": 0.024936
+    },
+    {
+      "content_id": "d7f28d4330d983ed81823b6b63b9af5e",
+      "latency_s": 40.34,
+      "shown": [
+        {
+          "sentence_in_paragraph": true,
+          "word_list_ok": true
+        },
+        {
+          "sentence_in_paragraph": true,
+          "word_list_ok": true
+        },
+        {
+          "sentence_in_paragraph": true,
+          "word_list_ok": true
+        }
+      ],
+      "dropped": {},
+      "cacheable": true,
+      "cost_usd": 0.026764
+    }
+  ],
+  "why_rows": []
+}

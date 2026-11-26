@@ -10,7 +10,9 @@ import { ActionBar } from "../components/reader/ActionBar";
 import { Coverage } from "../components/reader/Coverage";
 import { PreparingNotice, StopNotice } from "../components/reader/Notices";
 import { PrereadPath } from "../components/reader/PrereadPath";
+import { Disclaimer } from "../components/Disclaimer";
 import { Recap } from "../components/reader/Recap";
+import { Recheck } from "../components/reader/Recheck";
 import { ERROR_COPY, StateView } from "../components/StateView";
 import { TopBar } from "../components/TopBar";
 import { sendRecEvent, UpNext } from "../components/UpNext";
@@ -390,8 +392,8 @@ export function ReaderPage({ id, url }: { id: string; url: URL }) {
                 Notes are unavailable right now; the article is complete without them.
               </p>
             )}
-            {notesData?.preread && (
-              <PrereadPath item={notesData.preread} persona={persona} heading={media ? PREREAD_HEADING[media.kind] : undefined} />
+            {notesData && (
+              <PrereadPath item={notesData.preread} persona={persona} heading={media ? PREREAD_HEADING[media.kind] : undefined} contentId={article.id} />
             )}
             {notesData && <Coverage contentId={article.id} persona={persona} notes={notesData.count} />}
             <div className="reader__body" ref={bodyRef}>
@@ -421,9 +423,11 @@ export function ReaderPage({ id, url }: { id: string; url: URL }) {
             {annotations && handle.resolved && (
               <div ref={endRef} className="reader__end">
                 <Recap contentId={article.id} persona={persona} before={snapshot} labels={labels} answers={handle.answers} />
+                <Recheck contentId={article.id} persona={persona} />
                 <UpNext contentId={article.id} persona={persona} />
               </div>
             )}
+            <Disclaimer className="reader__disclaimer" />{/* finals w3-persona: once per article view */}
           </div>
         )}
       </main>

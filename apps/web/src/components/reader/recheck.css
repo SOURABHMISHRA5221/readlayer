@@ -1,0 +1,103 @@
+/* Understanding recheck (finals w3-recheck): an invitation at the end of the article, not a test.
+   Same editorial voice as the recap above it: an ink rule, serif heading, UI type for controls.
+   The reader's own words are set in the reading face so they read as theirs. */
+.recheck { margin-top: var(--s12); font-family: var(--font-ui); }
+.recheck[data-view="hidden"] { min-height: 1px; margin: 0; }
+
+.recheck__card {
+  padding-top: var(--s6);
+  border-top: 1px solid var(--ink);
+}
+.recheck__card h2 { margin: 0; font: 700 24px / 1.2 var(--font-head); letter-spacing: var(--tracking-tight, -0.02em); }
+.recheck__lede { margin: var(--s2) 0 var(--s5); font-size: 15.5px; line-height: 1.5; color: var(--muted); max-width: 56ch; }
+
+.recheck__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3); margin-top: var(--s5); }
+.recheck__actions .btn { min-height: 44px; }
+
+.recheck__quiet { margin: 0; padding-top: var(--s5); border-top: 1px solid var(--hairline); font-size: 15px; color: var(--muted); }
+.recheck__linkbtn {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 500 15px / 1.4 var(--font-ui);
+  color: var(--accent-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-line);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.recheck__linkbtn:hover { text-decoration-color: currentColor; }
+.recheck__linkbtn:focus-visible { outline: 2px solid var(--rl-focus, var(--accent-ink)); outline-offset: 3px; border-radius: 2px; }
+
+.recheck__label { display: block; margin: var(--s4) 0 var(--s2); font-size: var(--text-ui-sm); font-weight: 600; color: var(--ink-soft); }
+.recheck__text {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 132px;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--ink);
+  font: 400 17px / 1.55 var(--font-read);
+  resize: vertical;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.recheck__text:focus { outline: none; border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-wash); }
+.recheck__text:disabled { opacity: 0.7; }
+
+.recheck__row { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); }
+.recheck__count { font-size: var(--text-micro); color: var(--muted); font-variant-numeric: tabular-nums; }
+.recheck__privacy { margin: var(--s2) 0 0; font-size: var(--text-ui-sm); color: var(--muted); }
+.recheck__error { margin: var(--s3) 0 0; font-size: 14.5px; color: var(--danger); }
+.recheck__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* Mic: a pill beside the text box; a pulsing dot while recording. */
+.recheck__mic { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.recheck__micbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: 500 14px / 1 var(--font-ui);
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.recheck__micbtn:hover:not(:disabled) { border-color: var(--muted); }
+.recheck__micbtn:focus-visible { outline: 2px solid var(--rl-focus, var(--accent-ink)); outline-offset: 2px; }
+.recheck__micbtn:disabled { opacity: 0.6; cursor: default; }
+.recheck__micdot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.recheck__micbtn.is-recording { border-color: var(--danger); color: var(--danger); font-variant-numeric: tabular-nums; }
+.recheck__micbtn.is-recording .recheck__micdot { background: var(--danger); animation: recheck-pulse 1.2s var(--ease) infinite; }
+.recheck__micnote { font-size: var(--text-ui-sm); color: var(--muted); }
+@keyframes recheck-pulse { 50% { opacity: 0.35; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .recheck__micbtn.is-recording .recheck__micdot { animation: none; } }
+
+/* Feedback: three groups, each with a thin coloured rule. The reader's words lead in "caught". */
+.recheck__group { margin-top: var(--s5); padding-left: var(--s4); border-left: 3px solid var(--hairline); }
+.recheck__group h3 { margin: 0 0 var(--s2); font: 600 15px / 1.3 var(--font-ui); color: var(--ink); }
+.recheck__group ul { margin: 0; padding: 0; list-style: none; }
+.recheck__group li { padding: var(--s2) 0; border-bottom: 1px solid var(--hairline); font-size: 15px; line-height: 1.5; }
+.recheck__group li:last-child { border-bottom: 0; }
+.recheck__group--caught { border-left-color: var(--accent); }
+.recheck__group--differently { border-left-color: var(--mark-goal); }
+.recheck__group--look { border-left-color: var(--hairline); }
+.recheck__quote { display: block; font: 400 17px / 1.5 var(--font-read); color: var(--ink); }
+.recheck__quote::before { content: "“"; }
+.recheck__quote::after { content: "”"; }
+.recheck__point { display: block; color: var(--ink-soft); }
+.recheck__quote + .recheck__point { margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.recheck__partly { font-style: normal; color: var(--muted); }
+.recheck__wrote { display: block; margin-top: 2px; font-size: 13.5px; color: var(--muted); }
+.recheck__thanks { color: var(--ink-soft); }
+
+@media (max-width: 600px) {
+  .recheck__card h2 { font-size: 21px; }
+  .recheck__actions .btn { flex: 1 1 auto; }
+}

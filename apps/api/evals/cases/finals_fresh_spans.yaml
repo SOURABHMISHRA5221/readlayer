@@ -1,0 +1,674 @@
+# Finals w2-evals: spans for fresh notes. Every non-business span in the corpus (18),
+# then business spans (≤ 9 per domain, ≤ 1 per article per domain) to reach 200 notes.
+# `reserve: true` replaces a span that ends definition-only, in order.
+- content_id: 48c50380877e8e4ab18e958ee1a4fb93
+  site: The Economic Times
+  demand_id: d32
+  paragraph_id: p13
+  mode: span
+  span: thesis
+  concept_id: c_thesis
+  concept_label: Thesis
+  prerequisites: []
+  domain: culture
+  reserve: false
+  id: S01
+- content_id: a25f287fea187a92c602c553ce71aac0
+  site: The Guardian
+  demand_id: d21
+  paragraph_id: p19
+  mode: span
+  concept_id: c_green_power
+  concept_label: Green power
+  prerequisites:
+  - label: Solar power
+  - label: Wind energy
+  domain: environment
+  reserve: false
+  id: S02
+- content_id: 45a461117ff3465b4cc4a32c3fc53285
+  site: Mint
+  demand_id: d4
+  paragraph_id: p4
+  mode: span
+  concept_id: c_health_insurance
+  concept_label: Health insurance
+  prerequisites:
+  - label: Premium of insurance
+  - label: Health care
+  domain: health
+  reserve: false
+  id: S03
+- content_id: facb6846ba7cf4f921a529ebaea671bd
+  site: The Guardian
+  demand_id: d7
+  paragraph_id: p6
+  mode: span
+  span: appellants
+  concept_id: c_appellant
+  concept_label: Appellant
+  prerequisites:
+  - label: Appellate court
+  - label: Litigation
+  domain: law
+  reserve: false
+  id: S04
+- content_id: a25f287fea187a92c602c553ce71aac0
+  site: The Guardian
+  demand_id: d24
+  paragraph_id: p21
+  mode: span
+  span: UN
+  concept_id: c_united_nations
+  concept_label: United Nations
+  prerequisites:
+  - label: Treaty
+  - label: Alliance
+  domain: politics
+  reserve: false
+  id: S05
+- content_id: 8087b2858b36a43f9767df292f5ddac8
+  site: BusinessLine
+  demand_id: d15
+  paragraph_id: p11
+  mode: span
+  span: molybdenum
+  concept_id: c_element
+  concept_label: Element
+  prerequisites:
+  - label: Chemistry
+  domain: science
+  reserve: false
+  id: S06
+- content_id: 9f38ed85cf54dd9700675f19d7a057ef
+  site: The Guardian
+  demand_id: d0
+  paragraph_id: p0
+  mode: span
+  concept_id: c_international_break
+  concept_label: International break
+  prerequisites: []
+  domain: sports
+  reserve: false
+  id: S07
+- content_id: 2073ebf76b5684225c8a0ae19cd5bc03
+  site: The Economic Times
+  demand_id: d11
+  paragraph_id: p11
+  mode: span
+  span: pc
+  concept_id: c_personal_computer
+  concept_label: Personal computer
+  prerequisites:
+  - label: Computer science
+  - label: Operating system
+  domain: technology
+  reserve: false
+  id: S08
+- content_id: 0735532336770a941ce17b260b399058
+  site: The Economic Times
+  demand_id: d11
+  paragraph_id: p7
+  mode: span
+  span: STEM
+  concept_id: c_stem
+  concept_label: Stem
+  prerequisites:
+  - label: Rhythm
+  domain: culture
+  reserve: false
+  id: S09
+- content_id: 45a461117ff3465b4cc4a32c3fc53285
+  site: Mint
+  demand_id: d10
+  paragraph_id: p9
+  mode: span
+  concept_id: c_health_insurance
+  concept_label: Health insurance
+  prerequisites:
+  - label: Premium of insurance
+  - label: Health care
+  domain: health
+  reserve: false
+  id: S10
+- content_id: 45aa206796450a85f98d9492b87ff924
+  site: Wikimedia Foundation, Inc.
+  demand_id: d17
+  paragraph_id: p9
+  mode: span
+  span: utilities
+  concept_id: c_utility
+  concept_label: Utility
+  prerequisites:
+  - label: Patentability
+  domain: law
+  reserve: false
+  id: S11
+- content_id: 48574f058ffb1dc1b77ce4ed2d41a5e1
+  site: BBC News
+  demand_id: d13
+  paragraph_id: p10
+  mode: span
+  span: Republicans
+  concept_id: c_grand_old_party
+  concept_label: Grand Old Party
+  prerequisites:
+  - label: Political party
+  domain: politics
+  reserve: false
+  id: S12
+- content_id: 62bb4c5f992475c43054d3bc784bc462
+  site: BBC News
+  demand_id: d6
+  paragraph_id: p14
+  mode: span
+  span: op-ed
+  concept_id: c_op_ed
+  concept_label: Op-ed
+  prerequisites:
+  - label: Journalist
+  domain: culture
+  reserve: false
+  id: S13
+- content_id: 319771e0bb4536ac6a313a04ff5252a0
+  site: BBC News
+  demand_id: d1
+  paragraph_id: p0
+  mode: span
+  span: autism
+  concept_id: c_autism
+  concept_label: Autism
+  prerequisites: []
+  domain: health
+  reserve: false
+  id: S14
+- content_id: 5fa156f81445492e031dea9310363a2b
+  site: Wikimedia Foundation, Inc.
+  demand_id: d48
+  paragraph_id: p55
+  mode: span
+  concept_id: c_mortgage
+  concept_label: Mortgage
+  prerequisites:
+  - label: Collateral
+  - label: Lending
+  domain: law
+  reserve: false
+  id: S15
+- content_id: 655c53764116b13b80485551690c33d2
+  site: Wikimedia Foundation, Inc.
+  demand_id: d109
+  paragraph_id: p78
+  mode: span
+  concept_id: c_simple_majority
+  concept_label: Simple majority
+  prerequisites: []
+  domain: politics
+  reserve: false
+  id: S16
+- content_id: 48c50380877e8e4ab18e958ee1a4fb93
+  site: The Economic Times
+  demand_id: d11
+  paragraph_id: p3
+  mode: span
+  span: thesis
+  concept_id: c_thesis
+  concept_label: Thesis
+  prerequisites: []
+  domain: culture
+  reserve: false
+  id: S17
+- content_id: 5fa156f81445492e031dea9310363a2b
+  site: Wikimedia Foundation, Inc.
+  demand_id: d49
+  paragraph_id: p56
+  mode: span
+  span: mortgage
+  concept_id: c_mortgage
+  concept_label: Mortgage
+  prerequisites:
+  - label: Collateral
+  - label: Lending
+  domain: law
+  reserve: false
+  id: S18
+- content_id: e8aa9578974ed73ff4f0b22650cae478
+  site: The Guardian
+  demand_id: d32
+  paragraph_id: p16
+  mode: span
+  concept_id: c_brent_crude
+  concept_label: Brent crude
+  prerequisites: []
+  domain: business
+  reserve: false
+  id: S19
+- content_id: 48da88009eaa38d5de61cc32e29a6e5e
+  site: Wikimedia Foundation, Inc.
+  demand_id: d21
+  paragraph_id: p18
+  mode: span
+  concept_id: c_savings_surplus
+  concept_label: Savings surplus
+  prerequisites:
+  - label: Current account
+  domain: economics
+  reserve: false
+  id: S20
+- content_id: d370a6e2cf525268410e10f570fe9252
+  site: Wikimedia Foundation, Inc.
+  demand_id: d120
+  paragraph_id: p84
+  mode: span
+  concept_id: c_repurchase_agreement
+  concept_label: Repurchase agreement
+  prerequisites:
+  - label: Money market
+  domain: finance
+  reserve: false
+  id: S21
+- content_id: 0735532336770a941ce17b260b399058
+  site: The Economic Times
+  demand_id: d15
+  paragraph_id: p12
+  mode: span
+  concept_id: c_free_trade_agreement
+  concept_label: Free trade agreement
+  prerequisites:
+  - label: International trade
+  - label: Tariffs
+  domain: policy
+  reserve: false
+  id: S22
+- content_id: 99a2cb53f16256bd275bafd180364134
+  site: The Guardian
+  demand_id: d18
+  paragraph_id: p17
+  mode: span
+  concept_id: c_virtual_private_networks
+  concept_label: Virtual private networks
+  prerequisites:
+  - label: IP address
+  - label: Cybersecurity framework
+  domain: business
+  reserve: false
+  id: S23
+- content_id: 454a6f88b5ae325cb3160425c12997f4
+  site: Wikimedia Foundation, Inc.
+  demand_id: d49
+  paragraph_id: p28
+  mode: span
+  concept_id: c_monetary_policy
+  concept_label: Monetary policy
+  prerequisites:
+  - label: Central bank
+  domain: economics
+  reserve: false
+  id: S24
+- content_id: e6900b4bb389ce01bfd94845a11430bc
+  site: Wikimedia Foundation, Inc.
+  demand_id: d1
+  paragraph_id: p0
+  mode: span
+  concept_id: c_fixed_income
+  concept_label: Fixed income
+  prerequisites:
+  - label: Bonds
+  domain: finance
+  reserve: false
+  id: S25
+- content_id: ae5dd6e8cffff6715153cb5d2b639544
+  site: BusinessLine
+  demand_id: d9
+  paragraph_id: p5
+  mode: span
+  span: C2+50%
+  concept_id: c_c2_plus_50_percent_formula
+  concept_label: C2 plus 50 percent formula
+  prerequisites:
+  - label: C2 cost of production
+  - label: MSP
+  domain: policy
+  reserve: false
+  id: S26
+- content_id: f5d4f45501a224323852cd2cf73d138c
+  site: Wikimedia Foundation, Inc.
+  demand_id: d35
+  paragraph_id: p10
+  mode: span
+  concept_id: c_resource_based_view
+  concept_label: Resource-based view
+  prerequisites:
+  - label: Market imperfections
+  domain: business
+  reserve: false
+  id: S27
+- content_id: 5fa156f81445492e031dea9310363a2b
+  site: Wikimedia Foundation, Inc.
+  demand_id: d6
+  paragraph_id: p4
+  mode: span
+  span: index
+  concept_id: c_inflation_indexing
+  concept_label: Inflation indexing
+  prerequisites:
+  - label: Inflation
+  domain: economics
+  reserve: false
+  id: S28
+- content_id: e0cade10ec7e0c960038e406564af226
+  site: The Guardian
+  demand_id: d3
+  paragraph_id: p3
+  mode: span
+  concept_id: c_interest_rates
+  concept_label: Interest rates
+  prerequisites: []
+  domain: finance
+  reserve: false
+  id: S29
+- content_id: 682ea5ee0151987f8065705599a1db10
+  site: BusinessLine
+  demand_id: d3
+  paragraph_id: p2
+  mode: span
+  span: AA
+  concept_id: c_advance_authorisation
+  concept_label: Advance Authorisation
+  prerequisites:
+  - label: Trade policy
+  domain: policy
+  reserve: false
+  id: S30
+- content_id: fc8fc736859176c46aa633a1d3e10701
+  site: Mint
+  demand_id: d31
+  paragraph_id: p18
+  mode: span
+  span: SEO
+  concept_id: c_seo
+  concept_label: SEO
+  prerequisites: []
+  domain: business
+  reserve: false
+  id: S31
+- content_id: 67aedecec090b6c23545b0069ff23ea7
+  site: Wikimedia Foundation, Inc.
+  demand_id: d48
+  paragraph_id: p23
+  mode: span
+  span: NAIRU
+  concept_id: c_nairu
+  concept_label: NAIRU
+  prerequisites: []
+  domain: economics
+  reserve: false
+  id: S32
+- content_id: abaf673973873cd34cf47095eca28b81
+  site: Wikimedia Foundation, Inc.
+  demand_id: d185
+  paragraph_id: p89
+  mode: span
+  concept_id: c_growth_stock
+  concept_label: Growth stock
+  prerequisites:
+  - label: Earnings growth
+  - label: Equities
+  domain: finance
+  reserve: false
+  id: S33
+- content_id: b9debf6b694ded46d3a94863dc711c6b
+  site: Wikimedia Foundation, Inc.
+  demand_id: d156
+  paragraph_id: p93
+  mode: span
+  concept_id: c_aldrich_plan
+  concept_label: Aldrich Plan
+  prerequisites:
+  - label: National Monetary Commission
+  domain: policy
+  reserve: false
+  id: S34
+- content_id: 45aa206796450a85f98d9492b87ff924
+  site: Wikimedia Foundation, Inc.
+  demand_id: d22
+  paragraph_id: p11
+  mode: span
+  concept_id: c_blue_chip
+  concept_label: Blue-chip
+  prerequisites:
+  - label: Large-cap
+  domain: business
+  reserve: false
+  id: S35
+- content_id: 9c91c79a50b4c64d8aa6800f48ef8eeb
+  site: The Economic Times
+  demand_id: d9
+  paragraph_id: p3
+  mode: span
+  concept_id: c_current_account_deficit
+  concept_label: Current account deficit
+  prerequisites:
+  - label: Current account
+  - label: Trade deficit
+  domain: economics
+  reserve: false
+  id: S36
+- content_id: 413fdf0c1b0f823f110a64ba8ad2f8b0
+  site: Wikimedia Foundation, Inc.
+  demand_id: d116
+  paragraph_id: p62
+  mode: span
+  concept_id: c_asset_market_model_exchange_rates
+  concept_label: Asset market model (exchange rates)
+  prerequisites:
+  - label: Exchange rate
+  - label: Capital flows
+  domain: finance
+  reserve: false
+  id: S37
+- content_id: 8ce169882c4f043fc1cd0c412e8dcf10
+  site: BBC News
+  demand_id: d6
+  paragraph_id: p9
+  mode: span
+  concept_id: c_sanctions_regime
+  concept_label: Sanctions regime
+  prerequisites: []
+  domain: policy
+  reserve: false
+  id: S38
+- content_id: 9f85b315434ec322697d85245b664c97
+  site: The Economic Times
+  demand_id: d13
+  paragraph_id: p13
+  mode: span
+  concept_id: c_value_chain
+  concept_label: Value chain
+  prerequisites:
+  - label: Supply chain
+  domain: business
+  reserve: false
+  id: S39
+- content_id: 702e1d060cf7ec03146383f8bb5de0b4
+  site: Wikimedia Foundation, Inc.
+  demand_id: d18
+  paragraph_id: p15
+  mode: span
+  span: NAIRU
+  concept_id: c_nairu
+  concept_label: NAIRU
+  prerequisites: []
+  domain: economics
+  reserve: false
+  id: S40
+- content_id: 4ca86689a5ec78e5de0e636cdde4b575
+  site: Mint
+  demand_id: d30
+  paragraph_id: p21
+  mode: span
+  concept_id: c_public_provident_fund_and_sukanya_samriddhi_yoja
+  concept_label: Public Provident Fund and Sukanya Samriddhi Yojana
+  prerequisites: []
+  domain: finance
+  reserve: false
+  id: S41
+- content_id: db88a72be8eefb678dd462d0b5982aed
+  site: Wikimedia Foundation, Inc.
+  demand_id: d76
+  paragraph_id: p106
+  mode: span
+  concept_id: c_quiet_period
+  concept_label: Quiet period
+  prerequisites:
+  - label: IPO
+  domain: policy
+  reserve: false
+  id: S42
+- content_id: 25c7dee84a695146982cef71de7f3e8a
+  site: Mint
+  demand_id: d9
+  paragraph_id: p9
+  mode: span
+  concept_id: c_bulk_diesel_pricing
+  concept_label: Bulk diesel pricing
+  prerequisites:
+  - label: Crude oil prices
+  - label: Wholesale prices
+  domain: business
+  reserve: false
+  id: S43
+- content_id: 0de07a9a4e72a518f7e60a79aca4a9c0
+  site: Wikimedia Foundation, Inc.
+  demand_id: d54
+  paragraph_id: p23
+  mode: span
+  concept_id: c_cost_inflation
+  concept_label: Cost inflation
+  prerequisites:
+  - label: Inflation
+  domain: economics
+  reserve: false
+  id: S44
+- content_id: 15c92c9599e20046e087301bf722d0c2
+  site: Wikimedia Foundation, Inc.
+  demand_id: d26
+  paragraph_id: p21
+  mode: span
+  concept_id: c_cash_reserve_ratio_crr
+  concept_label: cash reserve ratio (CRR)
+  prerequisites:
+  - label: Bank reserves
+  - label: Central bank
+  domain: finance
+  reserve: false
+  id: S45
+- content_id: bff6e3e5c8520bb498f98cbfd4aed72d
+  site: The Guardian
+  demand_id: d4
+  paragraph_id: p4
+  mode: span
+  concept_id: c_corporation_tax
+  concept_label: Corporation tax
+  prerequisites:
+  - label: Income tax
+  domain: policy
+  reserve: false
+  id: S46
+- content_id: 0d3cabfc965bed53dc9e126ed59cc67d
+  site: Wikimedia Foundation, Inc.
+  demand_id: d21
+  paragraph_id: p17
+  mode: span
+  concept_id: c_constant_item_purchasing_power_accounting
+  concept_label: Constant Item Purchasing Power Accounting
+  prerequisites:
+  - label: Constant dollars
+  - label: Purchasing power
+  domain: business
+  reserve: false
+  id: S47
+- content_id: 1049912d9f2c1fde4812122c4e338a71
+  site: Wikimedia Foundation, Inc.
+  demand_id: d19
+  paragraph_id: p8
+  mode: span
+  concept_id: c_gold_standard
+  concept_label: Gold standard
+  prerequisites:
+  - label: Fixed exchange rate
+  domain: economics
+  reserve: false
+  id: S48
+- content_id: 113dd2d3c6aa42f59ce49659c08699d6
+  site: BBC News
+  demand_id: d3
+  paragraph_id: p4
+  mode: span
+  concept_id: c_tax_exile
+  concept_label: Tax exile
+  prerequisites:
+  - label: Tax rate
+  domain: finance
+  reserve: true
+  id: S49
+- content_id: 1e7eaab3346b1a366ee4cbd36b953579
+  site: BusinessLine
+  demand_id: d12
+  paragraph_id: p6
+  mode: span
+  concept_id: c_administered_price_mechanism
+  concept_label: Administered Price Mechanism
+  prerequisites: []
+  domain: policy
+  reserve: true
+  id: S50
+- content_id: 0512a8e696bb239ca03f2280677e04ad
+  site: The Guardian
+  demand_id: d10
+  paragraph_id: p14
+  mode: span
+  span: mutuals
+  concept_id: c_co_operatives
+  concept_label: Co-operatives
+  prerequisites: []
+  domain: business
+  reserve: true
+  id: S51
+- content_id: 655c53764116b13b80485551690c33d2
+  site: Wikimedia Foundation, Inc.
+  demand_id: d21
+  paragraph_id: p8
+  mode: span
+  concept_id: c_trade_balance
+  concept_label: Trade balance
+  prerequisites: []
+  domain: economics
+  reserve: true
+  id: S52
+- content_id: c8bd976f1727214fa2d789ce228f352f
+  site: Wikimedia Foundation, Inc.
+  demand_id: d20
+  paragraph_id: p12
+  mode: span
+  concept_id: c_coupon
+  concept_label: Coupon
+  prerequisites:
+  - label: Bonds
+  - label: Interest rates
+  domain: finance
+  reserve: true
+  id: S53
+- content_id: ca4e1eb43f7c0ca7e8e1b4258d86ec00
+  site: The Economic Times
+  demand_id: d5
+  paragraph_id: p9
+  mode: span
+  span: GST-driven
+  concept_id: c_gst
+  concept_label: GST
+  prerequisites:
+  - label: Indirect tax
+  domain: policy
+  reserve: true
+  id: S54

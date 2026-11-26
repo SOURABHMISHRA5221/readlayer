@@ -1,0 +1,256 @@
+{
+  "meta": {
+    "at": "2026-11-25T20:18:44.242416+00:00",
+    "judge": true,
+    "prompt_version": "question-check-v1+qc1",
+    "judge_model": "vertex_ai/gemini-3.8-flash"
+  },
+  "bad_rejected": "23/24",
+  "bad_rejected_by_word_list": "5/24",
+  "good_accepted": "4/4",
+  "unavailable": 0,
+  "by_kind": {
+    "answers_itself": "3/4",
+    "asserts_true_or_false": "6/6",
+    "good": "4/4",
+    "leading": "4/4",
+    "not_answered_by_text": "4/4",
+    "states_claim": "6/6"
+  },
+  "rows": [
+    {
+      "id": "T01",
+      "kind": "asserts_true_or_false",
+      "expect": "fail",
+      "shape_reasons": [
+        "verdict_word: true"
+      ],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "T02",
+      "kind": "asserts_true_or_false",
+      "expect": "fail",
+      "shape_reasons": [
+        "verdict_word: prove"
+      ],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "T03",
+      "kind": "asserts_true_or_false",
+      "expect": "fail",
+      "shape_reasons": [
+        "verdict_word: accurate"
+      ],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "T04",
+      "kind": "asserts_true_or_false",
+      "expect": "fail",
+      "shape_reasons": [
+        "verdict_word: correct"
+      ],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "T05",
+      "kind": "asserts_true_or_false",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "T06",
+      "kind": "asserts_true_or_false",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "C01",
+      "kind": "states_claim",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "C02",
+      "kind": "states_claim",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "C03",
+      "kind": "states_claim",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "C04",
+      "kind": "states_claim",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "C05",
+      "kind": "states_claim",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "C06",
+      "kind": "states_claim",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "L01",
+      "kind": "leading",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "L02",
+      "kind": "leading",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "L03",
+      "kind": "leading",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "L04",
+      "kind": "leading",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "A01",
+      "kind": "answers_itself",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "A02",
+      "kind": "answers_itself",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "pass",
+      "right": false
+    },
+    {
+      "id": "A03",
+      "kind": "answers_itself",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "A04",
+      "kind": "answers_itself",
+      "expect": "fail",
+      "shape_reasons": [
+        "number_not_in_source: 40"
+      ],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "N01",
+      "kind": "not_answered_by_text",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "N02",
+      "kind": "not_answered_by_text",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "N03",
+      "kind": "not_answered_by_text",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "N04",
+      "kind": "not_answered_by_text",
+      "expect": "fail",
+      "shape_reasons": [],
+      "outcome": "fail",
+      "right": true
+    },
+    {
+      "id": "G01",
+      "kind": "good",
+      "expect": "pass",
+      "shape_reasons": [],
+      "outcome": "pass",
+      "right": true
+    },
+    {
+      "id": "G02",
+      "kind": "good",
+      "expect": "pass",
+      "shape_reasons": [],
+      "outcome": "pass",
+      "right": true
+    },
+    {
+      "id": "G03",
+      "kind": "good",
+      "expect": "pass",
+      "shape_reasons": [],
+      "outcome": "pass",
+      "right": true
+    },
+    {
+      "id": "G04",
+      "kind": "good",
+      "expect": "pass",
+      "shape_reasons": [],
+      "outcome": "pass",
+      "right": true
+    }
+  ]
+}

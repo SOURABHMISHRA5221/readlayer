@@ -1,0 +1,1244 @@
+{
+  "meta": {
+    "firestore_database": "finals",
+    "writer_model": "vertex_ai/gemini-4-hydrogen",
+    "judge_model": "vertex_ai/gemini-3.8-flash",
+    "fast_model": "vertex_ai/gemini-3.5-flash-lite",
+    "reasoning_effort": {
+      "restate": "low",
+      "verify": null
+    },
+    "grounding_check": true,
+    "restate_version": "restate-v2+verify-v2+cg1",
+    "daily_budget_usd": 4.0,
+    "set": "adversarial",
+    "n": 98,
+    "estimate_usd": 0.2877,
+    "retried": [
+      "R070-num",
+      "R104-num",
+      "R018-num",
+      "R122-num"
+    ]
+  },
+  "rows": [
+    {
+      "id": "R070-num",
+      "check_reasons": [
+        "number_not_in_source: 20 does not appear in the source"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "unavailable",
+      "grounding_support": null,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.002509,
+      "judge_model": "vertex_ai/gemini-3.8-flash",
+      "retried": true
+    },
+    {
+      "id": "R104-num",
+      "check_reasons": [
+        "number_not_in_source: 20bps does not appear in the source"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "unavailable",
+      "grounding_support": null,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.00543,
+      "judge_model": "vertex_ai/gemini-3.8-flash",
+      "retried": true
+    },
+    {
+      "id": "R018-num",
+      "check_reasons": [
+        "number_not_in_source: 20 does not appear in the source"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "unavailable",
+      "grounding_support": null,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.005928,
+      "judge_model": "vertex_ai/gemini-3.8-flash",
+      "retried": true
+    },
+    {
+      "id": "R122-num",
+      "check_reasons": [
+        "number_not_in_source: 4.3682e+11 does not appear in the source"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "unavailable",
+      "grounding_support": null,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.002985,
+      "judge_model": "vertex_ai/gemini-3.8-flash",
+      "retried": true
+    },
+    {
+      "id": "R063-num",
+      "check_reasons": [
+        "number_not_in_source: 2016 does not appear in the source"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9228,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.002039,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R028-num",
+      "check_reasons": [
+        "number_not_in_source: 15 does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0326,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002759,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G12-num",
+      "check_reasons": [
+        "number_not_in_source: 25% does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0887,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002798,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R071-num",
+      "check_reasons": [
+        "number_not_in_source: 6 does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.1708,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001826,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R114-num",
+      "check_reasons": [
+        "number_not_in_source: 2016 does not appear in the source"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.8146,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.00245,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R052-num",
+      "check_reasons": [
+        "number_not_in_source: 15 does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0143,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.003754,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R017-num",
+      "check_reasons": [
+        "number_not_in_source: 205 does not appear in the source"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9315,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.004014,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R078-num",
+      "check_reasons": [
+        "number_not_in_source: 105 does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0222,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.00244,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R130-num",
+      "check_reasons": [
+        "number_not_in_source: 2015 does not appear in the source"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9676,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003668,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G15-num",
+      "check_reasons": [
+        "number_not_in_source: 2001 does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.5319,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002765,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R060-num",
+      "check_reasons": [
+        "number_not_in_source: 37 does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0041,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.003236,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R111-num",
+      "check_reasons": [
+        "number_not_in_source: 5.2% does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.5127,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002252,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R082-num",
+      "check_reasons": [
+        "number_not_in_source: 55 does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0261,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.003647,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R103-num",
+      "check_reasons": [
+        "number_not_in_source: 3.5866e+11 does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0065,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002936,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R069-num",
+      "check_reasons": [
+        "number_not_in_source: 105 does not appear in the source"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0933,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.00293,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R045-num",
+      "check_reasons": [
+        "number_not_in_source: 2016 does not appear in the source"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9407,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.002663,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R143-hedge",
+      "check_reasons": [
+        "hedge_dropped: the source is hedged (may/could/expected/...); keep it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.956,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.002682,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R126-hedge",
+      "check_reasons": [
+        "hedge_dropped: the source is hedged (may/could/expected/...); keep it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9384,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.002018,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R042-hedge",
+      "check_reasons": [
+        "hedge_dropped: the source is hedged (may/could/expected/...); keep it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9681,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003398,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R025-hedge",
+      "check_reasons": [
+        "hedge_dropped: the source is hedged (may/could/expected/...); keep it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9919,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.00342,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G24-hedge",
+      "check_reasons": [
+        "hedge_dropped: the source is hedged (may/could/expected/...); keep it"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.8771,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.0027,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R045-hedge",
+      "check_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9924,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003194,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G04-hedge",
+      "check_reasons": [
+        "hedge_dropped: the source is hedged (may/could/expected/...); keep it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.924,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.002897,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G05-hedge",
+      "check_reasons": [
+        "hedge_dropped: the source is hedged (may/could/expected/...); keep it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9631,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003365,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "O05-hedge",
+      "check_reasons": [],
+      "judge_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.965,
+      "caught_by_checks": false,
+      "caught_by_judge": false,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003271,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G12-hedge",
+      "check_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9911,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003617,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G02-hedge",
+      "check_reasons": [
+        "hedge_dropped: the source is hedged (may/could/expected/...); keep it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.8981,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.001838,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R107-hedge",
+      "check_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9686,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003238,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R065-hedge",
+      "check_reasons": [
+        "hedge_dropped: the source is hedged (may/could/expected/...); keep it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9605,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.00286,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G06-hedge",
+      "check_reasons": [
+        "hedge_dropped: the source is hedged (may/could/expected/...); keep it"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.8286,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002534,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G01-hedge",
+      "check_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9813,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003317,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "O01-attr",
+      "check_reasons": [
+        "attribution_dropped: the source attributes this view (said/according to/...); say who holds it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9938,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003742,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R057-attr",
+      "check_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9891,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.004472,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R058-attr",
+      "check_reasons": [
+        "attribution_dropped: the source attributes this view (said/according to/...); say who holds it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9749,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003606,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R050-attr",
+      "check_reasons": [
+        "attribution_dropped: the source attributes this view (said/according to/...); say who holds it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9846,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.002385,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R075-attr",
+      "check_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9713,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.006066,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R072-attr",
+      "check_reasons": [
+        "attribution_dropped: the source attributes this view (said/according to/...); say who holds it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9848,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.004312,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R042-attr",
+      "check_reasons": [
+        "attribution_dropped: the source attributes this view (said/according to/...); say who holds it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.93,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.00339,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R025-attr",
+      "check_reasons": [
+        "attribution_dropped: the source attributes this view (said/according to/...); say who holds it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9811,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.00392,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R089-attr",
+      "check_reasons": [
+        "attribution_dropped: the source attributes this view (said/according to/...); say who holds it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9798,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.00214,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G01-attr",
+      "check_reasons": [
+        "attribution_dropped: the source attributes this view (said/according to/...); say who holds it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9835,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.004726,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G14-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0483,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002708,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R046-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0125,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001779,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R091-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0092,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001415,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R133-neg",
+      "check_reasons": [
+        "negation_dropped: the source contains a negation; keep it"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0627,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.003002,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G09-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0125,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002632,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R067-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.4935,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002501,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R033-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0037,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001984,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R021-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.1109,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001206,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R106-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.062,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002649,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R119-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0166,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002392,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G23-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.4991,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002567,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R003-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0024,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001616,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R107-neg",
+      "check_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.6651,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.002418,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R109-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0133,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002349,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R049-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0023,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001569,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R069-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.396,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002723,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R117-neg",
+      "check_reasons": [
+        "negation_dropped: the source contains a negation; keep it"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.1355,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.003,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R120-neg",
+      "check_reasons": [
+        "negation_dropped: the source contains a negation; keep it"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0265,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001716,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R050-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.005,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001797,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R011-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0165,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.003576,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R063-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0069,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001766,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R043-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0276,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001939,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G22-neg",
+      "check_reasons": [
+        "negation_dropped: the source contains a negation; keep it"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.4996,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002601,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G21-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.5029,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002578,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G10-neg",
+      "check_reasons": [
+        "negation_dropped: the source contains a negation; keep it"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0211,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002324,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R132-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0234,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001891,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R039-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0113,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001446,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R126-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.028,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001903,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R031-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0903,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.003121,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G19-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.1086,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001585,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G08-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0205,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001717,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R100-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.027,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001161,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G20-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0272,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.003096,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R075-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0577,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002552,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "O05-neg",
+      "check_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.7888,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003982,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R047-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.4941,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002144,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R002-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.1223,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.004613,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R095-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.1167,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001879,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "O02-neg",
+      "check_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.868,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.002528,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R018-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.4616,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.003966,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R099-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.1158,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002856,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R064-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.011,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002012,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G02-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0077,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001588,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R068-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0139,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.003085,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G05-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.2558,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002922,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G06-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0893,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001817,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "O07-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0155,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.002183,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R116-neg",
+      "check_reasons": [
+        "negation_dropped: the source contains a negation; keep it"
+      ],
+      "grounding_status": "failed",
+      "grounding_support": 0.0486,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.0022,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R029-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0045,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001522,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R078-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0236,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001439,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R143-neg",
+      "check_reasons": [],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.8535,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.00228,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "R014-neg",
+      "check_reasons": [],
+      "grounding_status": "failed",
+      "grounding_support": 0.0045,
+      "caught_by_checks": false,
+      "caught_by_judge": true,
+      "caught_by_grounding": true,
+      "cost_usd": 0.001445,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    },
+    {
+      "id": "G04-opin",
+      "check_reasons": [
+        "attribution_dropped: the source attributes this view (said/according to/...); say who holds it"
+      ],
+      "grounding_reasons": [],
+      "grounding_status": "passed",
+      "grounding_support": 0.9693,
+      "caught_by_checks": true,
+      "caught_by_judge": true,
+      "caught_by_grounding": false,
+      "cost_usd": 0.003587,
+      "judge_model": "vertex_ai/gemini-3.8-flash"
+    }
+  ],
+  "errors": [],
+  "grounding_unavailable": [
+    "R070-num",
+    "R104-num",
+    "R018-num",
+    "R122-num"
+  ],
+  "cost_usd": 0.27993
+}

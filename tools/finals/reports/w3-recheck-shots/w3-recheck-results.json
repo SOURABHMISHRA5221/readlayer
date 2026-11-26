@@ -1,0 +1,45 @@
+{
+ "demo started": true,
+ "prompt:light:1440": true,
+ "audit:prompt:light:1440": {
+  "axe": [],
+  "hscroll": 0,
+  "small": []
+ },
+ "result:light:1440": true,
+ "result-text:light:1440": "Want to put it in your own words?\nYou caught\u2026\nEconomists polled expect the RBI to raise rates, reversing the 2025 cuts\nAn RBI rate increase in the upcoming policy would mark a reversal following rate cuts in 2025 and an extended pause, according to a PTI poll.\nMost expect a hawkish tone\nA majority of experts expect a hawkish policy tone reflecting concerns over rising inflation and global rate movements, while a few see a cautious tone.\nInflation forecast upar jayega because crude prices are high\nExperts expect an upward revision to the RBI's FY27 CPI inflation forecast due to elevated crude oil prices, food inflation risks, and broadening price pressures.\nThe article puts this differently:\nExperts largely expect the RBI to revise its FY27 GDP growth forecast upwards, supported by stronger-than-expected economic activity in the fiscal's first half.\nYou wrote: They also think the RBI will cut its GDP growth forecast\nYou might also look at\u2026\nExperts broadly see at least two rate increases in FY27, with several expecting two to three hikes over the fiscal year.\nTry again\nDone",
+ "audit:result:light:1440": {
+  "axe": [],
+  "hscroll": 0,
+  "small": []
+ },
+ "prompt:light:375": true,
+ "audit:prompt:light:375": {
+  "axe": [],
+  "hscroll": 0,
+  "small": [
+   "Helpful 43x44",
+   "Save 43x44",
+   "Copy link 43x44",
+   "Open original (opens in a new tab) 43x44"
+  ]
+ },
+ "result:light:375": true,
+ "result-text:light:375": "Want to put it in your own words?\nYou caught\u2026\nEconomists polled expect the RBI to raise rates, reversing the 2025 cuts\nAn RBI rate increase in the upcoming policy would mark a reversal following rate cuts in 2025 and an extended pause, according to a PTI poll.\nMost expect a hawkish tone\nA majority of experts expect a hawkish policy tone reflecting concerns over rising inflation and global rate movements, while a few see a cautious tone.\nInflation forecast upar jayega because crude prices are high\nExperts expect an upward revision to the RBI's FY27 CPI inflation forecast due to elevated crude oil prices, food inflation risks, and broadening price pressures.\nThe article puts this differently:\nExperts largely expect the RBI to revise its FY27 GDP growth forecast upwards, supported by stronger-than-expected economic activity in the fiscal's first half.\nYou wrote: They also think the RBI will cut its GDP growth forecast\nYou might also look at\u2026\nExperts broadly see at least two rate increases in FY27, with several expecting two to three hikes over the fiscal year.\nTry again\nDone",
+ "audit:result:light:375": {
+  "axe": [],
+  "hscroll": 0,
+  "small": [
+   "Helpful 43x44",
+   "Save 43x44",
+   "Copy link 43x44",
+   "Open original (opens in a new tab) 43x44"
+  ]
+ },
+ "prompt:dark:1440": true,
+ "audit:prompt:dark:1440": {
+  "axe": [],
+  "hscroll": 0,
+  "small": []
+ }
+}

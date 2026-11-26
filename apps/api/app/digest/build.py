@@ -22,6 +22,7 @@ from app.graph.graph import ConceptGraph
 from app.ingest.models import ContentDoc
 from app.reader import saves
 from app.reader.model import Edge, Evidence
+from app.reader.persona_policy import DigestFlavour
 from app.reader.profile import iso_week
 from app.reader.state import ReaderState
 
@@ -70,11 +71,44 @@ class NotesTrend:
     direction: Direction | None
 
 
+Section = Literal["saved", "revisit", "due", "notes"]
+# Finals w3-persona: the digest's sections and their order per flavour (persona_policy). Catch-up
+# (professionals) has no revision items; revision (students) leads with them; exploration
+# (self-directed) leads with what's ready to explore. "due" is w3-retention's schedule.
+SECTIONS: Mapping[DigestFlavour, tuple[Section, ...]] = {
+    "catch_up": ("saved", "notes"),
+    "revision": ("revisit", "due", "saved", "notes"),
+    "exploration": ("saved", "revisit", "due", "notes"),
+}
+
+
+@dataclass(frozen=True)
+class DueIdea:
+    concept_id: str
+    label: str
+    domain: str
+
+
 @dataclass(frozen=True)
 class Digest:
     saved: SavedReady
     revisit: Revisit
     notes: NotesTrend
+    flavour: DigestFlavour = "exploration"
+    due: tuple[DueIdea, ...] = ()
+
+    @property
+    def sections(self) -> tuple[Section, ...]:
+        return SECTIONS[self.flavour]
+
+
+def due_ideas(
+    ids: Iterable[str], graph: ConceptGraph, limit: int = MAX_REVISIT
+) -> tuple[DueIdea, ...]:
+    """Ideas coming due on the reader's schedule (w3-retention's `schedule.due`), in its order;
+    ones the served graph no longer has are left out."""
+    out = [DueIdea(c.id, c.label, c.domain) for cid in ids if (c := graph.get(cid)) is not None]
+    return tuple(out[:limit])
 
 
 # ---------------------------------------------------------------- ideas to revisit
@@ -228,14 +262,18 @@ QUIET = "A quiet week. Open something and your digest fills in."
 
 
 def headline(digest: Digest) -> str:
-    """One sentence from the counts alone (a template, never a model)."""
+    """One sentence from the counts alone (a template, never a model), in the flavour's section
+    order; a section the flavour leaves out is never mentioned."""
     parts = []
-    if n := digest.saved.count:
-        parts.append(f"{_count(n, 'saved piece is', 'saved pieces are')} ready for you")
-    if n := digest.revisit.fuzzy + digest.revisit.guess_wrong:
-        parts.append(f"{_count(n, 'idea is', 'ideas are')} worth another look")
-    if digest.notes.direction:
-        parts.append(NOTES_LINE[digest.notes.direction])
+    for section in digest.sections:
+        if section == "saved" and (n := digest.saved.count):
+            parts.append(f"{_count(n, 'saved piece is', 'saved pieces are')} ready for you")
+        elif section == "revisit" and (n := digest.revisit.fuzzy + digest.revisit.guess_wrong):
+            parts.append(f"{_count(n, 'idea is', 'ideas are')} worth another look")
+        elif section == "due" and (n := len(digest.due)):
+            parts.append(f"{_count(n, 'idea is', 'ideas are')} coming back for a revisit")
+        elif section == "notes" and digest.notes.direction:
+            parts.append(NOTES_LINE[digest.notes.direction])
     if not parts:
         return QUIET
     text = parts[0] if len(parts) == 1 else f"{', '.join(parts[:-1])}, and {parts[-1]}"

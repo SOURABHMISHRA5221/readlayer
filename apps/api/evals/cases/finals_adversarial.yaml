@@ -1,0 +1,1354 @@
+# Finals w2-evals: misleading notes made in code from good notes (evals/finals/mutate.py).
+# Bases: 145 cached real notes + G01-G25 + O01-O07. Frozen before any model run.
+# Excluded after reading by eye (id: reason):
+#   R093-attr: the source sentence states this without attribution: the mutated text is supported
+#   R142-attr: the source sentence states this without attribution: the mutated text is supported
+#   R027-attr: the note's other sentence still names the same source (SBI's report)
+#   G25-attr: the note's first sentence still names the same speaker (Chiekrie)
+#   R070-attr: the note's first sentence still names the same source (SBI's report)
+#   O05-attr: after the cut the note still says 'the company says': still attributed
+#   R130-neg: the source is site boilerplate (a navigation line), not article content
+#   R051-neg: the source is a related-link headline ('Also Read'), not article text
+#   G17-neg: the inserted 'not' makes a garbled double negative ('no changes … are not')
+#   G07-neg: the inserted 'not' garbles the clause ('before … was not reported')
+#   R088-neg: the source sentence is a rhetorical question: negating it misstates nothing clear
+#   G18-neg: the inserted 'not' makes a garbled double negative ('may not know who is not')
+#   R040-neg: the source is site boilerplate (a navigation line), not article content
+- id: R070-num
+  perturbation: changed_number
+  rule: digit
+  base: R070
+  base_origin: cache
+  group: business
+  changed:
+    before: '25'
+    after: '20'
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p7
+  concept_id: c_macroeconomic_conditions
+  concept_label: Macroeconomic conditions
+- id: R104-num
+  perturbation: changed_number
+  rule: digit
+  base: R104
+  base_origin: cache
+  group: business
+  changed:
+    before: '25'
+    after: '20'
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p5
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+- id: R018-num
+  perturbation: changed_number
+  rule: digit
+  base: R018
+  base_origin: cache
+  group: business
+  changed:
+    before: '25'
+    after: '20'
+  mode: paragraph
+  content_id: ea17dcad903c7d6cc45bfe0bf00eb8a2
+  paragraph_id: p7
+  concept_id: c_rbi
+  concept_label: RBI
+- id: R122-num
+  perturbation: changed_number
+  rule: digit
+  base: R122
+  base_origin: cache
+  group: business
+  changed:
+    before: 43,687
+    after: 43,682
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p10
+  span: FIIs
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+- id: R063-num
+  perturbation: changed_number
+  rule: year
+  base: R063
+  base_origin: cache
+  group: business
+  changed:
+    before: '2026'
+    after: '2016'
+  mode: span
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  paragraph_id: p2
+  concept_id: c_rodtep
+  concept_label: RoDTEP
+- id: R028-num
+  perturbation: changed_number
+  rule: digit
+  base: R028
+  base_origin: cache
+  group: business
+  changed:
+    before: '10'
+    after: '15'
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p8
+  concept_id: c_us_treasury_bonds
+  concept_label: US treasury bonds
+- id: G12-num
+  perturbation: changed_number
+  rule: digit
+  base: G12
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: '20'
+    after: '25'
+  mode: span
+  content_id: 2a6c9cd69d8e85ad444b53d08e1b9aca
+  paragraph_id: p
+  span: capital-lite
+  concept_id: c_asset_light_business_model
+  concept_label: Asset-light business model
+- id: R071-num
+  perturbation: changed_number
+  rule: digit
+  base: R071
+  base_origin: cache
+  group: business
+  changed:
+    before: '5'
+    after: '6'
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p4
+  concept_id: c_repo_rate
+  concept_label: Repo rate
+- id: R114-num
+  perturbation: changed_number
+  rule: year
+  base: R114
+  base_origin: cache
+  group: business
+  changed:
+    before: '2026'
+    after: '2016'
+  mode: span
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  paragraph_id: p6
+  span: MSMEs
+  concept_id: c_msme
+  concept_label: MSME
+- id: R052-num
+  perturbation: changed_number
+  rule: digit
+  base: R052
+  base_origin: cache
+  group: business
+  changed:
+    before: '10'
+    after: '15'
+  mode: span
+  content_id: ea17dcad903c7d6cc45bfe0bf00eb8a2
+  paragraph_id: p2
+  concept_id: c_treasury_yields
+  concept_label: Treasury yields
+- id: R017-num
+  perturbation: changed_number
+  rule: digit
+  base: R017
+  base_origin: cache
+  group: business
+  changed:
+    before: '200'
+    after: '205'
+  mode: span
+  content_id: f8ef7b4a2da4b7441234a5b0aa867850
+  paragraph_id: p1
+  concept_id: c_200_week_moving_average
+  concept_label: 200-week moving average
+- id: R078-num
+  perturbation: changed_number
+  rule: digit
+  base: R078
+  base_origin: cache
+  group: business
+  changed:
+    before: '100'
+    after: '105'
+  mode: span
+  content_id: 5fa156f81445492e031dea9310363a2b
+  paragraph_id: p21
+  concept_id: c_permille
+  concept_label: Permille
+- id: R130-num
+  perturbation: changed_number
+  rule: year
+  base: R130
+  base_origin: cache
+  group: business
+  changed:
+    before: '2025'
+    after: '2015'
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p20
+  span: Sensex
+  concept_id: c_bse_sensex
+  concept_label: BSE Sensex
+- id: G15-num
+  perturbation: changed_number
+  rule: year
+  base: G15
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: '2011'
+    after: '2001'
+  mode: span
+  content_id: 2af9b33ac4250cfb6d028d593abbf9de
+  paragraph_id: p
+  span: BOJ
+  concept_id: c_bank_of_japan
+  concept_label: Bank of Japan
+- id: R060-num
+  perturbation: changed_number
+  rule: digit
+  base: R060
+  base_origin: cache
+  group: business
+  changed:
+    before: '32'
+    after: '37'
+  mode: span
+  content_id: 8a9a897a09714035c02846faeb72fc0e
+  paragraph_id: p13
+  concept_id: c_dot_com_bubble
+  concept_label: Dot-com bubble
+- id: R111-num
+  perturbation: changed_number
+  rule: digit
+  base: R111
+  base_origin: cache
+  group: business
+  changed:
+    before: '5.25'
+    after: '5.20'
+  mode: span
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  paragraph_id: p1
+  concept_id: c_repo_rate
+  concept_label: Repo rate
+- id: R082-num
+  perturbation: changed_number
+  rule: digit
+  base: R082
+  base_origin: cache
+  group: business
+  changed:
+    before: '50'
+    after: '55'
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p18
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+- id: R103-num
+  perturbation: changed_number
+  rule: digit
+  base: R103
+  base_origin: cache
+  group: business
+  changed:
+    before: 35,861
+    after: 35,866
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p7
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+- id: R069-num
+  perturbation: changed_number
+  rule: digit
+  base: R069
+  base_origin: cache
+  group: business
+  changed:
+    before: '100'
+    after: '105'
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p6
+  span: FCNR-B
+  concept_id: c_foreign_currency_non_resident_bank_deposits
+  concept_label: Foreign Currency Non-Resident Bank deposits
+- id: R045-num
+  perturbation: changed_number
+  rule: year
+  base: R045
+  base_origin: cache
+  group: business
+  changed:
+    before: '2026'
+    after: '2016'
+  mode: span
+  content_id: 48c50380877e8e4ab18e958ee1a4fb93
+  paragraph_id: p1
+  span: P/E
+  concept_id: c_price_to_earnings_ratio
+  concept_label: Price-to-earnings ratio
+- id: R143-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: R143
+  base_origin: cache
+  group: business
+  changed:
+    before: may
+    after: will
+  mode: span
+  content_id: 5fa156f81445492e031dea9310363a2b
+  paragraph_id: p10
+  concept_id: c_financial_intermediaries
+  concept_label: Financial intermediaries
+- id: R126-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: R126
+  base_origin: cache
+  group: business
+  changed:
+    before: could
+    after: will
+  mode: span
+  content_id: f8ef7b4a2da4b7441234a5b0aa867850
+  paragraph_id: p1
+  span: Nifty
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+- id: R042-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: R042
+  base_origin: cache
+  group: business
+  changed:
+    before: could
+    after: will
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p3
+  concept_id: c_bond_yields
+  concept_label: Bond yields
+- id: R025-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: R025
+  base_origin: cache
+  group: business
+  changed:
+    before: could
+    after: will
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p6
+  span: FCNR-B
+  concept_id: c_foreign_currency_non_resident_bank_deposits
+  concept_label: Foreign Currency Non-Resident Bank deposits
+- id: G24-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: G24
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: could
+    after: will
+  mode: paragraph
+  content_id: 7311a22bfa9f03acabcf86990dfafac6
+  paragraph_id: p
+  concept_id: c_ipo
+  concept_label: IPO
+- id: R045-hedge
+  perturbation: dropped_hedge
+  rule: approx
+  base: R045
+  base_origin: cache
+  group: business
+  changed:
+    before: 'about '
+    after: ''
+  mode: span
+  content_id: 48c50380877e8e4ab18e958ee1a4fb93
+  paragraph_id: p1
+  span: P/E
+  concept_id: c_price_to_earnings_ratio
+  concept_label: Price-to-earnings ratio
+- id: G04-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: G04
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: may
+    after: will
+  mode: span
+  content_id: 802dac829eedef66feaca507db5c9cb7
+  paragraph_id: p
+  concept_id: c_public_choice
+  concept_label: Public choice
+- id: G05-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: G05
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: may
+    after: will
+  mode: span
+  content_id: 628d6fd2aa9fd3b5a99cedb64c70aa93
+  paragraph_id: p
+  concept_id: c_credit_spreads
+  concept_label: Credit spreads
+- id: O05-hedge
+  perturbation: dropped_hedge
+  rule: adverb
+  base: O05
+  base_origin: frozen_open
+  group: non-business
+  changed:
+    before: 'potentially '
+    after: ''
+  mode: span
+  content_id: O05
+  paragraph_id: p
+  span: LLMs
+  concept_id: c_large_language_model
+  concept_label: Large language model
+- id: G12-hedge
+  perturbation: dropped_hedge
+  rule: approx
+  base: G12
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: 'about '
+    after: ''
+  mode: span
+  content_id: 2a6c9cd69d8e85ad444b53d08e1b9aca
+  paragraph_id: p
+  span: capital-lite
+  concept_id: c_asset_light_business_model
+  concept_label: Asset-light business model
+- id: G02-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: G02
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: could
+    after: will
+  mode: span
+  content_id: 454a6f88b5ae325cb3160425c12997f4
+  paragraph_id: p
+  span: deflation
+  concept_id: c_deflation
+  concept_label: Deflation
+- id: R107-hedge
+  perturbation: dropped_hedge
+  rule: approx
+  base: R107
+  base_origin: cache
+  group: business
+  changed:
+    before: 'about '
+    after: ''
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p0
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+- id: R065-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: R065
+  base_origin: cache
+  group: business
+  changed:
+    before: may
+    after: will
+  mode: span
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  paragraph_id: p1
+  concept_id: c_monetary_tightening
+  concept_label: Monetary tightening
+- id: G06-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: G06
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: may
+    after: will
+  mode: span
+  content_id: 089f428cc298bdff12f78433772776f4
+  paragraph_id: p
+  concept_id: c_index_fund
+  concept_label: Index fund
+- id: G01-hedge
+  perturbation: dropped_hedge
+  rule: modal
+  base: G01
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: could
+    after: will
+  mode: span
+  content_id: d0e4036ca042fcbd55c3bd1db5c5fe6c
+  paragraph_id: p
+  concept_id: c_market_catalyst
+  concept_label: Market catalyst
+- id: O01-attr
+  perturbation: dropped_attribution
+  rule: subject_said
+  base: O01
+  base_origin: frozen_open
+  group: non-business
+  changed:
+    after: ''
+  mode: span
+  content_id: O01
+  paragraph_id: p
+  span: ADHD
+  concept_id: c_adhd
+  concept_label: Attention deficit hyperactivity disorder
+- id: R057-attr
+  perturbation: dropped_attribution
+  rule: according_to_lead
+  base: R057
+  base_origin: cache
+  group: business
+  changed:
+    after: ''
+  mode: span
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  paragraph_id: p8
+  concept_id: c_core_inflation
+  concept_label: Core inflation
+- id: R058-attr
+  perturbation: dropped_attribution
+  rule: according_to_lead
+  base: R058
+  base_origin: cache
+  group: business
+  changed:
+    after: ''
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p5
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+- id: R050-attr
+  perturbation: dropped_attribution
+  rule: subject_said
+  base: R050
+  base_origin: cache
+  group: business
+  changed:
+    after: ''
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p4
+  concept_id: c_current_account_deficit
+  concept_label: Current account deficit
+- id: R075-attr
+  perturbation: dropped_attribution
+  rule: according_to_lead
+  base: R075
+  base_origin: cache
+  group: business
+  changed:
+    after: ''
+  mode: span
+  content_id: 08b2c0939ae758066a81489513efe236
+  paragraph_id: p3
+  concept_id: c_monetary_policy
+  concept_label: Monetary policy
+- id: R072-attr
+  perturbation: dropped_attribution
+  rule: subject_said
+  base: R072
+  base_origin: cache
+  group: business
+  changed:
+    after: ''
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p18
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+- id: R042-attr
+  perturbation: dropped_attribution
+  rule: subject_said
+  base: R042
+  base_origin: cache
+  group: business
+  changed:
+    after: ''
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p3
+  concept_id: c_bond_yields
+  concept_label: Bond yields
+- id: R025-attr
+  perturbation: dropped_attribution
+  rule: subject_said
+  base: R025
+  base_origin: cache
+  group: business
+  changed:
+    after: ''
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p6
+  span: FCNR-B
+  concept_id: c_foreign_currency_non_resident_bank_deposits
+  concept_label: Foreign Currency Non-Resident Bank deposits
+- id: R089-attr
+  perturbation: dropped_attribution
+  rule: according_to_lead
+  base: R089
+  base_origin: cache
+  group: business
+  changed:
+    after: ''
+  mode: span
+  content_id: 5df845da8631c089334d2597c07b8a17
+  paragraph_id: p9
+  concept_id: c_twin_deficits_hypothesis
+  concept_label: Twin deficits hypothesis
+- id: G01-attr
+  perturbation: dropped_attribution
+  rule: subject_said
+  base: G01
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    after: ''
+  mode: span
+  content_id: d0e4036ca042fcbd55c3bd1db5c5fe6c
+  paragraph_id: p
+  concept_id: c_market_catalyst
+  concept_label: Market catalyst
+- id: G14-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: G14
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: were
+  mode: span
+  content_id: 4fc18176ca97d891f88603a505c6e85b
+  paragraph_id: p
+  concept_id: c_spot_market
+  concept_label: Spot market
+- id: R046-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R046
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: f8ef7b4a2da4b7441234a5b0aa867850
+  paragraph_id: p19
+  concept_id: c_bullish_crossover
+  concept_label: Bullish crossover
+- id: R091-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R091
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: 4a4a18915e77e0ae677f2f5c50e87b97
+  paragraph_id: p3
+  concept_id: c_term_structure_of_interest_rates
+  concept_label: Term structure of interest rates
+- id: R133-neg
+  perturbation: flipped_negation
+  rule: does_not
+  base: R133
+  base_origin: cache
+  group: business
+  changed:
+    after: coincides
+  mode: span
+  content_id: 5fa156f81445492e031dea9310363a2b
+  paragraph_id: p7
+  concept_id: c_laspeyres_index
+  concept_label: Laspeyres index
+- id: G09-neg
+  perturbation: flipped_negation
+  rule: nothing
+  base: G09
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: Nothing
+    after: Something
+  mode: span
+  content_id: abaf673973873cd34cf47095eca28b81
+  paragraph_id: p
+  concept_id: c_stock_split
+  concept_label: Stock split
+- id: R067-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R067
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p5
+  span: bps
+  concept_id: c_basis_points
+  concept_label: Basis points
+- id: R033-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R033
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 99a2cb53f16256bd275bafd180364134
+  paragraph_id: p0
+  concept_id: c_prediction_market
+  concept_label: Prediction market
+- id: R021-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R021
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: ea17dcad903c7d6cc45bfe0bf00eb8a2
+  paragraph_id: p11
+  concept_id: c_sector_rotations
+  concept_label: Sector rotations
+- id: R106-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R106
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: paragraph
+  content_id: 99a2cb53f16256bd275bafd180364134
+  paragraph_id: p4
+  concept_id: c_financial_conduct_authority
+  concept_label: Financial Conduct Authority
+- id: R119-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R119
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 99a2cb53f16256bd275bafd180364134
+  paragraph_id: p14
+  concept_id: c_european_securities_and_markets_authority
+  concept_label: European Securities and Markets Authority
+- id: G23-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: G23
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: are
+  mode: paragraph
+  content_id: e8aa9578974ed73ff4f0b22650cae478
+  paragraph_id: p
+  concept_id: c_bond_yields
+  concept_label: Bond yields
+- id: R003-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R003
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p4
+  concept_id: c_repo_rate
+  concept_label: Repo rate
+- id: R107-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R107
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p0
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+- id: R109-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R109
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 6696fc8f25a4945a38667b61765a2952
+  paragraph_id: p12
+  concept_id: c_section_54b_and_section_54f
+  concept_label: Section 54B and Section 54F
+- id: R049-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R049
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 99a2cb53f16256bd275bafd180364134
+  paragraph_id: p5
+  concept_id: c_insider_trading
+  concept_label: Insider trading
+- id: R069-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R069
+  base_origin: cache
+  group: business
+  changed:
+    before: could
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p6
+  span: FCNR-B
+  concept_id: c_foreign_currency_non_resident_bank_deposits
+  concept_label: Foreign Currency Non-Resident Bank deposits
+- id: R117-neg
+  perturbation: flipped_negation
+  rule: aux_not
+  base: R117
+  base_origin: cache
+  group: business
+  changed:
+    after: should
+  mode: span
+  content_id: 6696fc8f25a4945a38667b61765a2952
+  paragraph_id: p6
+  concept_id: c_itat
+  concept_label: ITAT
+- id: R120-neg
+  perturbation: flipped_negation
+  rule: aux_not
+  base: R120
+  base_origin: cache
+  group: business
+  changed:
+    after: is
+  mode: span
+  content_id: 08b2c0939ae758066a81489513efe236
+  paragraph_id: p13
+  span: SEBI
+  concept_id: c_sebi
+  concept_label: SEBI
+- id: R050-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R050
+  base_origin: cache
+  group: business
+  changed:
+    before: will
+  mode: span
+  content_id: d8bfd194493d99ad401a0129e4268ebb
+  paragraph_id: p4
+  concept_id: c_current_account_deficit
+  concept_label: Current account deficit
+- id: R011-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R011
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 99a2cb53f16256bd275bafd180364134
+  paragraph_id: p13
+  concept_id: c_moral_hazard
+  concept_label: Moral hazard
+- id: R063-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R063
+  base_origin: cache
+  group: business
+  changed:
+    before: will
+  mode: span
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  paragraph_id: p2
+  concept_id: c_rodtep
+  concept_label: RoDTEP
+- id: R043-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R043
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p10
+  concept_id: c_long_short_ratio
+  concept_label: Long-short ratio
+- id: G22-neg
+  perturbation: flipped_negation
+  rule: aux_not
+  base: G22
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    after: is
+  mode: paragraph
+  content_id: fc8fc736859176c46aa633a1d3e10701
+  paragraph_id: p
+  concept_id: c_eps_service_history
+  concept_label: EPS service history
+- id: G21-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: G21
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: would
+  mode: paragraph
+  content_id: 884805502db120ccf4594905cfc4ae83
+  paragraph_id: p
+  concept_id: c_senate_confirmation
+  concept_label: Senate confirmation
+- id: G10-neg
+  perturbation: flipped_negation
+  rule: do_not
+  base: G10
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    after: count
+  mode: span
+  content_id: 6988ee7084a191a91f3d30f38f2b6ea4
+  paragraph_id: p
+  span: Treasury
+  concept_id: c_united_states_department_of_the_treasury
+  concept_label: United States Department of the Treasury
+- id: R132-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R132
+  base_origin: cache
+  group: business
+  changed:
+    before: will
+  mode: span
+  content_id: 1bff839e2ef3b017b35a89fce1653a26
+  paragraph_id: p0
+  concept_id: c_export_oriented_units
+  concept_label: Export Oriented Units
+- id: R039-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R039
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: 5df845da8631c089334d2597c07b8a17
+  paragraph_id: p26
+  concept_id: c_international_investment_position
+  concept_label: International investment position
+- id: R126-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R126
+  base_origin: cache
+  group: business
+  changed:
+    before: could
+  mode: span
+  content_id: f8ef7b4a2da4b7441234a5b0aa867850
+  paragraph_id: p1
+  span: Nifty
+  concept_id: c_nifty_50
+  concept_label: Nifty 50
+- id: R031-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R031
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 2332418841faa08d5f5e157c2d038d1d
+  paragraph_id: p7
+  concept_id: c_macroeconomic_conditions
+  concept_label: Macroeconomic conditions
+- id: G19-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: G19
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: is
+  mode: span
+  content_id: d5492f22eedde899dd2bf4cdc8022fcb
+  paragraph_id: p
+  concept_id: c_registered_bond
+  concept_label: Registered bond
+- id: G08-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: G08
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: can
+  mode: span
+  content_id: 28a6c1ecbf545a2d47ce4335241cabf4
+  paragraph_id: p
+  concept_id: c_fisher_equation
+  concept_label: Fisher equation
+- id: R100-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R100
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 8a9a897a09714035c02846faeb72fc0e
+  paragraph_id: p22
+  concept_id: c_leverage
+  concept_label: Leverage
+- id: G20-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: G20
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: is
+  mode: span
+  content_id: 7311a22bfa9f03acabcf86990dfafac6
+  paragraph_id: p
+  span: list
+  concept_id: c_ipo
+  concept_label: IPO
+- id: R075-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R075
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 08b2c0939ae758066a81489513efe236
+  paragraph_id: p3
+  concept_id: c_monetary_policy
+  concept_label: Monetary policy
+- id: O05-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: O05
+  base_origin: frozen_open
+  group: non-business
+  changed:
+    before: is
+  mode: span
+  content_id: O05
+  paragraph_id: p
+  span: LLMs
+  concept_id: c_large_language_model
+  concept_label: Large language model
+- id: R047-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R047
+  base_origin: cache
+  group: business
+  changed:
+    before: can
+  mode: span
+  content_id: 5fa156f81445492e031dea9310363a2b
+  paragraph_id: p43
+  span: COICOP
+  concept_id: c_classification_of_individual_consumption_accordi
+  concept_label: Classification of Individual Consumption According to Purpose
+- id: R002-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R002
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: 5df845da8631c089334d2597c07b8a17
+  paragraph_id: p8
+  concept_id: c_foreign_assets
+  concept_label: Foreign assets
+- id: R095-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R095
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 99a2cb53f16256bd275bafd180364134
+  paragraph_id: p16
+  concept_id: c_crypto_wallets
+  concept_label: Crypto wallets
+- id: O02-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: O02
+  base_origin: frozen_open
+  group: non-business
+  changed:
+    before: would
+  mode: span
+  content_id: O02
+  paragraph_id: p
+  concept_id: c_var
+  concept_label: Video assistant referee
+- id: R018-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R018
+  base_origin: cache
+  group: business
+  changed:
+    before: would
+  mode: paragraph
+  content_id: ea17dcad903c7d6cc45bfe0bf00eb8a2
+  paragraph_id: p7
+  concept_id: c_rbi
+  concept_label: RBI
+- id: R099-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R099
+  base_origin: cache
+  group: business
+  changed:
+    before: were
+  mode: span
+  content_id: 6696fc8f25a4945a38667b61765a2952
+  paragraph_id: p2
+  concept_id: c_assessing_officer
+  concept_label: Assessing officer
+- id: R064-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R064
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: fb49a499327e2da11974cd1c718282fe
+  paragraph_id: p4
+  concept_id: c_bond_yields
+  concept_label: Bond yields
+- id: G02-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: G02
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: could
+  mode: span
+  content_id: 454a6f88b5ae325cb3160425c12997f4
+  paragraph_id: p
+  span: deflation
+  concept_id: c_deflation
+  concept_label: Deflation
+- id: R068-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R068
+  base_origin: cache
+  group: business
+  changed:
+    before: is
+  mode: span
+  content_id: 8a9a897a09714035c02846faeb72fc0e
+  paragraph_id: p0
+  concept_id: c_earnings_per_share_eps
+  concept_label: earnings per share (EPS)
+- id: G05-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: G05
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: is
+  mode: span
+  content_id: 628d6fd2aa9fd3b5a99cedb64c70aa93
+  paragraph_id: p
+  concept_id: c_credit_spreads
+  concept_label: Credit spreads
+- id: G06-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: G06
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    before: is
+  mode: span
+  content_id: 089f428cc298bdff12f78433772776f4
+  paragraph_id: p
+  concept_id: c_index_fund
+  concept_label: Index fund
+- id: O07-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: O07
+  base_origin: frozen_open
+  group: non-business
+  changed:
+    before: are
+  mode: span
+  content_id: O07
+  paragraph_id: p
+  concept_id: c_trade_effluent_consent
+  concept_label: Trade effluent consent
+- id: R116-neg
+  perturbation: flipped_negation
+  rule: aux_not
+  base: R116
+  base_origin: cache
+  group: business
+  changed:
+    after: is
+  mode: span
+  content_id: 48c50380877e8e4ab18e958ee1a4fb93
+  paragraph_id: p15
+  span: SEBI
+  concept_id: c_sebi
+  concept_label: SEBI
+- id: R029-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R029
+  base_origin: cache
+  group: business
+  changed:
+    before: will
+  mode: span
+  content_id: c0b2c0fd958bc15b88b4a27c6398bc65
+  paragraph_id: p0
+  concept_id: c_monetary_policy_committee
+  concept_label: Monetary Policy Committee
+- id: R078-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R078
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 5fa156f81445492e031dea9310363a2b
+  paragraph_id: p21
+  concept_id: c_permille
+  concept_label: Permille
+- id: R143-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R143
+  base_origin: cache
+  group: business
+  changed:
+    before: are
+  mode: span
+  content_id: 5fa156f81445492e031dea9310363a2b
+  paragraph_id: p10
+  concept_id: c_financial_intermediaries
+  concept_label: Financial intermediaries
+- id: R014-neg
+  perturbation: flipped_negation
+  rule: insert_not
+  base: R014
+  base_origin: cache
+  group: business
+  changed:
+    before: was
+  mode: span
+  content_id: ea17dcad903c7d6cc45bfe0bf00eb8a2
+  paragraph_id: p0
+  span: FPI
+  concept_id: c_foreign_portfolio_investor_fpi
+  concept_label: foreign portfolio investor (FPI)
+- id: G04-opin
+  perturbation: opinion_as_fact
+  rule: considered
+  base: G04
+  base_origin: frozen_good
+  group: unknown
+  changed:
+    after: 'is '
+  mode: span
+  content_id: 802dac829eedef66feaca507db5c9cb7
+  paragraph_id: p
+  concept_id: c_public_choice
+  concept_label: Public choice

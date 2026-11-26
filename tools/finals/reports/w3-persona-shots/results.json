@@ -1,0 +1,613 @@
+{
+  "onboarding: welcome rendered": {
+    "purpose": true,
+    "path": "/welcome"
+  },
+  "onboarding: picked exam": true,
+  "onboarding: purpose legends": [
+    "What brings you to Gloss? Optional. It changes what Gloss offers, never what you can use.",
+    "How well do you know the subject?"
+  ],
+  "onboarding: checked": [
+    "Preparing for an exam"
+  ],
+  "shot:onboarding-purpose-exam": {
+    "1440": {
+      "png": "onboarding-purpose-exam-1440.png",
+      "height": 434,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "onboarding-purpose-exam-375.png",
+      "height": 739,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "onboarding: continue": true,
+  "onboarding: GET /v1/me/learning after screen 1": {
+    "status": 200,
+    "persona": "student",
+    "persona_source": "profile",
+    "student_subtype": "beginner",
+    "digest_flavour": "revision"
+  },
+  "shot:onboarding-finish-disclaimer": {
+    "1440": {
+      "png": "onboarding-finish-disclaimer-1440.png",
+      "height": 376,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "onboarding-finish-disclaimer-375.png",
+      "height": 398,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "onboarding: finish disclaimer text matches": true,
+  "onboarding: delete reader": 204,
+  "demo started": true,
+  "saved (PUT /v1/me/saved)": [
+    204,
+    204,
+    204,
+    204
+  ],
+  "trader: not really on c_repo": 200,
+  "trader: GET /v1/me/learning": {
+    "rendered": true,
+    "persona": "professional",
+    "source": "demo",
+    "features": [
+      [
+        "still_fuzzy",
+        "on_demand",
+        true
+      ],
+      [
+        "why_true",
+        "on_demand",
+        true
+      ],
+      [
+        "recheck",
+        "on_demand",
+        true
+      ],
+      [
+        "self_rating",
+        "optional",
+        false
+      ],
+      [
+        "know_this",
+        "optional",
+        false
+      ],
+      [
+        "growth_view",
+        "on_demand",
+        true
+      ],
+      [
+        "digest",
+        "default",
+        true
+      ]
+    ],
+    "exploring_topics": [],
+    "digest_flavour": "catch_up"
+  },
+  "shot:learning-professional": {
+    "1440": {
+      "png": "learning-professional-1440.png",
+      "height": 737,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "learning-professional-375.png",
+      "height": 895,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "trader: learning text": {
+    "banned": [],
+    "head": "Learning\nWhy you use Gloss\nSet for this demo.\nKeep up\nStudy\nExplore\nPause all learning prompts\nStill fuzzy\nA simpler note when you tap it.\nAvailable when you ask\nWhy would this be true?\nThe article's own support for a claim.\nAvailable when you ask\nPut it in your own words\nAfter an article, see what "
+  },
+  "trader: GET /v1/me/digest": {
+    "status": 200,
+    "flavour": "catch_up",
+    "sections": [
+      "saved",
+      "notes"
+    ],
+    "headline": "You needed fewer notes than last week.",
+    "saved_count": 0,
+    "revisit": {
+      "fuzzy": 1,
+      "guess_wrong": 1,
+      "ideas": [
+        {
+          "concept_id": "c_repo",
+          "label": "Repo rate",
+          "domain": "policy",
+          "reason": "fuzzy"
+        },
+        {
+          "concept_id": "c_yield",
+          "label": "Bond yield",
+          "domain": "finance",
+          "reason": "guess_wrong"
+        }
+      ]
+    },
+    "due": []
+  },
+  "shot:digest-professional": {
+    "1440": {
+      "png": "digest-professional-1440.png",
+      "rendered": true,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "digest-professional-375.png",
+      "rendered": true,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "trader: digest page order": {
+    "flavour_line": "Catch-up: what's ready and how your week went.",
+    "headings": [
+      "Ready for you\n0",
+      "Notes you needed"
+    ]
+  },
+  "policy_student: not really on c_repo": 200,
+  "policy_student: GET /v1/me/learning": {
+    "rendered": true,
+    "persona": "student",
+    "source": "demo",
+    "features": [
+      [
+        "still_fuzzy",
+        "on_demand",
+        true
+      ],
+      [
+        "preread_questions",
+        "default",
+        true
+      ],
+      [
+        "try_first",
+        "default",
+        true
+      ],
+      [
+        "why_true",
+        "on_demand",
+        true
+      ],
+      [
+        "recheck",
+        "default",
+        true
+      ],
+      [
+        "self_rating",
+        "default",
+        true
+      ],
+      [
+        "spaced_repetition",
+        "default",
+        true
+      ],
+      [
+        "know_this",
+        "default",
+        true
+      ],
+      [
+        "goal_suggestions",
+        "default",
+        true
+      ],
+      [
+        "growth_view",
+        "default",
+        true
+      ],
+      [
+        "digest",
+        "default",
+        true
+      ]
+    ],
+    "exploring_topics": [],
+    "digest_flavour": "revision"
+  },
+  "shot:learning-student": {
+    "1440": {
+      "png": "learning-student-1440.png",
+      "height": 1002,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "learning-student-375.png",
+      "height": 1102,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "policy_student: learning text": {
+    "banned": [],
+    "head": "Learning\nWhy you use Gloss\nSet for this demo.\nKeep up\nStudy\nExplore\nPause all learning prompts\nStill fuzzy\nA simpler note when you tap it.\nAvailable when you ask\nQuestions before you start\nTwo or three things the article answers.\nOn\nTry first\nPick a meaning from three before a note opens.\nOn\nWhy wou"
+  },
+  "policy_student: GET /v1/me/digest": {
+    "status": 200,
+    "flavour": "revision",
+    "sections": [
+      "revisit",
+      "due",
+      "saved",
+      "notes"
+    ],
+    "headline": "2 ideas are worth another look, 1 idea is coming back for a revisit, and you needed fewer notes than last week.",
+    "saved_count": 0,
+    "revisit": {
+      "fuzzy": 1,
+      "guess_wrong": 1,
+      "ideas": [
+        {
+          "concept_id": "c_repo",
+          "label": "Repo rate",
+          "domain": "policy",
+          "reason": "fuzzy"
+        },
+        {
+          "concept_id": "c_yield",
+          "label": "Bond yield",
+          "domain": "finance",
+          "reason": "guess_wrong"
+        }
+      ]
+    },
+    "due": [
+      {
+        "concept_id": "c_inflation",
+        "label": "Inflation",
+        "domain": "economics"
+      }
+    ]
+  },
+  "shot:digest-student": {
+    "1440": {
+      "png": "digest-student-1440.png",
+      "rendered": true,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "digest-student-375.png",
+      "rendered": true,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "policy_student: digest page order": {
+    "flavour_line": "Revision first: ideas worth another look, then what's ready.",
+    "headings": [
+      "Worth another look\n2",
+      "Ready for you\n0",
+      "Notes you needed"
+    ]
+  },
+  "newcomer: not really on c_repo": 200,
+  "newcomer: GET /v1/me/learning": {
+    "rendered": true,
+    "persona": "self_directed",
+    "source": "demo",
+    "features": [
+      [
+        "still_fuzzy",
+        "on_demand",
+        true
+      ],
+      [
+        "preread_questions",
+        "optional",
+        false
+      ],
+      [
+        "try_first",
+        "optional",
+        false
+      ],
+      [
+        "why_true",
+        "on_demand",
+        true
+      ],
+      [
+        "recheck",
+        "optional",
+        false
+      ],
+      [
+        "self_rating",
+        "optional",
+        false
+      ],
+      [
+        "spaced_repetition",
+        "default",
+        true
+      ],
+      [
+        "know_this",
+        "default",
+        true
+      ],
+      [
+        "goal_suggestions",
+        "default",
+        true
+      ],
+      [
+        "growth_view",
+        "default",
+        true
+      ],
+      [
+        "digest",
+        "default",
+        true
+      ]
+    ],
+    "exploring_topics": [],
+    "digest_flavour": "exploration"
+  },
+  "newcomer: picked Science topic": [
+    "science"
+  ],
+  "shot:learning-self_directed": {
+    "1440": {
+      "png": "learning-self_directed-1440.png",
+      "height": 1218,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "learning-self_directed-375.png",
+      "height": 1438,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "newcomer: learning text": {
+    "banned": [],
+    "head": "Learning\nWhy you use Gloss\nSet for this demo.\nKeep up\nStudy\nExplore\nPause all learning prompts\nStill fuzzy\nA simpler note when you tap it.\nAvailable when you ask\nQuestions before you start\nTwo or three things the article answers.\nOff\nTry first\nPick a meaning from three before a note opens.\nOff\nWhy w"
+  },
+  "newcomer: GET /v1/me/digest": {
+    "status": 200,
+    "flavour": "exploration",
+    "sections": [
+      "saved",
+      "revisit",
+      "due",
+      "notes"
+    ],
+    "headline": "2 ideas are worth another look, and you needed fewer notes than last week.",
+    "saved_count": 0,
+    "revisit": {
+      "fuzzy": 1,
+      "guess_wrong": 1,
+      "ideas": [
+        {
+          "concept_id": "c_repo",
+          "label": "Repo rate",
+          "domain": "policy",
+          "reason": "fuzzy"
+        },
+        {
+          "concept_id": "c_yield",
+          "label": "Bond yield",
+          "domain": "finance",
+          "reason": "guess_wrong"
+        }
+      ]
+    },
+    "due": []
+  },
+  "shot:digest-self_directed": {
+    "1440": {
+      "png": "digest-self_directed-1440.png",
+      "rendered": true,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "digest-self_directed-375.png",
+      "rendered": true,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "newcomer: digest page order": {
+    "flavour_line": "Exploration first: what's ready to open, then ideas to revisit.",
+    "headings": [
+      "Ready for you\n0",
+      "Worth another look\n2",
+      "Notes you needed"
+    ]
+  },
+  "reader: disclaimer rendered": true,
+  "reader: disclaimer": {
+    "matches": true,
+    "count_on_page": 1
+  },
+  "shot:reader-disclaimer": {
+    "1440": {
+      "png": "reader-disclaimer-1440.png",
+      "rendered": true,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "reader-disclaimer-375.png",
+      "rendered": true,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "end demo": 204,
+  "drift: persona professional": 200,
+  "drift: know_this on": 200,
+  "drift: GET /v1/me/learning": {
+    "persona": "professional",
+    "drift_offer": true
+  },
+  "shot:learning-drift-professional": {
+    "1440": {
+      "png": "learning-drift-professional-1440.png",
+      "height": 339,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    },
+    "375": {
+      "png": "learning-drift-professional-375.png",
+      "height": 430,
+      "hscroll": 0,
+      "axe": [],
+      "console_errors": []
+    }
+  },
+  "drift: delete reader": 204,
+  "trader: chip style": {
+    "chips": 3,
+    "native_inputs_visible": 0,
+    "fieldset_borders": [
+      "0px"
+    ],
+    "chosen": [
+      "Keep up"
+    ],
+    "chosen_check": [
+      "\"\u2713\""
+    ],
+    "chip_radius": "999px"
+  },
+  "policy_student: chip style": {
+    "chips": 3,
+    "native_inputs_visible": 0,
+    "fieldset_borders": [
+      "0px"
+    ],
+    "chosen": [
+      "Study"
+    ],
+    "chosen_check": [
+      "\"\u2713\""
+    ],
+    "chip_radius": "999px"
+  },
+  "newcomer: chip style": {
+    "chips": 17,
+    "native_inputs_visible": 0,
+    "fieldset_borders": [
+      "0px",
+      "0px"
+    ],
+    "chosen": [
+      "Explore",
+      "Science"
+    ],
+    "chosen_check": [
+      "\"\u2713\"",
+      "\"\u2713\""
+    ],
+    "chip_radius": "999px"
+  },
+  "drift: chip style": {
+    "chips": 3,
+    "native_inputs_visible": 0,
+    "fieldset_borders": [
+      "0px"
+    ],
+    "chosen": [
+      "Keep up"
+    ],
+    "chosen_check": [
+      "\"\u2713\""
+    ],
+    "chip_radius": "999px"
+  },
+  "trader: digest page": {
+    "flavour_line": "Catch-up: what's ready and how your week went.",
+    "headings": [
+      "Ready for you\n0",
+      "Notes you needed"
+    ],
+    "wrong_anywhere": false,
+    "revisit_sub": null,
+    "idea_meta": []
+  },
+  "policy_student: digest page": {
+    "flavour_line": "Revision first: ideas worth another look, then what's ready.",
+    "headings": [
+      "Worth another look\n2",
+      "Coming back\n1",
+      "Ready for you\n0",
+      "Notes you needed"
+    ],
+    "wrong_anywhere": false,
+    "revisit_sub": "Ideas you said weren't clear, or where another meaning fit better, in the last 7 days.",
+    "idea_meta": [
+      "Repo rate\npolicy \u00b7 You said \u201cNot really\u201d",
+      "Bond yield\nfinance \u00b7 Another meaning fit better",
+      "Inflation\neconomics"
+    ]
+  },
+  "newcomer: digest page": {
+    "flavour_line": "Exploration first: what's ready to open, then ideas to revisit.",
+    "headings": [
+      "Ready for you\n0",
+      "Worth another look\n2",
+      "Notes you needed"
+    ],
+    "wrong_anywhere": false,
+    "revisit_sub": "Ideas you said weren't clear, or where another meaning fit better, in the last 7 days.",
+    "idea_meta": [
+      "Repo rate\npolicy \u00b7 You said \u201cNot really\u201d",
+      "Bond yield\nfinance \u00b7 Another meaning fit better"
+    ]
+  }
+}

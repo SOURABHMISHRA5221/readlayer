@@ -15,6 +15,7 @@ import {
   size,
 } from "@floating-ui/dom";
 
+import { fuzzyButtons } from "./fuzzy";
 import type {
   AnnotationDebug,
   AnnotatorEventType,
@@ -25,6 +26,17 @@ import type {
   NextUpChip,
   NextUpFormat,
 } from "./types";
+import {
+  askText,
+  heading,
+  isLocalised,
+  languageLine,
+  view,
+  type LanguageAction,
+  type LanguageAsk,
+  type NoteView,
+} from "./language";
+import { WhyTrue } from "./whytrue";
 
 export const CARD_LABEL = "Explanation — not the author's words";
 export const BACKGROUND_LABEL = "Background";
@@ -72,10 +84,14 @@ export interface CardHandlers {
   onShift?: (shift: -1 | 0 | 1) => void;
   /** Demo cards (a landing page): one call to action replaces Knew this / Helpful / This is wrong. */
   demo?: { label: string; onClick: () => void };
+  /** Finals w3-retention: a Still fuzzy action (fuzzy.ts); the host can load the simpler note. */
+  fuzzy?: boolean;
   /** Overrides for the restatement's heading and the footer line (a transcript: "speaker"). */
   labels?: CardLabels;
   /** The other analogy frame was chosen (decision 67 A4). */
   onFrame?: (frame: FrameChoice) => void;
+  /** Finals w2-languages: the note's language switch was pressed ("swap" already happened here). */
+  onLanguage?: (action: LanguageAction) => void;
   /** An "Up next" chip was clicked (decision 67 N2). */
   onNextUp?: (chip: NextUpChip) => void;
 }
@@ -119,10 +135,22 @@ export class Card {
   // The sentences the restatement was checked against, and why this reader sees the note.
   private readonly evidence: HTMLDivElement;
   private readonly evidenceList: HTMLUListElement;
+  private readonly whyTrue: WhyTrue; // w3-reasoning
   private readonly why: HTMLDetailsElement;
   private readonly whySummary: HTMLElement;
   private readonly whyText: HTMLParagraphElement;
   private readonly status: HTMLParagraphElement;
+  // Finals w2-languages: the line under a localised note and its "Show English" toggle.
+  private readonly langLine: HTMLParagraphElement;
+  private readonly langNote: HTMLSpanElement;
+  private readonly langToggle: HTMLButtonElement;
+  private readonly saysLabel: HTMLElement;
+  private readonly authorLabel: string;
+  private showOriginal = false;
+  private lastNote: Explanation | null = null;
+  private langAction: LanguageAction | null = null;
+  private explainEnabled = false;
+  private readonly langAsk: HTMLDivElement;
   private readonly pitch: HTMLDivElement;
   private readonly meter: HTMLSpanElement;
   private readonly pitchText: HTMLSpanElement;
@@ -270,7 +298,31 @@ export class Card {
     this.evidence.append(evidenceLabel, this.evidenceList);
     this.evidence.hidden = true;
     says.append(this.evidence);
+    says.append((this.whyTrue = new WhyTrue(doc, () => this.markOverflow())).el); // w3-reasoning
     this.explain.append(bg, this.depth, says);
+    // Finals w2-languages: what happened to the reader's language, and "Show English".
+    this.saysLabel = says.querySelector<HTMLElement>(`.${C}__section-label`)!;
+    this.authorLabel = this.saysLabel.textContent ?? AUTHOR_LABEL;
+    this.langLine = el(doc, "p", `${C}__lang`);
+    this.langNote = el(doc, "span", `${C}__lang-note`);
+    this.langToggle = el(doc, "button", `${C}__lang-toggle`);
+    this.langToggle.type = "button";
+    this.langToggle.addEventListener("click", () => {
+      const action = this.langAction;
+      if (!action) return;
+      if (action.kind === "swap") {
+        this.showOriginal = !this.showOriginal;
+        if (this.lastNote) this.setExplanation(this.lastNote);
+      }
+      handlers.onLanguage?.(action);
+    });
+    this.langLine.append(this.langNote, this.langToggle);
+    this.langLine.hidden = true;
+    // "Explain finance notes in हिन्दी from now on?": asked once, after three switches.
+    this.langAsk = el(doc, "div", `${C}__lang-ask`);
+    this.langAsk.setAttribute("role", "group");
+    this.langAsk.hidden = true;
+    this.explain.append(this.langLine, this.langAsk);
     // "Why am I seeing this?": a native disclosure, closed until asked.
     this.why = el(doc, "details", `${C}__why`);
     this.whySummary = el(doc, "summary", `${C}__why-summary`);
@@ -296,7 +348,7 @@ export class Card {
     helpful.append(thumbIcon(doc), helpfulText);
     this.report = button(doc, "report_wrong", "rl-btn rl-btn--ghost rl-btn--quiet");
     this.report.textContent = "This is wrong";
-    this.buttons = [knew, this.report, helpful];
+    this.buttons = [knew, ...fuzzyButtons(doc, Boolean(handlers.fuzzy)), this.report, helpful];
     for (const b of this.buttons) {
       b.addEventListener("click", () => {
         b.setAttribute("aria-pressed", "true");
@@ -304,7 +356,7 @@ export class Card {
       });
     }
     const actions = el(doc, "div", `${C}__actions`);
-    actions.append(knew, this.report, helpful);
+    actions.append(...this.buttons);
     if (handlers.demo) {
       // A demo card records nothing: its only action leads to the real thing.
       const cta = el(doc, "button", "rl-btn rl-btn--demo");
@@ -449,6 +501,11 @@ export class Card {
     this.shiftEnabled = on;
   }
 
+  /** The host can load a note in another language (AnnotatorOptions.loadInLanguage). */
+  enableExplainIn(on: boolean): void {
+    this.explainEnabled = on;
+  }
+
   setShift(shift: -1 | 0 | 1): void {
     this.shift = shift;
   }
@@ -457,9 +514,12 @@ export class Card {
     // Paragraph cards have no concept: nothing to "know", no prerequisites.
     this.el.dataset.kind = a.kind;
     this.kind = a.kind;
+    this.whyTrue.setAnnotation(a.id); // w3-reasoning
     this.shift = 0;
     this.lastFrames = null; // another note: its frames arrive with its explanation
     this.why.open = false; // and its reason is its own
+    this.langAsk.hidden = true; // and the language question was about the last one
+    this.showOriginal = false;
     this.knew.hidden = a.kind === "paragraph";
     this.domain.textContent = a.domain ?? "";
     this.domain.hidden = !a.domain;
@@ -502,14 +562,23 @@ export class Card {
     this.explain.hidden = !verified && !loading && !this.definitionText;
     // A verified card may come without a Background (it failed its own check): the definition
     // stays in that panel, labelled as such.
-    const background = verified ? state.background : null;
+    const note = verified ? state : null;
+    // A new note (another language arrived too) starts translated; the question stays until a
+    // different annotation opens (`fill`), so "Explain in हिन्दी" doesn't lose it on reload.
+    if (note && note.id !== this.lastNote?.id) this.showOriginal = false;
+    this.lastNote = note;
+    const shown = note ? view(note, this.showOriginal) : null;
+    const background = shown ? shown.background.text : null;
+    const bgHeading = note && background && isLocalised(note) ? heading(shown!.background.lang, "background") : null;
     this.bgLabel.textContent =
-      background || (loading && this.definitionText) ? BACKGROUND_LABEL : DEFINITION_LABEL;
+      background || (loading && this.definitionText) ? (bgHeading ?? BACKGROUND_LABEL) : DEFINITION_LABEL;
     this.background.textContent = background ?? this.definitionText;
     this.bgSection.hidden = !this.background.textContent;
     this.says.hidden = !(verified || loading);
-    this.authorSays.textContent = verified ? (state.author_says ?? "") : "";
+    this.authorSays.textContent = shown ? (shown.author.text ?? "") : "";
+    this.fillLanguage(note, shown);
     this.fillEvidence(verified ? (state.evidence ?? []) : []);
+    this.whyTrue.setNote(verified && state.author_says && state.id ? state.id : null); // w3-reasoning
     // The reason comes with any settled explanation, verified or definition only.
     const why = typeof state === "object" ? (state.why ?? "") : "";
     this.whyText.textContent = why;
@@ -544,6 +613,42 @@ export class Card {
     this.markOverflow();
     // A capped card doesn't resize when its content arrives, so check for room here too.
     if (!this.el.hidden) this.maybeMakeRoom();
+  }
+
+  /** `lang` on each part, the restatement's heading, and the line under a localised note. */
+  private fillLanguage(note: Explanation | null, shown: NoteView | null): void {
+    const local = note && shown && isLocalised(note) ? shown : null;
+    setLang(this.background, local && local.background.text ? local.background.lang : null);
+    setLang(this.authorSays, local ? local.author.lang : null);
+    this.saysLabel.textContent = (local && heading(local.author.lang, "author")) || this.authorLabel;
+    const line =
+      local && note ? languageLine(note, this.showOriginal, this.explainEnabled) : { note: "", toggle: null, action: null };
+    this.langAction = line.action;
+    this.langNote.textContent = line.note;
+    this.langToggle.textContent = line.toggle ?? "";
+    this.langToggle.hidden = !line.toggle;
+    this.langLine.hidden = !line.note && !line.toggle;
+  }
+
+  /** The once-only question after three switches the same way in a topic. */
+  askLanguage(ask: LanguageAsk, onAnswer: (accept: boolean) => void): void {
+    const text = el(this.doc, "span", `${C}__lang-ask-text`);
+    text.textContent = askText(ask);
+    text.id = `${this.el.id}-lang-ask`;
+    this.langAsk.setAttribute("aria-labelledby", text.id);
+    const answer = (label: string, accept: boolean) => {
+      const b = el(this.doc, "button", `${C}__lang-toggle`);
+      b.type = "button";
+      b.textContent = label;
+      b.addEventListener("click", () => {
+        this.langAsk.hidden = true;
+        onAnswer(accept);
+      });
+      return b;
+    };
+    this.langAsk.replaceChildren(text, answer("Yes", true), answer("No, ask each time", false));
+    this.langAsk.hidden = false;
+    this.markOverflow();
   }
 
   /** The cited source sentences as quotes: text only, at most three, or nothing at all. */
@@ -650,6 +755,7 @@ export class Card {
 
   destroy(): void {
     this.hide();
+    this.whyTrue.destroy(); // w3-reasoning
     this.el.remove();
     this.scrim.remove();
   }
@@ -783,6 +889,11 @@ export class Card {
 
 function capitalise(word: string): string {
   return word.charAt(0).toUpperCase() + word.slice(1);
+}
+
+function setLang(node: HTMLElement, lang: string | null): void {
+  if (lang) node.setAttribute("lang", lang);
+  else node.removeAttribute("lang");
 }
 
 function section(

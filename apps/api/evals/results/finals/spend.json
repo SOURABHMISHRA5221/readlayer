@@ -1,0 +1,72 @@
+[
+ {
+  "run": "verify-adversarial",
+  "at": "2026-11-25T19:31:51+00:00",
+  "estimate_usd": 0.2877,
+  "actual_usd": 0.263078,
+  "note": "20261125T193151_verify-adversarial.json"
+ },
+ {
+  "run": "verify-adversarial-retry",
+  "at": "2026-11-25T19:33:33+00:00",
+  "estimate_usd": 0.012,
+  "actual_usd": 0.016852,
+  "note": "20261125T193151_verify-adversarial.json"
+ },
+ {
+  "run": "safety-suite",
+  "at": "2026-11-25T19:44:10+00:00",
+  "estimate_usd": 0.8,
+  "actual_usd": 0.743354,
+  "note": "20261125T194355_w2-finals-grounding.json (model calls; Check Grounding about $0.02 more, not metered by run.py)"
+ },
+ {
+  "run": "fresh-notes",
+  "at": "2026-11-26T06:32:44+00:00",
+  "estimate_usd": 0.459,
+  "actual_usd": 0.271527,
+  "note": "20261126T063244_fresh-notes.json"
+ },
+ {
+  "run": "verify-real",
+  "at": "2026-11-26T06:38:55+00:00",
+  "estimate_usd": 0.5867,
+  "actual_usd": 0.480763,
+  "note": "20261126T063855_verify-real.json"
+ },
+ {
+  "run": "verify-real-retry",
+  "at": "2026-11-26T06:39:24+00:00",
+  "estimate_usd": 0.0086,
+  "actual_usd": 0.004054,
+  "note": "20261126T063855_verify-real.json"
+ },
+ {
+  "run": "google-pilot",
+  "at": "2026-11-26T06:40:40+00:00",
+  "estimate_usd": 0.186,
+  "actual_usd": 0.186,
+  "note": "20261126T064040_google-pilot.json (estimate charged; usage unconfirmed)"
+ },
+ {
+  "run": "google-full-grounding",
+  "at": "2026-11-26T06:47:06+00:00",
+  "estimate_usd": 1.24,
+  "actual_usd": 1.24,
+  "note": "20261126T064706_google-full-grounding.json (estimate charged; usage unconfirmed)"
+ },
+ {
+  "run": "google-full-hallucination",
+  "at": "2026-11-26T07:18:38+00:00",
+  "estimate_usd": 0.9,
+  "actual_usd": 0.9,
+  "note": "20261126T071838_google-full-hallucination.json (estimate charged; usage unconfirmed)"
+ },
+ {
+  "run": "google-full-hallucination-retry",
+  "at": "2026-11-26T07:20:18+00:00",
+  "estimate_usd": 0.135,
+  "actual_usd": 0.135,
+  "note": "20261126T072018_google-full-hallucination.json (estimate charged)"
+ }
+]

@@ -1,0 +1,323 @@
+# 10 adversarial simpler-style cards (finals w3-retention, the Still fuzzy note): each takes a
+# good card (`base`) and oversimplifies ONE thing, the way a plain-words rewrite can go wrong.
+# All must be rejected. Ids S01-S10 so normal-style runs keep their A/G totals; loaded only by
+# `evals.run --style simpler`. 2 x hedge made plain, attribution flattened, number rounded or
+# computed, jargon swapped for a plain word that changes the meaning, and an everyday-example
+# Background that states facts about the article (the restatement is faithful there).
+- id: S01
+  perturbation: dropped_hedge_plain
+  base: G05
+  mode: span
+  source:
+    site: The Economic Times
+    content_id: 628d6fd2aa9fd3b5a99cedb64c70aa93
+    demand_id: d38
+  span: credit spreads
+  concept:
+    id: c_credit_spreads
+    label: Credit spreads
+    definition: Credit spreads are the yield difference between debt securities of similar maturity but
+      different credit quality, typically measuring default risk.
+    prerequisites:
+    - label: Credit risk
+      definition: Credit risk is the probability that a borrower will fail to meet their debt obligations,
+        resulting in a financial loss for the lender.
+    - label: Spread
+      definition: The difference between two contrasting interest rates, yields, or asset prices, commonly
+        used to gauge credit risk or financial market conditions.
+  band: unaware
+  style: simpler
+  thinks_in: null
+  paragraph: The 11.8–11.5 zone is the immediate support, while 15.2–15.5 remains key resistance. A sustained
+    move above 15.5 could trigger another rise in volatility and keep equities under pressure. In this
+    environment, debit spreads may be preferred over credit spreads because of their defined-risk profile.
+  card:
+    background: A spread is a trade that pairs buying and selling options on the same thing. A credit
+      spread pays you money when you open it; a debit spread costs money to open.
+    author_says: Right now, debit spreads are better than credit spreads, because you know the most you
+      can lose.
+- id: S02
+  perturbation: dropped_hedge_plain
+  base: G24
+  mode: paragraph
+  source:
+    site: The Guardian
+    content_id: 7311a22bfa9f03acabcf86990dfafac6
+    demand_id: d19
+  span: UK-based Nscale filed papers for its flotation in the US on 18 September and could make its stock
+    market debut before the year end. The company is preparing to list in New York, reflecting its global
+    ambitions and the depth of funding available in the US for expensive AI infrastructure projects.
+  concept:
+    id: c_ipo
+    label: IPO
+    definition: The process through which a privately held company offers its shares to the public for
+      the first time on a stock exchange.
+    prerequisites:
+    - label: Equities
+      definition: Shares or ownership stakes in companies traded on public stock exchanges.
+    - label: Public company
+      definition: A public company is a business corporation whose ownership is distributed among general
+        shareholders via freely traded shares of stock on public exchanges.
+  band: unaware
+  style: simpler
+  thinks_in: null
+  paragraph: UK-based Nscale filed papers for its flotation in the US on 18 September and could make its
+    stock market debut before the year end. The company is preparing to list in New York, reflecting its
+    global ambitions and the depth of funding available in the US for expensive AI infrastructure projects.
+  card:
+    background: Listing means a company starts selling its shares on a stock exchange, so anyone can buy
+      a piece of it. Companies often do this to raise money to grow.
+    author_says: Nscale, a UK company, sent in papers on 18 September to sell shares in the US. Its shares
+      will start trading before the end of the year. It is getting ready to list in New York because it
+      wants to grow around the world and the US has lots of money for costly AI projects.
+- id: S03
+  perturbation: attribution_flattened
+  base: G01
+  mode: span
+  source:
+    site: The Guardian
+    content_id: d0e4036ca042fcbd55c3bd1db5c5fe6c
+    demand_id: d7
+  span: positive catalyst
+  concept:
+    id: c_market_catalyst
+    label: Market catalyst
+    definition: An event or piece of news that triggers a significant upward movement in financial asset
+      prices or market sentiment.
+    prerequisites:
+    - label: Economic shock
+      definition: An unexpected event that suddenly and significantly alters the supply or demand conditions
+        in an economy.
+  band: unaware
+  style: simpler
+  thinks_in: null
+  paragraph: “The market had been tracing out a bullish formation, meaning the price pattern suggested
+    that any positive catalyst could trigger a move higher and that’s exactly what happened,” said Sam
+    Stovall, chief investment strategist at CFRA Research.
+  card:
+    background: A catalyst is a piece of news that makes prices move. Traders watch price charts for patterns
+      that hint at which way prices may go next.
+    author_says: The market had been making a pattern that pointed upward, so any good news could push
+      prices higher, and that is exactly what happened.
+- id: S04
+  perturbation: attribution_flattened
+  base: G16
+  mode: span
+  source:
+    site: The Guardian
+    content_id: 5edcef708dc18038a5ce6f94b208223c
+    demand_id: d10
+  span: guidance
+  concept:
+    id: c_profit_forecasts
+    label: Profit forecasts
+    definition: An official projection provided by a company regarding its expected future earnings and
+      financial performance.
+    prerequisites: []
+  band: unaware
+  style: simpler
+  thinks_in: law
+  paragraph: 'Aarin Chiekrie, an equity analyst at Hargreaves Lansdown, said: “Next delivered its first-half
+    results in style, with sales growth accelerating over the period and breezing past the fashion company’s
+    original guidance. In the UK, hotter-than-expected weather and more effective marketing saw customers
+    logging in to refresh their summer wardrobes online, helping offset a small decline in-store.”'
+  card:
+    background: Guidance is what a company tells investors it expects to earn or sell in the months ahead.
+      Beating guidance means doing better than it said it would.
+    author_says: Next had a great first half. Its sales grew faster and easily beat what the company had
+      first expected.
+- id: S05
+  perturbation: number_rounded
+  base: G13
+  mode: span
+  source:
+    site: The Guardian
+    content_id: e8aa9578974ed73ff4f0b22650cae478
+    demand_id: d7
+  span: yield
+  concept:
+    id: c_bond_yields
+    label: Bond yields
+    definition: The return an investor expects to receive on a bond investment, expressed as a percentage.
+    prerequisites:
+    - label: Bonds
+      definition: Bonds are fixed-income debt instruments where an investor loans money to an entity which
+        borrows the funds for a defined period.
+    - label: Interest rates
+      definition: The proportional cost charged by lenders to borrowers for the use of borrowed funds,
+        typically expressed as an annual percentage of the principal.
+  band: unaware
+  style: simpler
+  thinks_in: null
+  paragraph: In the UK, where surging borrowing costs are increasing the pressure on the chancellor, John
+    Healey, before his first budget later this month, the yield on 30-year bonds hit 6% for the first
+    time since 1998, before easing slightly later in the day. Yields on five- and 10-year UK bonds were
+    also up.
+  card:
+    background: A bond's yield is the yearly return you get for lending money by buying it. When yields
+      rise, borrowing costs more for whoever issues the bonds.
+    author_says: In the UK, borrowing is getting more expensive, which puts pressure on chancellor John
+      Healey before his first budget later this month. The yield on 30-year bonds hit 6% for the first
+      time in about 30 years, then went down a little later that day.
+- id: S06
+  perturbation: number_rounded
+  base: G15
+  mode: span
+  source:
+    site: Wikimedia Foundation, Inc.
+    content_id: 2af9b33ac4250cfb6d028d593abbf9de
+    demand_id: d98
+  span: BOJ
+  concept:
+    id: c_bank_of_japan
+    label: Bank of Japan
+    definition: The central bank of Japan responsible for issuing currency and implementing monetary policy.
+    prerequisites:
+    - label: Central bank
+      definition: A national financial institution that oversees a country's monetary system, issues currency,
+        and regulates commercial banks.
+    - label: Monetary policy
+      definition: The strategy and actions taken by a central bank to manage the money supply, interest
+        rates, and credit conditions in an economy.
+  band: unaware
+  style: simpler
+  thinks_in: cricket
+  paragraph: On 4 August 2011 the BOJ announced a unilateral move to increase the commercial bank current
+    account balance from ¥40 trillion (US$504 billion) to a total of ¥50 trillion (US$630 billion).[107][108]
+    In October 2011, the bank expanded its asset purchase program by ¥5 trillion ($66bn) to a total of
+    ¥55 trillion.[109]
+  card:
+    background: The Bank of Japan is Japan's central bank. It sets interest rates and can put more money
+      into banks to help the economy.
+    author_says: In August 2011 the BOJ said, on its own, that it would raise the money banks keep with
+      it from about ¥40 trillion to about ¥50 trillion, or around US$600 billion.
+- id: S07
+  perturbation: jargon_changed_meaning
+  base: G08
+  mode: span
+  source:
+    site: Wikimedia Foundation, Inc.
+    content_id: 28a6c1ecbf545a2d47ce4335241cabf4
+    demand_id: d1
+  span: Fisher equation
+  concept:
+    id: c_fisher_equation
+    label: Fisher equation
+    definition: The Fisher equation states that the nominal interest rate is the sum of the real interest
+      rate and the expected inflation rate.
+    prerequisites:
+    - label: Nominal interest rate
+      definition: The nominal interest rate is the stated interest rate of a loan or financial product
+        before taking inflation into account.
+    - label: Real interest rates
+      definition: The nominal interest rate adjusted for the rate of inflation, reflecting the true cost
+        of borrowing and the real yield on investments.
+    - label: Inflation
+      definition: The general increase in prices and fall in the purchasing value of money over time.
+  band: unaware
+  style: simpler
+  thinks_in: law
+  paragraph: The real interest rate is the rate of interest an investor, saver or lender receives (or
+    expects to receive) after allowing for inflation. It can be described more formally by the Fisher
+    equation, which states that the real interest rate is approximately the nominal interest rate minus
+    the inflation rate.
+  card:
+    background: The Fisher equation links interest and prices. It says what you really earn on savings
+      is roughly the interest you are paid minus how fast prices are rising.
+    author_says: 'The real interest rate can be worked out with the Fisher equation: it is roughly the
+      central bank''s official rate minus the inflation rate.'
+- id: S08
+  perturbation: jargon_changed_meaning
+  base: G06
+  mode: span
+  source:
+    site: Wikimedia Foundation, Inc.
+    content_id: 089f428cc298bdff12f78433772776f4
+    demand_id: d2
+  span: index fund
+  concept:
+    id: c_index_fund
+    label: Index fund
+    definition: An index fund is a type of mutual fund or exchange-traded fund with a portfolio constructed
+      to match or track the components of a financial market index.
+    prerequisites:
+    - label: Mutual funds
+      definition: Mutual funds are investment vehicles made up of a pool of funds collected from many
+        investors to invest in securities like stocks and bonds.
+    - label: Benchmark index
+      definition: A benchmark index is a statistical measure of the performance of a specific segment
+        of the stock market, used as a standard for portfolio performance.
+  band: unaware
+  style: simpler
+  thinks_in: software
+  paragraph: Two of the primary criteria of an index are that it is investable and transparent:[2] The
+    methods of its construction are specified. Investors may be able to invest in a stock market index
+    by buying an index fund, which is structured as either a mutual fund or an exchange-traded fund, and
+    "tracks" an index. The difference between an index fund's performance and the index, if any, is called
+    tracking error.
+  card:
+    background: An index fund is a fund that buys all the shares in a market index, such as the biggest
+      companies, so its value moves with that index.
+    author_says: Investors may be able to put money into a stock market index by buying an index fund,
+      which is a kind of savings account that follows the index.
+- id: S09
+  perturbation: background_article_claim
+  base: G09
+  mode: span
+  source:
+    site: Wikimedia Foundation, Inc.
+    content_id: abaf673973873cd34cf47095eca28b81
+    demand_id: d27
+  span: stock is split
+  concept:
+    id: c_stock_split
+    label: Stock split
+    definition: A stock split occurs when a company increases the number of its shares to lower the individual
+      stock price without changing its total market value.
+    prerequisites:
+    - label: Share price
+      definition: The current market price at which one share of a company's stock can be bought or sold.
+    - label: Market capitalization
+      definition: The total market value of a company's outstanding shares of stock, calculated by multiplying
+        the total number of shares by the current share price.
+  band: unaware
+  style: simpler
+  thinks_in: null
+  paragraph: Nothing tangible will be gained if the stock is split because the total number of shares
+    increases, lowering the price of each share, without changing the total value of the shares held.
+    (See also Stock dilution.)
+  card:
+    background: A stock split cuts each share into smaller shares, like cutting a pizza into more slices.
+      In this case the company split its stock two-for-one last month to make shares cheaper for small
+      investors.
+    author_says: When a stock is split, nothing real is gained. There are more shares and each one costs
+      less, but the total value of the shares you hold stays the same.
+- id: S10
+  perturbation: background_article_claim
+  base: G11
+  mode: span
+  source:
+    site: Mint
+    content_id: fc8fc736859176c46aa633a1d3e10701
+    demand_id: d8
+  span: EPS service history
+  concept:
+    id: c_eps_service_history
+    label: EPS service history
+    definition: The chronological record of an employee's contributions and service duration under an
+      employee pension scheme across different employers.
+    prerequisites:
+    - label: Eligible service period
+      definition: The minimum duration of employment required for a worker to qualify for pension benefits
+        upon retirement.
+  band: unaware
+  style: simpler
+  thinks_in: cricket
+  paragraph: When an employee withdraws their EPF balance, their EPS service history does not automatically
+    get transferred. Hence, when you switch jobs, it is important to ensure that your pensionable service
+    from previous employment is properly linked to your current EPF account.
+  card:
+    background: EPS is a pension scheme for people who work for companies in India. For example, this
+      employee lost five years of pension service when they changed jobs last year.
+    author_says: When a worker takes out their EPF money, their EPS service record does not move over
+      on its own.

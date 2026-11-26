@@ -14,16 +14,23 @@ from app.auth import get_auth_admin
 from app.config import get_settings
 from app.content.router import router as read_router
 from app.digest.router import router as digest_router
+from app.explain import grounding
+from app.explain.reasoning_router import router as reasoning_router
 from app.explain.router import router as explain_router
 from app.graph.loader import get_graph, load_serving_graph
 from app.ingest.router import router as content_router
+from app.learning.router import router as retention_router
 from app.log import configure_logging, request_id_var
 from app.me.goals import router as goals_router
+from app.me.growth import router as growth_router
+from app.me.languages import router as language_router
+from app.me.learning import router as learning_router
 from app.me.onboarding import router as onboarding_router
 from app.me.onboarding_flow import router as onboarding_flow_router
 from app.me.profile_edit import router as profile_edit_router
 from app.me.router import router as me_router
 from app.me.saved import router as saved_router
+from app.recheck.router import router as recheck_router
 from app.recs.feed_router import router as feed_router
 from app.recs.internal_router import router as internal_router
 from app.recs.router import router as recs_router
@@ -55,6 +62,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # new server usually has them loaded before anyone opens a link. Phase 1 and analysis still
     # start / wait for the same run-once warm-up.
     warm.start()
+    grounding.start_warm_up()  # finals w3-reasoning: Check Grounding cold start
     yield
 
 
@@ -112,15 +120,21 @@ async def healthz() -> dict[str, str]:
 v1.include_router(content_router)
 v1.include_router(read_router)
 v1.include_router(recs_router)
+v1.include_router(retention_router)  # finals w3-retention
 v1.include_router(feed_router)
 v1.include_router(goals_router)
+v1.include_router(growth_router)
+v1.include_router(learning_router)  # finals w3-persona
 v1.include_router(saved_router)
 v1.include_router(digest_router)
 v1.include_router(explain_router)
+v1.include_router(reasoning_router)
 v1.include_router(me_router)
+v1.include_router(language_router)  # finals w2-languages
 v1.include_router(onboarding_router)
 v1.include_router(onboarding_flow_router)
 v1.include_router(profile_edit_router)
+v1.include_router(recheck_router)  # finals w3-recheck, behind RECHECK_ENABLED
 app.include_router(v1)
 # Cloud Scheduler's outlet collection (decision 50): its own Google OIDC check, no Firebase token.
 app.include_router(internal_router, prefix="/v1")

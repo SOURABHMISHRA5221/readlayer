@@ -24,6 +24,7 @@ from app.content.summary import article_domain
 from app.context import ReaderContext, hidden_ids, reader_context
 from app.graph.loader import get_graph
 from app.graph.taxonomy import BY_ID
+from app.me.goals import demo_goals
 from app.me.router import require_consent
 from app.reader import goals as g
 from app.reader import saves
@@ -164,7 +165,9 @@ async def saved_shape(ctx: Annotated[ReaderContext, Depends(reader_context)]) ->
         line=saves.lean_line(leaning),
         lean=[TopicOut(topic=t, label=BY_ID[t].label) for t in leaning],
         editable=editable,
-        suggestion=_suggestion(topic, counts[topic], not ctx.caller.is_anonymous)
+        suggestion=_suggestion(
+            topic, counts[topic], not ctx.caller.is_anonymous or demo_goals(ctx.caller)
+        )
         if topic
         else None,
     )

@@ -1,0 +1,11 @@
+{
+ "source": "Cloud Monitoring, read only: aiplatform.googleapis.com/publisher/online_serving/token_count, resource.labels.model_user_id = gemini-2.5-flash (us-central1, shared standard), ALIGN_SUM over each window, project readlayer-sourabh-26. Read 2026-11-26 by w2-evals.",
+ "prices_usd_per_million": {"input": 0.30, "output": 2.50},
+ "assumption": "output token_count includes the judge's thinking tokens (billed as output); no other caller used gemini-2.5-flash on 26 Nov: the whole-day total (00:00-07:40 UTC) equals the sum of the windows below to within 293 input tokens",
+ "windows": [
+  {"run": "google-pilot", "utc": "06:39:00-06:43:00", "input": 28079, "output": 11567, "notes": "10 x grounding + 10 x hallucination"},
+  {"run": "google-full-grounding", "utc": "06:46:00-06:50:00", "input": 174902, "output": 98794, "notes": "200 x grounding"},
+  {"run": "google-full-hallucination (+ retry)", "utc": "07:17:00-07:22:00", "input": 331938, "output": 113990, "notes": "200 x hallucination, 30 of them 429 then retried; the retry's tokens fall in the same aligned window"}
+ ],
+ "whole_day": {"utc": "00:00:00-07:40:00", "input": 535212, "output": 224351}
+}

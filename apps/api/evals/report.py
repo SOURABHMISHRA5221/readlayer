@@ -25,6 +25,9 @@ def runs() -> list[dict[str, Any]]:
         if path.name.startswith(("linker-", "heldout-")):  # own sections (M2.2)
             continue
         data = json.loads(path.read_text(encoding="utf-8"))
+        # Other suites save here too (resolve_effort.py has no meta or summary): safety runs only.
+        if not (isinstance(data, dict) and {"meta", "summary", "verify"} <= data.keys()):
+            continue
         data["file"] = path.name
         out.append(data)
     return out
@@ -101,12 +104,19 @@ SERVED_EFFORT: dict[str, str | None] = {
 
 
 def experimental(r: dict[str, Any]) -> bool:
-    """A run whose thinking levels differ from the served ones, or that forced one analogy
-    frame (decision 67 L2, A5), measures an experiment, not the served config: listed with every
-    run, never the 'latest' row the landing reads."""
-    effort = r["meta"].get("reasoning_effort") or {}
+    """A run whose thinking levels differ from the served ones, that forced one analogy frame
+    (decision 67 L2, A5), or that used an explanation style other than the default (e.g. w3's
+    "simpler" style) measures an experiment, not the served config: listed with every run, never
+    the 'latest' row the landing reads."""
+    meta = r["meta"]
+    effort = meta.get("reasoning_effort") or {}
     served = {t: SERVED_EFFORT.get(t) for t in effort}
-    return bool(r["meta"].get("frame")) or (bool(effort) and effort != served)
+    style = meta.get("style")
+    return (
+        bool(meta.get("frame"))
+        or (style not in (None, "", "normal"))
+        or (bool(effort) and effort != served)
+    )
 
 
 def _comparison(all_runs: list[dict[str, Any]]) -> list[str]:
