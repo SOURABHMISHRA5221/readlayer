@@ -1,12 +1,28 @@
 # w3-reasoning report
 
-Branch `worktree-w3-reasoning`. Pre-read questions (persona spec feature 7) and "Why would this be
-true?" (feature 9). Plan: `tools/finals/reports/w3-reasoning-plan.md` (plan-reviewer APPROVE,
-round 3). Early milestone review: FIX, all seven non-gate items fixed in b2aeadd (below).
+Branch `worktree-w3-reasoning`, `finals` merged in after w3-growth and w3-recheck (9894cd5).
+Pre-read questions (persona spec feature 7), "Why would this be true?" (feature 9), and the Check
+Grounding cold-start fix (assigned by Sourabh on 26 Nov, outside the brief). Plan:
+`tools/finals/reports/w3-reasoning-plan.md` (plan-reviewer APPROVE, round 3). Early milestone
+review: FIX, all seven non-gate items fixed in b2aeadd.
 
-**Merge order:** this branch contains a merge of w3-persona's policy module and `policy_inputs`
-helper by SHA (9087f0f, 7545c8c; merge commit 72eda50). Merge w3-persona's two commits into `finals`
-first (STATUS already orders it first); this branch then merges cleanly.
+## Questions for Sourabh
+1. **Why-true sentence selection (deviation, listed under Needs Sourabh in STATUS).** The brief
+   says the sentences are ranked by embeddings and Check Grounding support. In gate run 1, Check
+   Grounding cited nothing on 29 of 29 claims. It tests entailment, and an article's supporting
+   sentences (reasons, evidence, sources) don't entail its claim: support was 0.003 on a claim
+   with clear reason sentences. Now the embeddings shortlist goes to the judge model
+   (`why_select`), which answers with sentence numbers only, so every shown sentence is the
+   article's own text by construction. OK to keep? The alternative is to show nothing.
+2. **Why-true shows support on about 30% of claims** (12 of 40); the rest say "This article doesn't
+   spell out more support for this." That's honest, but a demo note may land on "none". Pick demo
+   notes from the 12 in the gate results, or warm specific demo notes first.
+3. **Pre-read is slow uncached:** p50 57 s, p90 108 s (Hydrogen reads the whole article, then up to
+   5 grounding and judge checks). Cached, it's instant. Sensex, GTA 6 and Polymarket plus 17 other
+   library articles are warm. Do any other demo articles need warming (≈ $0.045 each)?
+
+**Merge order:** this branch carries w3-persona's 9087f0f and 7545c8c, which are already on
+`finals` (abc57c7), so it merges cleanly.
 
 ## What changed
 
@@ -16,126 +32,220 @@ and shared. Each question is kept only when (a) its answer sentence is verbatim 
 (whitespace aside), (b) Check Grounding supports its short answer against the article and cites
 that paragraph, and (c) the question passes the word list and the judge (`question_check`, judge
 model, no fallback: asserts true/false, states a claim, leading, answers itself, not answered by
-the text). First 3 that pass; fewer than 2 shows none. Only question texts are sent. Grounding off
-= nothing generated. Shown inside "Before you read" (`PrereadPath`), as "Questions this piece
-answers", or as a questions-only block on articles with no path.
+the text). First 3 that pass; fewer than 2 shows none. Only question texts are sent; every cache hit
+re-checks each answer sentence and the word list. Grounding off = nothing generated. Shown inside
+"Before you read" (`PrereadPath`) as "Questions this piece answers", or as a questions-only block
+on articles with no path.
 
 **Why would this be true?** `POST /v1/reasoning/why` with a verified note's id (or a selection's
-offsets: API only, no UI yet). The claim is resolved on the server, never client free text. The
+offsets: API only, no UI). The claim is resolved on the server, never client free text. The
 article's other sentences are ranked by embeddings (word overlap if embeddings fail), near-copies of
-the claim removed (cosine ≥ 0.92 or word overlap ≥ 0.8), top 8 sent to Check Grounding with the
-claim as the answer; its citations are shown verbatim, at most 3, re-checked on every serve.
-Grounding off or unreachable shows no sentences ("Couldn't look for support right now."), never
-similarity alone. `POST /v1/reasoning/why/follow-up` makes at most one Socratic question from the
-stored sentences (task `why_followup`, then the same word list and judge). The panel
-(`packages/annotator/src/whytrue.ts`) sits under "What the author is saying": a chip on suggested
-key claims, a quiet link otherwise, nothing when switched off or when the host registers no source
-(extension, landing cards). Quotes use the card's evidence-line markup; the spec's disclaimer
-closes the panel.
+the claim removed (cosine ≥ 0.92, or word overlap ≥ 0.8 with the claim or its own sentence), and the
+top 10 go to `why_select` on the judge model. It picks at most 3 that the article offers as a
+reason, evidence or source, by number only; numbers outside the list are dropped. Shown verbatim,
+re-checked on every serve. Selector unreachable = no sentences ("Couldn't look for support right
+now."), nothing cached. `POST /v1/reasoning/why/follow-up` makes at most one Socratic question from
+the stored sentences (task `why_followup`, then the word list and the judge), as a second call so
+the sentences never wait on the writer. The panel (`packages/annotator/src/whytrue.ts`) sits under
+"What the author is saying": a chip on suggested key claims, a quiet link otherwise, nothing when
+switched off or when the host registers no source (extension, landing cards). Quotes use the card's
+evidence-line markup, and the spec's disclaimer closes the panel. A failed follow-up leaves the
+quotes in place.
 
-**Persona gate.** `persona_policy.policy_inputs(ctx.user, ctx.persona, article main domain)` only.
-`GET /v1/reasoning/modes` returns `{preread, why, suggest}`. Pre-read: `may_prompt` (student
-default, self-directed only in deeper exploration, professional never; pause respected), cap 3, not
-the reader's first article. Why-true: available whenever `enabled` (on demand for everyone); chips
-only when `may_prompt`, not on the first article, on the top `cap` (2; professional 0) demands with
-salience ≥ 0.5 and their paragraphs' notes. Demo personas: trader = professional, policy_student =
-student, newcomer = self_directed. Spec gates 2, 5 (concept fit, cooldown, skip streak) don't apply:
-neither feature is a per-concept prompt and neither has a skip signal.
+**Persona gate.** Only `persona_policy.policy_inputs(ctx.user, ctx.persona, article main domain)`.
+`GET /v1/reasoning/modes` returns `{preread, why, suggest}`.
+- Pre-read: `may_prompt` decides (student default; self-directed only in deeper exploration;
+  professional never; pause respected). Cap 3, and never on the reader's first article.
+- Why-true: available whenever `enabled` is true (on demand for everyone). Chips appear only when
+  `may_prompt` allows, never on the first article, and only on the top `cap` demands (2;
+  professional 0) with salience ≥ 0.5, plus those demands' paragraph notes.
+- Demo personas: trader = professional, policy_student = student, newcomer = self_directed.
+- Spec gates 2 and 5 (concept fit, cooldown, skip streak) don't apply: neither feature is a
+  per-concept prompt, and neither has a skip signal.
 
 **Cost and abuse.** Every uncached generation reserves one unit of the reader's existing daily
 explain cap (`explain_counts`, already in export and delete). A request that joins a generation in
 flight reserves nothing; a capped creator starts nothing. The unit is refunded only when nothing was
-billed (as `service.serve` does). `ratelimit.explain` on the three generating routes.
+billed, as `service.serve` does. A failed cache write logs and still answers. `ratelimit.explain`
+covers the three generating routes.
 
-## Hooks outside owned files (two commits named "hooks outside owned files")
-- `apps/api/app/main.py`: `from app.explain.reasoning_router import router as reasoning_router`;
-  `v1.include_router(reasoning_router)` (983a015).
-- `apps/api/app/llm.py` ROUTES: `preread_questions` and `why_followup` (`writer_model`, fallback
-  `model_fast`), `question_check` (`judge_model`, no fallback), with a 2-line comment (983a015).
-  Conflict note: other streams add ROUTES entries next to `verify_background`; keep all.
-- `packages/annotator/src/card.ts` (6fd2e1d), each marked `// w3-reasoning`: the `WhyTrue` import;
-  the `whyTrue` field; constructor `says.append((this.whyTrue = new WhyTrue(doc, () =>
-  this.markOverflow())).el)` after the evidence block; `this.whyTrue.setAnnotation(a.id)` in `fill`;
-  `this.whyTrue.setNote(...)` in `setExplanation` after `fillEvidence`; `this.whyTrue.destroy()` in
-  `destroy`.
-- `packages/annotator/src/index.ts`: one export line for `registerWhyTrue`, `refreshWhyTrue`,
-  `WHY_TRUE_LABEL` and the types (6fd2e1d).
-- `apps/web/src/pages/ReaderPage.tsx`: `{notesData?.preread && (` → `{notesData && (`, and
-  `contentId={article.id}` on the `PrereadPath` line (6fd2e1d). Without it, questions show only on
-  articles with a path, and why-true only there.
-
-## Tests and evidence
-- API: `uv run pytest -q` 2101 passed, 8 skipped; `ruff check` and `ruff format --check` clean.
-  New: `test_reasoning_pure.py` (31), `test_reasoning_api.py` (38: persona matrix, first-article
-  gate, switched off → 403 and no link, every pre-read drop path, unreachable checks never cached,
-  quota rule, capped, single flight with a capped joiner, failed cache write, why on a note and a
-  selection, near-copies, embeddings path, follow-up made once / rejected / unchecked / refunded /
-  needs an ok entry of this article / capped, stale entries rebuilt, caches hold no reader id,
-  prompt variable sets pinned), `test_reasoning_emulator.py` (repo round trip).
-- `make test-emulator`: 7 passed (6 before plus the reasoning repo).
-- Annotator vitest: 114 passed (`whytrue.test.ts` 9: no source renders nothing, chip vs link,
-  switched off, quotes in evidence markup then follow-up then disclaimer, empty / unavailable /
-  capped copy, failed follow-up keeps the quotes, failed load, text never HTML, no verdict words in
-  fixed copy). Web vitest: all passed, including `reasoning.test.ts`. `pnpm -r typecheck`, web and
-  extension builds green.
-- Frozen question set (`apps/api/evals/cases/question_check.jsonl`, 28 cases, committed in fc32446
-  before the first live judge run): word list alone rejects 5/24 bad, accepts 4/4 good;
-  `question-check-v1` judge: bad 23/24 rejected (A02, "answers itself", passed), good 4/4.
-  `question-check-v2` (A02's rule clarified with a different example): result below.
+**Check Grounding cold start (b62dcc7, plus a test in the re-gate commit).**
+- Until a call has been answered, every call gets 12 s (13 s in total) instead of 4 s (5 s). This
+  covers the first concurrent burst in any process: the API server, or an eval CLI with no warm-up.
+- Concurrent first calls share one ADC token fetch.
+- Startup makes one fixed-text warm-up call in the background (grounding on only, billed on the
+  ledger, a few millionths of a dollar).
+- Local probe on a fresh client: 4 concurrent calls in 1.3–1.7 s, then 0.27 s warm. The laptop
+  didn't reproduce the > 4 s case, so check the first notes after a cold start on staging.
 
 ## Gate results
-Pending: scheduled for 00:05 UTC 26 Nov (see spend log).
+
+**Pre-read** (gate run 1, 06:28–06:42 UTC 26 Nov, `evals/results/reasoning_gate/20261126T063442.json`):
+- 20 library articles (Sensex, GTA 6 and Polymarket demo articles first); 18 show questions.
+- 52 questions shown, and 100% pass all three checks; the script re-ran the verbatim and word-list
+  checks on what was shown.
+- Dropped: 9 not grounded, 8 by the judge; no errors.
+- Uncached latency p50 57 s, p90 108 s.
+
+**Frozen question set** (`evals/cases/question_check.jsonl`, 28 cases, committed in fc32446 before
+any live judge run):
+
+| Run | Bad rejected | Good accepted |
+|---|---|---|
+| Word list alone | 5/24 | 4/4 |
+| `question-check-v1` | 23/24 (A02 passed) | 4/4 |
+| `question-check-v2` (A02's rule clarified with a different example) | **24/24** | **4/4** |
+
+**Why-true**:
+- Run 1 (Check Grounding selection): 0 of 30 claims showed sentences, which caused the rework.
+- Re-gate with judge-model selection (`20261126T064315.json`, `20261126T064459.json`): 40 claims,
+  12 show sentences, 28 "none". **Every shown sentence is a verbatim article substring.**
+- 11 follow-ups shown, all passing the word list and the judge; none asserts truth.
+- Uncached latency: sentences p50 11 s, p90 42 s; follow-up p50 16 s, p90 75 s.
+
+### 10 pre-read questions (shown as questions only; the answer sentence is what the checks used)
+1. **How can the 10-year US Treasury yield affect Indian stocks?** (Sensex, 9th week). [answer
+   sentence removed]
+2. **What does Bernstein say a sustained revival in foreign inflows depends on?** (Sensex). [answer
+   sentence removed]
+3. **How might the timing of the PC release affect some players?** (GTA 6). [answer sentence
+   removed]
+4. **What has been said about the timing of the next GTA Online?** (GTA 6). [answer sentence
+   removed]
+5. **What bets involving HSBC and Lloyds has Polymarket been taking?** (Polymarket). [answer
+   sentence removed]
+6. **How do Polymarket bosses view the bets?** (Polymarket). [answer sentence removed]
+7. **What did the European Securities and Markets Authority say about prediction markets in its risk
+   report?** (Polymarket). [answer sentence removed]
+8. **Which exports will the RoDTEP extension cover according to the Department of Commerce?**
+   (RoDTEP). [answer sentence removed]
+9. **What is the purpose of the RoDTEP scheme for exporters?** (RoDTEP). [answer sentence removed]
+10. **What did government data show about the RoDTEP scheme?** (RoDTEP). [answer sentence removed]
+
+### 10 why-true results (claim, then the article's sentences, then the follow-up)
+1. Claim: Sensex and Nifty finished lower on 14 Oct on profit-taking, with sentiment hurt by
+   wholesale inflation and crude. Quoted: [article sentences removed]. Follow-up: *How do the
+   sentences connect profit-taking and strong crude oil prices to Sensex and Nifty finishing lower?*
+2. Claim: Sebi likely to introduce a blended pricing framework for settlement prices (three people
+   aware). Quoted: [article sentences removed]. Follow-up: none passed the checks.
+3. Claim: Analysts say FPI selling was sharper on a broader equity-flow basis. Quoted: [article
+   sentences removed]. Follow-up: *What are analysts comparing September's total equity selling to
+   when they say selling was even sharper?*
+4. Claim: Nifty IT corrected about 25% in 2026 and its P/E converged with the Nifty 50's. Quoted:
+   [article sentences removed]. Follow-up: *How do the 17.6x and 19.2x P/E valuations connect to the
+   2026 correction and convergence?*
+5. Claim: Shailesh Bhan (Nippon India MF) said prolonged high crude would make inflation and the
+   current account deficit hard to manage. Quoted: [article sentences removed]. Follow-up: *What
+   would connect a higher oil bill for India to the inflation Shailesh Bhan mentions?*
+6. Claim: Labour faced criticism for driving up business costs. Quoted: [article sentences removed].
+   Follow-up: *How does what Julia Lopez said connect to changes in employer national insurance and
+   the minimum wage?*
+7. Claim: BofA says a 25 bps hike in October is possible. Quoted: [article sentences removed].
+   Follow-up: *What would need to hold for price pressures to make the RBI hike in October instead
+   of December?*
+8. Claim: Academics warn prediction platforms create a moral hazard. Quoted: [article sentences
+   removed]. Follow-up: *What would need to hold for suspected tampering of weather sensors to
+   demonstrate a moral hazard on these platforms?*
+9. Claim: Vinod Nair says domestic investors are cautious ahead of Q2 results and the RBI decision.
+   Quoted: [article sentences removed]. Follow-up: *What signs beyond Vinod Nair's remarks would
+   show investors at home exercising caution ahead of Q2 results?*
+10. Claim: Two regional officials said Houthi rebels struck Aramco's headquarters. Quoted: [article
+    sentences removed]. Follow-up: *What links the limited fire at the Aramco building to
+    Iran-backed Houthi rebels and damage to the offices?*
+
+Observation for Sourabh: some quotes carry the article's own stray quote marks (sentence
+splitting keeps the text exactly as published), e.g. #6.
+
+## Hooks outside owned files (commits named "hooks outside owned files")
+- `apps/api/app/main.py`: the reasoning router import and `v1.include_router(reasoning_router)`
+  (983a015). Cold-start fix (b62dcc7): `from app.explain import grounding` and
+  `grounding.start_warm_up()` in `lifespan`.
+- `apps/api/app/llm.py` ROUTES: `preread_questions`, `why_followup` (`writer_model`, fallback
+  `model_fast`), `question_check` (judge, no fallback) (983a015), and `why_select` (judge, no
+  fallback) (d639adf). These sit beside w3-recheck's entries.
+- `packages/annotator/src/card.ts` (6fd2e1d), each marked `// w3-reasoning`: the `WhyTrue` import;
+  the `whyTrue` field; the constructor append after the evidence block; `setAnnotation` in `fill`;
+  `setNote` in `setExplanation`; `destroy` in `destroy`.
+- `packages/annotator/src/index.ts`: one export line (6fd2e1d).
+- `apps/web/src/pages/ReaderPage.tsx`: `{notesData?.preread && (` → `{notesData && (`, plus
+  `contentId={article.id}` on the `PrereadPath` line (6fd2e1d).
+- `apps/api/app/explain/grounding.py`: the cold-start fix (b62dcc7), assigned by Sourabh.
+
+## Tests and evidence
+- API: `uv run pytest -q` 2238 passed / 10 skipped on the merged branch (burst test included);
+  `ruff check` and `ruff format --check` are clean.
+- New test files:
+  - `test_reasoning_pure.py`: pure helpers.
+  - `test_reasoning_api.py`: the persona matrix; the first-article gate; switched off → 403 and no
+    link; every pre-read drop path; unreachable checks never cached; the quota rule; capped; single
+    flight with a capped joiner; a failed cache write; why on a note and on a selection; nothing
+    selected; a selection number out of range; selector unreachable; why with grounding off;
+    near-copies; the embeddings path; follow-up made once, rejected, unchecked, refunded, needing an
+    ok entry of this article, and capped; stale entries rebuilt; caches holding no reader id;
+    prompt variable sets pinned.
+  - `test_reasoning_emulator.py`.
+  - `test_grounding_cold_start.py` (8): the long deadline until the first answer; concurrent cold
+    calls; a failed first call stays cold; `check()` total deadline; one token fetch for 4 threads;
+    the warm-up call and the ledger; warm-up never raises and is off with the check; the first
+    concurrent burst after start.
+- `make test-emulator`: 7 passed.
+- Annotator vitest 114 (`whytrue.test.ts` 9); web vitest 387; `pnpm -r typecheck`; web and
+  extension builds green (on the merged branch).
 
 ## Spend log (estimate written before each run)
 
-| When (UTC) | Run | Estimate | Actual |
-|---|---|---|---|
-| 2026-11-25 20:18 | frozen question set, v1 judge (23 judge calls on 3.8 Flash, staging ledger) | $0.07 | ≈ $0.06 (23 calls) |
-| 2026-11-26 00:05 (scheduled) | frozen set on v2 judge (≈ 23 calls) | $0.07 | |
-| 2026-11-26 00:06 (scheduled, only if v2 meets its target) | gate: pre-read on 20 library articles (Sensex, GTA 6 and Polymarket demo articles first), why-true on 30 note claims with follow-ups (Hydrogen writer, Flash judge, Check Grounding, embeddings; staging `finals` ledger) | $1.26 | |
+| When (UTC) | Run | Estimate | Actual (own) | Ledger delta (all streams) |
+|---|---|---|---|---|
+| 25 Nov 20:18 | frozen set, v1 judge (23 calls) | $0.07 | ≈ $0.06 | n/a |
+| 26 Nov 06:26 | frozen set, v2 judge (23 calls) | $0.07 | ≈ $0.06 | $0.31 |
+| 26 Nov 06:28 | gate run 1: pre-read 20 articles, why-true 30 claims (grounding) | $1.26 | ≈ $0.97 (pre-read $0.73 gen + grounding, ≈ $0.19 judge; why-true pennies) | $2.93 (w3-retention's $0.89 and w2-languages' $1.20 overlapped) |
+| 26 Nov 06:3x | probes: 5 grounding calls (cold start), 1 why-true step-through | < $0.01 | < $0.01 | — |
+| 26 Nov 06:43 | why-true re-gate, 30 claims | $0.36 | ≈ $0.20 | $0.45 |
+| 26 Nov 06:45 | why-true re-gate, 10 more claims | $0.12 | ≈ $0.07 | $0.10 |
 
-Not run at 20:30 UTC: the staging ledger was at $3.52 of its $4 daily cap, and this run would have
-blocked staging's model calls for every stream until midnight UTC. The gate script refuses any run
-whose estimate would pass the cap.
+**Stream total ≈ $1.37 own**, against the $5 cap. Upper bound by ledger deltas: $3.85, which
+includes other streams' spend in the same windows. Each run was under $2. Staging ledger for 26 Nov
+read $4.35 after my last run; the cap is $10 per Sourabh.
 
-Expected staging writes: ≤ 20 `reasoning_preread` docs, ≤ 30 `reasoning_why` docs, ledger
-increments. Nothing else.
+Staging writes: 20 `reasoning_preread` docs, ≤ 70 `reasoning_why` docs (run 1 under the old
+version, unused now; the re-gates under the current one), and ledger increments. Nothing else.
 
 ## Deviations from the brief and plan
-- **Selection claims** are built and tested in the API, with no UI entry (selection menu lives in
-  `select.ts` / `index.ts`, not mine). Cut item 1 in the plan.
+- **Why-true selection by the judge model, not Check Grounding** (question 1 above).
+- **Selection claims** are built and tested in the API, with no UI entry (the selection menu lives
+  in `select.ts` / `index.ts`).
 - **New files beyond the brief's list:** `explain/question_check.py`, `explain/reasoning_router.py`,
-  three prompts, `store/reasoning_repo.py`, `apps/web/src/lib/reasoningApi.ts`,
-  `components/reader/prereadQuestions.css`, `scripts/reasoning_gate.py`,
-  `evals/question_check.py` and its cases.
-- **Refund rule:** a unit is refunded only when nothing was billed. Uncacheable but billed runs (a
-  judge or grounding call unavailable after the writer ran) keep the unit, so a flaky judge can't be
-  used to re-trigger paid generations for free.
-- **Suggestion chips** cover the key demand ids and the `para:<id>` notes of the same paragraphs, so
-  up to 2 × cap ids are listed (one key claim per paragraph, whichever note is opened).
-- **Persona module merged by SHA** into this branch (see Merge order).
+  four prompts (`preread_questions`, `why_select`, `why_followup`, `question_check`),
+  `store/reasoning_repo.py`, `apps/web/src/lib/reasoningApi.ts`,
+  `components/reader/prereadQuestions.css`, `scripts/reasoning_gate.py`, `evals/question_check.py`
+  and its cases.
+- **Refund rule:** a unit is refunded only when nothing was billed, so a flaky judge can't be used
+  to re-trigger paid generations for free.
+- **Suggestion chips** cover the key demand ids and the `para:<id>` notes of the same paragraphs
+  (one key claim per paragraph, whichever note is opened).
+- **The cold-start fix** in `grounding.py` and `main.py` was assigned by Sourabh, outside the brief.
 
 ## Data and privacy
-`reasoning_preread` and `reasoning_why` are shared content caches: article text, checked questions,
-cited sentences, versions and a paragraphs fingerprint; no uid, no reader field, nothing a reader
-typed. They need no export or delete coverage. Prompts get article text only (variable sets pinned
-by tests). Gate results under `evals/results/` quote article sentences, as earlier eval results do.
+`reasoning_preread` and `reasoning_why` are shared content caches holding article text, checked
+questions, selected sentences, versions and a paragraphs fingerprint. They hold no uid, no reader
+field, and nothing a reader typed, so they need no export or delete coverage. Prompts get article
+text only, and tests pin the variable sets. The cold-start warm-up sends a fixed sentence. Gate
+results under `evals/results/` quote article sentences, as earlier eval results do.
 
 ## For the integrator
-- Merge w3-persona's 9087f0f and 7545c8c first.
 - w3-persona must write `exploring_topics` on the profile, or self-directed readers never get
   pre-read questions (exploring stays false).
 - The `policy_student` demo reader needs at least one other engaged article in the `finals`
-  database, or the demo shows no pre-read questions and no chips (`is_first_article`). w2-seed told
-  on 25 Nov; check it on staging.
-- After the staging deploy: `GET /v1/reasoning/modes?content_id=<Sensex>&persona=policy_student`
-  should list suggest ids; the pre-read block should show 2-3 questions on the warmed demo articles.
+  database, or the demo shows no pre-read questions and no chips (`is_first_article`). w2-seed was
+  told on 25 Nov; check it on staging.
+- After the staging deploy:
+  - `GET /v1/reasoning/modes?content_id=2332418841faa08d5f5e157c2d038d1d&persona=policy_student`
+    should list suggest ids.
+  - The Sensex, GTA 6 and Polymarket articles should show 2–3 pre-read questions instantly.
+  - The first notes after a cold start should show "From the article" (the cold-start fix).
 
 ## Open risks
-- An uncached article's questions appear after two round trips (modes, then generation with up to
-  5 grounding and judge calls) and push the article body down; demo articles are pre-warmed by the
-  gate run.
-- Most notes on a demo article stay cold for why-true (the gate warms about 30 claims across 20
-  articles): a few seconds for the sentences, the follow-up adds writer and judge time.
-- Check Grounding's cold-start deadline (STATUS open risk) makes the first why-true after
-  scale-from-zero show "Couldn't look for support right now."
+- An uncached article's questions take about a minute and push the body down when they arrive. Warm
+  demo articles first.
+- Most notes stay cold for why-true: about 11 s for the sentences, and the follow-up adds about 16 s.
+- About 70% of claims show "none" for why-true (question 2).
