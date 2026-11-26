@@ -5,6 +5,13 @@ Branch `worktree-w3-retention`, from `finals` at 3cc2514. Merged with `finals` t
 - 7a8c804: w3-recheck. One conflict in `store/reader_repo.py`, both sides' subcollections kept.
 - 1307d1b: w3-growth's follow-up. One conflict in `reader_repo.apply_events`, resolved by keeping
   growth's demo persona stamp on stored events and this stream's `applied_ids`.
+- d493fd0: w3-persona's profile fields and learning settings API. Two clashes:
+  - **Test file names.** w3-persona added `tests/test_learning_api.py` and
+    `tests/test_learning_emulator.py`. Theirs keep those names; mine moved to
+    `tests/test_retention_api.py` and `tests/test_retention_emulator.py`.
+  - **Router import name.** Both `main.py` imports were `learning_router`, so the persona router
+    shadowed mine and my rating routes returned 404. Mine is now `retention_router` (8eb9029).
+    Git did not flag this; the tests caught it.
 
 Plan: `tools/finals/reports/w3-retention-plan.md` (plan-reviewer APPROVE at rev 3). Brief:
 `tools/finals/briefs/w3-retention.md`.
@@ -214,9 +221,11 @@ Plan: `tools/finals/reports/w3-retention-plan.md` (plan-reviewer APPROVE at rev 
   shared demo content.
 
 ## Tests and evidence
-- **Merged tree** (1307d1b, plus the review fixes): pytest 2325 passed / 10 skipped; ruff check and format clean;
-  `pnpm -r typecheck` clean; web 393, annotator 111; `make test-emulator` 9 passed. Web and
-  extension builds were green at 54c290a, the last change to client code.
+- **Merged tree** (8eb9029, with w3-persona's profile fields): pytest 2416 passed / 11 skipped;
+  ruff check and format clean; `pnpm -r typecheck` clean; web 393, annotator 111;
+  `make test-emulator` 10 passed. Web and extension builds were green at 54c290a, the last
+  change to client code.
+- **At milestone-reviewer SHIP** (1fc2e95): pytest 2325 / 10, emulator 9.
 - **Reviewer's own run** (7a8c804): pytest 2314 / 10, emulator 9, web 393, annotator 111.
 - **New tests:**
   - **Schedule:** every transition and persona difference (88).
