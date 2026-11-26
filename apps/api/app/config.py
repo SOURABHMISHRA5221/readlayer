@@ -146,6 +146,9 @@ class Settings(BaseSettings):
     # Finals w1-verifier: Google's Check Grounding as a second, independent check on every new
     # restatement (app/explain/grounding.py). Off = production behaviour and cache keys unchanged.
     grounding_check_enabled: bool = False
+    # Finals w2-languages: verified notes translated into the reader's chosen language
+    # (app/explain/translate.py). Off = no language on offer, nothing translated, keys unchanged.
+    translate_enabled: bool = False
 
     # Per-uid request limits per minute (DESIGN §11.5), in memory per instance.
     rate_general_per_min: int = 120

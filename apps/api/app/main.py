@@ -21,6 +21,7 @@ from app.learning.router import router as retention_router
 from app.log import configure_logging, request_id_var
 from app.me.goals import router as goals_router
 from app.me.growth import router as growth_router
+from app.me.languages import router as language_router
 from app.me.learning import router as learning_router
 from app.me.onboarding import router as onboarding_router
 from app.me.onboarding_flow import router as onboarding_flow_router
@@ -125,6 +126,7 @@ v1.include_router(saved_router)
 v1.include_router(digest_router)
 v1.include_router(explain_router)
 v1.include_router(me_router)
+v1.include_router(language_router)  # finals w2-languages
 v1.include_router(onboarding_router)
 v1.include_router(onboarding_flow_router)
 v1.include_router(profile_edit_router)
