@@ -9,11 +9,11 @@ reader is an anonymous demo session in its own Chrome profile on the stage Mac, 
 weeks of reading by `apps/api/scripts/seed_finals_demo.py` (how the history is built:
 its docstring and `tools/finals/reports/w2-seed.md`).
 
-| Chrome profile | Demo persona (picker label) | Intent | Explanations framed in |
-|---|---|---|---|
-| Gloss Professional | Markets trader (`?persona=trader`) | professional: understand and keep up | cricket |
-| Gloss Student | Policy student (`?persona=policy_student`) | student: understand, practise, retain | law |
-| Gloss Explorer | Newcomer (no param) | self-directed: explore and build | software |
+| Chrome profile | Landing "View as:" | In-app picker | Address bar | Intent | Explanations framed in |
+|---|---|---|---|---|---|
+| Gloss Professional | Cricket fan | Markets trader | `?persona=trader` | professional: understand and keep up | cricket |
+| Gloss Student | Policy student | Policy student | `?persona=policy_student` | student: understand, practise, retain | law |
+| Gloss Explorer | Software engineer | Newcomer | no `persona` parameter | self-directed: explore and build | software |
 
 The shared article: **"Stock markets close lower amid elevated crude oil, rising inflation"**
 (The Hindu, in the library). What each reader sees on it, from the dry run on 26 Nov (the morning
@@ -31,10 +31,15 @@ run prints the day's list; use its names if they differ):
 
 ### Once: the three profiles (Sourabh)
 1. Create the Chrome profiles **Gloss Professional**, **Gloss Student** and **Gloss Explorer**.
-2. In each, open the staging web URL. On the landing page's demo, pick the persona from the table
-   (Markets trader / Policy student / Newcomer), then click **Try the demo**. Don't open an
-   article. Bookmark the page you land on (Professional and Student: the address must keep
-   `?persona=…`; without it the API serves the newcomer, an empty graph).
+2. **At most 48 hours before the first seed `--apply`** (an unseeded session older than that
+   counts as used and the seed refuses it; the only way out is End demo and starting again): in
+   each profile open the staging web URL, set the landing page's **View as:** toggle to the
+   table's label (Cricket fan / Policy student / Software engineer), then click **Try it as a demo
+   consumer** (or **Try the demo** in the top bar). The toggle decides the persona, not the
+   address you opened. Check the address bar: `?persona=trader` (Professional),
+   `?persona=policy_student` (Student), no `persona` parameter (Explorer); if it's wrong, set the
+   in-app picker to the table's label before doing anything else. Don't open an article.
+   Bookmark that page; without the parameter the API serves the newcomer, an empty graph.
 3. Tell the seeding session; it reads the three sessions from the profiles' files itself
    (`--from-chrome`: only the uid, never the session's tokens), so no DevTools.
 
@@ -82,7 +87,7 @@ chrome://extensions > Developer mode > **Load unpacked** > `apps/extension/dist`
 | 7 | Student · **Know this?** beside Capital flight. | The prompt; answer either way. | "Capital flight was due for review on this student's schedule, so it's asked here, in the article, not in a quiz." | No prompt: skip. |
 | 8 | Student · scroll to the end. | **Want to put it in your own words?** with **Let me try** / **Not now** (they hold a goal on finance). Don't start it on stage (a check takes 8–50 s), and don't press Not now (remembered). | "After articles in their goal subject, students can put it in their own words, typed or spoken, and nothing they write is saved." | No offer: skip. |
 | 9 | **Professional** · open the same article. | Two marks only: RBI and BSE Sensex. No prompts, no questions. | "A trader knows most of this page; Gloss stays out of the way. BSE Sensex they marked fuzzy last week, so it comes back as a note, not a quiz." | More marks: fine, say the same. |
-| 10 | Professional · on the RBI note, **Why would this be true?** (the report names the note that came back with sentences). | Up to 3 sentences from the article under **What the article says around this**. | "It shows the article's own support; it never says true or false." | "The article states this without giving its reasoning here.": that's the honest answer; move on. |
+| 10 | Professional · **Why would this be true?** on the note the warm reported `ok` (the chip shows only where the article gives sentences; if neither professional note did, do this step on the student's `ok` note instead). | Up to 3 sentences from the article under **What the article says around this**. | "It shows the article's own support; it never says true or false." | "The article states this without giving its reasoning here.": that's the honest answer; move on. |
 
 Timing: Explorer 1–4 about 75 s, Student 5–8 about 65 s, Professional 9–10 about 30 s; 10 s spare
 for `/digest` in any profile (catch-up, revision-led, exploration-led), only if ahead.

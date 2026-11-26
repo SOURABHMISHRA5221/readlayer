@@ -250,12 +250,19 @@ class Spend:
         return now
 
 
-async def card_passes(s: Session, notes: Sequence[tuple[str, str]], spend: Spend,
-                      language: str | None = None) -> tuple[list[dict], bool]:  # fmt: skip
-    """POST /v1/explain for every note, twice; (pass 2's bodies, pass 2 all hits and uncapped)."""
+def new_pace() -> Any:
+    """One pacer per temporary reader (the anonymous per-minute limit is per reader)."""
     from scripts.warm_demo import Pace
 
-    pace, rows = Pace(), []
+    return Pace()
+
+
+async def card_passes(s: Session, notes: Sequence[tuple[str, str]], spend: Spend,
+                      language: str | None = None, pace: Any = None,
+                      ) -> tuple[list[dict], bool]:  # fmt: skip
+    """POST /v1/explain for every note, twice; (pass 2's bodies, pass 2 all hits and uncapped)."""
+    pace = pace or new_pace()
+    rows: list[dict] = []
     tag = language or "en"
     for pass_no in (1, 2):
         rows = []
@@ -306,6 +313,25 @@ async def proof(base: DocStore, rows: Sequence[dict], writer: str,
     return problems, bad
 
 
+async def belonging(base: DocStore, keys: Sequence[str], cids: Sequence[str]) -> list[str]:
+    """The keys whose entry (re-read now) belongs to one of these articles: by content id, or a
+    translation of an entry that does. Anything else is left alone and named."""
+    out, skipped = [], []
+    for key in keys:
+        doc = await base.get(f"{CACHE}/{key}")
+        if doc is None:
+            continue
+        if doc.get("part") == "translation":
+            english = await base.get(f"{CACHE}/{doc.get('english_key')}")
+            owner = (english or {}).get("content_id")
+        else:
+            owner = doc.get("content_id")
+        (out if owner in cids else skipped).append(key)
+    if skipped:
+        print(f"  not evicting {len(skipped)} entries outside the warmed articles: {skipped}")
+    return out
+
+
 def _bad_entry(doc: dict | None, writer: str, role: str) -> str | None:
     if doc is None:
         return "not cached"
@@ -320,6 +346,7 @@ async def warm_reader(client: Any, api: str, base: DocStore, recipe: Recipe, pla
                       writer: str, loops: int, spend: Spend) -> int:  # fmt: skip
     token, temp = await sign_up(client)
     s = Session(client, api, token, plan.persona)
+    pace = new_pace()
     failed = 0
     try:
         await s.get("/v1/me")
@@ -329,10 +356,10 @@ async def warm_reader(client: Any, api: str, base: DocStore, recipe: Recipe, pla
         demo = [n for n in notes if n[0] in recipe.demo_path]
         print(f"[{plan.role}] {len(notes)} cards ({len(demo)} on the shared article)")
         for loop in range(loops + 1):
-            rows, ok = await card_passes(s, notes, spend)
+            rows, ok = await card_passes(s, notes, spend, pace=pace)
             hindi_rows: list[dict] = []
             if plan.hindi:
-                hindi_rows, hok = await card_passes(s, demo, spend, HINDI[1])
+                hindi_rows, hok = await card_passes(s, demo, spend, HINDI[1], pace)
                 ok = ok and hok
                 if missing := untranslated(hindi_rows):
                     print(f"  [{plan.role}] not translated: {missing}")
@@ -346,8 +373,9 @@ async def warm_reader(client: Any, api: str, base: DocStore, recipe: Recipe, pla
             if loop == loops:
                 ok = False
                 break
-            print(f"  [{plan.role}] evicting {len(set(bad))} entries and warming again")
-            await ExplainRepo(base).delete_keys(sorted(set(bad)))
+            keys = await belonging(base, sorted(set(bad)), articles_for(recipe, plan))
+            print(f"  [{plan.role}] evicting {len(keys)} entries and warming again")
+            await ExplainRepo(base).delete_keys(keys)
         failed += not ok
         print(f"  [{plan.role}] cards {'OK' if ok else 'FAILED'}")
         if plan.preread:
@@ -448,6 +476,13 @@ async def warm(args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: 
         raise GuardError(
             f"refusing: {total} to evict; pass --max-evict {total} (the dry run's count)"
         )
+    spent, budget = await spent_today(base), get_settings().llm_daily_budget_usd
+    if spent + est.with_loop() > budget:
+        raise GuardError(
+            f"refusing: staging spent ${spent:.2f} today; with this run's worst case "
+            f"(${est.with_loop():.2f}) that passes the ${budget:.2f} daily budget, and llm.py "
+            "would stop mid-warm after the eviction. Run on a day with room."
+        )
     return await _apply(args, api, recipe, base, graph, docs, anchor, writer, evictions, jobs)
 
 
@@ -472,6 +507,9 @@ async def _apply(args: argparse.Namespace, api: str, recipe: Recipe, base: DocSt
         await spend.check()
     except WarmStopped as exc:
         print(exc)
+        failed += 1
+    except httpx.HTTPError as exc:  # a 429, 5xx or timeout: report and still print the spend
+        print(f"stopping: staging request failed ({type(exc).__name__}: {exc})")
         failed += 1
     after = await spent_today(base)
     print(f"staging spend after ${after:.2f} (this run about ${after - start:.2f})")

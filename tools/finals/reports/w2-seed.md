@@ -83,6 +83,20 @@ first schedule write on stage (opening a note, a Know this? answer), which copie
   article across three readers. One fallback article (ET bonds, a657ec2c) is warmed in English for
   the explorer, so fallbacks use warmed content. Round 1's other article (d7f28d43) left the path.
 
+### Deviations from the approved plan (milestone-reviewer, 26 Nov)
+- R18: the goal id is a fixed hash of the topic (`1e7fe8d69bbb`), not `seed-goal-finance`: the goals
+  route only accepts 12 hex characters (`GOAL_ID`), so a readable id couldn't be deleted on stage.
+- R8: no separate "cached request" before pass 1; the run calls `/health`, signs up, and `GET
+  /v1/me` and the annotations call per reader (no model) wake the routes before the first card.
+- R9: the $1.50 stop is checked after each pass, pre-read pass and why-true call, not before each
+  card; worst overshoot is one pass (about $0.35 at the upper bound). It also counts other
+  streams' spend during the run (it reads the shared ledger), so it can stop early, never late.
+- Loop evictions (the re-warm) aren't capped by `--max-evict`: they delete only keys behind cards
+  this run just warmed that failed the proof, each re-read and kept only if it belongs to the
+  warmed articles (or is a translation of such an entry); anything else is named and left.
+- Added after review: one request pacer per temporary reader (a re-warm can't pass the anonymous
+  per-minute limit), network errors stop the run cleanly and still print the spend.
+
 ## Evidence
 
 ### Seed dry run on staging (26 Nov 08:33 UTC, `--simulate`, three sessions that don't exist yet)
@@ -185,10 +199,11 @@ dry run: nothing evicted or generated (to run: --apply --max-evict 13)
 ```
 
 ### Tests
-- `uv run pytest -q`: 2826 passed, 15 skipped (finals at merge: w3-reasoning's follow-up recorded
-  2784 / 14 before w2-evals' later fixes; this stream adds 42 and the emulator test). `ruff check`
+- `uv run pytest -q`: 2828 passed, 15 skipped (finals at merge: w3-reasoning's follow-up recorded
+  2784 / 14 before w2-evals' later fixes; this stream adds 44 and the emulator test). `ruff check`
   and `ruff format --check` clean.
-- `make test-emulator`: 14 passed, including `test_apply_twice_against_the_emulator_writes_once`
+- `make test-emulator`: 14 passed (my run; the reviewer couldn't re-run it, port 8085 was held by
+  another session), including `test_apply_twice_against_the_emulator_writes_once`
   (three readers, the second run writes nothing).
 - The end-to-end test seeds the fixture library at the real clock and reads it back through the
   real routes for each persona (annotations with `?guess=1`, digest flavours, saved shape, recheck
@@ -198,24 +213,32 @@ dry run: nothing evicted or generated (to run: --apply --max-evict 13)
 - Spent: $0 (Firestore reads only; no model calls).
 - **Warm, not run** (dry run above, with the professional's extra note after the seed): 22 English
   cards, 6 Hindi, 9 why-true claims, recheck points; pre-read already Hydrogen (kept, $0).
-  Expected about $0.53 if nothing is cached, upper bound about $1.05 with one retry per part,
-  about $1.47 with one re-warm loop. Under the $2 run cap; stream total so far $0. Per-card
+  Expected about $0.53 if nothing is cached, upper bound about $1.06 with one retry per part,
+  about $1.48 with one re-warm loop. Under the $2 run cap; stream total so far $0. Per-card
   figures: $0.0136 English (w1-models gate average), $0.02 Hindi (inferred: about a cent a part;
   w2-languages documents no per-card figure), $0.012 why-true (w3-reasoning re-gate), $0.006
   recheck points.
 - **Ledger**: staging had spent $7.24 of its $10 day (UTC 26 Nov) at 08:33 UTC, with other streams
-  running gates. The warm's worst case fits ($8.71), but `llm.py` refuses calls at $10, so run the
-  warm when there's room or on a fresh UTC day; the warm prints the ledger before and stops at a
-  $1.50 rise.
+  running gates. The warm's worst case fits ($8.72), but `llm.py` refuses calls at $10, so the warm
+  now refuses before evicting anything when today's spend plus its worst case (with the loop)
+  passes `LLM_DAILY_BUDGET_USD`, printing both; it also stops at a $1.50 rise during the run.
 - 4 Dec morning warm: only cards whose band drifted regenerate (cents).
 
 ## Open for Sourabh
-1. Create the three Chrome profiles and start the demo in each (demo script, setup 1–3).
+1. Create the three Chrome profiles and start the demo in each (demo script, setup 1–3), **at most
+   48 hours before the first seed `--apply`**: an unseeded session older than that counts as used
+   and the seed refuses it (End demo and start again is the only way out). On the landing page the
+   toggle reads Cricket fan / Policy student / Software engineer.
 2. Approve the seed `--apply` (the counts above, per reader) and the warm `--apply` (cost above).
 3. Hindi is on the explorer only (the flow you approved for the newcomer in round 1; one Hindi
    warm). Say if another reader should show Hindi too (about $0.12 more per reader).
 
 ## Open risks
+- Band drift is the biggest stage risk: nothing yet checks, after the warm, that each stage
+  reader's own card keys (they include the band) are cached now and later that day; a Hindi miss
+  can take up to 3 minutes. Follow-up: a read-only "stage keys cached" check (no spend).
+- Why-true: only 12 of 40 claims got sentences in w3-reasoning's gate; the warm prints which notes
+  came back `ok`, and the demo step uses one of those (student note if neither professional one).
 - The 4 Dec reseed must run after 08:00 SGT (00:00 UTC) on the day, from this Mac with gcloud; it's
   a script run against staging, not a code change, so the freeze doesn't block it. Skipped: the
   digest shows last week as this week, and rehearsal has used up the prompts and the guess.

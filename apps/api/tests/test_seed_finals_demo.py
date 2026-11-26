@@ -628,3 +628,32 @@ async def test_apply_twice_against_the_emulator_writes_once(env, monkeypatch):
     assert snapshot() == first
     for uid in uids.values():
         await store.delete_tree(user_path(uid))
+
+
+async def test_the_warm_refuses_before_evicting_when_the_day_has_no_room(env):
+    from app.store.spend_repo import today_utc
+    from scripts import finals_warm as fw
+
+    await fresh_users(env)
+    assert await run_seed(env, apply=True) == 0
+    budget = get_settings().llm_daily_budget_usd
+    await env.run(sd._setter(f"ops/spend/days/{today_utc()}", {"cost_usd": budget - 0.05}))
+    cached = {"kind": "verified", "content_id": "demo_a", "part": "restatement",
+              "span_hash": "h", "style": "normal", "models": {"generate": "x/flash"}}  # fmt: skip
+    await env.run(sd._setter("explanations/old", cached))
+    a = args(api=API, apply=True, max_evict=1, loops=1)
+    with pytest.raises(sd.GuardError, match="daily budget"):
+        await fw.warm(a, RECIPE, env, GRAPH, DOCS)
+    assert "explanations/old" in env.docs  # nothing evicted
+
+
+async def test_a_rewarm_evicts_only_entries_of_the_warmed_articles(env, capsys):
+    from scripts import finals_warm as fw
+
+    mine = {"part": "restatement", "content_id": "demo_a"}
+    await env.run(sd._setter("explanations/mine", mine))
+    await env.run(sd._setter("explanations/tr", {"part": "translation", "english_key": "mine"}))
+    await env.run(sd._setter("explanations/theirs", {"part": "background", "content_id": "x"}))
+    keys = await fw.belonging(env, ["mine", "tr", "theirs", "gone"], ["demo_a"])
+    assert keys == ["mine", "tr"]
+    assert "outside the warmed articles: ['theirs']" in capsys.readouterr().out

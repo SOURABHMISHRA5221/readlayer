@@ -277,12 +277,14 @@ async def digest_checks(base: DocStore, uid: str, plan: ReaderPlan, doc: Content
         n = digest.notes
         trend = f"{n.week}: {n.this_week} vs {n.last_week} notes per 1,000 words ({n.direction})"
         ok = n.direction == "fewer" if plan.notes_trend else None
-        out.append(Check(f"[{r}] digest notes trend", ok if ok is not None else True, trend))
+        name = f"[{r}] digest notes trend" + ("" if plan.notes_trend else " (info)")
+        out.append(Check(name, ok if ok is not None else True, trend))
         if "due" in digest.sections:
             due = [d.label for d in digest.due]
             out.append(Check(f"[{r}] digest ideas coming due", bool(due), ", ".join(due) or "none"))
         elif not plan.min_ready:
-            out.append(Check(f"[{r}] digest saved ready", True, f"{digest.saved.count}: {titles}"))
+            out.append(Check(f"[{r}] digest saved ready (info)", True,
+                             f"{digest.saved.count}: {titles}"))  # fmt: skip
     return out
 
 
