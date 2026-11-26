@@ -44,6 +44,7 @@ export { PARAGRAPH_TITLE, paragraphCard } from "./paragraph";
 export { SELECT_CLASS, type SelectionAsk } from "./select";
 export { PREREAD_HEADING, renderPreread, type PrereadHandle, type PrereadOptions } from "./preread";
 export { GUESS_CHIP, GUESS_CSS } from "./guess";
+export { FUZZY_LABEL } from "./fuzzy";
 
 export { ANNOTATOR_CSS, type StyleMode } from "./styles";
 
@@ -73,6 +74,12 @@ export interface AnnotatorOptions {
    * Optional: without it the card has no depth buttons (the extension's default).
    */
   loadShifted?: (annotation: CardAnnotation, shift: -1 | 1) => Promise<Explanation>;
+  /**
+   * Finals w3-retention, "Still fuzzy": the simpler note (both parts, through the same checks).
+   * With it the card shows a Still fuzzy button; a host offering it should stop offering "Say it
+   * simpler" (it replaces it). Once pressed, that note opens simpler for the rest of the page view.
+   */
+  loadSimpler?: (annotation: CardAnnotation, language?: string) => Promise<Explanation>;
   /**
    * The Background in the other analogy frame (decision 67 A4): "for_you" from the reader's
    * map, "pick" their own choice. Optional: without it the card shows no frame toggle. Once
@@ -252,8 +259,10 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
         return;
       }
       emit(event(type, a));
+      if (type === "still_fuzzy") loadInto(a); // pressed now holds it: the simpler note loads
     },
     onDismiss: () => close(true, true),
+    fuzzy: Boolean(options.loadSimpler) && !inline,
     onShift: (shift) => {
       const target = active && lookup(active.id);
       if (!target) return;
@@ -362,11 +371,16 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     emit(event("annotation_dismissed", entry.annotation));
   }
 
-  function loadInto(annotation: CardAnnotation, shift: -1 | 0 | 1 = 0): void {
+  function loadInto(annotation: CardAnnotation, requested: -1 | 0 | 1 = 0): void {
     const shifted = options.loadShifted;
     const framed = options.loadFramed;
+    // Still fuzzy pressed on this note: its simpler note, at no shift (finals w3-retention).
+    const simpler = pressed.get(annotation.id)?.has("still_fuzzy") ? options.loadSimpler : undefined;
+    const shift = simpler ? 0 : requested;
     const load: ((a: CardAnnotation) => Promise<Explanation>) | undefined =
-      frameChoice === "for_you" && framed
+      simpler
+        ? (a) => simpler(a)
+        : frameChoice === "for_you" && framed
         ? (a) => framed(a, "for_you", shift)
         : shift && shifted
           ? (a) => shifted(a, shift as -1 | 1)

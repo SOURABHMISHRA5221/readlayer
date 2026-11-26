@@ -15,6 +15,7 @@ from app.explain.inputs import locate
 from app.graph.graph import ConceptGraph
 from app.graph.models import Concept
 from app.ingest.models import Anchor, ContentDoc, Demand, is_corpus
+from app.learning import ask
 from app.reader import model
 from app.reader.state import Density, ReaderState
 from app.scoring import guess, rules
@@ -53,6 +54,10 @@ class ScoringInputs:
     # "Guess first?" (app/scoring/guess.py). Off unless the annotations route sets it, so
     # library rows, look-ups and recommendations never build options.
     guess_mode: guess.GuessMode = "off"
+    # Finals w3-retention (app/learning/ask.py): due ideas Know this? asks first, and due fuzzy
+    # ideas that get a note whatever their score. Empty unless the annotations route sets them.
+    prompt_due: frozenset[str] = frozenset()
+    force_notes: frozenset[str] = frozenset()
 
 
 @dataclass(frozen=True)
@@ -332,18 +337,24 @@ def uncertainty_prompt(
     candidates = []
     for s in firsts:
         c = s.concept
-        if c is None or c.id in shown or rules.explicitly_known(state, c.id):
+        if c is None or c.id in shown:
             continue
         p = rules.concept_p(c, state, now)
+        key = (-s.demand.salience, abs(p - 0.5), s.order)
+        if ask.due_qualifies(c.id, s.demand.salience, inputs.prompt_due):
+            candidates.append((ask.rank(True, key), s, p))  # the schedule asks, not uncertainty
+            continue
+        if rules.explicitly_known(state, c.id):
+            continue
         if (
             s.demand.salience >= PROMPT_MIN_SALIENCE
             and lo <= p <= hi
             and _confidence(state, c, now) < PROMPT_MAX_CONFIDENCE
         ):
-            candidates.append((-s.demand.salience, abs(p - 0.5), s.order, s, p))
+            candidates.append((ask.rank(False, key), s, p))
     if not candidates:
         return None
-    _, _, _, s, p = min(candidates, key=lambda row: row[:3])
+    _, s, p = min(candidates, key=lambda row: row[0])
     c = s.concept
     assert c is not None
     return UncertaintyPrompt(
@@ -367,6 +378,8 @@ def annotate(
     scored = score_demands(doc, graph, state, now, inputs)
     firsts = first_occurrences(scored)
     spans = select_spans(firsts, state, word_count(doc), rules.threshold(density, "span", offset))
+    # A due fuzzy idea resurfaces as a note when Know this? can't ask it (app/learning/ask.py).
+    spans += [s for s in firsts if s.concept.id in inputs.force_notes and s not in spans]  # type: ignore[union-attr]
     paragraphs = select_paragraphs(
         doc,
         scored,

@@ -21,6 +21,8 @@ users/{uid}/goal_resolve_counts/{d}  learning goals resolved that UTC day (M7.5 
 users/{uid}/onboarding_resolve_counts/{d}   onboarding free-text resolves that UTC day
 users/{uid}/onboarding_discover_counts/{d}  onboarding discover calls that started searches
 users/{uid}/push_tokens/{id}   devices with the weekly notification on (app/digest/push.py)
+users/{uid}/schedule/{scope}   Leitner schedule (app/store/schedule_repo.py): scope `self`, or a
+                               demo persona key
 users/{uid}/rechecks/{cid}     finals w3-recheck: key-point ids and their states only (never the
                                reader's text); `~offer` holds what they did with earlier offers
 users/{uid}/recheck_counts/{d} rechecks made that UTC day; recheck_audio_counts/{d} voice notes
@@ -70,6 +72,7 @@ USER_SUBCOLLECTIONS = (
     "onboarding_resolve_counts",
     "onboarding_discover_counts",
     "push_tokens",
+    "schedule",
     "rechecks",
     "recheck_counts",
     "recheck_audio_counts",
@@ -354,6 +357,9 @@ class EventsResult:
     ignored: int
     paused: bool
     consent_required: bool = False
+    # Finals w3-retention: the ids stored this time (not replays, not ignored), so the schedule
+    # (app/learning) follows exactly the evidence the graph took.
+    applied_ids: tuple[str, ...] = ()
 
 
 class ReaderRepo:
@@ -459,7 +465,9 @@ class ReaderRepo:
                     # session's personas keep separate histories (growth view, finals w3-growth).
                     stamp = {"persona": persona} if persona is not None else {}
                     t.set(sub_path(uid, "events", e.id), _event_doc(e, now) | stamp)
-            return EventsResult(len(out.applied), len(events) - len(out.applied), False)
+            return EventsResult(
+                len(out.applied), len(events) - len(out.applied), False, applied_ids=out.applied
+            )
 
         return await self._store.run(body)
 
