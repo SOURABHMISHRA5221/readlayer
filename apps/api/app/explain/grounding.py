@@ -15,7 +15,9 @@ card shows under "What the author is saying".
 """
 
 import asyncio
+import contextlib
 import logging
+import threading
 import time
 from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass
@@ -34,6 +36,13 @@ CITATION_THRESHOLD = 0.6  # the API's default
 USD_PER_1K_ANSWER_CHARS = 0.00075  # Vertex AI Search pricing page, Check grounding
 DEADLINE_S = 4.0  # the HTTP call, its one retry included
 TOTAL_DEADLINE_S = 5.0  # the budget read, the call and the ledger write together
+# Cold start (finals w3-reasoning, STATUS open risk): on a fresh instance the first calls also
+# fetch an ADC token and open the TLS connection, and the first ~4 concurrent ones outlasted
+# DEADLINE_S, so those notes went unchecked and uncached. Until one call has succeeded, calls
+# get these deadlines instead; startup makes that first call itself (`start_warm_up`).
+FIRST_DEADLINE_S = 12.0
+FIRST_TOTAL_DEADLINE_S = 13.0
+WARM_UP_TEXT = "Rates were held."  # fixed, content-free text: never anything about a reader
 MAX_FACTS = 200  # API limit
 MAX_FACT_CHARS = 10_000  # API limit
 MAX_EVIDENCE = 3
@@ -210,8 +219,14 @@ class CheckGroundingClient:
 
     def __init__(self, project: str, *, http: httpx.AsyncClient | None = None) -> None:
         self._project = project
-        self._http = http or httpx.AsyncClient(timeout=DEADLINE_S)
+        self._http = http or httpx.AsyncClient(timeout=FIRST_DEADLINE_S)
         self._credentials: Any = None
+        self._auth_lock = threading.Lock()  # concurrent first calls fetch one token, not four
+        self.warm = False  # True once a call has been answered: normal deadlines from then on
+
+    @property
+    def deadline(self) -> float:
+        return DEADLINE_S if self.warm else FIRST_DEADLINE_S
 
     @property
     def url(self) -> str:
@@ -228,18 +243,20 @@ class CheckGroundingClient:
         import google.auth.transport.requests
         from google.oauth2.credentials import Credentials as UserCredentials
 
-        if self._credentials is None:
-            self._credentials, _ = google.auth.default(scopes=[_SCOPE])
-        if not self._credentials.valid:
-            self._credentials.refresh(google.auth.transport.requests.Request())
-        headers = {"Authorization": f"Bearer {self._credentials.token}"}
+        with self._auth_lock:
+            if self._credentials is None:
+                self._credentials, _ = google.auth.default(scopes=[_SCOPE])
+            if not self._credentials.valid:
+                self._credentials.refresh(google.auth.transport.requests.Request())
+            token = self._credentials.token
+        headers = {"Authorization": f"Bearer {token}"}
         if isinstance(self._credentials, UserCredentials):
             headers["X-Goog-User-Project"] = self._project
         return headers
 
     async def __call__(self, body: dict[str, Any]) -> dict[str, Any]:
         try:
-            async with asyncio.timeout(DEADLINE_S):
+            async with asyncio.timeout(self.deadline):
                 headers = await asyncio.to_thread(self._auth)
                 for attempt in range(2):
                     response = await self._http.post(self.url, json=body, headers=headers)
@@ -260,6 +277,7 @@ class CheckGroundingClient:
             raise GroundingUnavailable("unreadable response") from exc
         if not isinstance(data, dict):
             raise GroundingUnavailable("unexpected response")
+        self.warm = True
         return data
 
 
@@ -292,14 +310,17 @@ async def check(
     The log line carries a reason code only, never any text."""
     settings = settings or get_settings()
     started = time.perf_counter()
+    send = transport or get_transport()
+    # A plain function transport (tests) counts as warm; the real client is cold until answered.
+    total = TOTAL_DEADLINE_S if getattr(send, "warm", True) else FIRST_TOTAL_DEADLINE_S
     try:
-        async with asyncio.timeout(TOTAL_DEADLINE_S):
+        async with asyncio.timeout(total):
             store = llm.get_spend_store()
             if await store.get_today() >= settings.llm_daily_budget_usd:
                 raise GroundingUnavailable("budget")
             if not answer.strip() or not facts:
                 raise GroundingUnavailable("nothing to check")
-            response = await (transport or get_transport())(build_request(answer, facts))
+            response = await send(build_request(answer, facts))
             cost = cost_of(answer)
             await store.add(cost, 0, 0)  # billed once answered, whatever the answer holds
             if not isinstance(response, dict):
@@ -314,3 +335,36 @@ async def check(
         raise GroundingUnavailable(reason) from exc
     latency = round((time.perf_counter() - started) * 1000, 1)
     return GroundingResult(parsed.support_score, parsed.claims, cost, latency)
+
+
+# ---------------------------------------------------------------- warm-up at startup
+
+_warm_tasks: set[asyncio.Task[None]] = set()  # held until done
+
+
+async def warm_up(settings: Settings | None = None) -> bool:
+    """One real call with fixed text, so the token and the connection exist before a reader's
+    first note. Billed and written to the ledger like any call (a few millionths of a dollar).
+    True when it was answered; never raises."""
+    settings = settings or get_settings()
+    if not settings.grounding_check_enabled:
+        return False
+    started = time.perf_counter()
+    # "No claim was checked" still warmed the connection; a real failure is logged by check().
+    with contextlib.suppress(GroundingUnavailable):
+        await check(WARM_UP_TEXT, [WARM_UP_TEXT], require_fact=None, settings=settings)
+    warmed = bool(getattr(get_transport(), "warm", False))
+    log.info(
+        "check grounding warm-up",
+        extra={"warm": warmed, "ms": round((time.perf_counter() - started) * 1000, 1)},
+    )
+    return warmed
+
+
+def start_warm_up() -> None:
+    """Startup: warm in the background, not waited on (startup stays as fast)."""
+    if not get_settings().grounding_check_enabled:
+        return
+    task = asyncio.get_running_loop().create_task(warm_up())
+    _warm_tasks.add(task)
+    task.add_done_callback(_warm_tasks.discard)

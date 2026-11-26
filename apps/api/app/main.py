@@ -14,6 +14,7 @@ from app.auth import get_auth_admin
 from app.config import get_settings
 from app.content.router import router as read_router
 from app.digest.router import router as digest_router
+from app.explain import grounding
 from app.explain.reasoning_router import router as reasoning_router
 from app.explain.router import router as explain_router
 from app.graph.loader import get_graph, load_serving_graph
@@ -58,6 +59,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # new server usually has them loaded before anyone opens a link. Phase 1 and analysis still
     # start / wait for the same run-once warm-up.
     warm.start()
+    grounding.start_warm_up()  # finals w3-reasoning: Check Grounding cold start
     yield
 
 
