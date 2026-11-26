@@ -230,5 +230,5 @@ counts; Google result parsing from a canned response; report.py skips a file wit
   evidence in 47/208 sentence labels (excerpt in the note, not in the paragraph); the Grounding
   metric does so in 0/206. Its 200/200 is reported as a record only, not in the headline.
 - **Estimates not written down before some runs.** F-hallucination at N = 200 ($0.90) and the three
-  retries ($0.017, $0.004, $0.135) were estimated by the runner at launch (printed, checked against
+  retries (runner estimates $0.012, $0.0086, $0.135; charged $0.017, $0.004, $0.135) were estimated by the runner at launch (printed, checked against
   the caps, logged in spend.json) but not written into this plan or the report first.

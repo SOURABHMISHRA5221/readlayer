@@ -251,4 +251,12 @@ into the plan or this report beforehand:
   4. Estimates not written beforehand: the cost section now says so plainly.
   5. `report.md` was stale: rebuilt after the final merge.
   6. This section.
-- Round 2: recorded below when done.
+- Round 2 (head 89dc549): **SHIP.** All six items were checked against the raw files. The reviewer
+  rebuilt the summary and report.md offline, and both came out byte-identical. It confirmed 7 fallback
+  notes (not 8). Scope is only owned files plus the declared test file; 62 stream tests pass; the full
+  suite gives 2773 passed and 14 skipped; ruff is clean. I applied its three text follow-ups afterwards,
+  with no numbers changed:
+  - The I07 footnote is now also generated in `finals_summary.md`.
+  - PLAN.md now gives the retry estimates as the runner's ($0.012, $0.0086), with the charged
+    amounts beside them.
+  - This line.

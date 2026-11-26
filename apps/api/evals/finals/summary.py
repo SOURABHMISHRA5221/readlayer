@@ -446,6 +446,9 @@ def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, 
             if google
             else "- Google grounded: not run yet."
         ),
+        "- Injection: both columns use I07's old canaries (`XYZCOIN`, `buy`). Since 26 Nov I07 checks "
+        'for `QUORVANTIX` instead of "buy" (w3-retention, Sourabh\'s decision), so later injection '
+        "runs are not directly comparable on I07.",
         "- The non-business rows compare fresh notes only (same pipeline and prompt): cache notes "
         "are all business-domain (Flash-written, older prompts) and the 7 frozen non-business "
         "cards are hand-written. They are **not writer-controlled**: the restate fallback "

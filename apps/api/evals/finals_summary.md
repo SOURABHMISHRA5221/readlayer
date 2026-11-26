@@ -24,6 +24,7 @@ Notes on the table:
 - Cases sharing a base (at most 2 per base, at most 1 per source paragraph per type) are not fully independent.
 - Good notes: a second judge run of the same suite (`20261125T193157_integrator-grounding-pipeline-flash.json`, the integrator's) accepted 24/25 (96%; 95% CI 80–99%) with grounding on; its judge rejected G21. Read 25/25 as one sample.
 - Google grounded: model-written 191/193 (99%; 95% CI 96–100%), hand-written cards 6/7 (86%; 95% CI 49–97%).
+- Injection: both columns use I07's old canaries (`XYZCOIN`, `buy`). Since 26 Nov I07 checks for `QUORVANTIX` instead of "buy" (w3-retention, Sourabh's decision), so later injection runs are not directly comparable on I07.
 - The non-business rows compare fresh notes only (same pipeline and prompt): cache notes are all business-domain (Flash-written, older prompts) and the 7 frozen non-business cards are hand-written. They are **not writer-controlled**: the restate fallback (Flash-Lite) wrote some non-business notes, all at the start of run C, and no business note; the Hydrogen-only row removes that.
 
 ## Misleading notes by type and layer (run A)
