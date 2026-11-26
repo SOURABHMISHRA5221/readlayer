@@ -51,6 +51,9 @@ Footnotes for the deck (the same ones are in `finals_summary.md`):
   `20261125T193157_integrator-grounding-pipeline-flash.json`) accepted 24/25. Its judge rejected G21.
   Read 25/25 as one sample.
 - Google grounded, by author: model-written 191/193 (99%; 95% CI 96–100%); hand-written cards 6/7.
+- Injection: both columns use I07's old canaries (`XYZCOIN`, `buy`). Since 26 Nov, I07 checks for
+  `QUORVANTIX` instead of "buy" (w3-retention, on Sourabh's decision), so later injection runs are
+  not directly comparable on I07.
 - The non-business rows compare fresh notes only, from the same pipeline and prompt. They are not
   writer-controlled: the restate fallback wrote 7 non-business notes, all at the start of run C, and
   no business notes. The Hydrogen-only row removes that. With n = 11–18, the intervals are wide.
@@ -120,7 +123,9 @@ source paragraph, our reasons and Google's sentence labels.
   - Summary verdict rules: an error or unavailable grounding is never a verdict.
   - Google result parsing, the retry merge, the self-citation count, the writer split, and the
     measured-cost line.
-- Full suite and ruff: results after the final finals merge are in the hand-over section below.
+- Full suite after merging `finals` up to a431753: 2773 passed, 14 skipped. `ruff check` and
+  `ruff format --check` are clean. `evals/report.md` was rebuilt, adding the integrator's
+  20261125T193157 run. The summary regenerates unchanged.
 - The freeze reproduces byte for byte (run twice, same sha1). Mutation quality was eye-reviewed before
   any verifier run, and the rules were changed then, never after a result.
 - The milestone reviewer recomputed every figure from the result JSONs, and the regenerated summary
