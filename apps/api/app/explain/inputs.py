@@ -15,6 +15,7 @@ from collections import Counter
 from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Literal
 
 from app.explain.models import Mode
 from app.graph.graph import ConceptGraph
@@ -29,16 +30,27 @@ PARAGRAPH_LABEL = "What this paragraph is saying"
 MAX_PARAGRAPH_CONCEPTS = 3
 MAX_PREREQUISITES = 3
 
-STYLE_RULES: Mapping[ExplanationStyle, str] = {
+# Finals w3-retention: "simpler" is the Still fuzzy note, asked for per note and never a reader's
+# setting (that stays ExplanationStyle). Written for band "unaware" (app/explain/router.py). Only
+# these rule strings differ; the prompts and their versions are unchanged, so every existing
+# cache key is too, and "simpler" notes get keys of their own.
+NoteStyle = ExplanationStyle | Literal["simpler"]
+
+STYLE_RULES: Mapping[NoteStyle, str] = {
     "short": "Background: one sentence, at most 25 words.",
     "normal": "Background: at most 3 short sentences, about 60 words in all.",
     "detailed": "Background: at most 5 sentences, about 110 words in all.",
+    "simpler": "Background: at most 3 short sentences, about 50 words in all, in everyday words. "
+    "No jargon, or explain any jargon in the same sentence. You may give an everyday instance of "
+    "the concept itself; any analogy only from the given analogy frame (thinks_in), as usual.",
 }
 # The restatement's length per style: faithfulness first, so these only trim.
-RESTATE_STYLE_RULES: Mapping[ExplanationStyle, str] = {
+RESTATE_STYLE_RULES: Mapping[NoteStyle, str] = {
     "short": "As few words as a faithful restatement allows.",
     "normal": "Plain sentences, about as long as the passage needs.",
     "detailed": "Plain sentences; you may unpack each clause of the passage in turn.",
+    "simpler": "Short sentences in everyday words, one idea each. Plain words for jargon, but "
+    "keep every hedge, attribution, number and negation exactly as the source has it.",
 }
 BAND_RULES: Mapping[Band, str] = {
     "unaware": "The reader has probably never met this idea. Assume no prior knowledge, define "
@@ -72,7 +84,7 @@ class ExplainInputs:
     concepts: tuple[ConceptBrief, ...]  # the span's concept, or the paragraph's top concepts
     band: Band
     thinks_in: Frame | None  # the pick (THINKS_IN) or a map frame (decision 67)
-    style: ExplanationStyle
+    style: NoteStyle
 
     @property
     def label(self) -> str:

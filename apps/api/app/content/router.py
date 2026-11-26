@@ -25,7 +25,10 @@ from app.graph.growth_need import needs_growth
 from app.graph.heldout import is_heldout
 from app.graph.loader import get_graph
 from app.ingest.models import ContentDoc, Media, PendingDoc
+from app.learning import service as learning
+from app.learning.ask import InArticle
 from app.reader.model import Band
+from app.reader.persona_policy import reader_may_prompt
 from app.reader.state import Density, PersonaKey
 from app.scoring import scorer
 from app.scoring.guess import GuessMode
@@ -34,7 +37,22 @@ from app.scoring.scorer import Annotations, ExplainerRef, ScoringInputs
 from app.store.content_repo import get_content_store
 from app.store.docstore import get_doc_store
 from app.store.pending_repo import MAX_ATTEMPTS, get_pending_repo
-from app.store.reader_repo import ReaderRepo
+from app.store.reader_repo import ReaderRepo, UserProfile
+
+GUESS_ORDER: tuple[GuessMode, ...] = ("off", "few", "always")  # w3-persona: for the try-first cap
+
+
+def try_first_mode(user: UserProfile, allowed: bool) -> GuessMode:
+    """w3-persona: guesses only where the persona policy allows them, at most its cap ("few" =
+    GUESS_FEW = persona_policy.cap(..., "try_first"), pinned by a test). The reader's explicit
+    "on" on the Learning page beats an "off" left in the older guess_first setting."""
+    if not allowed:
+        return "off"
+    chosen = user.guess_first
+    if chosen == "off" and user.learning_overrides.get("try_first") is True:
+        chosen = "few"
+    return min(chosen, "few", key=GUESS_ORDER.index)
+
 
 log = logging.getLogger(__name__)
 
@@ -243,7 +261,8 @@ async def _inputs(ctx: ReaderContext, doc: ContentDoc, now: datetime) -> Scoring
         ),
         explainers=explainers,
         prompted_today=tuple(ctx.user.prompts.get(now.date().isoformat(), [])),
-        prompts_allowed=not ctx.user.learning_paused,
+        prompts_allowed=not ctx.user.learning_paused
+        and reader_may_prompt(ctx.user, ctx.persona, article_domain(doc, get_graph()), "know_this"),
     )
 
 
@@ -265,11 +284,14 @@ def _record_latency(ms: float) -> None:
 
 async def score_for(
     ctx: ReaderContext, doc: ContentDoc, density: Density, now: datetime,
-    guess_mode: GuessMode = "off",
+    guess_mode: GuessMode = "off", due: InArticle | None = None,
 ) -> Annotations:  # fmt: skip
     """The reader's annotations for one article (also the recommender's triggers).
-    `guess_mode`: only the annotations route asks for "Guess first?" picks."""
+    `guess_mode`, `due`: only the annotations route asks for "Guess first?" picks and the
+    schedule's due ideas (finals w3-retention, app/learning)."""
     inputs = replace(await _inputs(ctx, doc, now), guess_mode=guess_mode)
+    if due is not None:
+        inputs = replace(inputs, prompt_due=due.prompt_due, force_notes=due.force_notes)
     started = time.perf_counter()
     result = scorer.annotate(doc, get_graph(), ctx.state, density, now, inputs)
     _record_latency((time.perf_counter() - started) * 1000)
@@ -441,9 +463,14 @@ async def get_annotations(
     await refresh_growth(doc)
     density = density or ctx.density
     now = datetime.now(UTC)
-    setting = ctx.user.guess_first if guess else "off"
+    # w3-persona: "Try first" only where the persona policy allows it, at most its cap (2 = "few").
+    try_first = reader_may_prompt(
+        ctx.user, ctx.persona, article_domain(doc, get_graph()), "try_first"
+    )
+    setting = try_first_mode(ctx.user, guess and try_first)
     mode = mode_for(setting, ctx.user.learning_paused, ctx.user.may_record)
-    result = await score_for(ctx, doc, density, now, mode)
+    due, schedule_state = await learning.in_article(ctx.uid, ctx.persona, ctx.user, doc, now)
+    result = await score_for(ctx, doc, density, now, mode, due)
     with_debug = debug and settings.env == "dev"
     # "Guess first?": on a note the reader gets anyway, or as an extra mark after the notes.
     guesses = {g.span.concept_id: g for g in result.guesses}
@@ -463,6 +490,9 @@ async def get_annotations(
         items.append(_preread_out(result.preread))
     if result.prompt is not None and not refresh:
         items.append(_prompt_out(result.prompt))
+        await learning.mark_asked(
+            ctx.uid, ctx.persona, schedule_state, result.prompt.concept_id, now
+        )
     # Annotation trend (DESIGN §15.2) and today's prompt log (§6.5).
     if not refresh:
         await ReaderRepo(get_doc_store()).record_view(

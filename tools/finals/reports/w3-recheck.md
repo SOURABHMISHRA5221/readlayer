@@ -223,3 +223,90 @@ professional once-a-week limit; the posts are normally seconds apart). Fix later
 `after_action` inside one `store.run` transaction.
 
 READY FOR INTEGRATION
+
+## Follow-up after the merge (205eaa7), agreed with the integrator
+One commit on top of finals (merged into the branch first):
+- `get_offer` uses `persona_policy.policy_inputs` (domain = the article's main concept domain),
+  so demo readers take their intent from `DEMO_INTENT`: trader → professional (link; a prompt only when
+  it isn't the reader's first article, the article is 1000+ words and no prompt in 7 days), policy_student → student (link only: demo readers hold no goals, and
+  the goal-subject rule is unchanged per the integrator), newcomer → self-directed (nothing).
+  The profile is read from the raw `users/{uid}` doc as well as `UserProfile` (as
+  `app/reader/growth.py` does), because `UserProfile` on finals has no `intent_persona` or
+  `learning_overrides` yet.
+- Availability, the reader's own switch and pause come only from `persona_policy.enabled`; a
+  prompt also needs `persona_policy.may_prompt`. A paused student or self-directed reader gets
+  nothing; a paused professional keeps the on-demand link and is never prompted.
+  Pause is read the way `policy_inputs` reads it: `learning_paused` or `prompts_paused` on the
+  profile. `learning_overrides["pause_all"]` is dropped by `policy_inputs` (matrix features only),
+  so w3-persona must store pause as one of those two flags (a test pins this behaviour).
+- `_Fallback` removed; `NOT_NOW_LIMIT` and the professional's weekly limit are
+  `SKIP_STREAK_BEFORE_HALVING` and `PROMPT_COOLDOWN_DAYS` from the shared module.
+- The `~offer` state is read, updated and written in one transaction
+  (`service.apply_offer_action`), closing the reviewer's lost-write note.
+- Tests: `test_recheck_policy.py` rewritten on the shared module (pause, override off, each demo
+  intent, may_prompt gating, the shared constants, malformed raw fields), `test_recheck_api.py`
+  +5 (each demo persona through the route, a raw-profile student prompted, paused and switched
+  off, the transactional offer state). Web unchanged. Cost $0.
+
+**"Don't show again", after w3-persona landed (finals d07ff76 + 7e6ed51, merged into this
+branch as 1554b0e; the merge needed no conflict resolution):**
+1. For students and self-directed readers the tap now calls
+   `learning_repo.set_override(store, uid, "recheck", False)`, w3-persona's one write path, and no
+   longer sets `~offer.hidden`, so switching recheck back on in Learning settings (PATCH
+   /v1/me/learning) brings it back. A `PatchRejected` (it can't happen today: switching a feature
+   off is never refused) answers 422 and logs an error, never a silent success. A professional's
+   "Don't offer again" still sets `~offer.hidden`: it hides the weekly prompt, the link stays.
+   `policy.offer` reads `~offer.hidden` for on-demand readers only.
+   **Demo note (accepted, pinned by a test):** demo personas in one browser share one anonymous uid
+   and so one set of overrides (w3-persona's design, accepted by the integrator). A "Don't show
+   again" tapped as `policy_student` also removes the trader's link in that session, and it
+   persists across rehearsals on that uid. Demo script: don't tap "Don't show again" on stage; if
+   it was tapped in rehearsal, switch recheck back on in Learning settings (or start a fresh demo
+   session) before going on stage. Changing that would mean per-persona demo overrides, which is
+   w3-persona's call.
+   Tests: a student's tap writes the override, the offer goes to none and PATCH brings it back; a
+   trader's tap keeps the link and writes no override; the shared demo switch; a refused write is
+   a 422. Third milestone review: FIX (the demo side effect, a fallback that did nothing), both
+   fixed as described.
+   On the branch after this: pytest 2260 passed / 10 skipped, ruff clean, `make test-emulator`
+   9 passed.
+2. (Resolved by w3-persona's fields, kept for the record) Hazard: almost every `ReaderRepo` write of `users/{uid}` rebuilds the doc from
+   `UserProfile.model_dump()`, which drops undeclared fields: recorded events (any applied event,
+   `reader_repo.py` ~449), `record_view` when it logs a prompt (~559), `correct`, consent,
+   onboarding, calibration, redo and `update_settings`. So until `UserProfile` declares
+   `intent_persona`, `learning_overrides`, `prompts_paused` and `exploring_topics`, a raw value is
+   lost on the reader's next interaction, not only on a settings change. The fields must be on the
+   model before anything stores them raw (2c2608c makes them real fields, per w3-persona).
+
+Second milestone review of this commit: FIX on two text items (the pause docstring, this hazard
+note), both fixed, plus a type check for malformed raw fields. Demo note from the reviewer: no
+fresh demo persona sees the prompt on screen (student: link; newcomer: nothing; trader: prompt only
+after one other article and on a 1000+ word article). The student prompt demo uses w2-seed's
+signed-in reader, as agreed.
+
+**Question for Sourabh (no blocker):** while learning prompts are paused, the shared policy makes
+the recheck unavailable for students and self-directed readers (no link either), while a
+professional keeps the link. The spec says pause stops prompts; if students should keep the quiet
+link while paused, that is a one-line change in `policy.offer`.
+
+## Follow-up: demo readers' goals (after w3-persona f28f546)
+- `router._reading` loads `users/{uid}/goals` when `ctx.persona is None or
+  demo_goals(ctx.caller)` (`app.me.goals.demo_goals`: an anonymous caller with
+  `DEMO_GOALS_ENABLED`, on in staging). Finals (up to f4b34e8) merged into the branch; `main.py`
+  checked:
+  every router alias is imported once and included once.
+- With the flag on, `policy_student` gets the real prompt on an article in its goal's subject,
+  **but only after that demo persona has opened one other article** (the spec's first-article
+  gate; a demo reader's history lives per persona in `demo_graphs/{persona}`).
+  **Demo script (policy_student, flag on):**
+  1. A demo reader can't type a learning goal (free-text goals are signed-in only, 403). The goal
+     comes from the saves offer: save 3 articles in one topic (economics for the RBI article) and
+     accept the "make this a goal" offer that appears (`/me/saved/shape`, `GOAL_SAVES` = 3). A
+     habit goal can't trigger the prompt.
+  2. Open any other article and stay on at least one paragraph for a second, so the event batch
+     marks it engaged in this persona's graph.
+  3. Open the demo article (in the goal's topic) and scroll to the end: the prompt appears.
+  Warm the article's key points first (integrator step 5) so the check is quick. Goals are per anonymous uid, so all three personas share them; only the
+  student uses the goal-subject rule.
+- Test: `test_demo_student_goal_counts_only_with_demo_goals` (flag off → link, on → prompt).
+  Branch after this: pytest 2625 passed / 13 skipped, ruff clean, `make test-emulator` 12 passed. Cost $0.

@@ -16,11 +16,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app import ratelimit
 from app.auth import Caller, current_caller, forget_user, get_auth_admin
+from app.config import get_settings
 from app.context import ReaderContext, reader_context, scope_persona
 from app.graph.graph import ConceptGraph
 from app.graph.loader import get_graph
 from app.graph.models import DOMAINS, Concept, Domain
-from app.reader import model, overview, profile
+from app.learning import service as learning
+from app.reader import languages, model, overview, profile
 from app.reader.events import ConceptRef, EventType, ReaderEvent
 from app.reader.model import Band, Edge
 from app.reader.personas import PERSONA_THINKS_IN
@@ -108,9 +110,9 @@ async def post_events(
         )
         for e in body.events
     ]  # fmt: skip
-    result = await _repo().apply_events(
-        caller.uid, scope_persona(caller, body.persona), events, refs, datetime.now(UTC)
-    )
+    scope, now = scope_persona(caller, body.persona), datetime.now(UTC)
+    result = await _repo().apply_events(caller.uid, scope, events, refs, now)
+    await learning.record_events(caller.uid, scope, events, result.applied_ids, now)  # w3-retention
     return EventsResponse(
         applied=not result.paused and not result.consent_required,
         events_applied=result.applied,
@@ -321,14 +323,9 @@ async def correct_concept(
     concept = get_graph().get(concept_id)
     if concept is None:
         raise HTTPException(status_code=404, detail="concept not found")
-    edge = await _repo().correct(
-        caller.uid,
-        scope_persona(caller, persona),
-        concept_id,
-        _ref(concept),
-        body.state == "known",
-        datetime.now(UTC),
-    )
+    scope, known, now = scope_persona(caller, persona), body.state == "known", datetime.now(UTC)
+    edge = await _repo().correct(caller.uid, scope, concept_id, _ref(concept), known, now)
+    await learning.record_answer(caller.uid, scope, concept_id, known, now)  # w3-retention
     return CorrectionOut(concept_id=concept_id, band=edge.band, p_know=round(model.p_know(edge), 4))
 
 
@@ -408,7 +405,10 @@ async def get_profile(ctx: Annotated[ReaderContext, Depends(reader_context)]) ->
             # Decision 50; demo readers have none (they read as PERSONA_COUNTRY).
             "country": None if ctx.caller.is_anonymous else user.country,
             "guess_first": user.guess_first,
+            **languages.settings_view(user),  # finals w2-languages
         },
+        # Finals w2-languages: the note languages on offer; empty while the feature is off.
+        "languages": languages.on_offer(get_settings().translate_enabled),
         "persona": ctx.persona,
         "onboarding": {
             "consented": user.may_record,
@@ -441,6 +441,10 @@ class SettingsIn(BaseModel):
     learning_paused: bool | None = None
     country: Country | None = None  # decision 50; "other" is the way to say "not these"
     guess_first: guess.GuessMode | None = None  # finals w1-learning: Off / A few / Always
+    # Finals w2-languages (app/reader/languages.py): only languages on offer, else 422.
+    language: languages.OfferedLanguage | None = None
+    script: languages.Script | None = None
+    think_language: languages.OfferedLanguage | None = None
 
 
 @router.patch("/me/settings")
@@ -461,6 +465,7 @@ async def patch_settings(
         "learning_paused": user.learning_paused,
         "country": user.country,
         "guess_first": user.guess_first,
+        **languages.settings_view(user),
     }
 
 

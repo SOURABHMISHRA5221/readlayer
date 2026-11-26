@@ -67,6 +67,8 @@ export interface Explanation {
   author_says: string | null;
   /** The reader's frame the Background drew an analogy from, if any. */
   analogy_domain?: string | null;
+  /** "simpler" for a Still fuzzy note (finals w3-retention); otherwise the reader's own style. */
+  style?: string;
   /** The band the Background was written for, and whether a simpler / deeper one exists. */
   band?: string;
   can_simpler?: boolean;
@@ -77,6 +79,23 @@ export interface Explanation {
   evidence?: string[];
   /** One line on why this reader sees this note, from their own profile. */
   why?: string | null;
+  /** Finals w2-languages: the language each part's text is in ("en" when English is shown). */
+  author_says_language?: string;
+  background_language?: string;
+  /** How the reader's language went for this note. */
+  translation?: "none" | "translated" | "partial" | "english_fallback" | "capped";
+  /** The checked English of the parts shown translated ("Show in English"). */
+  original?: { author_says?: string | null; background?: string | null } | null;
+  /** What the note's switch offers: "en", or the reader's own language, and how to name it. */
+  switch_to?: string | null;
+  switch_label?: string | null;
+  /** The translation shown: its name ("हिन्दी", "Hindi", "Hinglish") and code. */
+  language_label?: string | null;
+  language_code?: string | null;
+  /** The translation shown is in beta (Hinglish): the card says so. */
+  language_beta?: boolean;
+  /** The note's topic (a graph domain), for the "make this the default" question. */
+  topic?: string | null;
 }
 
 /** Decision 67 A: the frame picked in onboarding or the profile, or one from the map. */
@@ -152,7 +171,8 @@ export type AnnotatorEventType =
   | "annotation_dismissed"
   | "text_searched"
   | "paragraph_dwell"
-  | "guess";
+  | "guess"
+  | "still_fuzzy";
 
 export interface AnnotatorEvent {
   type: AnnotatorEventType;

@@ -15,10 +15,13 @@ from pydantic import BaseModel
 
 from app.context import ReaderContext, reader_context
 from app.graph.loader import get_graph
+from app.learning import schedule
 from app.reader import growth as gr
+from app.reader import persona_policy
 from app.store.docstore import get_doc_store
 from app.store.persona_repo import get_template
 from app.store.reader_history_repo import ReaderHistoryRepo
+from app.store.schedule_repo import ScheduleRepo
 
 router = APIRouter()
 
@@ -173,4 +176,15 @@ async def get_my_growth(
         had_before=gr.known_before(ctx.state, start, seeded),
         goal_inputs=goal_inputs,
     )  # fmt: skip
-    return _out(head, g)
+    return _out(head, g).model_copy(update={"coming_back": await _coming_back(ctx, now)})
+
+
+async def _coming_back(ctx: ReaderContext, now: datetime) -> list[IdeaOut] | None:
+    """Finals w3-retention: students' ideas due within three days; null for everyone else."""
+    who, overrides, _ = persona_policy.policy_inputs(ctx.user, ctx.persona, None)
+    if who != "student":
+        return None
+    state = await ScheduleRepo(get_doc_store()).load(ctx.uid, ctx.persona, now)
+    graph = get_graph()
+    concepts = [graph.get(cid) for cid in schedule.coming_back(state, now, who, overrides)]
+    return [IdeaOut(id=c.id, label=c.label, domain=c.domain) for c in concepts if c is not None]

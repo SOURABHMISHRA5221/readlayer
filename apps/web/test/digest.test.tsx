@@ -154,7 +154,7 @@ describe("the digest page", () => {
     expect(host.textContent).toMatch(/And 1 more in your saved list\./);
     expect([...host.querySelectorAll(".digest__idea")].map((e) => e.textContent)).toEqual([
       "Bondfinance · You said “Not really”",
-      "Bond yieldfinance · Guessed wrong",
+      "Bond yieldfinance · Another meaning fit better",
     ]);
     expect(host.textContent).toMatch(/No AI wrote this page\./);
   });
@@ -293,12 +293,20 @@ describe("the weekly notification", () => {
     expect(notify()).toMatch(/On for this device/);
   });
 
-  it("tells iPhone consumers about the Home Screen even when push isn't set up in this build", async () => {
+  it("shows no notifications block at all, and asks nothing, in a build without push (iPhone too)", async () => {
     vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 26_0)", platform: "iPhone", maxTouchPoints: 5 });
+    const paths: string[] = [];
+    const working = globalThis.fetch;
+    vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
+      paths.push(new URL(url, "http://localhost").pathname);
+      return working(url, init);
+    });
     push.support = "not_configured";
     await mount();
-    expect(notify()).toMatch(/aren't set up in this build/);
-    expect(notify()).toMatch(/On iPhone, notifications work only after you add Gloss to your Home Screen\./);
+    expect(host.querySelector(".digest__notify")).toBeNull();
+    expect(host.textContent).not.toMatch(/Get this every week|aren't set up|notification/i);
+    expect(paths).not.toContain("/v1/me/push");
+    expect(host.querySelector(".digest__title")).not.toBeNull(); // the digest itself still shows
   });
 
   it("says the Home Screen rule once, not twice, when that is the reason push is unavailable", async () => {
@@ -308,12 +316,7 @@ describe("the weekly notification", () => {
     expect(notify().match(/On iPhone, notifications work only/g)).toHaveLength(1);
   });
 
-  it("explains a build without a push key and a browser without push", async () => {
-    push.support = "not_configured";
-    await mount();
-    expect(notify()).toMatch(/aren't set up in this build/);
-    await act(async () => root.unmount());
-    host.remove();
+  it("explains a browser without push", async () => {
     push.support = "unsupported";
     await mount();
     expect(notify()).toMatch(/can't show notifications from Gloss/);
