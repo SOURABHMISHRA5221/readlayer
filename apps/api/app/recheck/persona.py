@@ -1,73 +1,58 @@
-"""The reader's intent persona and the policy gate for "recheck" (persona_spec.md, feature 10).
+"""The reader's intent persona, overrides and exploring flag for "recheck", from the shared policy
+(`app.reader.persona_policy`, w3-persona). Every availability and pause rule comes from there.
 
-The policy lives in `app.reader.persona_policy` (stream w3-persona). Until that module is merged
-this file falls back to the recheck row of the matrix only; tests/test_recheck_policy.py checks
-the real module, once importable, is used and agrees with the row. Delete `_Fallback` after
-w3-persona merges.
+`UserProfile` declares `intent_persona`, `learning_overrides`, `prompts_paused` and
+`exploring_topics` (w3-persona, finals d07ff76); the raw `users/{uid}` document is still read as a
+fallback, which costs one read and can be dropped later. A demo reader's intent comes from their
+demo persona (`persona_policy.DEMO_INTENT`), which wins over the profile. Demo personas in one
+browser share one anonymous uid, so they share overrides (see the report's demo note).
 """
 
 from collections.abc import Mapping
-from typing import Any, Literal, cast
+from types import SimpleNamespace
+from typing import Any
 
-Persona = Literal["professional", "student", "self_directed"]
-Mode = Literal["default", "optional", "on_demand", "not_relevant"]
-PERSONAS: tuple[Persona, ...] = ("professional", "student", "self_directed")
+from app.reader import persona_policy as policy
+from app.reader.persona_policy import Mode, Persona
+
 FEATURE = "recheck"
 
 
-class _Fallback:
-    DEFAULT_PERSONA: Persona = "self_directed"
-    _ROW: dict[str, Mode] = {
-        "professional": "on_demand",
-        "student": "default",
-        "self_directed": "optional",
-    }
-
-    @classmethod
-    def mode(cls, persona: Persona, feature: str) -> Mode:
-        assert feature == FEATURE
-        return cls._ROW[persona]
-
-    @classmethod
-    def enabled(
-        cls,
-        persona: Persona,
-        feature: str,
-        overrides: Mapping[str, bool] | None = None,
-        exploring: bool = False,
-    ) -> bool:
-        if overrides and feature in overrides:
-            return bool(overrides[feature])
-        return cls.mode(persona, feature) == "default"
-
-
-try:  # pragma: no cover - which branch runs depends on the merge state
-    from app.reader import persona_policy as _policy  # type: ignore[attr-defined]
-
-    policy: Any = _policy
-except ImportError:  # pragma: no cover
-    policy = _Fallback
-
-
-def reader_persona(profile: Any) -> Persona:
-    """`intent_persona` on the profile (w3-persona's field); missing or unknown = the default."""
-    value = getattr(profile, "intent_persona", None)
-    return cast(Persona, value) if value in PERSONAS else cast(Persona, policy.DEFAULT_PERSONA)
-
-
-def reader_overrides(profile: Any) -> dict[str, bool]:
-    """The reader's own on/off choices per feature (w3-persona). Read defensively: the field name
-    is w3-persona's; the integrator points this at it if it differs."""
-    for name in ("learning_overrides", "overrides", "learning"):
-        value = getattr(profile, name, None)
-        if isinstance(value, Mapping):
-            return {str(k): v for k, v in value.items() if isinstance(v, bool)}
-    return {}
+def inputs(
+    raw_user: Mapping[str, Any] | None, profile: Any, demo_persona: str | None, domain: str | None
+) -> tuple[Persona, dict[str, bool], bool]:
+    """(persona, overrides, exploring) through `persona_policy.policy_inputs`. Pause: the
+    profile's or the raw doc's `learning_paused`, or the raw doc's `prompts_paused`
+    (`policy_inputs` keeps only matrix features from the overrides, so a "pause_all" key there
+    is ignored). Malformed raw fields count as absent."""
+    raw = raw_user or {}
+    overrides = getattr(profile, "learning_overrides", None) or raw.get("learning_overrides")
+    topics = getattr(profile, "exploring_topics", None) or raw.get("exploring_topics")
+    view = SimpleNamespace(
+        intent_persona=getattr(profile, "intent_persona", None) or raw.get("intent_persona"),
+        learning_overrides=overrides if isinstance(overrides, Mapping) else None,
+        learning_paused=bool(
+            getattr(profile, "learning_paused", False) or raw.get("learning_paused")
+        ),
+        prompts_paused=bool(
+            getattr(profile, "prompts_paused", False) or raw.get("prompts_paused", False)
+        ),
+        exploring_topics=topics if isinstance(topics, list | tuple | set | frozenset) else None,
+    )
+    return policy.policy_inputs(view, demo_persona, domain)
 
 
 def mode(persona: Persona) -> Mode:
-    return cast(Mode, policy.mode(persona, FEATURE))
+    return policy.mode(persona, FEATURE)
 
 
 def enabled(persona: Persona, overrides: Mapping[str, bool], exploring: bool = False) -> bool:
-    return bool(policy.enabled(persona, FEATURE, overrides, exploring))
+    return policy.enabled(persona, FEATURE, overrides, exploring)
+
+
+def may_prompt(persona: Persona, overrides: Mapping[str, bool], exploring: bool = False) -> bool:
+    return policy.may_prompt(persona, FEATURE, overrides, exploring)
+
+
+def hide_label(persona: Persona) -> str:
+    return "Don't offer again" if mode(persona) == "on_demand" else "Don't show again"
