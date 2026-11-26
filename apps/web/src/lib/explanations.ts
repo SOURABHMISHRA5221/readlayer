@@ -196,10 +196,10 @@ export async function reportExplanation(
   explanationId: string,
   conceptId: string | null,
 ): Promise<void> {
-  for (const shift of [0, -1, 1]) {
-    for (const frame of ["pick", "for_you"] as const) cache.delete(keyOf(persona, contentId, annotationId, shift, frame));
-  }
-  cache.delete(simplerKey(persona, contentId, annotationId));
+  // Every loaded variant of this note: shifts, frames, the simpler note and each language of them
+  // (w2-languages `|lang:`, w3-retention `|simpler`). Keys are `persona|content|annotation|…`.
+  const prefix = `${persona ?? "me"}|${contentId}|${annotationId}|`;
+  for (const key of [...cache.keys()]) if (key.startsWith(prefix)) cache.delete(key);
   await api.reportExplanation(
     explanationId,
     { event_id: crypto.randomUUID(), content_id: contentId, concept_id: conceptId },
