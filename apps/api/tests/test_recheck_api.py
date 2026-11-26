@@ -360,7 +360,7 @@ def test_offer_for_the_default_reader_is_none_and_actions_are_recorded(client, d
     )
 
 
-def test_a_student_with_a_goal_in_the_articles_subject_is_prompted(client, docs, monkeypatch):
+def test_a_student_with_a_goal_in_the_articles_subject_is_prompted(client, docs):
     signed = TestClient(app, headers=auth("s1"))
     from tests.fakes import consented
 
@@ -542,3 +542,36 @@ def test_a_professionals_dont_offer_again_keeps_the_link(client, docs):
     assert docs.docs["users/demo1/rechecks/~offer"]["hidden"] is True
     assert "recheck" not in (docs.docs["users/demo1"].get("learning_overrides") or {})
     assert client.get(url).json()["offer"] == "link"
+
+
+def test_demo_personas_share_switches_so_a_students_hide_also_hides_the_traders_link(client, docs):
+    # Accepted (integrator: demo overrides are per anonymous uid, personas share toggles). Pinned so
+    # the demo script's warning stays true: don't tap "Don't show again" on stage.
+    student, trader = (
+        "/v1/recheck/art/offer?persona=policy_student",
+        "/v1/recheck/art/offer?persona=trader",
+    )
+    assert client.get(trader).json()["offer"] == "link"
+    assert client.post(student, json={"action": "hide"}).status_code == 204
+    assert docs.docs["users/demo1"]["learning_overrides"]["recheck"] is False
+    assert client.get(student).json()["offer"] == "none"
+    assert client.get(trader).json()["offer"] == "none"
+    assert (
+        client.patch(
+            "/v1/me/learning?persona=trader", json={"overrides": {"recheck": True}}
+        ).status_code
+        == 200
+    )
+    assert client.get(trader).json()["offer"] == "link"
+
+
+def test_a_refused_hide_is_a_422_not_a_silent_success(client, monkeypatch):
+    from app.reader.onboarding_purpose import PatchRejected
+    from app.store import learning_repo
+
+    async def refuse(*_a, **_k):
+        raise PatchRejected("feature_not_relevant")
+
+    monkeypatch.setattr(learning_repo, "set_override", refuse)
+    r = client.post("/v1/recheck/art/offer?persona=policy_student", json={"action": "hide"})
+    assert r.status_code == 422 and r.json()["detail"] == "hide_refused"

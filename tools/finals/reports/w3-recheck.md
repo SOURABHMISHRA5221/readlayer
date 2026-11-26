@@ -253,13 +253,22 @@ branch as 1554b0e; the merge needed no conflict resolution):**
 1. For students and self-directed readers the tap now calls
    `learning_repo.set_override(store, uid, "recheck", False)`, w3-persona's one write path, and no
    longer sets `~offer.hidden`, so switching recheck back on in Learning settings (PATCH
-   /v1/me/learning) brings it back. A `PatchRejected` falls back to `~offer`. A professional's
+   /v1/me/learning) brings it back. A `PatchRejected` (it can't happen today: switching a feature
+   off is never refused) answers 422 and logs an error, never a silent success. A professional's
    "Don't offer again" still sets `~offer.hidden`: it hides the weekly prompt, the link stays.
-   `policy.offer` reads `~offer.hidden` for on-demand readers only. Demo readers' overrides are per
-   anonymous uid, so the personas in one browser session share the switch (fine for the demo).
+   `policy.offer` reads `~offer.hidden` for on-demand readers only.
+   **Demo note (accepted, pinned by a test):** demo personas in one browser share one anonymous uid
+   and so one set of overrides (w3-persona's design, accepted by the integrator). A "Don't show
+   again" tapped as `policy_student` also removes the trader's link in that session, and it
+   persists across rehearsals on that uid. Demo script: don't tap "Don't show again" on stage; if
+   it was tapped in rehearsal, switch recheck back on in Learning settings (or start a fresh demo
+   session) before going on stage. Changing that would mean per-persona demo overrides, which is
+   w3-persona's call.
    Tests: a student's tap writes the override, the offer goes to none and PATCH brings it back; a
-   trader's tap keeps the link and writes no override.
-   On the branch after this: pytest 2258 passed / 10 skipped, ruff clean, `make test-emulator`
+   trader's tap keeps the link and writes no override; the shared demo switch; a refused write is
+   a 422. Third milestone review: FIX (the demo side effect, a fallback that did nothing), both
+   fixed as described.
+   On the branch after this: pytest 2260 passed / 10 skipped, ruff clean, `make test-emulator`
    9 passed.
 2. (Resolved by w3-persona's fields, kept for the record) Hazard: almost every `ReaderRepo` write of `users/{uid}` rebuilds the doc from
    `UserProfile.model_dump()`, which drops undeclared fields: recorded events (any applied event,

@@ -1,10 +1,11 @@
 """The reader's intent persona, overrides and exploring flag for "recheck", from the shared policy
 (`app.reader.persona_policy`, w3-persona). Every availability and pause rule comes from there.
 
-The profile is read from the raw `users/{uid}` document as well as the parsed profile: until
-w3-persona adds `intent_persona` and `learning_overrides` to `UserProfile`, only the raw document
-holds them (the same approach as app/reader/growth.py). A demo reader's intent comes from their
-demo persona (`persona_policy.DEMO_INTENT`), which wins over the profile.
+`UserProfile` declares `intent_persona`, `learning_overrides`, `prompts_paused` and
+`exploring_topics` (w3-persona, finals d07ff76); the raw `users/{uid}` document is still read as a
+fallback, which costs one read and can be dropped later. A demo reader's intent comes from their
+demo persona (`persona_policy.DEMO_INTENT`), which wins over the profile. Demo personas in one
+browser share one anonymous uid, so they share overrides (see the report's demo note).
 """
 
 from collections.abc import Mapping

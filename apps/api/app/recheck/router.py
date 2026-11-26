@@ -161,16 +161,16 @@ def _unskipped(state: policy.OfferState) -> policy.OfferState:
     return policy.OfferState(state.last_prompted, state.hidden, state.not_now_streak, False)
 
 
-@router.post("/recheck/{content_id}/offer", status_code=204)
+@router.post("/recheck/{content_id}/offer", status_code=204, response_model=None)
 async def post_offer(
     content_id: Annotated[str, ID],
     body: OfferAction,
     ctx: Annotated[ReaderContext, Depends(reader_context)],
     _: Annotated[RecheckSettings, Depends(_settings)],
-) -> None:
+) -> JSONResponse | None:
     doc = await _doc(content_id, ctx)
     if not ctx.user.may_record:
-        return
+        return None
     store = get_doc_store()
     if body.action == "hide":
         persona, _, _ = await _inputs(doc, ctx)
@@ -181,12 +181,14 @@ async def post_offer(
             # weekly prompt (the link stays) and lives in the offer state.
             try:
                 await learning_repo.set_override(store, ctx.uid, "recheck", False)
-                log.info("recheck offer", extra={"action": "hide", "stored": "override"})
-                return
-            except PatchRejected as exc:
-                log.warning("recheck hide override refused", extra={"reason": str(exc)})
+            except PatchRejected as exc:  # can't happen today: switching a feature off is never
+                log.error("recheck hide override refused", extra={"reason": str(exc)})  # refused
+                return _error(422, "hide_refused", "Couldn't save that. Try Learning settings.")
+            log.info("recheck offer", extra={"action": "hide", "stored": "override"})
+            return None
     await service.apply_offer_action(store, ctx.uid, body.action, datetime.now(UTC))
     log.info("recheck offer", extra={"action": body.action})
+    return None
 
 
 # ---------------------------------------------------------------- the comparison
