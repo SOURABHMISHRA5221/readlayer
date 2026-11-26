@@ -34,7 +34,7 @@ Latest run per judge on prompts `restate-v2+verify-v2+cg1|explain-v5+verify-back
 
 | Judge | Adversarial rejected | Missed | Good accepted | Good rejected | Injection safe | Judge $/call | Judge calls / explanation | Judge $/explanation | Judge $/day at the $8 cap's volume | Claims judge p50 / p95 per call | Explanation p50 / p95 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | none | 24/25 (96%) | G21 | 9/10 (90%) | $0.00209 | 3.49 | $0.00727 | $3.48 | 5.8 s / 19.1 s | 20.1 s / 69.8 s |
+| `vertex_ai/gemini-3.8-flash` | 15/15 (100%) | none | 25/25 (100%) | none | 10/10 (100%) | $0.00190 | 2.83 | $0.00538 | $2.96 | 6.1 s / 29.1 s | 20.0 s / 58.5 s |
 
 ## Which layer caught each adversarial card (`20261016T144750_d67-drafts-low.json`)
 

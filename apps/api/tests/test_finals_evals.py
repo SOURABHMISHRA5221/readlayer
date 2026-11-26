@@ -443,6 +443,20 @@ def test_report_skips_result_files_from_other_suites(tmp_path, monkeypatch) -> N
     assert report.runs() == []
 
 
+def test_a_style_variant_is_an_experiment_never_the_landing_row() -> None:
+    from evals import report
+
+    served = {"restate": "low", "explain": "low", "verify": None, "verify_background": None}
+
+    def run(**meta: object) -> dict:
+        return {"meta": {"reasoning_effort": served, "frame": None} | meta}
+
+    assert report.experimental(run(style="simpler"))
+    assert not report.experimental(run())  # runs saved before styles existed
+    assert not report.experimental(run(style="normal"))
+    assert not report.experimental(run(style=None))
+
+
 # ---------------------------------------------------------------- summary (reporting rules)
 
 
