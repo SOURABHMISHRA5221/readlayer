@@ -468,7 +468,9 @@ async def warm(args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: 
         print("note is missing from these counts (one more card after the seed)")
     print("cost:")
     print("\n".join(est.lines()))
-    print(f"staging spend today so far: ${await spent_today(base):.2f}")
+    spent, budget = await spent_today(base), get_settings().llm_daily_budget_usd
+    room = "yes" if spent + est.with_loop() <= budget else "NO (the apply would refuse)"
+    print(f"staging spend today so far: ${spent:.2f} of ${budget:.2f}; room for this run: {room}")
     if not args.apply:
         print(f"dry run: nothing evicted or generated (to run: --apply --max-evict {total})")
         return 0
@@ -476,7 +478,6 @@ async def warm(args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: 
         raise GuardError(
             f"refusing: {total} to evict; pass --max-evict {total} (the dry run's count)"
         )
-    spent, budget = await spent_today(base), get_settings().llm_daily_budget_usd
     if spent + est.with_loop() > budget:
         raise GuardError(
             f"refusing: staging spent ${spent:.2f} today; with this run's worst case "

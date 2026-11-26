@@ -1,6 +1,6 @@
 # w2-seed report: three demo readers, one per intent persona
 
-Status (26 Nov): built and tested; dry runs on staging pass every check. Nothing written to
+Status (26 Nov): built and tested; milestone-reviewer SHIP (c3ab399); dry runs on staging pass every check. Nothing written to
 staging, nothing generated, $0 spent. Waiting on Sourabh: the three Chrome profiles, then his yes on
 the seed `--apply` (counts below) and on the warm `--apply` (cost below). The click-through with
 screenshots follows the apply.
