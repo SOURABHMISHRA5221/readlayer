@@ -92,9 +92,15 @@ def _repo() -> ReaderRepo:
     return ReaderRepo(get_doc_store())
 
 
-def _signed_in(caller: Caller) -> None:
-    if caller.is_anonymous:
+def _signed_in(caller: Caller, demo_ok: bool = False) -> None:
+    """Goals are for signed-in readers, and for demo readers too where `demo_ok` (finals
+    w3-persona: DEMO_GOALS_ENABLED, staging only)."""
+    if caller.is_anonymous and not demo_ok:
         raise HTTPException(status_code=403, detail="goals_signed_in_only")
+
+
+def demo_goals(caller: Caller) -> bool:
+    return caller.is_anonymous and get_settings().demo_goals_enabled
 
 
 async def _goals(uid: str) -> list[tuple[str, dict[str, Any]]]:
@@ -139,7 +145,7 @@ async def _out(goal_id: str, doc: dict[str, Any], ctx: ReaderContext, weekly: di
 
 @router.get("/me/goals", response_model=list[GoalOut])
 async def list_goals(ctx: Annotated[ReaderContext, Depends(reader_context)]) -> list[GoalOut]:
-    _signed_in(ctx.caller)
+    _signed_in(ctx.caller, demo_goals(ctx.caller))
     weekly = await _repo().get_weekly(ctx.uid)
     return [await _out(gid, doc, ctx, weekly) for gid, doc in sorted(await _goals(ctx.uid))]
 
@@ -163,7 +169,9 @@ async def create_goal(
     ctx: Annotated[ReaderContext, Depends(reader_context)],
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> GoalOut | JSONResponse:
-    _signed_in(ctx.caller)
+    # A demo reader (DEMO_GOALS_ENABLED) saves only goals that need no model call: a habit, or
+    # previewed ids (the saves offer). Free text resolves through a model: signed-in only.
+    _signed_in(ctx.caller, demo_goals(ctx.caller) and not isinstance(body, LearningIn))
     await require_consent(ctx.caller)
     if len(await _goals(ctx.uid)) >= g.MAX_GOALS:
         return _error(409, "too_many_goals", f"You can keep up to {g.MAX_GOALS} goals.")
@@ -261,7 +269,7 @@ async def delete_goal(
     goal_id: Annotated[str, Path(pattern=GOAL_ID)],
     caller: Annotated[Caller, Depends(current_caller)],
 ) -> None:
-    _signed_in(caller)
+    _signed_in(caller, demo_goals(caller))
 
     async def body(t):
         t.delete(sub_path(caller.uid, "goals", goal_id))

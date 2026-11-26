@@ -10,6 +10,7 @@ import { ActionBar } from "../components/reader/ActionBar";
 import { Coverage } from "../components/reader/Coverage";
 import { PreparingNotice, StopNotice } from "../components/reader/Notices";
 import { PrereadPath } from "../components/reader/PrereadPath";
+import { Disclaimer } from "../components/Disclaimer";
 import { Recap } from "../components/reader/Recap";
 import { Recheck } from "../components/reader/Recheck";
 import { ERROR_COPY, StateView } from "../components/StateView";
@@ -426,6 +427,7 @@ export function ReaderPage({ id, url }: { id: string; url: URL }) {
                 <UpNext contentId={article.id} persona={persona} />
               </div>
             )}
+            <Disclaimer className="reader__disclaimer" />{/* finals w3-persona: once per article view */}
           </div>
         )}
       </main>

@@ -49,7 +49,10 @@ def env(monkeypatch):
 
 
 def signed_in(uid="g1"):
-    return consented(TestClient(app, headers=auth(uid)))
+    """A student (w3-persona): the persona that gets "Try first" by default."""
+    client = consented(TestClient(app, headers=auth(uid)))
+    assert client.patch("/v1/me/learning", json={"purpose": "studying"}).status_code == 200
+    return client
 
 
 def partway(client, *concepts, persona=None):
@@ -228,6 +231,9 @@ def test_the_smallest_demo_persona_recipe_that_fires_a_guess(env):
     0.85 and nothing is engaged). The delta: real events on one other article that leave one
     askable concept partway, with the latest word on it not "knew this"."""
     demo = TestClient(app, headers=auth("demo-1", anonymous=True))
+    # w3-persona: newcomer reads as self_directed, where "Try first" is optional: switch it on.
+    on = {"overrides": {"try_first": True}}
+    assert demo.patch("/v1/me/learning?persona=newcomer", json=on).status_code == 200
     _, stock = spans(demo, "?persona=newcomer")
     assert all(a["guess"] is None for a in stock.values())
     # Newcomer, finance θ −1.0: prior 0.27, then "knew this" and a note-open → 2.54 / 5 = 0.51.

@@ -7,6 +7,8 @@ import { domainLabel } from "../../lib/format";
 import { onboardingApi, type ResolvedConcept, type ResolveResult } from "../../lib/onboardingApi";
 import { DOMAINS, FIELD_FRAME, FIELDS, profileApi, type Domain, type Field, type Frame } from "../../lib/profileApi";
 import { ChipGroup, DataLinks, MargoSays } from "./parts";
+import { PurposeQuestion, type PurposeAnswer } from "../../components/onboarding/PurposeQuestion";
+import { learningApi } from "../../lib/learningApi";
 
 /** consent-v2 (decision 41): the inline consent on screen 1. v1 stays valid for older readers. */
 export const CONSENT_VERSION = "consent-v2";
@@ -35,6 +37,8 @@ export interface About {
   concepts: ResolvedConcept[];
   mapped: MappedTopic[];
   unrecognised: string[];
+  /** Finals w3-persona: "What brings you to Gloss?", saved with the rest after consent. */
+  why: PurposeAnswer;
 }
 
 /** Decision 68 F1: the format question's chips. */
@@ -46,6 +50,7 @@ export const FORMAT_CHOICES: { key: RecFormat; label: string }[] = [
 
 export const EMPTY_ABOUT: About = {
   field: null, country: null, formats: [], topics: [], text: "", resolvedFor: null, concepts: [], mapped: [], unrecognised: [],
+  why: { purpose: null, subtype: null },
 }; // prettier-ignore
 
 /** Interests sent to POST /v1/onboarding: chosen topics, mapped topics, resolved concepts' domains. */
@@ -111,6 +116,12 @@ export function AboutScreen({ heading, about, onChange, consented, onConsented, 
         setError("Pick at least one topic.");
         return;
       }
+      if (about.why.purpose) {
+        await learningApi.patch(null, {
+          purpose: about.why.purpose,
+          ...(about.why.subtype ? { student_subtype: about.why.subtype } : {}),
+        });
+      }
       await profileApi.onboarding({
         field: about.field ?? "other",
         interests,
@@ -144,6 +155,7 @@ export function AboutScreen({ heading, about, onChange, consented, onConsented, 
         Tell Gloss about you
       </h1>
       <div className="welcome__body welcome__stack">
+        <PurposeQuestion value={about.why} onChange={(why) => onChange({ ...about, why })} />
         <ChipGroup
           legend="What do you do?"
           hint="Analogies and your starting level come from here."
