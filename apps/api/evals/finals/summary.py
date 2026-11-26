@@ -420,8 +420,9 @@ def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, 
                   f"rejected only by Check Grounding {cell(d_rows, only_grounding).text()}.", ""]  # fmt: skip
     if google:
         lines += [f"Google (run F as two runs, one per metric; metrics version 1, Gemini 2.5 Flash judge): "
-                  f"Grounding on {len(google)} notes (`{f['file']}`), Hallucination on {len(hall)}, a frozen "
-                  f"stratified prefix (`{f.get('hall_file', 'not run yet')}`). Errors: "
+                  f"Grounding on {len(google)} notes (`{f['file']}`), Hallucination on {len(hall)}"
+                  f"{'' if len(hall) >= len(notes) else ', a frozen stratified prefix'} "
+                  f"(`{f.get('hall_file', 'not run yet')}`). Errors: "
                   f"{', '.join(f.get('errors', []) + f.get('hall_errors', [])) or 'none'}.", ""]  # fmt: skip
         lines += google_lines(notes, ours, google, hall)
         lines += ["", "Every disagreement is listed with its source in "
@@ -436,7 +437,36 @@ def render(cases, notes, a, b, inj_before, ours, good_b, base_ok, google, hall, 
     lines.append(
         f"| **Stream total** | | **${sum(s['actual_usd'] for s in spend):.2f}** | cap $5 |"
     )
+    lines += usage_lines(spend, load_usage())
     return lines
+
+
+def load_usage() -> dict[str, Any] | None:
+    path = common.RESULTS / "google_usage.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+
+def usd_of(tokens: dict[str, Any], prices: dict[str, float]) -> float:
+    return (tokens["input"] * prices["input"] + tokens["output"] * prices["output"]) / 1e6
+
+
+def usage_lines(spend: Sequence[dict[str, Any]], usage: dict[str, Any] | None) -> list[str]:
+    """The Google rows above charge an estimate (the SDK reports no usage); this is what
+    Cloud Monitoring measured for the same runs, and the stream total it implies."""
+    if not usage:
+        return []
+    prices = usage["prices_usd_per_million"]
+    parts = [f"{w['run']} ${usd_of(w, prices):.3f}" for w in usage["windows"]]
+    measured = usd_of(usage["whole_day"], prices)
+    charged = sum(s["actual_usd"] for s in spend if s["run"].startswith("google-"))
+    total = sum(s["actual_usd"] for s in spend) - charged + measured
+    return [
+        "",
+        f"Google evaluator usage measured from Cloud Monitoring (`google_usage.json`): "
+        f"{'; '.join(parts)}; whole day ${measured:.2f} against ${charged:.2f} charged above. "
+        f"Measured stream total **${total:.2f}**. Assumes output tokens include thinking "
+        f"(see the file).",
+    ]
 
 
 if __name__ == "__main__":

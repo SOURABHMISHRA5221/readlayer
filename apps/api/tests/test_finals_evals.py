@@ -552,3 +552,19 @@ def test_merge_retry_replaces_only_errored_rows_and_keeps_order() -> None:
     assert [r["id"] for r in merged] == ["A", "B", "C"]
     assert merged[0]["grounded"] is True  # an existing verdict is kept
     assert merged[1]["grounded"] is False and "error" in merged[2]
+
+
+def test_usage_lines_swap_the_charged_google_estimate_for_the_measured_cost() -> None:
+    spend = [
+        {"run": "verify-real", "actual_usd": 0.50},
+        {"run": "google-full-grounding", "actual_usd": 1.24},
+    ]
+    usage = {
+        "prices_usd_per_million": {"input": 0.30, "output": 2.50},
+        "windows": [{"run": "google-full-grounding", "input": 1_000_000, "output": 100_000}],
+        "whole_day": {"input": 1_000_000, "output": 100_000},
+    }
+    (line,) = [x for x in summary.usage_lines(spend, usage) if x]
+    assert "whole day $0.55 against $1.24 charged" in line
+    assert "Measured stream total **$1.05**" in line  # 0.50 + 0.55
+    assert summary.usage_lines(spend, None) == []
