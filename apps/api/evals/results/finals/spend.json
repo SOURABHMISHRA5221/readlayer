@@ -61,5 +61,12 @@
   "estimate_usd": 0.9,
   "actual_usd": 0.9,
   "note": "20261126T071838_google-full-hallucination.json (estimate charged; usage unconfirmed)"
+ },
+ {
+  "run": "google-full-hallucination-retry",
+  "at": "2026-11-26T07:20:18+00:00",
+  "estimate_usd": 0.135,
+  "actual_usd": 0.135,
+  "note": "20261126T072018_google-full-hallucination.json (estimate charged)"
  }
 ]
