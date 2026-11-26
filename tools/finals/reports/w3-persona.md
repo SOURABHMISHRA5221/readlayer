@@ -1,49 +1,153 @@
-# w3-persona report (in progress)
+# w3-persona report
 
-Plan and reviewer rounds: `tools/finals/reports/w3-persona-plan.md`.
+Plan and the three plan-reviewer rounds: `tools/finals/reports/w3-persona-plan.md`.
 
 ## Questions for Sourabh
-1. **Pause.** "Pause all learning prompts" is a NEW field `prompts_paused` (stops prompts, reading
-   still counts). The existing `learning_paused` (also stops recording) is unchanged.
-   `persona_policy.policy_inputs` treats either as pause. Easy to fold into one if you prefer.
-2. **Caps not in the spec** (chosen by w3-persona, all in `persona_policy._CAPS`): know_this
+1. ~~Pause~~ **Approved by Sourabh (26 Nov, via the integrator):** "Pause all learning prompts" is the
+   new `prompts_paused` (stops prompts, reading still counts); `learning_paused` is unchanged.
+2. **Caps not in the spec.** I chose these; all live in `persona_policy._CAPS`: know_this
    professional 1 (when switched on), try_first self-directed 2 (deeper exploration),
    preread_questions 3, why_true suggestion chips 2 (professional 0), recheck 1, self_rating 3 per
    visit.
 3. **Know this? cap.** The scorer shows at most one Know this? per article view (DESIGN §6.5), so
-   the student cap of 3 is effectively 1 until the scorer and reader UI take several prompts.
+   the student cap of 3 is effectively 1. Raising it means the scorer and reader UI must take
+   several prompts. Left as is this close to freeze.
+4. **"Always" for guesses** now reads as "A few" (2), to keep the spec's try-first cap. The
+   Learning page replaces the Off / A few / Always box with one Try first switch. The old
+   `guess_first` setting still exists, so "Off" there still turns guesses off.
 
-## Commits
-- 9087f0f `Fw3-persona: policy module` and 7545c8c `policy_inputs helper` (merged as abc57c7;
-  w3-reasoning merged both by SHA: never rewrite them).
-- 2c2608c `profile fields and learning settings API`.
+## Commits (worktree-w3-persona)
+- 9087f0f policy module, 7545c8c policy_inputs helper: on finals as abc57c7. w3-reasoning merged
+  both by SHA, so never rewrite them.
+- 2c2608c profile fields and `/v1/me/learning`: on finals as d07ff76. 3c12159 tolerant fields:
+  cherry-picked onto finals as 7e6ed51.
+- a9685cb guess-first and Know this? on the policy, digest by persona (backend). NOT on finals yet.
+- 31f6fc7 web: purpose question, Learning settings, digest flavours, disclaimer. NOT on finals yet.
+- Merge of finals be8e8d3 (clean).
 
 ## What changed
-### Milestone 0: `app/reader/persona_policy.py` (pure)
-The matrix, `mode`, `enabled`, `may_prompt`, `cap`, `default_on`, `digest_flavour`,
-`settings_features`, `coerce_persona`, `policy_inputs(user, demo_persona, domain)`, `DEMO_INTENT`
-(trader professional, policy_student student, newcomer self_directed), gate constants.
+### Policy (`app/reader/persona_policy.py`, pure)
+The matrix plus these functions: `mode`, `enabled` (available now), `may_prompt` (may Gloss offer
+it unasked), `cap`, `default_on`, `digest_flavour`, `settings_features`, `coerce_persona`,
+`policy_inputs(user, demo_persona, domain)`, `reader_may_prompt`. Also `DEMO_INTENT` (trader
+professional, policy_student student, newcomer self_directed) and the spec's gate constants.
 
-### Milestone 1: profile fields and `/v1/me/learning`
-- `UserProfile` (store/reader_repo.py, one additive block + two tolerant validators):
-  `intent_persona`, `student_subtype`, `learning_overrides`, `prompts_paused`, `exploring_topics`,
-  `persona_drift_asked`. Junk stored values read as unanswered, never a failed load.
-- `app/store/learning_repo.py`: `update_learning`, `set_override` (the one write path).
-- `app/reader/onboarding_purpose.py`: six purpose answers -> persona, subtypes, patch validation,
-  drift rule.
-- `app/me/learning.py`: GET/PATCH `/v1/me/learning`.
-- Settings toggles: `on` = the reader's choice, else `default_on` (default and on_demand are on:
-  "available"). Growth's own "open by default" is a separate idea and reads only the override.
+### Profile and `/v1/me/learning`
+- `UserProfile` fields: `intent_persona`, `student_subtype`, `learning_overrides`,
+  `prompts_paused`, `exploring_topics`, `persona_drift_asked`. Every one is read tolerantly: a
+  junk stored value reads as unanswered and never fails the load.
+- `app/store/learning_repo.py`: `update_learning` and `set_override`, the one write path. w3-recheck
+  uses `set_override(..., "recheck", False)` for "Don't show again".
+- `app/reader/onboarding_purpose.py`: the six purpose answers mapped to personas, subtypes, patch
+  validation (only turning ON a hidden feature is rejected) and the drift rule.
+- `app/me/learning.py`: GET and PATCH. A demo reader reads as their demo persona and can't set an
+  intent. Drift is offered once; answering when it isn't open returns 409 and changes nothing.
 
-## Outside-file edits (one-liners)
-- `app/main.py`: import + include of the learning router (2 lines).
-- `tests/test_recheck_api.py`: two tests store `intent_persona`/`learning_overrides` on the profile
-  doc instead of monkeypatching class attributes the real fields shadow. w3-recheck's d340ea6
-  rewrites the same tests; it resolves on its merge.
+### Wiring (hooks in `app/content/router.py`)
+- Know this?: `prompts_allowed = not learning_paused and reader_may_prompt(..., "know_this")`.
+- Try first: off unless `reader_may_prompt(..., "try_first")`, held to the cap ("Always" reads as
+  "few").
+- Effect: students get both; self-directed readers get Know this?, and Try first only when they
+  switch it on or turn on deeper exploration for the article's topic; professionals get neither
+  unless they switch Know this? on. **Visible in the demo: trader shows no guesses and no Know
+  this?** w2-seed has been told, with the recipe.
+
+### Digest by persona
+- `digest/build.py` adds `SECTIONS` per flavour: catch_up (saved, notes), revision (revisit, due,
+  saved, notes), exploration (saved, revisit, due, notes). Headlines follow the flavour, and
+  catch-up never mentions revision. `due_ideas()` is ready for w3-retention.
+- `digest/router.py` returns `flavour`, `sections` and `due`. `POST /v1/me/digest/send` returns 409
+  `digest_off` when the reader switched the digest off.
+- Web `DigestPage` renders sections in that order. An older API without sections keeps the old
+  order.
+
+### Web
+- `components/onboarding/PurposeQuestion.tsx` sits on welcome screen 1: "What brings you to
+  Gloss?", plus "How well do you know the subject?" for students. It's optional (no answer means
+  self_directed) and saved with PATCH `/v1/me/learning` after consent.
+- `components/profile/LearningSettings.tsx` replaces the LearningPrefs mount on the profile. It
+  holds "Why you use Gloss" (a demo profile can't change it), Pause all learning prompts, one row
+  per feature from the API, Deeper exploration topic chips (explorers only) and the drift card.
+  Rows have a switch only where a stream honours the choice (`HONOURED`); still_fuzzy and
+  goal_suggestions are read-only. Who honours each switch: try_first, know_this and digest here;
+  recheck in w3-recheck; self_rating and spaced_repetition in w3-retention; preread_questions and
+  why_true in w3-reasoning; growth_view in w3-growth (reads the override).
+- `components/Disclaimer.tsx` and `lib/disclaimer.ts` hold the exact spec copy, shown on the
+  reader page footer (once per article view, outside the notes-loaded condition) and above
+  "Start exploring" on the onboarding finish.
+- The extension popup has no onboarding of its own (it sends readers to the web one), so it has
+  no purpose question.
+
+### Demo goals (Sourabh, 26 Nov): commit 0f7a5fb
+- `DEMO_GOALS_ENABLED` (`Settings.demo_goals_enabled`) is off by default, so production never sets
+  it. `tools/finals/deploy.finals.env.yaml` sets it to "true".
+- With it on, a demo reader can list, save and delete goals, but only goals that need no model
+  call (a habit, or previewed ids such as the saves offer). Free-text goals and preview stay
+  signed-in only, so anonymous readers can't spend on resolves. The saves offer reports
+  `can_save` for demo readers. Goals sit under users/{uid}, so export and delete cover them
+  (`tests/test_demo_goals.py`).
+- w3-recheck has been asked to read demo goals in `router._reading` via `app.me.goals.demo_goals`
+  (I haven't touched its file). w2-seed has been told.
+- Open: the profile page's Goals card still shows demo readers as unable to set goals. Seeded
+  goals or the saves offer cover the demo.
+
+## Outside-file edits (hooks)
+- `app/config.py` (+3), `app/me/goals.py` (gate helper and 4 call sites), `app/me/saved.py`
+  (2 lines), `tools/finals/deploy.finals.env.yaml` (+6): demo goals.
+- `app/main.py`: import and include of the learning router (2 lines).
+- `app/store/reader_repo.py`: the field block plus four small tolerant validators (asked for by the
+  integrator).
+- `app/content/router.py`: the 2 gates above, plus a `GUESS_ORDER` constant and one import.
+- `app/digest/router.py`: flavour, sections and due on the response; the digest_off check on send.
+- `apps/web/src/pages/ReaderPage.tsx`: 1 mount and 1 import. `ProfilePage.tsx`: mount swapped
+  (LearningPrefs to LearningSettings). `DigestPage.tsx`: `DigestSections` replaces the fixed
+  grid. `welcome/AboutScreen.tsx`: the purpose question and its save. `welcome/DiscoverScreen.tsx`:
+  1 mount. `lib/digestApi.ts`: optional fields.
+- Tests: `tests/test_recheck_api.py` (2 tests store the persona on the profile; w3-recheck's d340ea6
+  rewrites the same ones) and `tests/test_guess_api.py` (the reader is a student; the newcomer recipe
+  switches Try first on).
+
+## For the integrator
+- **Conflict with w3-retention in `content/router.py`.** It rewrites the same `get_annotations`
+  lines (`mode`, `score_for`, its `learning.in_article` call). Keep both: compute the persona
+  try-first gate before `mode_for`, and pass retention's due ideas to `score_for`. Retention's
+  `ask.in_article` already applies `may_prompt(..., "know_this")`, which matches the
+  `prompts_allowed` gate here.
+- **Due ideas in the digest**, once `app.learning` is on finals: in `digest/router.build_digest`,
+  inside try/except, `state = await app.learning.service.repo().load(ctx.uid, persona, now)`, then
+  `due=build.due_ideas(schedule.due(state, now, persona, overrides, where="digest"), graph)`.
+  Retention already returns [] for professionals.
+- `update_learning` rewrites the whole doc via `UserProfile.model_dump`, as `update_settings`
+  does, so w2-languages' fields must be on the same model; they are, once merged.
+- All demo personas of one anonymous reader share one users/{uid} doc, so an override set under
+  one applies to all three.
 
 ## Tests and evidence
-- M1: pytest 2201 passed / 10 skipped; ruff clean; `make test-emulator` 9 passed (incl.
-  `test_learning_emulator.py`).
+- API: pytest 2268 passed / 10 skipped on the branch after merging finals; ruff clean.
+  `make test-emulator` 9 passed (incl. `test_learning_emulator.py`: real transactions, export,
+  delete).
+- Policy: every matrix cell, cap, override, pause and exploring case (`test_persona_policy.py`).
+  Purpose and patches: `test_onboarding_purpose.py`. API: `test_learning_api.py`, including junk
+  values across all six fields. Wiring: `test_persona_wiring.py`. Digest: `test_digest_flavour.py`.
+- Web: vitest 396 passed (`test/persona.test.tsx`: the three digest flavours, settings switches and
+  read-only rows, pause, drift, demo lock, purpose follow-up, disclaimer byte-exact).
+  `pnpm -r typecheck` and `pnpm --filter web build` green.
+- API after the demo goals commit: 2273 passed / 10 skipped.
+- Screenshots in `tools/finals/reports/w3-persona-shots/`, each at 1440 and 375, taken on a local
+  harness (emulators, local API with `LLM_DAILY_BUDGET_USD=0`, vite, headless Chrome), $0, with
+  `tools/finals/w3_persona_shots.py`:
+  `onboarding-purpose-exam` (the real welcome page, signed in through the Auth emulator; "Preparing
+  for an exam" plus the familiarity follow-up), `onboarding-finish-disclaimer` (after finishing,
+  the API reads student / beginner / revision), `learning-professional`, `learning-student`,
+  `learning-self_directed` (Science explored), `learning-drift-professional` (drift_offer true),
+  `digest-professional` (catch_up: saved, notes), `digest-student` (revision: revisit, due, saved,
+  notes), `digest-self_directed` (exploration: saved, revisit, due, notes), `reader-disclaimer`
+  (once, exact text). No horizontal scroll at 375, no serious or critical axe findings, no console
+  errors. `results.json` records each check.
+  "Ready for you" is 0 on the digests: the seeded saves aren't at the right level for these readers.
+  "Coming back" is empty until w3-retention merges.
+- The harness found the Learning chips unstyled on the profile (welcome.css loads only on
+  /welcome). Fixed with scoped `.learning .chip` rules in persona.css, then re-shot and checked.
 
 ## Cost
 $0 (no model calls).
