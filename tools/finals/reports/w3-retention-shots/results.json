@@ -1,0 +1,142 @@
+{
+  "demo started": true,
+  "library": true,
+  "GET rating": {
+    "status": 200,
+    "body": {
+      "question": "How well could you explain this?",
+      "ideas": [
+        {
+          "concept_id": "c_yield",
+          "label": "Bond yield"
+        },
+        {
+          "concept_id": "c_bps",
+          "label": "Basis points"
+        },
+        {
+          "concept_id": "c_bond",
+          "label": "Bond"
+        }
+      ]
+    }
+  },
+  "selfrate:1440:light": {
+    "rendered": true
+  },
+  "audit:selfrate": {
+    "axe": [],
+    "hscroll": 0,
+    "small": []
+  },
+  "selfrate ideas": [
+    "Bond yield"
+  ],
+  "selfrate:390:light": {
+    "rendered": true
+  },
+  "selfrate:1440:dark": {
+    "rendered": true
+  },
+  "selfrate:390:dark": {
+    "rendered": true
+  },
+  "after one answer": "Basis points",
+  "done state": "Noted. These ideas will come back when it helps.",
+  "student annotations": [
+    [
+      "span",
+      "c_yield"
+    ],
+    [
+      "paragraph",
+      null
+    ],
+    [
+      "prompt",
+      "c_inflation"
+    ]
+  ],
+  "note opened": true,
+  "card before": {
+    "title": "Bond yield",
+    "background": "A bond's yield is its yearly return. When investors expect lower rates, they pay more for existing bonds, which pushes yields down.",
+    "says": "Bond yields fell after the decision.",
+    "pitch": "New to you, so this note starts from zero",
+    "simpler_button": [
+      "Go deeper"
+    ],
+    "actions": [
+      "Knew this",
+      "Still fuzzy",
+      "This is wrong",
+      "Helpful"
+    ]
+  },
+  "audit:card": {
+    "axe": [],
+    "hscroll": 0,
+    "small": [
+      "Why am I seeing this? 142x24"
+    ]
+  },
+  "still fuzzy pressed": true,
+  "card after": {
+    "title": "Bond yield",
+    "background": "A bond is a loan you give to a government or a company. The yield is how much you earn on it each year. It goes down when people expect interest rates to fall.",
+    "says": "After the decision, the return on bonds went down.",
+    "pitch": "New to you, so this note starts from zero",
+    "simpler_button": false,
+    "actions": [
+      "Knew this",
+      "Still fuzzy",
+      "This is wrong",
+      "Helpful"
+    ]
+  },
+  "phone note opened": true,
+  "phone still fuzzy pressed": true,
+  "phone card after": {
+    "title": "Bond yield",
+    "background": "A bond is a loan you give to a government or a company. The yield is how much you earn on it each year. It goes down when people expect interest rates to fall.",
+    "says": "After the decision, the return on bonds went down.",
+    "pitch": "New to you, so this note starts from zero",
+    "simpler_button": false,
+    "actions": [
+      "Knew this",
+      "Still fuzzy",
+      "This is wrong",
+      "Helpful"
+    ]
+  },
+  "trader annotations": {
+    "status": 200,
+    "annotations": [
+      [
+        "span",
+        "c_repo"
+      ],
+      [
+        "span",
+        "c_liquidity"
+      ],
+      [
+        "paragraph",
+        null
+      ],
+      [
+        "prompt",
+        "c_yield"
+      ]
+    ]
+  },
+  "trader rating ideas (off by default)": {
+    "status": 200,
+    "body": {
+      "question": "How well could you explain this?",
+      "ideas": []
+    }
+  },
+  "liquidity marked": true,
+  "trader note opened": true
+}
