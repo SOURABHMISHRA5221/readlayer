@@ -1,38 +1,40 @@
-"""Make the staging demo ready (finals stream w2-seed): one demo reader that shows every feature.
+"""Make the staging demo ready (finals stream w2-seed): three demo readers, one per intent persona.
 
     cd apps/api   (S = uv run python -m scripts.seed_finals_demo)
-    S --uid UID                     # dry run: print every document, write nothing
-    S --uid UID --apply             # write
-    S --uid UID --apply --reset     # start again (after a rehearsal)
-    S --warm --uid UID --api https://readlayer-api-finals-….run.app [--apply]
+    S --from-chrome                  # dry run for the three Chrome profiles' sessions
+    S --reader student=UID ...       # or name the uids (professional, student, self_directed)
+    S --from-chrome --apply          # write;  --reset: start again (after a rehearsal)
+    S --from-chrome --warm --api https://readlayer-api-finals-….run.app [--apply --max-evict N]
     S --feed [--apply]
 
-**The reader.** The demo is Firebase anonymous sign-in (apps/web/src/lib/auth.ts), so the demo
-reader is the anonymous session on the stage laptop: start the demo on the staging preview, don't
-open an article, read the session's uid, pass it here. Refused unless `users/{uid}` is anonymous and
-either fresh (made in the last 48 h, nothing read yet) or seeded by this script before.
+**The readers** (Sourabh, 2026-11-26). The demo is Firebase anonymous sign-in, so each reader is
+the anonymous session in its own Chrome profile on the stage Mac: "Gloss Professional" (demo
+persona trader, URL `?persona=trader`), "Gloss Student" (`?persona=policy_student`) and "Gloss
+Explorer" (newcomer, the default: no param). The intent persona follows the demo persona
+(persona_policy.DEMO_INTENT). `--from-chrome` reads each profile's session uid from its files
+(scripts/finals_uids.py); only the uid, never the session's tokens. Each session must be anonymous
+and either fresh (made in the last 48 h, nothing read yet) or seeded by this script before.
 
-**How it seeds.** Nothing is hand-written: a two-week reading history is replayed in time order
+**How it seeds.** Nothing is hand-written: one two-week reading history is replayed in time order
 through the functions the routes call (`score_for`, `record_view`, `apply_events`, the save
-route's readiness, `correct`), so every count, band and readiness is what the app would have
-stored. Ten reads fall in the previous ISO week and five in this one, so run it on Demo Day morning
-(after 05:30 IST, when the UTC week turns). Saves happen last week; the pieces saved as a stretch
-become ready when later reads teach their missing prerequisites ("knew this"). One salient concept
-of the first demo article gets the guess-first recipe (w1-learning's
-`test_the_smallest_demo_persona_recipe_that_fires_a_guess`); two ideas opened this week are marked
-"I don't know this" (the digest's fuzzy ideas). Event ids are fixed and every seed event's `at` (the
-client clock, read by nothing) holds the run's anchor time; a rerun without --reset only checks.
+route's readiness, `correct`) on each reader's own persona graph, so counts, bands and readiness
+are what the app would have stored for that reader. Ten reads fall in the previous ISO week and
+five in this one, so run it on Demo Day morning, after 00:00 UTC (08:00 SGT), so the seed and the
+demo share a UTC day and an ISO week. Per reader: the student gets the guess-first recipe (BSE
+Sensex), a learning goal on finance (DEMO_GOALS_ENABLED) and two ideas marked "I don't know
+this"; the explorer gets Hindi and two such ideas; the trader marks one idea of the shared article
+fuzzy. The shared Leitner seeds (`persona_schedules/{persona}`, w3-retention) are written from the
+same picks: the student's due idea is asked in the article, the trader's fuzzy idea comes back as
+a note, the explorer's ideas come due outside the article (digest only), so the explorer's one
+Know this? stays a normal prompt. Event ids are fixed and every seed event's `at` holds the run's
+anchor time; a rerun without --reset only checks.
 
-**Dry run** replays the same history into an overlay (reads go to Firestore, writes are kept in
-memory), prints every document with counts per collection, then runs the feature checks against
-that overlay after simulating the demo path. `--apply` refuses to write when the checks fail.
-
-**Warm** (`--warm`, costs money): a temporary anonymous reader is seeded with the stage reader's
-anchor (so its bands, and so the Background cache keys, match), then asks staging for every note on
-the demo articles, twice; pass 1's cache hits show what was already warm. Deleted in `finally`.
-
-**Feed** (`--feed`): staging has no Scheduler job. Runs the outlet collection (no model, no search
-API) and, with --apply, rebuilds the newcomer's For you snapshot (which makes paid searches).
+**Dry run** replays into an overlay (reads go to Firestore, writes stay in memory), prints every
+document with counts per collection, then runs the feature checks (scripts/finals_checks.py)
+through the route functions on fresh throwaway overlays. `--apply` refuses to write when a check
+fails. **Warm** (scripts/finals_warm.py, costs money): evicts the shared article's notes that the
+staging writer (Hydrogen) didn't write, then asks staging for every note, the Hindi translations,
+the pre-read questions, why-true and the recheck points. **Feed**: For you for the newcomer.
 
 Staging only: the database must be `finals`. No model is called by the seed itself.
 """
@@ -41,19 +43,17 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import copy
 import hashlib
 import json
 import os
 import re
 import sys
-import time
 from collections import Counter
 from collections.abc import Awaitable, Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 
@@ -62,22 +62,23 @@ from app.config import get_settings
 from app.content import catalog
 from app.content.router import refresh_growth, score_for
 from app.context import ReaderContext, reader_context
-from app.digest.router import build_digest
-from app.explain.coverage import coverage
 from app.graph.graph import ConceptGraph
 from app.graph.loader import get_graph, load_graph, set_graph
 from app.ingest.models import ContentDoc
 from app.log import configure_logging, hash_uid
+from app.me import goals as goals_route
 from app.me.router import _ref
-from app.me.saved import save_counts_for
-from app.reader import goals, saves
 from app.reader import model as reader_model
+from app.reader import persona_policy, saves
 from app.reader.events import ConceptRef, EventType, ReaderEvent
 from app.reader.state import PersonaKey, ReaderState
+from app.recheck.config import get_recheck_settings
 from app.recs import feed_rank as fr
 from app.scoring import guess as guess_mod
-from app.store.docstore import SERVER_TIME, Doc, DocStore, Txn, get_doc_store, set_doc_store
+from app.store.docstore import Doc, DocStore, Txn, get_doc_store, set_doc_store
 from app.store.reader_repo import ReaderRepo, UserProfile, sub_path, user_path
+from app.store.schedule_repo import template_path
+from scripts.finals_store import CaptureStore, GuardError
 
 STAGING_DB = "finals"
 ENV_FILE = Path(__file__).resolve().parents[3] / "tools" / "finals" / "deploy.finals.env.yaml"
@@ -88,43 +89,107 @@ ENV_KEYS = (
     "GROWTH_ENABLED",
     "VERTEX_LOCATION",
     "TRANSLATE_ENABLED",  # w2-languages: Hindi notes only appear with it on
+    "GROUNDING_CHECK_ENABLED",  # pre-read questions are offered only with it on (and cache keys)
+    "RECHECK_ENABLED",  # w3-recheck: the offer route
+    "DEMO_GOALS_ENABLED",  # w3-persona: demo readers may hold goals (the student's recheck)
+    "MODEL_QUALITY",  # the warm's in-process recheck points (as evals/recheck/warm.py)
+    "MODEL_WRITER",  # the eviction keeps what this model wrote
+    "LLM_DAILY_BUDGET_USD",  # llm.py's guard for the in-process recheck points
 )
+# The staging flags the demo needs; a check fails when one is off in the env file.
+FLAGS = ("translate_enabled", "grounding_check_enabled", "demo_goals_enabled")
 STAGING_API = re.compile(r"^https://readlayer-api-finals-[a-z0-9-]+\.a\.run\.app$")
+WEB_HOST = "readlayer-sourabh-26--finals-z8iq0tdm.web.app"  # the `finals` preview channel
 FRESH_FOR = timedelta(hours=48)
 # A session that has read nothing: page loads may write rec_signals and per-day counters only.
-READ_COLLECTIONS = ("events", "demo_graphs", "knows", "weekly", "saved", "domains")
+READ_COLLECTIONS = (
+    "events", "demo_graphs", "knows", "weekly", "saved", "domains", "schedule", "goals",
+    "rechecks",
+)  # fmt: skip
 SEED_PREFIX = "seed-"
 MAX_EVENTS = 100  # per apply_events call, as POST /v1/events
 LATER = timedelta(hours=12)  # the checks also run this much later: forgetting moves p in a day
 P_SAFE = (0.38, 0.62)  # inside guess.GUESS_P_RANGE with room for a day's forgetting
-EXPLAIN_USD = 0.0136  # per note, Hydrogen writers + Flash judge (w1-models gate)
-HINDI = ("language", "hi")  # w2-languages' UserProfile field, once merged
+HINDI = ("language", "hi")  # w2-languages' UserProfile field
 NATIVE = ("script", "native")  # w2-languages (26 Nov): Devanagari, not romanized Hindi
 THINK = "think_language"  # w2-languages (26 Nov): what an English note's switch offers
+
+Role = Literal["professional", "student", "self_directed"]
+ROLES: tuple[Role, ...] = ("professional", "student", "self_directed")
+Schedule = Literal["due_in_article", "fuzzy_in_article", "outside_article"]
+
+
+@dataclass(frozen=True)
+class ReaderPlan:
+    """One demo reader: what the history gives them and what the stage must show."""
+
+    role: Role
+    persona: PersonaKey
+    guess: bool = False  # the guess-first recipe in the history (Try first: student only)
+    fuzzy: int = 0  # ideas opened this week, then marked "I don't know this"
+    hindi: bool = False
+    goal_topic: str | None = None  # a seeded learning goal (ids and labels only)
+    offer_topic: str | None = None  # the saves-to-goal offer the Saved tab must show
+    min_notes: int = 1  # on the shared article
+    know_this: bool = False  # a Know this? prompt on the shared article
+    preread: bool = False  # pre-read questions in "Before you read"
+    recheck: str = "none"  # the recheck offer at the article's end
+    schedule: Schedule | None = None
+    min_ready: int = 0  # digest: saved pieces ready now
+    notes_trend: bool = False  # digest: fewer notes per 1,000 words than last week
+
+    @property
+    def intent(self) -> persona_policy.Persona:
+        return persona_policy.DEMO_INTENT[self.persona]
 
 
 @dataclass(frozen=True)
 class Recipe:
-    persona: PersonaKey
-    demo_path: tuple[str, ...]  # first: the article for the note, Hindi, guess and coverage
+    demo_path: tuple[str, ...]  # the shared article (one, Sourabh 26 Nov), first
     history: tuple[str, ...]  # read oldest first; the first `last_week` in the previous ISO week
     saves: tuple[str, ...]  # saved in the previous ISO week, one after each of the first reads
-    goal_topic: str  # three saves on it, so "Make this a goal?" is offered
+    readers: tuple[ReaderPlan, ...]
+    fallback: tuple[str, ...] = ()  # warmed in English for the explorer's fallback only
     last_week: int = 10
     opens_per_read: int = 2
-    fuzzy: int = 2
-    min_notes: int = 4
-    min_ready: int = 2
+
+    def plan(self, role: str) -> ReaderPlan:
+        return next(p for p in self.readers if p.role == role)
 
 
-# Chosen from a read-only survey of the staging library as a stock newcomer (report: w2-seed.md).
+READERS = (
+    ReaderPlan("professional", "trader", schedule="fuzzy_in_article", recheck="link"),
+    ReaderPlan(
+        "student",
+        "policy_student",
+        guess=True,
+        fuzzy=2,
+        goal_topic="finance",
+        min_notes=3,
+        know_this=True,
+        preread=True,
+        recheck="prompt",
+        schedule="due_in_article",
+    ),  # fmt: skip
+    ReaderPlan(
+        "self_directed",
+        "newcomer",
+        fuzzy=2,
+        hindi=True,
+        offer_topic="economics",
+        min_notes=4,
+        know_this=True,
+        schedule="outside_article",
+        min_ready=2,
+        notes_trend=True,
+    ),  # fmt: skip
+)
+
+# Chosen from read-only surveys of the staging library (report: w2-seed.md). The shared article:
+# stock trader 1 note, student 6, explorer 6 (26 Nov).
 DEMO = Recipe(
-    persona="newcomer",
-    demo_path=(
-        "25e4b7ff272b0f77e88b456eef49aa1d",  # The Hindu: markets close lower, crude, inflation
-        "a657ec2c9a417148e1b596fc4343f0bc",  # ET: rate cut cycle and Indian bonds
-        "d7f28d4330d983ed81823b6b63b9af5e",  # ET: fuel and finance shocks, India better placed
-    ),
+    demo_path=("25e4b7ff272b0f77e88b456eef49aa1d",),  # The Hindu: markets close lower, crude
+    fallback=("a657ec2c9a417148e1b596fc4343f0bc",),  # ET: rate cut cycle and Indian bonds
     history=(
         # previous ISO week: denser news, mostly Indian business and policy
         "37c6bbd064dcf946fd2e1720cfed704f",  # RBI may increase rates by 0.25 pc in Oct policy
@@ -154,25 +219,23 @@ DEMO = Recipe(
         "63d5f8734fcc11c6f91ed44645fc83ae",  # Aldi to invest £900m in UK (business)
         "f7cfb4c74f29b9af983f603eae43f3dd",  # National Steel Policy 2047 (policy)
     ),
-    goal_topic="economics",
+    readers=READERS,
 )
-
-
-class GuardError(RuntimeError):
-    pass
 
 
 # ---------------------------------------------------------------- staging config and guards
 
 
 def load_staging_env(path: Path, environ: dict[str, str] | None = None) -> None:
-    """Only the keys that pick the database, the graph and growth, from the staging env file."""
+    """Only the keys that pick the database, the graph, the flags and models, from the staging
+    env file."""
     env = os.environ if environ is None else environ
     values = yaml.safe_load(path.read_text(encoding="utf-8"))
     for key in ENV_KEYS:
         if key in values:
             env[key] = str(values[key])
     get_settings.cache_clear()
+    get_recheck_settings.cache_clear()
 
 
 def require_staging_db() -> None:
@@ -188,6 +251,14 @@ def require_staging_api(api: str | None) -> str:
             f"refusing: --api must be the staging API (readlayer-api-finals), got {url!r}"
         )
     return url
+
+
+def flags() -> dict[str, bool]:
+    """The staging flags the demo needs, as loaded from the env file."""
+    s = get_settings()
+    out = {f: bool(getattr(s, f, False)) for f in FLAGS}
+    out["recheck_enabled"] = bool(get_recheck_settings().recheck_enabled)
+    return out
 
 
 @dataclass(frozen=True)
@@ -222,125 +293,6 @@ async def inspect_target(store: DocStore, uid: str, now: datetime) -> Target:
 def may_reset(target: Target, now: datetime) -> bool:
     recent = isinstance(target.created_at, datetime) and now - target.created_at <= FRESH_FOR
     return target.kind == "seeded" or recent
-
-
-# ---------------------------------------------------------------- capture store
-
-
-class CaptureStore:
-    """A DocStore over `base` that only writes under `allowed` prefixes. `send=False` (dry run,
-    checks): writes are kept in memory and reads see them. `send=True`: writes go to `base` and are
-    also recorded, so the run can print what it wrote."""
-
-    def __init__(self, base: DocStore, allowed: Sequence[str], send: bool) -> None:
-        self.base, self.allowed, self.send = base, tuple(allowed), send
-        self.writes: dict[str, Doc | None] = {}
-        self.cleared: list[str] = []
-
-    def check(self, path: str) -> None:
-        if not any(path == a or path.startswith(a + "/") for a in self.allowed):
-            raise GuardError(f"refusing to write {path}: outside {self.allowed}")
-
-    def _hidden(self, path: str) -> bool:
-        return any(path == p or path.startswith(p + "/") for p in self.cleared)
-
-    async def get(self, path: str) -> Doc | None:
-        if not self.send:
-            if path in self.writes:
-                return copy.deepcopy(self.writes[path])
-            if self._hidden(path):
-                return None
-        return await self.base.get(path)
-
-    async def list(self, collection: str) -> list[tuple[str, Doc]]:
-        if self.send:
-            return await self.base.list(collection)
-        rows = {
-            i: d
-            for i, d in await self.base.list(collection)
-            if not self._hidden(f"{collection}/{i}")
-        }
-        depth = collection.count("/") + 1
-        for path, doc in self.writes.items():
-            if path.startswith(collection + "/") and path.count("/") == depth:
-                doc_id = path.rsplit("/", 1)[1]
-                if doc is None:
-                    rows.pop(doc_id, None)
-                else:
-                    rows[doc_id] = copy.deepcopy(doc)
-        return sorted(rows.items())
-
-    async def list_since(self, collection: str, field: str, after: Any) -> list[tuple[str, Doc]]:
-        if self.send:
-            return await self.base.list_since(collection, field, after)
-        return [(i, d) for i, d in await self.list(collection) if d.get(field) and d[field] > after]
-
-    async def list_where(self, collection: str, field: str, value: Any) -> list[tuple[str, Doc]]:
-        if self.send:
-            return await self.base.list_where(collection, field, value)
-        return [(i, d) for i, d in await self.list(collection) if d.get(field) == value]
-
-    async def delete_tree(self, path: str) -> int:
-        self.check(path)
-        self.writes = {
-            p: d for p, d in self.writes.items() if not (p == path or p.startswith(path + "/"))
-        }
-        if self.send:
-            return await self.base.delete_tree(path)
-        self.cleared.append(path)
-        return 0
-
-    async def run(self, body: Callable[[Txn], Awaitable[Any]]) -> Any:
-        if self.send:
-            return await self.base.run(lambda t: body(_SendTxn(self, t)))
-        txn = _OverlayTxn(self)
-        result = await body(txn)
-        self.writes.update(txn.pending)
-        return result
-
-
-class _OverlayTxn:
-    def __init__(self, store: CaptureStore) -> None:
-        self.store = store
-        self.pending: dict[str, Doc | None] = {}
-
-    async def get(self, path: str) -> Doc | None:
-        return await self.store.get(path)
-
-    async def get_all(self, paths: list[str]) -> dict[str, Doc | None]:
-        return {p: await self.store.get(p) for p in paths}
-
-    def set(self, path: str, data: Doc) -> None:
-        self.store.check(path)
-        now = datetime.now(UTC)
-        self.pending[path] = {
-            k: now if v is SERVER_TIME else copy.deepcopy(v) for k, v in data.items()
-        }
-
-    def delete(self, path: str) -> None:
-        self.store.check(path)
-        self.pending[path] = None
-
-
-class _SendTxn:
-    def __init__(self, store: CaptureStore, txn: Txn) -> None:
-        self.store, self.txn = store, txn
-
-    async def get(self, path: str) -> Doc | None:
-        return await self.txn.get(path)
-
-    async def get_all(self, paths: list[str]) -> dict[str, Doc | None]:
-        return await self.txn.get_all(paths)
-
-    def set(self, path: str, data: Doc) -> None:
-        self.store.check(path)
-        self.store.writes[path] = copy.deepcopy(data)
-        self.txn.set(path, data)
-
-    def delete(self, path: str) -> None:
-        self.store.check(path)
-        self.store.writes[path] = None
-        self.txn.delete(path)
 
 
 # ---------------------------------------------------------------- the timeline (pure)
@@ -479,14 +431,104 @@ def choose_guess(
 # ---------------------------------------------------------------- the replay
 
 
+# ---------------------------------------------------------------- the schedule picks (pure)
+
+
+def article_ideas(doc: ContentDoc, graph: ConceptGraph, min_salience: float = 0.0) -> list[str]:
+    """Linked concepts of an article at or above `min_salience`, most salient first."""
+    best: dict[str, float] = {}
+    for d in doc.demands:
+        if d.target_id and graph.get(d.target_id) and d.salience >= min_salience:
+            best[d.target_id] = max(best.get(d.target_id, 0.0), d.salience)
+    return sorted(best, key=lambda c: (-best[c], c))
+
+
+def met_ideas(recipe: Recipe, docs: Mapping[str, ContentDoc], graph: ConceptGraph) -> list[str]:
+    """Concepts the history's reads name, the latest read first."""
+    out: dict[str, None] = {}
+    for cid in reversed(recipe.history):
+        out |= dict.fromkeys(sorted(named_concepts(docs[cid], graph)))
+    return list(out)
+
+
+@dataclass(frozen=True)
+class Picks:
+    entries: dict[str, dict[str, Any]]  # persona_schedules entries (relative to when read)
+    in_article: str | None  # the entry the shared article shows: a due question or a note
+
+
+def pick_schedule(
+    plan: ReaderPlan, recipe: Recipe, docs: Mapping[str, ContentDoc], graph: ConceptGraph,
+    avoid: Iterable[str] = (),
+) -> Picks | None:  # fmt: skip
+    """The persona's Leitner seed (w3-retention's spec shape). Due in the article: an idea of the
+    shared article salient enough to be asked (`ask.due_qualifies`) and met in the history; for a
+    professional (spaced repetition not relevant) a due fuzzy idea becomes a note instead.
+    Outside: ideas met in the history that the shared article doesn't name (digest only)."""
+    if plan.schedule is None:
+        return None
+    skip = set(avoid)
+    article = docs[recipe.demo_path[0]]
+    met = [c for c in met_ideas(recipe, docs, graph) if c not in skip]
+    named = named_concepts(article, graph)
+    outside = [c for c in met if c not in named]
+    inside = [
+        c for c in article_ideas(article, graph, persona_policy.SALIENCE_MIN)
+        if c in met and c not in skip
+    ]  # fmt: skip
+    if plan.schedule == "outside_article":
+        if len(outside) < 2:
+            raise GuardError(f"{plan.role}: fewer than 2 ideas met outside the shared article")
+        a, b = outside[:2]
+        return Picks(
+            {
+                a: {"box": 2, "due_in_hours": -2.0, "touched_hours_ago": 50.0},
+                b: {"box": 1, "due_in_hours": -1.0, "touched_hours_ago": 26.0, "fuzzy": True},
+            },
+            None,
+        )
+    if not inside:
+        raise GuardError(f"{plan.role}: no salient idea of the shared article met in the history")
+    c = inside[0]
+    if plan.schedule == "fuzzy_in_article":
+        fuzzy = {"box": 1, "due_in_hours": -1.0, "touched_hours_ago": 26.0, "fuzzy": True}
+        return Picks({c: fuzzy}, c)
+    entries: dict[str, dict[str, Any]] = {
+        c: {"box": 2, "due_in_hours": -2.0, "touched_hours_ago": 75.0}
+    }
+    rest = outside[:2]
+    if rest:
+        entries[rest[0]] = {"box": 1, "due_in_hours": 20.0, "touched_hours_ago": 2.5, "fuzzy": True}
+    if len(rest) > 1:
+        entries[rest[1]] = {"box": 1, "due_in_hours": 21.0, "touched_hours_ago": 2.0}
+    return Picks(entries, c)
+
+
+def goal_targets(doc: ContentDoc, graph: ConceptGraph, topic: str) -> list[str]:
+    """A topic goal's ideas: the shared article's concepts in that topic, most salient first."""
+    found = [c for c in article_ideas(doc, graph) if (n := graph.get(c)) and n.domain == topic]
+    return found[: goals_route.g.TOPIC_TARGETS]
+
+
+def goal_id(topic: str) -> str:
+    """A fixed id in the goals route's format (12 hex), so a rerun keeps one goal."""
+    return hashlib.sha1(f"{SEED_PREFIX}goal-{topic}".encode()).hexdigest()[:12]
+
+
+# ---------------------------------------------------------------- the replay
+
+
 @dataclass
 class Seeded:
+    role: str
     anchor: datetime
     guess: GuessPlan | None = None
     learn: list[str] = field(default_factory=list)
     fuzzy: list[str] = field(default_factory=list)
     readiness: dict[str, str | None] = field(default_factory=dict)
     notes: dict[str, int] = field(default_factory=dict)  # history read → notes shown
+    picks: Picks | None = None
+    goal: str | None = None
 
 
 async def context(uid: str, persona: PersonaKey) -> ReaderContext:
@@ -500,23 +542,22 @@ def _refs(graph: ConceptGraph, events: Iterable[ReaderEvent]) -> dict[str, Conce
 
 
 async def replay(
-    store: CaptureStore, uid: str, recipe: Recipe, graph: ConceptGraph,
-    docs: Mapping[str, ContentDoc], anchor: datetime,
+    store: CaptureStore, uid: str, recipe: Recipe, plan: ReaderPlan, graph: ConceptGraph,
+    docs: Mapping[str, ContentDoc], anchor: datetime, out: Seeded,
 ) -> Seeded:  # fmt: skip
     """The reading history, through the routes' own functions, against `store` (made the doc
-    store for the duration). `users/{uid}` must exist."""
+    store for the duration). `users/{uid}` must exist. `out` carries the guess and the picks."""
     if not 0 < recipe.last_week < len(recipe.history) or len(recipe.saves) > recipe.last_week:
         raise GuardError(
             "recipe: saves must fit in the previous week's reads, and both weeks need reads"
         )
     set_doc_store(store)
     repo = ReaderRepo(store)
-    persona = recipe.persona
+    persona = plan.persona
     reads = read_times(anchor, recipe.last_week, len(recipe.history) - recipe.last_week)
     saved_at = save_times(reads, len(recipe.saves))
-    start = await context(uid, persona)
-    out = Seeded(anchor, guess=choose_guess(recipe, docs, graph, start.state, reads, anchor))
     guess_cid = out.guess.concept_id if out.guess else None
+    flagged = out.picks.in_article if plan.schedule == "fuzzy_in_article" and out.picks else None
     learn: dict[str, None] = {}
     learned: set[str] = set()
     opened_this_week: list[str] = []
@@ -536,15 +577,15 @@ async def replay(
                 await store.run(_setter(path, entry))
             if readiness == "stretch":
                 learn |= dict.fromkeys(
-                    c for c in blockers(doc, graph, ctx.state, t) if c != guess_cid
+                    c for c in blockers(doc, graph, ctx.state, t) if c not in (guess_cid, flagged)
                 )
             continue
         result = await score_for(ctx, doc, ctx.density, t)
         out.notes[cid] = len(result.spans)
-        prompted = result.prompt is not None and t.date() != anchor.date()  # keep today's 3 prompts
+        prompted = result.prompt is not None and t.date() != anchor.date()  # keep today's prompts
         await repo.record_view(uid, cid, len(result.spans), prompted, t)
         named = named_concepts(doc, graph)
-        skip = {guess_cid, *learn}
+        skip = {guess_cid, flagged, *learn}
         opens = [s.concept_id for s in result.spans if s.concept_id not in skip][
             : recipe.opens_per_read
         ]
@@ -568,9 +609,10 @@ async def replay(
         for chunk in batches(events):
             await repo.apply_events(uid, persona, list(chunk), _refs(graph, chunk), t)
     out.learn = [c for c in learn if c in learned]
-    out.fuzzy = [c for c in dict.fromkeys(opened_this_week) if c not in learn][: recipe.fuzzy]
+    avoid = {*learn, flagged, *(out.picks.entries if out.picks else ())}
+    out.fuzzy = [c for c in dict.fromkeys(opened_this_week) if c not in avoid][: plan.fuzzy]
     when = reads[-1] + (anchor - reads[-1]) / 2
-    for c in out.fuzzy:
+    for c in [*out.fuzzy, *([flagged] if flagged else [])]:
         concept = graph.get(c)
         assert concept is not None
         await repo.correct(uid, persona, c, _ref(concept), False, when)
@@ -584,340 +626,99 @@ def _setter(path: str, doc: Doc) -> Callable[[Txn], Awaitable[None]]:
     return body
 
 
+async def seed_goal(
+    store: CaptureStore, uid: str, recipe: Recipe, plan: ReaderPlan, graph: ConceptGraph,
+    docs: Mapping[str, ContentDoc], anchor: datetime,
+) -> str | None:  # fmt: skip
+    """The student's learning goal, built the way the saves offer stores one (a previewed topic
+    goal, re-derived from the graph by the goals route's own check): ids and labels only."""
+    if not plan.goal_topic:
+        return None
+    targets = goal_targets(docs[recipe.demo_path[0]], graph, plan.goal_topic)
+    if not targets:
+        raise GuardError(f"{plan.role}: the shared article has no {plan.goal_topic} ideas")
+    body = goals_route.ResolvedIn(
+        type="learning_resolved", kind="topic", topic=plan.goal_topic, target_ids=targets
+    )
+    doc = goals_route._checked(body)
+    if not isinstance(doc, dict):
+        raise GuardError(f"{plan.role}: the goals route rejects the seeded goal")
+    path = sub_path(uid, "goals", goal_id(plan.goal_topic))
+    if await store.get(path) is None:
+        await store.run(_setter(path, doc | {"created_at": anchor.isoformat()}))
+    return path.rsplit("/", 1)[1]
+
+
 async def seed_reader(
-    store: CaptureStore, uid: str, recipe: Recipe, graph: ConceptGraph,
+    store: CaptureStore, uid: str, recipe: Recipe, plan: ReaderPlan, graph: ConceptGraph,
     docs: Mapping[str, ContentDoc], anchor: datetime, reset: bool, created_at: datetime | None,
+    out: Seeded,
 ) -> Seeded:  # fmt: skip
     set_doc_store(store)
     repo = ReaderRepo(store)
     if reset:
         await store.delete_tree(user_path(uid))
         await repo.ensure_user(uid, True, created_at or anchor)
-    changes: dict[str, Any] = {"onboarding_done": True, "field": "software", "guess_first": "few"}
-    changes |= language_settings(HINDI[1])
+    changes: dict[str, Any] = {"onboarding_done": True}
+    if plan.guess:
+        changes["guess_first"] = "few"
+    if plan.persona == "newcomer":
+        changes["field"] = "software"  # the newcomer's frame, as before
+    if plan.hindi:
+        changes |= language_settings(HINDI[1])
     await repo.update_settings(uid, changes)
-    return await replay(store, uid, recipe, graph, docs, anchor)
-
-
-# ---------------------------------------------------------------- feature checks
-
-
-@dataclass(frozen=True)
-class Check:
-    name: str
-    ok: bool | None  # None: not applicable yet
-    detail: str
-
-
-async def feature_checks(
-    base: DocStore, uid: str, recipe: Recipe, graph: ConceptGraph,
-    docs: Mapping[str, ContentDoc], anchor: datetime,
-) -> list[Check]:  # fmt: skip
-    """What the stage will show, computed with the app's own functions over a throwaway overlay
-    of `base`, after simulating the demo path (each demo article opened, no reading time)."""
-    sim = CaptureStore(base, (user_path(uid),), send=False)
-    set_doc_store(sim)
-    ctx = await context(uid, recipe.persona)
-    checks = await _article_checks(ctx, recipe, graph, docs, anchor)
-    counts = await save_counts_for(ctx)
-    topic = saves.goal_suggestion(counts, [], 0, goals.MAX_GOALS)
-    detail = f"offer: {topic}; saves per topic {dict(counts)}"
-    checks.append(Check("saves-to-goal offer", topic == recipe.goal_topic, detail))
-    repo = ReaderRepo(sim)
-    for cid in recipe.demo_path:  # the stage opens each demo article
-        result = await score_for(ctx, docs[cid], ctx.density, anchor)
-        await repo.record_view(uid, cid, len(result.spans), False, anchor)
-    checks += await _digest_checks(uid, recipe, anchor)
-    state = hindi_state()
-    if state == "unmerged":
-        checks.append(Check("Hindi switched on", None, "waiting for w2-languages"))
-    else:
-        value = getattr(await repo.get_user(uid), HINDI[0])
-        detail = f"profile {HINDI[0]}={value}; staging TRANSLATE_ENABLED {state}"
-        checks.append(Check("Hindi switched on", value == HINDI[1] and state == "on", detail))
-    return checks
-
-
-async def _article_checks(
-    ctx: ReaderContext, recipe: Recipe, graph: ConceptGraph, docs: Mapping[str, ContentDoc],
-    anchor: datetime,
-) -> list[Check]:  # fmt: skip
-    """Notes and coverage on each demo article, the "Know this?" prompt and the guess on the
-    first one."""
-    checks = []
-    for n, cid in enumerate(recipe.demo_path):
-        doc = docs[cid]
-        result = await score_for(ctx, doc, ctx.density, anchor)
-        cov = coverage(doc, graph)
-        need = recipe.min_notes if n == 0 else 3
-        detail = (
-            f"{len(result.spans)} notes (need {need}), "
-            f"coverage {cov.recognised} of {cov.found} terms · {doc.title[:60]}\n"
-            f"        notes: {', '.join(s.label for s in result.spans)}\n        {doc.url}"
-        )
-        checks.append(Check(f"notes {cid[:8]}", len(result.spans) >= need, detail))
-        if n == 0:
-            asked = result.prompt.label if result.prompt else "none offered"
-            checks.append(
-                Check("know-this prompt on the first article", bool(result.prompt), asked)
-            )
-    first = docs[recipe.demo_path[0]]
-    for label, t in (("now", anchor), ("+12h", anchor + LATER)):
-        picks = (await score_for(ctx, first, ctx.density, t, "few")).guesses
-        names = ", ".join(_label(graph, g.span.concept_id) for g in picks) or "none"
-        checks.append(Check(f"guess-first on the first article ({label})", bool(picks), names))
-    return checks
-
-
-async def _digest_checks(uid: str, recipe: Recipe, anchor: datetime) -> list[Check]:
-    checks = []
-    for label, t in (("now", anchor), ("+12h", anchor + LATER)):
-        digest = await build_digest(await context(uid, recipe.persona), t)
-        titles = ", ".join(p.title[:40] for p in digest.saved.items)
-        ready = digest.saved.count >= recipe.min_ready
-        checks.append(
-            Check(f"digest saved ready ({label})", ready, f"{digest.saved.count}: {titles}")
-        )
-        if label != "now":
-            continue
-        fuzzy = [i.label for i in digest.revisit.ideas if i.reason == "fuzzy"]
-        ok = digest.revisit.fuzzy == recipe.fuzzy
-        checks.append(Check("digest fuzzy ideas", ok, ", ".join(fuzzy)))
-        n = digest.notes
-        trend = f"{n.week}: {n.this_week} vs {n.last_week} notes per 1,000 words ({n.direction})"
-        checks.append(Check("digest notes trend", n.direction == "fewer", trend))
-    return checks
-
-
-def _label(graph: ConceptGraph, cid: str) -> str:
-    c = graph.get(cid)
-    return c.label if c else cid
-
-
-def checks_pass(checks: Sequence[Check]) -> bool:
-    return all(c.ok is not False for c in checks)
-
-
-# ---------------------------------------------------------------- printing
-
-
-def mask(path: str, uid: str | None) -> str:
-    return path.replace(uid, "{uid}") if uid else path
-
-
-def collection_of(path: str, uid: str | None) -> str:
-    return mask(path, uid).rsplit("/", 1)[0] if "/" in path else path
-
-
-def describe(doc: Doc | None, full: bool) -> str:
-    if doc is None:
-        return "DELETE"
-    if "knows" in doc and not full:
-        return f"knows {len(doc['knows'])} edges · theta {doc.get('theta')} · rev {doc.get('rev')}"
-    text = json.dumps(doc, default=str, sort_keys=True)
-    return text if full or len(text) <= 260 else text[:257] + "..."
-
-
-def print_writes(writes: Mapping[str, Doc | None], uid: str | None, full: bool) -> None:
-    counts = Counter(collection_of(p, uid) for p in writes)
-    print("documents per collection:")
-    for name, n in sorted(counts.items()):
-        print(f"  {n:4}  {name}")
-    for path, doc in sorted(writes.items()):
-        print(f"  {mask(path, uid)}  {describe(doc, full)}")
-
-
-def print_checks(checks: Sequence[Check]) -> None:
-    print("feature checks:")
-    for c in checks:
-        mark = {True: "PASS", False: "FAIL", None: "WAIT"}[c.ok]
-        print(f"  {mark}  {c.name}: {c.detail}")
-
-
-def print_seeded(seeded: Seeded, graph: ConceptGraph) -> None:
-    g = seeded.guess
-    print(f"anchor {seeded.anchor.isoformat(timespec='seconds')}")
-    print(f"guess concept: {_label(graph, g.concept_id) if g else 'none found'}"
-          + (f" (recipe on history read {g.read_no})" if g else ""))  # fmt: skip
-    print(f"learned (save blockers): {[_label(graph, c) for c in seeded.learn]}")
-    print(f"fuzzy: {[_label(graph, c) for c in seeded.fuzzy]}")
-    print(f"readiness when saved: {[f'{c[:8]}:{r}' for c, r in seeded.readiness.items()]}")
-    print(f"notes shown per history read: {list(seeded.notes.values())}")
-
-
-# ---------------------------------------------------------------- the seed command
-
-
-async def seed(
-    args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: ConceptGraph,
-    docs: Mapping[str, ContentDoc], now: datetime | None = None,
-) -> int:  # fmt: skip
-    uid = args.uid
-    now = now or datetime.now(UTC)
-    if not args.apply and await base.get(user_path(uid)) is None:
-        print("no users/{uid} yet: the dry run simulates a fresh demo session in memory")
-        base = CaptureStore(base, (user_path(uid),), send=False)
-        await ReaderRepo(base).ensure_user(uid, True, now)
-    target = await inspect_target(base, uid, now)
-    # The local salt, not staging's (a secret): enough to tell sessions apart in this output.
-    salted = hash_uid(uid, get_settings().uid_hash_salt)
-    print(f"reader uid_hash {salted} (local salt) · state {target.kind}")
-    if target.kind == "seeded" and not args.reset:
-        anchor = target.anchor
-        if anchor is None:
-            print("partial or mixed seed (several anchors): rerun with --reset")
-            return 1
-        print(f"already seeded (anchor {anchor.isoformat(timespec='seconds')}): checking only")
-        checks = await feature_checks(base, uid, recipe, graph, docs, now)
-        print_checks(checks)
-        if not checks_pass(checks):
-            print("partial or stale seed: rerun with --reset")
-            return 1
-        return 0
-    if target.kind == "used" and not args.reset:
-        raise GuardError(
-            "refusing: this session has already read something; "
-            "pass --reset if it is the stage session"
-        )
-    if args.reset and not may_reset(target, now):
-        raise GuardError(
-            "refusing --reset: not seeded by this script and not created in the last 48 hours"
-        )
-    allowed = (user_path(uid),)
-    dry = CaptureStore(base, allowed, send=False)
-    seeded = await seed_reader(dry, uid, recipe, graph, docs, now, args.reset, target.created_at)
-    print_seeded(seeded, graph)
-    print_writes(dry.writes, uid, args.full)
-    checks = await feature_checks(dry, uid, recipe, graph, docs, now)
-    print_checks(checks)
-    if not checks_pass(checks):
-        print("checks failed: nothing written" if args.apply else "checks failed")
-        return 1
-    if not args.apply:
-        print("dry run: nothing written (pass --apply)")
-        return 0
-    live = CaptureStore(base, allowed, send=True)
-    await seed_reader(live, uid, recipe, graph, docs, now, args.reset, target.created_at)
-    print(f"wrote {len(live.writes)} documents")
-    checks = await feature_checks(base, uid, recipe, graph, docs, now)
-    print_checks(checks)
-    return 0 if checks_pass(checks) else 1
-
-
-# ---------------------------------------------------------------- warm
-
-
-async def sign_up(client: Any) -> tuple[str, str]:
-    from scripts.live_check_explain import web_api_key
-
-    url = f"https://identitytoolkit.googleapis.com/v1/accounts:signUp?key={web_api_key()}"
-    resp = await client.post(url, json={"returnSecureToken": True})
-    resp.raise_for_status()
-    body = resp.json()
-    return body["idToken"], body["localId"]
-
-
-async def warm_list(store: DocStore, uid: str, recipe: Recipe, docs: Mapping[str, ContentDoc],
-                    anchor: datetime) -> list[tuple[str, str]]:  # fmt: skip
-    """(content id, annotation id) of every note the demo path shows this reader."""
-    set_doc_store(store)
-    ctx = await context(uid, recipe.persona)
-    out = []
-    for cid in recipe.demo_path:
-        result = await score_for(ctx, docs[cid], ctx.density, anchor, "few")
-        out += [(cid, s.demand_id) for s in result.spans]
-        out += [(cid, g.span.demand_id) for g in result.guesses if g.extra]
+    await replay(store, uid, recipe, plan, graph, docs, anchor, out)
+    out.goal = await seed_goal(store, uid, recipe, plan, graph, docs, anchor)
     return out
 
 
-async def warm(args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: ConceptGraph,
-               docs: Mapping[str, ContentDoc]) -> int:  # fmt: skip
-    api = require_staging_api(args.api)
-    now = datetime.now(UTC)
-    stage = await inspect_target(base, args.uid, now)
-    if stage.kind != "seeded" or stage.anchor is None:
-        raise GuardError(
-            "refusing: --warm needs the stage reader seeded once by this script (one anchor)"
-        )
-    anchor = stage.anchor
-    if not args.apply:
-        temp = "warm-dry-run"
-        dry = CaptureStore(base, (user_path(temp),), send=False)
-        await ReaderRepo(dry).ensure_user(temp, True, anchor)
-        await seed_reader(dry, temp, recipe, graph, docs, anchor, False, anchor)
-        notes = await warm_list(dry, temp, recipe, docs, now)
-        for cid, aid in notes:
-            print(f"  POST {api}/v1/explain?persona={recipe.persona}  {cid[:8]} {aid}")
-        cost = len(notes) * EXPLAIN_USD
-        print(f"dry run: {len(notes)} notes, at most ${cost:.2f} if none is cached (cached ones")
-        print("are free); Hindi pass: waiting for w2-languages")
-        return 0
-    import httpx
-
-    async with httpx.AsyncClient(timeout=60) as client:
-        token, temp = await sign_up(client)
-        client.headers["Authorization"] = f"Bearer {token}"
-        failed = 1
-        try:
-            (await client.get(f"{api}/v1/me?persona={recipe.persona}")).raise_for_status()
-            live = CaptureStore(base, (user_path(temp),), send=True)
-            await seed_reader(live, temp, recipe, graph, docs, anchor, False, anchor)
-            notes = await warm_list(base, temp, recipe, docs, datetime.now(UTC))
-            failed = await warm_passes(client, api, recipe.persona, notes)
-        finally:
-            resp = await client.delete(f"{api}/v1/me")
-            print(f"cleanup: temp reader DELETE /v1/me → {resp.status_code}")
-        return 1 if failed or resp.status_code != 204 else 0
+async def prepare(
+    recipe: Recipe, plan: ReaderPlan, uid: str, graph: ConceptGraph,
+    docs: Mapping[str, ContentDoc], anchor: datetime,
+) -> Seeded:  # fmt: skip
+    """The guess (chosen on the state the replay starts from) and the schedule picks, for a
+    reader whose `users/{uid}` exists in the current doc store."""
+    start = await context(uid, plan.persona)
+    reads = read_times(anchor, recipe.last_week, len(recipe.history) - recipe.last_week)
+    guess = choose_guess(recipe, docs, graph, start.state, reads, anchor) if plan.guess else None
+    if plan.guess and guess is None:
+        raise GuardError(f"{plan.role}: no concept of the shared article fits the guess recipe")
+    picks = pick_schedule(plan, recipe, docs, graph, [guess.concept_id] if guess else [])
+    return Seeded(plan.role, anchor, guess=guess, picks=picks)
 
 
-async def explain_note(client: Any, api: str, cid: str, aid: str, persona: str) -> dict[str, Any]:
-    """POST /v1/explain as the reader's card does; the body plus how long it took."""
-    started = time.perf_counter()
-    url = f"{api}/v1/explain?persona={persona}"
-    resp = await client.post(url, json={"content_id": cid, "demand_id": aid}, timeout=150)
-    resp.raise_for_status()
-    return resp.json() | {"ms": round((time.perf_counter() - started) * 1000)}
+async def seed_all(
+    store: CaptureStore, recipe: Recipe, readers: Mapping[str, str], graph: ConceptGraph,
+    docs: Mapping[str, ContentDoc], anchor: datetime, reset: bool, targets: Mapping[str, Target],
+) -> dict[str, Seeded]:  # fmt: skip
+    """Every named reader, then the shared schedule seeds of their personas."""
+    from scripts.seed_demo_schedules import validate
 
-
-async def warm_passes(client: Any, api: str, persona: str, notes: Sequence[tuple[str, str]]) -> int:
-    """English, then (once w2-languages is merged) Hindi: translations are keyed on the English
-    text, so English goes first. Two passes each; the second must be all cache hits."""
-    from scripts.warm_demo import Pace
-
-    pace, failed = Pace(), 0
-    state = hindi_state()
-    hindi = state == "on"
-    if state == "off":
-        print(
-            "Hindi pass skipped: TRANSLATE_ENABLED is off in the staging env, so notes stay English"
-        )
-        failed += 1
-    for lang in ("en", HINDI[1]) if hindi else ("en",):
-        if hindi:
-            url = f"{api}/v1/me/settings?persona={persona}"
-            (await client.patch(url, json=language_settings(lang))).raise_for_status()
-        for pass_no in (1, 2):
-            rows = []
-            for cid, aid in notes:
-                await pace.wait(1)
-                rows.append(await explain_note(client, api, cid, aid, persona))
-            hits = sum(bool(r.get("cached")) for r in rows)
-            capped = sum(bool(r.get("capped")) for r in rows)
-            line = f"{lang} pass {pass_no}: {len(rows)} notes, {hits} cache hits, capped {capped}"
-            kinds = Counter(str(r.get("translation")) for r in rows)
-            if lang != "en":
-                line += f", translation {dict(kinds)}"
-            print(f"{line}, slowest {max((r['ms'] for r in rows), default=0)} ms")
-        failed += hits != len(notes) or capped > 0
-        # Cache hits alone don't prove Hindi: at least one note must come back translated.
-        failed += lang != "en" and kinds.get("translated", 0) == 0
-    return failed
+    out: dict[str, Seeded] = {}
+    for role in ROLES:
+        if role not in readers:
+            continue
+        plan, uid = recipe.plan(role), readers[role]
+        set_doc_store(store)
+        if reset:  # the guess is chosen on the state the replay starts from
+            await store.delete_tree(user_path(uid))
+            await ReaderRepo(store).ensure_user(uid, True, targets[role].created_at or anchor)
+        seeded = await prepare(recipe, plan, uid, graph, docs, anchor)
+        created = targets[role].created_at
+        out[role] = await seed_reader(store, uid, recipe, plan, graph, docs, anchor, False,
+                                      created, seeded)  # fmt: skip
+    spec = {recipe.plan(r).persona: s.picks.entries for r, s in out.items() if s.picks}
+    templates, problems = validate(spec, graph)
+    if problems:
+        raise GuardError(f"schedule seeds: {problems}")
+    for persona, doc in templates.items():
+        await store.run(_setter(template_path(persona), doc))
+    return out
 
 
 def language_settings(lang: str) -> dict[str, str]:
-    """The reader settings for notes in `lang`, as far as this code knows them: nothing before
-    w2-languages is merged, then `language`, plus `script: native` and `think_language` (Hindi,
-    explicit for the demo) once those fields exist."""
+    """The reader settings for notes in `lang`: `language`, plus `script: native` and
+    `think_language` (Hindi, explicit for the demo) where those fields exist."""
     fields = UserProfile.model_fields
     if HINDI[0] not in fields:
         return {}
@@ -929,29 +730,217 @@ def language_settings(lang: str) -> dict[str, str]:
     return out
 
 
-def hindi_state() -> str:
-    """ "unmerged": w2-languages isn't in this code; "off": merged, but staging's
-    TRANSLATE_ENABLED (read from the env file) is off, so readers get English; "on"."""
-    if HINDI[0] not in UserProfile.model_fields:
-        return "unmerged"
-    return "on" if getattr(get_settings(), "translate_enabled", False) else "off"
+# ---------------------------------------------------------------- printing
+
+
+def mask(path: str, readers: Mapping[str, str]) -> str:
+    for role, uid in readers.items():
+        path = path.replace(uid, "{" + role + "}")
+    return path
+
+
+def collection_of(path: str, readers: Mapping[str, str]) -> str:
+    return mask(path, readers).rsplit("/", 1)[0] if "/" in path else path
+
+
+def describe(doc: Doc | None, full: bool) -> str:
+    if doc is None:
+        return "DELETE"
+    if "knows" in doc and not full:
+        return f"knows {len(doc['knows'])} edges · theta {doc.get('theta')} · rev {doc.get('rev')}"
+    text = json.dumps(doc, default=str, sort_keys=True)
+    return text if full or len(text) <= 260 else text[:257] + "..."
+
+
+def print_writes(writes: Mapping[str, Doc | None], readers: Mapping[str, str], full: bool) -> None:
+    counts = Counter(collection_of(p, readers) for p in writes)
+    print("documents per collection:")
+    for name, n in sorted(counts.items()):
+        print(f"  {n:4}  {name}")
+    for path, doc in sorted(writes.items()):
+        if "/events/" in path and not full:
+            continue  # hundreds of paragraph dwells; --full prints them
+        print(f"  {mask(path, readers)}  {describe(doc, full)}")
+
+
+def _label(graph: ConceptGraph, cid: str | None) -> str:
+    c = graph.get(cid) if cid else None
+    return c.label if c else str(cid)
+
+
+def print_seeded(seeded: Seeded, graph: ConceptGraph) -> None:
+    g, r = seeded.guess, seeded.role
+    print(f"[{r}] guess: {_label(graph, g.concept_id) if g else 'none'}"
+          + (f" (recipe on history read {g.read_no})" if g else ""))  # fmt: skip
+    print(f"[{r}] learned (save blockers): {[_label(graph, c) for c in seeded.learn]}")
+    print(f"[{r}] marked 'I don't know this': {[_label(graph, c) for c in seeded.fuzzy]}")
+    ready = Counter(str(v) for v in seeded.readiness.values())
+    print(f"[{r}] readiness when saved: {dict(ready)}; notes per history read: "
+          f"{list(seeded.notes.values())}")  # fmt: skip
+    if seeded.picks:
+        names = {_label(graph, c): e for c, e in seeded.picks.entries.items()}
+        print(
+            f"[{r}] schedule seed: {names}; in the shared article: "
+            f"{_label(graph, seeded.picks.in_article) if seeded.picks.in_article else 'none'}"
+        )
+    if seeded.goal:
+        print(f"[{r}] learning goal {seeded.goal}")
+
+
+def print_flags() -> None:
+    state = flags()
+    print("staging flags: " + ", ".join(f"{k} {'on' if v else 'OFF'}" for k, v in state.items()))
+
+
+async def print_templates(base: DocStore, personas: Iterable[str]) -> None:
+    for p in personas:
+        doc = await base.get(template_path(p))  # type: ignore[arg-type]
+        now = sorted((doc or {}).get("entries", {})) if doc else None
+        print(f"  persona_schedules/{p} before this run: {now if doc else 'none'}")
+
+
+# ---------------------------------------------------------------- readers
+
+
+def parse_readers(values: Sequence[str]) -> dict[str, str]:
+    out: dict[str, str] = {}
+    for v in values:
+        role, sep, uid = v.partition("=")
+        if not sep or role not in ROLES or not re.fullmatch(r"[A-Za-z0-9_-]{6,128}", uid):
+            raise GuardError(f"--reader wants ROLE=UID with ROLE one of {', '.join(ROLES)}: {v!r}")
+        if role in out:
+            raise GuardError(f"--reader: {role} named twice")
+        out[role] = uid
+    return out
+
+
+async def chrome_readers(base: DocStore, now: datetime) -> dict[str, str]:
+    """Each Chrome profile's session uid; with several candidates in a profile's files (an
+    older session lingers after "End demo"), the one that exists, is anonymous and is fresh or
+    seeded."""
+    from scripts import finals_uids
+
+    out, problems = {}, []
+    for role, (problem, found) in finals_uids.find(WEB_HOST).items():
+        if problem:
+            problems.append(problem)
+            continue
+        usable = []
+        for uid in found:
+            try:
+                kind = (await inspect_target(base, uid, now)).kind
+            except GuardError:
+                continue
+            if kind in ("fresh", "seeded"):
+                usable.append(uid)
+        if len(usable) != 1:
+            shown = [finals_uids.masked(u) for u in found]
+            problems.append(
+                f"{finals_uids.PROFILES[role]}: {len(usable)} usable sessions of {shown}"
+            )
+            continue
+        out[role] = usable[0]
+    if problems:
+        raise GuardError("Chrome profiles: " + "; ".join(problems))
+    return out
+
+
+def print_readers(readers: Mapping[str, str]) -> None:
+    from scripts import finals_uids
+
+    salt = get_settings().uid_hash_salt  # the local salt, not staging's (a secret)
+    for role, uid in readers.items():
+        print(f"reader {role}: uid {finals_uids.masked(uid)} · uid_hash {hash_uid(uid, salt)}")
+
+
+# ---------------------------------------------------------------- the seed command
+
+
+async def seed(
+    args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: ConceptGraph,
+    docs: Mapping[str, ContentDoc], now: datetime | None = None,
+) -> int:  # fmt: skip
+    from scripts import finals_checks as fc
+
+    now = now or datetime.now(UTC)
+    readers: dict[str, str] = args.readers
+    if len(set(readers.values())) != len(readers):
+        raise GuardError("refusing: each reader needs its own session (one per Chrome profile)")
+    print_flags()
+    if not args.apply:
+        missing = [u for u in readers.values() if await base.get(user_path(u)) is None]
+        if missing:
+            print(f"{len(missing)} session(s) not in Firestore: the dry run simulates them fresh")
+            base = CaptureStore(base, tuple(user_path(u) for u in missing), send=False)
+            for u in missing:
+                await ReaderRepo(base).ensure_user(u, True, now)
+    targets = {r: await inspect_target(base, u, now) for r, u in readers.items()}
+    for r, t in targets.items():
+        print(f"reader {r}: state {t.kind}")
+    kinds = {t.kind for t in targets.values()}
+    if kinds == {"seeded"} and not args.reset:
+        anchors = {t.anchor for t in targets.values()}
+        if None in anchors or len(anchors) != 1:
+            print("partial or mixed seed (several anchors): rerun with --reset")
+            return 1
+        print(f"already seeded (anchor {anchors.pop().isoformat(timespec='seconds')}): checking")
+        checks = await fc.all_checks(base, recipe, readers, graph, docs, now)
+        fc.print_checks(checks)
+        if not fc.checks_pass(checks):
+            print("partial or stale seed: rerun with --reset")
+            return 1
+        return 0
+    for r, t in targets.items():
+        if t.kind == "seeded" and not args.reset:
+            raise GuardError("refusing: some sessions are seeded and some aren't: pass --reset")
+        if t.kind == "used" and not args.reset:
+            raise GuardError(
+                f"refusing: the {r} session has already read something; "
+                "pass --reset if it is the stage session"
+            )
+        if args.reset and not may_reset(t, now):
+            raise GuardError(
+                f"refusing --reset for {r}: not seeded by this script and not created in the "
+                "last 48 hours"
+            )
+    personas = [recipe.plan(r).persona for r in readers if recipe.plan(r).schedule]
+    allowed = (*(user_path(u) for u in readers.values()), *(template_path(p) for p in personas))
+    await print_templates(base, personas)
+    dry = CaptureStore(base, allowed, send=False)
+    seeded = await seed_all(dry, recipe, readers, graph, docs, now, args.reset, targets)
+    print(f"anchor {now.isoformat(timespec='seconds')}")
+    for s in seeded.values():
+        print_seeded(s, graph)
+    print_writes(dry.writes, readers, args.full)
+    checks = await fc.all_checks(dry, recipe, readers, graph, docs, now)
+    fc.print_checks(checks)
+    if not fc.checks_pass(checks):
+        print("checks failed: nothing written" if args.apply else "checks failed")
+        return 1
+    if not args.apply:
+        print("dry run: nothing written (pass --apply)")
+        return 0
+    live = CaptureStore(base, allowed, send=True)
+    await seed_all(live, recipe, readers, graph, docs, now, args.reset, targets)
+    print(f"wrote {len(live.writes)} documents")
+    checks = await fc.all_checks(base, recipe, readers, graph, docs, now)
+    fc.print_checks(checks)
+    return 0 if fc.checks_pass(checks) else 1
 
 
 # ---------------------------------------------------------------- feed
 
+FEED_PERSONA: PersonaKey = "newcomer"
 
-async def feed(
-    args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: ConceptGraph
-) -> int:
+
+async def feed(args: argparse.Namespace, base: DocStore, graph: ConceptGraph) -> int:
     from app.ingest.safe_fetch import SafeFetcher
     from app.recs.feed import SNAPSHOTS, FeedSearch, SnapshotRepo
     from app.recs.outlet_job import collect
     from app.recs.web_search import get_web_search
     from app.store.outlet_repo import OutletStore
 
-    store = CaptureStore(
-        base, ("rec_cache", f"{SNAPSHOTS}/{recipe.persona}", "ops"), send=args.apply
-    )
+    store = CaptureStore(base, ("rec_cache", f"{SNAPSHOTS}/{FEED_PERSONA}", "ops"), send=args.apply)
     set_doc_store(store)
     report = await collect(SafeFetcher(), OutletStore(store), datetime.now(UTC))
     stored = {t: sum(v.values()) for t, v in report.stored.items()}
@@ -960,7 +949,7 @@ async def feed(
         f"stored {stored}"
     )
     if not args.apply:
-        print_writes(store.writes, None, args.full)
+        print_writes(store.writes, {}, args.full)
         print(
             "dry run: nothing written; the snapshot rebuild runs only with --apply "
             "(it makes paid searches)"
@@ -968,16 +957,30 @@ async def feed(
         return 0
     from scripts.seed_demo_feed import build
 
-    snap, dropped = await build(recipe.persona, graph, FeedSearch(get_web_search()), SafeFetcher())
+    snap, dropped = await build(FEED_PERSONA, graph, FeedSearch(get_web_search()), SafeFetcher())
     await SnapshotRepo(store).put(snap)
     print(
-        f"{recipe.persona}: {len(snap.items)} items, {dropped} articles dropped; "
-        f"wrote {SNAPSHOTS}/{recipe.persona}"
+        f"{FEED_PERSONA}: {len(snap.items)} items, {dropped} articles dropped; "
+        f"wrote {SNAPSHOTS}/{FEED_PERSONA}"
     )
     return 0
 
 
 # ---------------------------------------------------------------- main
+
+
+async def resolve_readers(args: argparse.Namespace, base: DocStore, now: datetime) -> None:
+    readers = parse_readers(args.reader or [])
+    if args.simulate:
+        if args.apply or readers or args.from_chrome:
+            raise GuardError("--simulate is a dry run on its own (no --apply, --reader, Chrome)")
+        readers = {r: f"simulated-{r.replace('_', '-')}" for r in ROLES}
+    if args.from_chrome:
+        readers = (await chrome_readers(base, now)) | readers
+    if not readers:
+        raise GuardError("name the readers: --from-chrome, --reader ROLE=UID, or --simulate")
+    args.readers = readers
+    print_readers(readers)
 
 
 async def run(args: argparse.Namespace, recipe: Recipe = DEMO) -> int:
@@ -991,28 +994,38 @@ async def run(args: argparse.Namespace, recipe: Recipe = DEMO) -> int:
         raise GuardError("no concept graph: CONCEPTS_URI is empty")
     base = get_doc_store()
     if args.feed:
-        return await feed(args, recipe, base, graph)
+        return await feed(args, base, graph)
     docs = {d.content_id: d for d in await catalog.all_docs()}
-    wanted = (*recipe.demo_path, *recipe.history, *recipe.saves)
+    wanted = (*recipe.demo_path, *recipe.fallback, *recipe.history, *recipe.saves)
     if missing := [c for c in wanted if c not in docs]:
         raise GuardError(f"articles not in the library: {missing}")
-    if not args.uid:
-        raise GuardError("--uid is required")
+    await resolve_readers(args, base, datetime.now(UTC))
     if args.warm:
-        return await warm(args, recipe, base, graph, docs)
+        from scripts import finals_warm
+
+        return await finals_warm.warm(args, recipe, base, graph, docs)
     return await seed(args, recipe, base, graph, docs)
 
 
 def parse(argv: Sequence[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
-    parser.add_argument("--uid", help="the stage session's anonymous uid")
+    parser.add_argument("--reader", action="append", metavar="ROLE=UID",
+                        help="a demo session: professional, student or self_directed")  # fmt: skip
+    parser.add_argument("--from-chrome", action="store_true",
+                        help="read the three sessions from the Gloss Chrome profiles")  # fmt: skip
+    parser.add_argument("--simulate", action="store_true",
+                        help="dry run for three sessions that don't exist yet")  # fmt: skip
     parser.add_argument("--apply", action="store_true", help="write (default: dry run)")
-    parser.add_argument("--reset", action="store_true", help="delete the reader's data first")
+    parser.add_argument("--reset", action="store_true", help="delete the readers' data first")
     parser.add_argument("--full", action="store_true", help="print whole documents")
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--warm", action="store_true", help="warm the demo notes (costs money)")
+    mode.add_argument("--warm", action="store_true", help="warm the demo path (costs money)")
     mode.add_argument("--feed", action="store_true", help="fill the For you feed")
     parser.add_argument("--api", help="staging API URL (required with --warm)")
+    parser.add_argument("--max-evict", type=int, default=0,
+                        help="--warm --apply: the eviction count the dry run showed")  # fmt: skip
+    parser.add_argument("--loops", type=int, default=1, choices=(0, 1),
+                        help="--warm: evict-and-rewarm loops after the first")  # fmt: skip
     parser.add_argument("--env-file", type=Path, default=ENV_FILE)
     return parser.parse_args(argv)
 

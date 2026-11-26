@@ -1,185 +1,242 @@
-# w2-seed report: a demo reader that shows every feature
+# w2-seed report: three demo readers, one per intent persona
 
-Status: built and tested; dry run on staging passes every check. Sourabh's approvals are in (see
-"Sourabh's decisions"). Left: start the stage session in Chrome on this Mac and apply (blocked on
-2026-11-25 only because the "Claude in Chrome" browser extension, the tool I drive Chrome with,
-wasn't connected; not the Gloss extension); Check Grounding on staging
-(integrator, after Sourabh confirms there); the warm, after grounding and on a UTC day with ledger
-room; the click-through with screenshots; the two open questions (Hydrogen vs cached Flash notes,
-Demo Day date). Hindi waits for w2-languages.
+Status (26 Nov): built and tested; dry runs on staging pass every check. Nothing written to
+staging, nothing generated, $0 spent. Waiting on Sourabh: the three Chrome profiles, then his yes on
+the seed `--apply` (counts below) and on the warm `--apply` (cost below). The click-through with
+screenshots follows the apply.
 
-## What changed (all new files, nothing else touched)
-- `apps/api/scripts/seed_finals_demo.py`: the seed, warm and feed command (998 lines; over the
-  global 800-line guideline, kept in one file because it's the one file the brief gives me, and the
-  repo has larger modules, e.g. `app/llm.py` at 1,048).
-- `apps/api/tests/test_seed_finals_demo.py`: 26 tests plus 1 emulator test.
-- `tools/finals/demo_script.md`: setup and the 3-minute click path.
-- this report.
+## Sourabh's ask (26 Nov, this session) and decisions it rests on
+"You're released. Merge finals. Seed three demo readers, one per intent persona (professional,
+student, self_directed), each as its own anonymous session in its own Chrome profile on this Mac
+('Gloss Professional', 'Gloss Student', 'Gloss Explorer'). Update demo_script.md to show the same
+article across the three personas, and drop the coverage line and share-target steps. Warm the
+demo path with Hydrogen notes, Hindi translations and pre-read questions. Dry run first: show me
+the counts and the expected cost before any --apply."
+From STATUS (26 Nov): Demo Day Fri 4 Dec in Singapore, freeze 28 Nov 23:59 IST; w2-seed evicts and
+re-warms the demo cache with Hydrogen (decision 3); DEMO_GOALS_ENABLED on staging (decision 2);
+w3-retention: seed the persona schedules; w3-reasoning: pre-read on the demo path.
 
-## How it works
-- **The reader is the stage laptop's anonymous session.** The web demo is plain Firebase anonymous
-  sign-in; there's no way to sign into a pre-made account without a web change. So: start the demo,
-  read the uid from IndexedDB, pass it with `--uid`. Guards: the database must be `finals`;
-  `users/{uid}` must be anonymous and either fresh (made in the last 48 h, nothing in `events`,
-  `demo_graphs`, `knows`, `weekly`, `saved`, `domains`; page-load `rec_signals` and counters are
-  fine) or seeded by this script before. Every write is checked to sit under `users/{uid}`.
-- **A replayed history, not hand-written documents.** 10 reads in the previous ISO week, 5 in this
-  week up to the run time, 8 saves last week, through the functions the routes call (`score_for`,
-  `record_view`, `apply_events`, the save route's readiness, `correct`), with `now` set to each
-  step's time. So note counts, bands, readiness at save time and the weekly trend are what the app
-  would have stored. Each read: dwell on every paragraph, the top 2 notes opened (and "helpful").
-  Saves that were a stretch teach their blockers later ("knew this" where a later read names
-  them): the newcomer learns **Central bank** and **Monetary policy** this week, so 3 saves become
-  ready. Guess recipe (w1-learning's test): "knew this" then a note opened on **BSE Sensex** in the
-  last read, which names it. Fuzzy: the first two ideas opened this week, marked "I don't know this"
-  (**Government bonds**, **Bond yields**). Settings: onboarding done, field software, guess "few",
-  `language: hi` once `UserProfile` has the field (name confirmed by w2-languages).
-- **Idempotent.** Fixed event ids (`seed-<read>-<kind>-<sha1[:10]>`). Every seed event's `at`
-  (client clock; nothing reads it) holds the run's anchor time. A rerun without `--reset` finds the
-  seed and only runs the checks; `--reset` deletes the reader's tree and replays from scratch (for
-  after rehearsal: a guess rests its idea 7 days).
-- **Dry run = same replay into an overlay** (reads from Firestore, writes kept in memory), then
-  **feature checks** over a further overlay that simulates the stage (each demo article opened,
-  no reading time) at the anchor and 12 h later. `--apply` refuses to write when a check fails.
-- **Deviations from the plan:** (1) reads dated on the run's UTC day are recorded with
-  `prompted=False`, so the stage day keeps all three "Know this?" prompts; (2) plan R7's separate
-  `--warm-check` wasn't built: `--warm` always runs two passes per language, and pass 1's cache
-  hits are the check (what was already warm), pass 2 must be all hits.
-- **Hindi flow:** the language is a profile setting (w2-languages: "Notes in" on Profile; the
-  explain route reads it from the profile; the card offers **Show in English**). The seed sets
-  `language: hi`, `script: native` and `think_language: hi` (each once its field exists; settings
-  as of w2-languages' 26 Nov change), so on stage the note opens in Hindi and **Show in English**
-  shows the verified
-  English it came from.
-- **Warm** (`--warm --api <staging> [--apply]`): refuses any API host but `readlayer-api-finals-…`
-  and a stage reader without one seed anchor. Signs up a temporary anonymous reader, seeds it with
-  the stage reader's anchor (so its bands, and the Background cache keys, match: tested), asks
-  staging for every note on the demo articles twice (English, then Hindi once merged, via
-  `PATCH /v1/me/settings {"language": ...}`), prints cache hits per pass, deletes the temporary
-  reader in `finally`. The dry run builds the request list in memory and writes nothing.
-- **Feed** (`--feed [--apply]`): the outlet collection in-process against `finals` (feeds only, no
-  model, no search API); with `--apply` it also rebuilds `persona_feeds/newcomer`, which makes web
-  searches (topic labels only, never reader data). Writes allowed only under `rec_cache`,
-  `persona_feeds/newcomer`, `ops`. **Cost:** at most 6 searches, well under the 60-a-day
-  `feed_search_daily_cap`: newcomer's 2 topics × (video, podcast) plus up to 2 article fallbacks
-  for thin topics. Podcasts and articles go to Tavily (1 credit per basic search, so at most 4
-  credits on its free Researcher plan; the last balance on record was 324 of 1,000 in October, so
-  check it), videos to YouTube search (2 searches, inside YouTube's free 100-a-day search quota).
-  $0 billed to GCP; nothing paid unless the Tavily plan has run out.
-- **Hindi check and warm:** Hindi counts only when the reader's profile says `hi` **and**
-  staging's `TRANSLATE_ENABLED` is on (read from the staging env file); otherwise readers get
-  English (w2-languages gates languages on the flag). The warm skips the Hindi pass and fails when
-  the flag is off, and fails its Hindi pass when no note comes back `translation: "translated"`,
-  so cache hits alone never count as warm.
+## What changed
+- Merged `finals` (41371e2) into `worktree-w2-seed`: clean, no conflicts (42f159b).
+- `apps/api/scripts/seed_finals_demo.py`: rewritten for three readers (`ReaderPlan` per role,
+  shared `Recipe`), `--reader ROLE=UID`, `--from-chrome`, `--simulate`, per-reader goal and
+  schedule seeds; 1,045 lines (over the global 800-line guide; split already into the modules
+  below, the rest is one replay pipeline; the repo has larger modules, e.g. `app/llm.py`).
+- New, all owned by this stream: `scripts/finals_checks.py` (checks through the route functions),
+  `scripts/finals_warm.py` (evict, warm, Hydrogen proof, spend stop), `scripts/finals_evict.py`
+  (what goes from the cache), `scripts/finals_uids.py` (session uids from Chrome profiles),
+  `scripts/finals_store.py` (the guarded overlay, moved out of the seed script).
+- Tests: `tests/test_seed_finals_demo.py` (rewritten, 31 + 1 emulator), `tests/test_finals_evict.py`
+  (6), `tests/test_finals_uids.py` (5).
+- `tools/finals/demo_script.md`: one article, three profiles; coverage line and phone share gone;
+  dates moved to 1–4 Dec; run sheet for the profiles, seed, warm and the 4 Dec morning.
+- No app code changed. Plan reviewed by `plan-reviewer` (REVISE 19 items → all applied → APPROVE).
 
-## Demo articles (chosen from a read-only survey of the staging library as a stock newcomer)
-| Article | Coverage | Notes for the seeded reader |
-|---|---|---|
-| The Hindu, "Stock markets close lower amid elevated crude oil, rising inflation" `25e4b7ff` | 25 of 28 | FPI, Bond yields, RBI, Kospi, Hang Seng Index, Securities Transaction Tax; guess on BSE Sensex; "Know this?" on Brent crude |
-| ET, "Rate cut cycle near turning point. What lies ahead for Indian bonds?" `a657ec2c` | 12 of 12 | OMO, Monetary tightening, Risk-free rate, Imported inflation, US treasury bonds, RBI, Benchmark bond |
-| ET, "Fuel, finance shocks already hitting global economy; India better placed" `d7f28d43` | 15 of 15 | Bond yields, Current account deficit, Fiscal deficit, RBI, debt-to-GDP ratios |
+## The readers
+| Role | Chrome profile | Demo persona | What the seed gives them | What the stage shows on the shared article |
+|---|---|---|---|---|
+| professional | Gloss Professional | trader (`?persona=trader`) | the history; BSE Sensex marked fuzzy | 2 notes (RBI; BSE Sensex comes back as a note: spaced repetition is "not relevant" for professionals, so a due fuzzy idea becomes a note, not a prompt); no Know this?, Try first or pre-read; recheck "link"; catch-up digest |
+| student | Gloss Student | policy_student | the history; guess recipe on BSE Sensex; a learning goal on finance (DEMO_GOALS_ENABLED; built through the goals route's own check, ids and labels only); 2 ideas marked "I don't know this" | 6 notes; pre-read questions (3 cached, Hydrogen); Try first on BSE Sensex (now and +12 h); Know this? on Capital flight, the schedule's due idea; recheck "prompt" (goal subject); revision digest with the due idea |
+| self_directed | Gloss Explorer | newcomer (default) | the history; Hindi (`language hi`, `script native`, `think_language hi`); 2 ideas marked "I don't know this" | 6 notes in Hindi; Know this? on Brent crude (the persona's schedule ideas sit outside the article, so they don't take the one prompt); saves-to-goal offer Economics; exploration digest: 3 ready, 2 fuzzy, notes trend fewer, 2 coming due |
 
-Avoids the weak-coverage tech and business articles (STATUS: 2 of 8, 2 of 9).
+Shared Leitner seeds (`persona_schedules/{persona}`, w3-retention's shape, validated by
+`seed_demo_schedules.validate`; shared demo content outside export and delete): trader BSE Sensex
+(fuzzy, due); policy_student Capital flight (due, in the article) plus Federal Reserve and Indian
+Rupee (not due); newcomer Federal Reserve and Indian Rupee (due, outside the article). None exist
+on staging today (the dry run prints what it would overwrite). A reader reads the seed until their
+first schedule write on stage (opening a note, a Know this? answer), which copies it.
+
+## How it works (changes from round 1)
+- **Uids from Chrome**: `--from-chrome` maps the profile names through Chrome's `Local State`,
+  copies only the staging origin's IndexedDB folder of each Gloss profile to a temp dir (Chrome
+  locks the live one) and extracts the 28-character uid next to its `uid` key. The same record
+  holds the session's tokens: never printed, stored or logged (test with fake tokens). Output and
+  this report carry a masked uid and `uid_hash` only. Several candidates in a profile (an old
+  session after "End demo"): the one that exists, is anonymous and is fresh or seeded.
+- **Checks** call `get_annotations`, `get_offer`, `build_digest`, `_preread_allowed` and the
+  pre-read cache's `servable` directly, each on a fresh throwaway overlay (a Know this? on a
+  scheduled idea writes the schedule, so checks never share one). Expected scheduled ideas are
+  read back from the stored seeds. Staging's flags are loaded from the env file and a check fails
+  if one is off. The pre-read and recheck routes are never called in seed or checks (they
+  generate on a miss).
+- **Guard**: a session with `schedule`, `goals` or `rechecks` counts as used. Writes only under the
+  three `users/{uid}` and the three `persona_schedules` documents.
+- **Warm** (dry run shows everything; `--apply --max-evict N` spends):
+  1. Evicts on the shared article and the explorer's fallback article only: restatement and
+     Background entries (style normal, span mode) whose `models.generate` isn't MODEL_WRITER
+     (definition-only outcomes included), translations made from them or translated by another
+     model, their romanised copies, and the pre-read entry when stale. Other styles (simpler
+     notes, w3-retention's warm) and paragraph entries are listed, never deleted. The live delete
+     re-reads every key, refuses a key that no longer belongs to the article, and refuses more
+     than the approved count.
+  2. Per reader, a temporary anonymous reader on the same persona, seeded with the stage anchor,
+     asks staging (every request with `persona=`) for each card twice; explorer: Hindi twice, every
+     verified card must come back `translated`; student: pre-read twice, pass 2 ≥ 2 questions;
+     professional and student: why-true on each note.
+  3. Hydrogen proof by the exact keys behind each response (and their Hindi translations):
+     verified and writer-written, else evict those keys and warm once more (`--loops 1`), else
+     FAIL with names.
+  4. Recheck points in-process (MODEL_QUALITY, GROUNDING_CHECK_ENABLED from the env file).
+  5. Reads `ops/spend/days/{today}` before and after; stops when it rose more than $1.50.
+  Temp readers are deleted in `finally`.
+- **Deviation from the brief**: the brief warms 3–5 demo-path articles; Sourabh asked for one
+  article across three readers. One fallback article (ET bonds, a657ec2c) is warmed in English for
+  the explorer, so fallbacks use warmed content. Round 1's other article (d7f28d43) left the path.
 
 ## Evidence
 
-### Dry run on staging (2026-11-24 17:55 UTC; staging rev `readlayer-api-finals-00013-gk5`, branch base `9a1c5ae`)
-Run with a uid that doesn't exist yet, so the dry run simulates a fresh session in memory. Nothing
-was written. **Abridged:** the readiness list, `<anchor>`, `[10 ids]` and the shortened check
-details are summaries, not the script's literal lines; the full output is reproducible with the
-same command. The `uid_hash` uses the local salt (staging's is a secret), so it won't match
-staging logs; it only tells sessions apart in this output.
+### Seed dry run on staging (26 Nov 08:33 UTC, `--simulate`, three sessions that don't exist yet)
+Nothing written. Abridged: event lines are left out (shown with `--full`); full output reproducible
+with the same command.
 ```
-project readlayer-sourabh-26 · database finals
-no users/{uid} yet: the dry run simulates a fresh demo session in memory
-reader uid_hash 5d94e708534ebfc1 · state fresh
-guess concept: BSE Sensex (recipe on history read 14)
-learned (save blockers): ['Monetary policy', 'Central bank']
-fuzzy: ['Government bonds', 'Bond yields']
-readiness when saved: all 8 stretch
-notes shown per history read: [9, 7, 9, 11, 6, 10, 9, 10, 12, 6, 4, 15, 14, 2, 7]
+staging flags: translate_enabled on, grounding_check_enabled on, demo_goals_enabled on, recheck_enabled on
+  persona_schedules/trader before this run: none
+  persona_schedules/policy_student before this run: none
+  persona_schedules/newcomer before this run: none
+[professional] learned (save blockers): ['Tariffs'] · readiness when saved: ready 5, stretch 2, familiar 1
+[professional] schedule seed: BSE Sensex (box 1, due -1 h, fuzzy); in the shared article: BSE Sensex
+[student] guess: BSE Sensex (recipe on history read 14) · learned: ['Valuation']
+[student] marked 'I don't know this': ['Capital flows', 'Gilt-edged securities']
+[student] schedule seed: Capital flight (box 2, due -2 h), Federal Reserve, Indian Rupee; in the article: Capital flight
+[student] learning goal 1e7fe8d69bbb
+[self_directed] learned: ['Monetary policy', 'Central bank'] · marked: ['Government bonds', 'Bond yields']
+[self_directed] schedule seed: Federal Reserve (due -2 h), Indian Rupee (due -1 h, fuzzy); in the article: none
 documents per collection:
-     1  users
-     1  users/{uid}/demo_graphs
-   436  users/{uid}/events
-     8  users/{uid}/saved
-     2  users/{uid}/weekly
-  users/{uid}/demo_graphs/newcomer  knows 137 edges · theta {economics -1.18, finance -1.27, business -0.32, policy -0.73} · rev 17
-  users/{uid}/saved/c0b2c0fd958bc15b88b4a27c6398bc65  {"at": "2026-11-16T08:44:00+00:00", "readiness": "stretch"}
-  users/{uid}/weekly/2026-W47  {"annotations_shown": 89, "content_ids": [10 ids], "words_read": ...}
-  users/{uid}/weekly/2026-W48  {"annotations_shown": 42, "content_ids": [5 ids], "words_read": ...}
-  users/{uid}/events/seed-14-kn-99ae4fa7de  {"at": <anchor>, "concept_id": "c_bse_sensex", "content_id": "08b2c093…", ...}
+     3  persona_schedules
+     3  users
+     1  users/{professional}/demo_graphs    425  users/{professional}/events
+     8  users/{professional}/saved            2  users/{professional}/weekly
+     1  users/{student}/demo_graphs         427  users/{student}/events
+     1  users/{student}/goals                 8  users/{student}/saved
+     2  users/{student}/weekly
+     1  users/{self_directed}/demo_graphs   434  users/{self_directed}/events
+     8  users/{self_directed}/saved           2  users/{self_directed}/weekly
+total 1,326 documents (1,286 events, mostly paragraph dwell)
+```
+```
 feature checks:
-  PASS  notes 25e4b7ff: 6 notes (need 4), coverage 25 of 28 terms
-  PASS  know-this prompt on the first article: Brent crude
-  PASS  notes a657ec2c: 7 notes (need 3), coverage 12 of 12 terms
-  PASS  notes d7f28d43: 5 notes (need 3), coverage 15 of 15 terms
-  PASS  guess-first on the first article (now): BSE Sensex
-  PASS  guess-first on the first article (+12h): BSE Sensex
-  PASS  saves-to-goal offer: offer: economics; saves per topic {finance 2, business 2, policy 1, economics 3}
-  PASS  digest saved ready (now): 3: AI boom could trigger market shocks, Stimulus (economics), RBI MPC Meeting October 2026
-  PASS  digest fuzzy ideas: Bond yields, Government bonds
-  PASS  digest notes trend: 2026-W48: 6.9 vs 11.8 notes per 1,000 words (fewer)
-  PASS  digest saved ready (+12h): 3
-  WAIT  Hindi switched on: waiting for w2-languages
+  PASS  staging flags: all on
+  PASS  [professional] only the trader graph: demo_graphs ['trader']
+  PASS  [professional] notes on the shared article: 2 (need 1): RBI, BSE Sensex
+  PASS  [professional] Try first: none (want none)
+  PASS  [professional] Know this?: none (want none)
+  PASS  [professional] fuzzy idea comes back as a note: fuzzy idea BSE Sensex among the notes
+  PASS  [professional] pre-read questions offered: False (want False)
+  PASS  [professional] recheck offer: link (want link); goal subject False, 539 words, first article False
+  PASS  [professional] digest flavour: catch_up (want catch_up); sections ('saved', 'notes')
+  PASS  [professional] digest notes trend: 2026-W48: 2.9 vs 7.3 notes per 1,000 words (fewer)
+  PASS  [professional] digest saved ready: 1: Govt aims 600 MT capacity under new Nati
+  PASS  [professional] notes in English: profile language=en
+  PASS  [student] only the policy_student graph: demo_graphs ['policy_student']
+  PASS  [student] notes on the shared article: 6 (need 3): foreign portfolio investor (FPI), Kospi, Hang Seng Index, Securities Transaction Tax, Broad-based index, Benchmark index
+  PASS  [student] Try first: BSE Sensex (want one)
+  PASS  [student] Know this?: Capital flight (want a prompt)
+  PASS  [student] due idea asked in the article: asked Capital flight; due in the article Capital flight
+  PASS  [student] Try first (+12h): BSE Sensex
+  PASS  [student] pre-read questions offered: True (want True)
+  PASS  [student] pre-read questions cached: 3 servable (need 2; --warm fills)
+  PASS  [student] recheck offer: prompt (want prompt); goal subject True, 539 words, first article False
+  PASS  [student] the article is in the goal's subject: goal on finance
+  PASS  [student] digest flavour: revision (want revision); sections ('revisit', 'due', 'saved', 'notes')
+  PASS  [student] digest fuzzy ideas: Capital flows, Gilt-edged securities
+  PASS  [student] digest notes trend: 2026-W48: 2.1 vs 8.8 notes per 1,000 words (fewer)
+  PASS  [student] digest ideas coming due: Capital flight
+  PASS  [student] notes in English: profile language=en
+  PASS  [self_directed] only the newcomer graph: demo_graphs ['newcomer']
+  PASS  [self_directed] notes on the shared article: 6 (need 4): foreign portfolio investor (FPI), Bond yields, RBI, Kospi, Hang Seng Index, Securities Transaction Tax
+  PASS  [self_directed] Try first: none (want none)
+  PASS  [self_directed] Know this?: Brent crude (want a prompt)
+  PASS  [self_directed] schedule leaves the article's prompt alone: seeded ideas Federal Reserve, Indian Rupee, none in the article
+  PASS  [self_directed] pre-read questions offered: False (want False)
+  PASS  [self_directed] recheck offer: none (want none); goal subject False, 539 words, first article False
+  PASS  [self_directed] saves-to-goal offer: offer: economics; saves per topic {'finance': 2, 'business': 2, 'policy': 1, 'economics': 3}
+  PASS  [self_directed] digest saved ready (now): 3: AI boom could trigger market shocks, Ban, Stimulus (economics) - Wikipedia, RBI MPC Meeting October 2026: Repo rate 
+  PASS  [self_directed] digest flavour: exploration (want exploration); sections ('saved', 'revisit', 'due', 'notes')
+  PASS  [self_directed] digest fuzzy ideas: Bond yields, Government bonds
+  PASS  [self_directed] digest notes trend: 2026-W48: 5.5 vs 11.8 notes per 1,000 words (fewer)
+  PASS  [self_directed] digest ideas coming due: Federal Reserve, Indian Rupee
+  PASS  [self_directed] digest saved ready (+12h): 3: AI boom could trigger market shocks, Ban, Stimulus (economics) - Wikipedia, RBI MPC Meeting October 2026: Repo rate 
+  PASS  [self_directed] notes in Hindi: profile language=hi; staging TRANSLATE_ENABLED on
 dry run: nothing written (pass --apply)
 ```
-The full output (every document) is reproducible with the same command; 436 of the documents are
-events (mostly paragraph dwell: the two Wikipedia reads have many paragraphs).
 
-### Feed dry run on staging
-`--feed`: 54 outlet feeds fetched, 0 failed, 14 `rec_cache/outlets:*` documents would be written
-(economics 31 items, technology 71, ...). Nothing written; snapshot rebuild skipped in dry run.
+### Warm dry run on staging (26 Nov 08:34 UTC, `--simulate --warm`)
+Nothing evicted or generated. In simulation the schedule seeds are not stored yet, so the
+professional's fuzzy-idea card is missing (22 English cards and 9 why-true after the seed).
+```
+eviction (writer vertex_ai/gemini-4-hydrogen): 13 documents
+  25e4b7ff: evict 13 cache entries {'background': 7, 'restatement': 6}, written by {'vertex_ai/gemini-3.8-flash': 13}; keep {'restatement': 4}
+  25e4b7ff: pre-read questions: kept (vertex_ai/gemini-4-hydrogen, 3 questions)
+  25e4b7ff: not the writer but not evicted (other style or paragraph mode): {'background, paragraph': 1, 'restatement, paragraph': 1}
+  a657ec2c: evict 0 cache entries {}, written by {}; keep {}
+  a657ec2c: pre-read questions: kept (vertex_ai/gemini-4-hydrogen, 3 questions)
+[professional] 1 cards (1 on the shared article); why-true
+[student] 7 cards (7 on the shared article); pre-read; why-true
+[self_directed] 13 cards (6 on the shared article); Hindi
+recheck points: not cached
+simulated: the schedule seeds aren't stored yet, so the professional's fuzzy-idea
+note is missing from these counts (one more card after the seed)
+cost:
+  English cards 21 × $0.0136 · Hindi 6 × $0.02 · why-true 8 × $0.012 · pre-read 0 × $0.045 · recheck points 1 × $0.006
+  expected $0.51 if nothing is cached (cached cards are free; restatements are shared across readers, so less)
+  upper bound $1.01 (one retry per part); $1.41 with one re-warm loop
+staging spend today so far: $7.24
+dry run: nothing evicted or generated (to run: --apply --max-evict 13)
+```
 
 ### Tests
-- `uv run pytest -q`: 1677 passed, 8 skipped (finals before: 1651 / 7; +26 and the emulator test
-  skipped outside the emulator). `ruff check .` clean.
-- The end-to-end test seeds at the real clock (the routes read it, and the digest counts 7 days),
-  so it doesn't expire; the warm loop is tested with a fake staging client.
-- `make test-emulator`: 7 passed (6 existing + `test_apply_twice_against_the_emulator_writes_once`).
-- The end-to-end test seeds a fixture library and reads it back through the real routes
-  (`/v1/me/digest`, `/v1/me/saved/shape`, `/v1/content/{id}/annotations?guess=1`) with
-  `app.llm._litellm` patched to raise: no model call anywhere in the seed.
+- `uv run pytest -q`: 2826 passed, 15 skipped (finals at merge: w3-reasoning's follow-up recorded
+  2784 / 14 before w2-evals' later fixes; this stream adds 42 and the emulator test). `ruff check`
+  and `ruff format --check` clean.
+- `make test-emulator`: 14 passed, including `test_apply_twice_against_the_emulator_writes_once`
+  (three readers, the second run writes nothing).
+- The end-to-end test seeds the fixture library at the real clock and reads it back through the
+  real routes for each persona (annotations with `?guess=1`, digest flavours, saved shape, recheck
+  offer) with `app.llm._litellm` patched to raise: no model call anywhere in the seed.
 
 ## Cost
-- Spent: $0 (no model calls; Firestore reads only).
-- Warm, not run: 19 notes on the 3 demo articles (18 notes plus the BSE Sensex guess note), at
-  most 19 × $0.0136 ≈ $0.26 for English if none is cached (cached notes are free; the copied
-  production cache may already hold some restatements). The Hindi pass roughly doubles it, so
-  about $0.52 worst case. With Check Grounding on, every restatement misses its cache once (key
-  gains `+cg1`), about $0.002 more per note. The 40-a-day anonymous cap is tight for one temporary
-  reader: up to 38 uncached generations if nothing is cached and translations count against it;
-  growth adding a note could hit it (the run reports `capped`, and a rerun next day finishes it).
-  The shared `finals` ledger was at $2.67 of $4 on 2026-11-24 (w2-languages), so the warm waits
-  for a UTC day with room, and I tell w2-languages before it runs.
+- Spent: $0 (Firestore reads only; no model calls).
+- **Warm, not run** (dry run above, with the professional's extra note after the seed): 22 English
+  cards, 6 Hindi, 9 why-true claims, recheck points; pre-read already Hydrogen (kept, $0).
+  Expected about $0.53 if nothing is cached, upper bound about $1.05 with one retry per part,
+  about $1.47 with one re-warm loop. Under the $2 run cap; stream total so far $0. Per-card
+  figures: $0.0136 English (w1-models gate average), $0.02 Hindi (inferred: about a cent a part;
+  w2-languages documents no per-card figure), $0.012 why-true (w3-reasoning re-gate), $0.006
+  recheck points.
+- **Ledger**: staging had spent $7.24 of its $10 day (UTC 26 Nov) at 08:33 UTC, with other streams
+  running gates. The warm's worst case fits ($8.71), but `llm.py` refuses calls at $10, so run the
+  warm when there's room or on a fresh UTC day; the warm prints the ledger before and stops at a
+  $1.50 rise.
+- 4 Dec morning warm: only cards whose band drifted regenerate (cents).
 
-## Sourabh's decisions (2026-11-25, in this session)
-1. The stage session is in Chrome on this Mac (it's the demo laptop): I start the demo there, read
-   the uid, and apply the seed.
-2. Check Grounding goes on staging **before** the warm (integrator: the flag plus
-   `discoveryengine.groundingConfigs.check` for the staging service account).
-3. Warm (English, then Hindi once merged) and `--feed --apply` approved, for a UTC day with room
-   on the ledger.
-
-## Still open for Sourabh
-- **Hydrogen or cached Flash notes?** Cache keys hold no model id, so cached restatements on
-  staging are Flash-written; demoing Hydrogen needs eviction or a prompt-version bump.
-- **Demo Day date**: I assumed Monday 30 Nov (integrator). The seed must run on the morning, in
-  the demo's ISO week.
+## Open for Sourabh
+1. Create the three Chrome profiles and start the demo in each (demo script, setup 1–3).
+2. Approve the seed `--apply` (the counts above, per reader) and the warm `--apply` (cost above).
+3. Hindi is on the explorer only (the flow you approved for the newcomer in round 1; one Hindi
+   warm). Say if another reader should show Hindi too (about $0.12 more per reader).
 
 ## Open risks
-- Reseeding on the morning moves the history to that week; if the morning run is skipped, the
-  digest shows last week as "this week" empty ("A quiet week") and the notes trend disappears.
-- Bands drift slightly between the warm (anchor of the seed) and the stage (hours later); the
-  morning warm regenerates any Background that misses.
-- Hindi is wired by field name only; verify after w2-languages merges (the check turns from WAIT
-  to PASS or FAIL by itself).
-- The phone is a fresh anonymous reader; step 8 shares a stored library article to avoid a new
-  ingest.
+- The 4 Dec reseed must run after 08:00 SGT (00:00 UTC) on the day, from this Mac with gcloud; it's
+  a script run against staging, not a code change, so the freeze doesn't block it. Skipped: the
+  digest shows last week as this week, and rehearsal has used up the prompts and the guess.
+- Each session is seeded for one persona; switching the persona picker on stage shows an empty
+  graph. The Professional and Student bookmarks must keep `?persona=…`.
+- A Know this? answered or a note opened in rehearsal writes the reader's own schedule (it then
+  stops reading the shared seed); reseed after every rehearsal.
+- Recheck on stage: a comparison takes 8–50 s; the script shows the offer only.
+- The trader's fuzzy idea (BSE Sensex) is also the student's Try first concept; harmless (separate
+  readers), noted so nobody is surprised.
+- Bands drift slightly between the warm and the stage; the morning warm regenerates any Background
+  that misses.
 
 ## For the integrator
-- After w2-languages merges: put `TRANSLATE_ENABLED: "true"` in the staging env file (and grant
-  the translate role) before the dry run; the Hindi check must PASS; warm adds the Hindi pass by
-  itself. The demo script's dates (29 and 30 Nov) are provisional until Sourabh confirms.
-- `--warm` and `--feed --apply` cost money and need Sourabh's yes; both are separate commands.
-- No deploy needed for this stream (script and docs only).
+- Merge order: w2-seed last, as planned. No deploy needed (scripts, tests, docs).
+- Staging must keep TRANSLATE_ENABLED, GROUNDING_CHECK_ENABLED, RECHECK_ENABLED and
+  DEMO_GOALS_ENABLED on through 4 Dec (the seed's checks fail otherwise), and run warm on Demo Day
+  (decision 3).
+- The warm writes only under `explanations` (evictions, and the cards staging writes),
+  `reasoning_preread/25e4b7ff…`, `recheck_points` and temporary `users/{temp}` trees (deleted).
+
+## Round 1 (24–25 Nov, superseded)
+One newcomer reader across three articles, with the coverage line and the phone share step; see
+git history of this file (`7eab897`, `5260fbb`) for the 24 Nov dry run and decisions.

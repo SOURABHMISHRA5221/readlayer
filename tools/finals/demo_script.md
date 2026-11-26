@@ -1,77 +1,93 @@
-# Demo Day click path (3 minutes)
+# Demo Day click path (3 minutes): one article, three readers
 
-The demo runs on staging: web `https://readlayer-sourabh-26--finals-z8iq0tdm.web.app` (preview
-channel `finals`; the integrator prints the current URL after each deploy), API
-`readlayer-api-finals`. The reader is a seeded demo session: a Newcomer (a software engineer
-meeting economics) with two weeks of reading behind them. Seed script:
-`apps/api/scripts/seed_finals_demo.py`; how the history is built is in its docstring and in
-`tools/finals/reports/w2-seed.md`.
+Demo Day is **Friday 4 December** in Singapore (rehearsals 1–3 Dec). The demo runs on staging: web
+`https://readlayer-sourabh-26--finals-z8iq0tdm.web.app` (preview channel `finals`; the integrator
+prints the current URL after each deploy), API `readlayer-api-finals`.
 
-Marked **(after merge)**: needs w2-languages on staging **and** `TRANSLATE_ENABLED=true` in the
-staging env (plus `roles/cloudtranslate.user` for its service account); without the flag every
-note stays English. The seed's Hindi check fails until both hold. Marked **(flag)**: needs
-`GROUNDING_CHECK_ENABLED` on staging, Sourabh's call.
+The story: the same article, opened by three readers who want different things from reading. Each
+reader is an anonymous demo session in its own Chrome profile on the stage Mac, seeded with two
+weeks of reading by `apps/api/scripts/seed_finals_demo.py` (how the history is built:
+its docstring and `tools/finals/reports/w2-seed.md`).
 
-**Dates are provisional** until Sourabh confirms Demo Day: the headings below assume rehearsal on
-Sunday 29 Nov and Demo Day on Monday 30 Nov. What matters for the seed is that the morning run
-happens in the demo's own ISO week (UTC), the same day as the demo.
+| Chrome profile | Demo persona (picker label) | Intent | Explanations framed in |
+|---|---|---|---|
+| Gloss Professional | Markets trader (`?persona=trader`) | professional: understand and keep up | cricket |
+| Gloss Student | Policy student (`?persona=policy_student`) | student: understand, practise, retain | law |
+| Gloss Explorer | Newcomer (no param) | self-directed: explore and build | software |
+
+The shared article: **"Stock markets close lower amid elevated crude oil, rising inflation"**
+(The Hindu, in the library). What each reader sees on it, from the dry run on 26 Nov (the morning
+run prints the day's list; use its names if they differ):
+- **Explorer**: 6 notes (foreign portfolio investor, Bond yields, RBI, Kospi, Hang Seng Index,
+  Securities Transaction Tax), in Hindi; **Know this?** on Brent crude.
+- **Student**: 6 notes (FPI, Kospi, Hang Seng Index, Securities Transaction Tax, Broad-based
+  index, Benchmark index); **Before you read** with 3 questions; **Guess first?** on BSE Sensex;
+  **Know this?** on Capital flight (an idea coming due on their review schedule); the recheck
+  offer ("Want to put it in your own words?") at the end (they hold a goal on finance).
+- **Professional**: 2 notes (RBI, and BSE Sensex, which they marked fuzzy and which comes back on
+  its own); no prompts.
 
 ## Setup
 
-### The day before (29 Nov, provisional: rehearsal)
-1. On the demo laptop, in the Chrome profile you'll present from, open the staging web URL and
-   click **Try the demo**. Don't open an article.
-2. Read the session's uid: DevTools > Application > IndexedDB > `firebaseLocalStorageDb` >
-   `firebaseLocalStorage` > the `firebase:authUser:…` entry > `value.uid`. Close the tab.
-3. `cd apps/api && uv run python -m scripts.seed_finals_demo --uid <uid>` (dry run: every check
-   must say PASS), then the same with `--apply`. Then warm the notes:
-   `… --warm --uid <uid> --api https://readlayer-api-finals-d2sfihz3za-el.a.run.app --apply`
-   (costs money: see the report for the estimate; check the day's staging spend first).
-4. Fill For you: `… --feed --apply`.
-5. Rehearse the path below. Rehearsing uses up the guess (a guessed idea rests 7 days) and adds
-   this week's notes, so the morning step reseeds.
+### Once: the three profiles (Sourabh)
+1. Create the Chrome profiles **Gloss Professional**, **Gloss Student** and **Gloss Explorer**.
+2. In each, open the staging web URL. On the landing page's demo, pick the persona from the table
+   (Markets trader / Policy student / Newcomer), then click **Try the demo**. Don't open an
+   article. Bookmark the page you land on (Professional and Student: the address must keep
+   `?persona=…`; without it the API serves the newcomer, an empty graph).
+3. Tell the seeding session; it reads the three sessions from the profiles' files itself
+   (`--from-chrome`: only the uid, never the session's tokens), so no DevTools.
 
-### Demo Day morning (Monday 30 Nov, provisional; after 05:30 IST, when the UTC week turns)
-6. Close the staging tab first (page requests mid-replay would land in the history), then
-   `… --uid <uid> --apply --reset`, then `… --uid <uid>` again: every check PASS.
-7. `… --warm --uid <uid> --api … --apply`: pass 1 shows how many notes were already warm and
-   generates only the rest; pass 2 must be all cache hits.
-8. Open the staging URL in the same Chrome profile: the library should load as the demo reader
-   (no landing page). Keep this tab; don't open other articles before going on stage.
+### Seed and warm (runs from this Mac; `cd apps/api`, S = `uv run python -m scripts.seed_finals_demo`)
+4. `S --from-chrome` (dry run: every check PASS), then `S --from-chrome --apply`.
+5. `S --from-chrome --warm --api https://readlayer-api-finals-d2sfihz3za-el.a.run.app` (dry run:
+   eviction count and cost), then the same with `--apply --max-evict N` (N from the dry run).
+   Costs money: see the report. It ends "warm OK" when every card is cached, verified and
+   Hydrogen-written, the Hindi cards are translated and the pre-read questions serve.
+6. Rehearse the path below (1–3 Dec).
 
-### Never on the stage session
-Don't click **End demo** or **Sign out**, don't clear site data, don't open a private window:
-any of these ends the seeded session, and a new one starts empty. In rehearsal, don't press
-**Not now** on "Make this a goal?" (the browser remembers it; a reseed doesn't bring it back).
+### Demo Day morning (Fri 4 Dec, after 08:00 SGT = 00:00 UTC, so seed and demo share a UTC day)
+7. Close the three staging tabs (page requests mid-replay would land in the history), then
+   `S --from-chrome --apply --reset`, then `S --from-chrome` again: every check PASS.
+8. `S --from-chrome --warm --api … ` (dry run) then `--apply --max-evict N`: notes already warm
+   are cache hits; only band drift regenerates.
+9. Staging runs warm on Demo Day (min instances, integrator; Sourabh's decision 3). Open each
+   profile's bookmark: the library loads as that reader. Keep the three windows; don't open other
+   articles before going on stage.
+
+### Never on a stage session
+Don't click **End demo** or **Sign out**, don't clear site data, don't open a private window: any
+of these ends the seeded session. Don't switch the persona picker (each session is seeded for one
+persona only). In rehearsal don't press **Not now** on "Make this a goal?" or **Don't show
+again** on any prompt (remembered in the browser or the profile; a reseed doesn't bring them
+back). Opening the article in rehearsal uses up today's prompts and writes the review schedule:
+reseed (step 7) after every rehearsal.
 
 ### Extension (setup only, not in the 3 minutes)
 The extension isn't published. Ask the integrator for a fresh build
-(`tools/finals/deploy_staging.sh --ext`). On the demo laptop first **disable or remove the
-production Gloss extension** (the staging build has the same extension id), then
+(`tools/finals/deploy_staging.sh --ext`). On the stage Mac first **disable or remove the
+production Gloss extension** in each Gloss profile (the staging build has the same id), then
 chrome://extensions > Developer mode > **Load unpacked** > `apps/extension/dist`.
-
-### Android phone
-Install the staging web app on the phone (open the staging URL in Chrome > Add to Home screen),
-so Gloss appears in the share sheet. The phone is a different browser, so a different anonymous
-reader: it opens shared links as a fresh Newcomer, not the seeded one. That's fine for this step,
-which shows the share, not the history.
 
 ## The path
 
-| # | Click | What appears | Say (one line) | If it fails |
+| # | Profile · click | What appears | Say (one line) | If it fails |
 |---|---|---|---|---|
-| 1 | In the library, open **"Stock markets close lower amid elevated crude oil, rising inflation"** (The Hindu). | The article, untouched, with about 6 terms marked and the line **"25 of 28 terms recognised"** under the title. | "Same article for everyone; the marks are only what *this* reader is likely to miss." | Search the library for "crude". If marks are missing, reload once (staging scales from zero). |
-| 2 | Point at the coverage line. | "25 of 28 terms recognised · 3 aren't in the glossary yet, so they can't get a note." | "We say how much of the page we could check, so a quiet page isn't a mystery." | Skip; it's a detail line. |
-| 3 | Click the marked term **Bond yields** (the other notes: FPI, RBI, Kospi, Hang Seng Index, Securities Transaction Tax). | The note in **Hindi** **(after merge)**, English terms kept beside their translation ("repo rate (रेपो दर)"): **Background** (in software terms) and **What the author is saying**, then **From the article** (the evidence quote) **(flag)** and **Why am I seeing this?** | "This reader thinks in Hindi, so the note is in Hindi; both parts were verified against the article before anyone sees them, and here's the sentence it rests on and why it was shown to me." | "Writing an explanation…" for more than 5 s: close it and open another marked term (all were warmed). Before w2-languages is on staging the note is in English; skip the Hindi line. |
-| 4 | On the same card, press **Show in English** once **(after merge)**; press **Show in हिन्दी** to go back. | The verified English note the translation was made from, instantly; the button then reads **Show in हिन्दी**. | "The translation is checked against this English note, numbers and hedges included; if it fails, you get the English instead." | A note that's already English (its button reads **Explain in हिन्दी**) is that safety rule at work: say so and move on. Don't switch more than twice in one topic: a third same-direction switch asks "Explain finance notes in English from now on?" (dismiss it if it appears). The reader's language is on Profile > **Notes in**; don't change it on stage. |
-| 5 | Find **BSE Sensex** in the first paragraphs: it has only the **Guess first?** chip (no note of its own yet); click it and pick an answer. | Three stored definitions; after the pick, right or wrong, then the note. | "When you're halfway on an idea we ask before telling; a guess teaches more than a gloss." | No chip: reseed was skipped after rehearsal. Skip the step. |
-| 6 | Go back to the library, open the **Saved** tab. | 8 saved pieces; three say **Ready for you now**; above them **Make this a goal?** for Economics (3 saves). | "These were a stretch when I saved them. This week I learned central banks and monetary policy, so they're ready now, and my saves suggest a goal." | The offer is missing: someone pressed **Not now** in rehearsal (it's remembered in this browser). DevTools > Application > Local Storage > delete `gloss:saves-goal-dismissed`, reload. Demo readers see the offer but can't save the goal ("Sign in with Google to keep goals"); don't click it. |
-| 7 | Open `/digest` (type it after the staging URL). | **Your week in Gloss**: 3 saved pieces ready, 2 ideas worth another look (Bond yields, Government bonds), and fewer notes per 1,000 words than last week. | "The weekly digest is built from counts only: no model, nothing stored." | "A quiet week": the seed didn't run this week (run step 6). Push shows "not set up in this build" until the VAPID key exists; don't demo push. |
-| 8 | On the Android phone, in Chrome open the ET bonds article (keep it open in a tab beforehand: `https://economictimes.indiatimes.com/markets/stocks/news/rate-cut-cycle-near-turning-point-what-lies-ahead-for-indian-bonds/articleshow/134671117.cms`), **Share > Gloss**. | Gloss opens the link straight into the stored article with its notes (for the phone's own fresh Newcomer). | "Reading on your phone? Share the link to Gloss and it opens with notes for you." | No Gloss in the share sheet: open the staging app and paste the link into **Open any link**. Use this stored article: a new URL makes a fresh reader analyse a new page, which takes longer and costs a model call. |
+| 1 | **Explorer** · open the shared article from the library. | The article, untouched, about 6 terms marked; **Know this?** beside Brent crude. | "Same article for everyone; the marks are only what *this* reader is likely to miss." | Search the library for "crude". No marks: reload once. |
+| 2 | Explorer · click **Bond yields**. | The note in **Hindi**, English terms kept beside the translation: **Background** (in software terms), **What the author is saying**, **From the article**, **Why am I seeing this?** | "This reader thinks in Hindi and in software. Both parts were checked against the article before anyone sees them, and here's the sentence it rests on." | "Writing an explanation…" over 5 s: close it, open another marked term (all were warmed). |
+| 3 | Explorer · press **Show in English**, then **Show in हिन्दी**. | The verified English the translation came from, instantly, and back. | "The translation is checked against this English note, numbers and hedges included; if it fails, you get the English." | A note already in English (button **Explain in हिन्दी**) is that safety rule at work: say so. Don't switch more than twice in one topic (a third asks "Explain finance notes in English from now on?"). |
+| 4 | Explorer · back to the library, **Saved** tab. | 8 saved pieces, 3 **Ready for you now**; **Make this a goal?** for Economics. | "Saved as a stretch; this week I learned central banks, so they're ready, and my saves suggest a goal." | No offer: someone pressed Not now in rehearsal: DevTools > Local Storage > delete `gloss:saves-goal-dismissed`, reload. |
+| 5 | **Student** · open the same article. | **Before you read** with 3 questions above the text; about 6 notes. | "Same page, a student. Before reading: three questions the article answers, to read with a purpose." | No questions: skip; say it's the student's default. |
+| 6 | Student · **BSE Sensex** has a **Guess first?** chip: click it, pick an answer. | Three stored meanings; then the note, with no right-or-wrong scoring. | "Halfway on an idea? We ask before telling; a guess teaches more than a gloss." | No chip: the morning reseed was skipped. Skip the step. |
+| 7 | Student · **Know this?** beside Capital flight. | The prompt; answer either way. | "Capital flight was due for review on this student's schedule, so it's asked here, in the article, not in a quiz." | No prompt: skip. |
+| 8 | Student · scroll to the end. | **Want to put it in your own words?** with **Let me try** / **Not now** (they hold a goal on finance). Don't start it on stage (a check takes 8–50 s), and don't press Not now (remembered). | "After articles in their goal subject, students can put it in their own words, typed or spoken, and nothing they write is saved." | No offer: skip. |
+| 9 | **Professional** · open the same article. | Two marks only: RBI and BSE Sensex. No prompts, no questions. | "A trader knows most of this page; Gloss stays out of the way. BSE Sensex they marked fuzzy last week, so it comes back as a note, not a quiz." | More marks: fine, say the same. |
+| 10 | Professional · on the RBI note, **Why would this be true?** (the report names the note that came back with sentences). | Up to 3 sentences from the article under **What the article says around this**. | "It shows the article's own support; it never says true or false." | "The article states this without giving its reasoning here.": that's the honest answer; move on. |
 
-Timing: steps 1–5 about 100 s, 6–7 about 50 s, 8 about 30 s.
+Timing: Explorer 1–4 about 75 s, Student 5–8 about 65 s, Professional 9–10 about 30 s; 10 s spare
+for `/digest` in any profile (catch-up, revision-led, exploration-led), only if ahead.
 
 ## Checks before going on stage
-- Seed dry run on the morning: all PASS (Hindi shows WAIT until w2-languages is on staging).
-- Warm pass 2: all cache hits.
-- `/health` on the staging API is 200; the staging tab shows the library as the demo reader.
+- Seed check on the morning (`S --from-chrome`): all PASS.
+- Warm on the morning: "warm OK".
+- `/health` on the staging API is 200; each profile's bookmark shows the library as its reader.
