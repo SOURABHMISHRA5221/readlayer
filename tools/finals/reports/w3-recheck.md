@@ -288,3 +288,17 @@ signed-in reader, as agreed.
 the recheck unavailable for students and self-directed readers (no link either), while a
 professional keeps the link. The spec says pause stops prompts; if students should keep the quiet
 link while paused, that is a one-line change in `policy.offer`.
+
+## Follow-up: demo readers' goals (after w3-persona f28f546)
+- `router._reading` loads `users/{uid}/goals` when `ctx.persona is None or
+  demo_goals(ctx.caller)` (`app.me.goals.demo_goals`: an anonymous caller with
+  `DEMO_GOALS_ENABLED`, on in staging). Finals merged into the branch first; `main.py` checked:
+  every router alias is imported once and included once.
+- With the flag on, `policy_student` gets the real prompt on an article in its goal's subject,
+  **but only after that demo persona has opened one other article** (the spec's first-article
+  gate; a demo reader's history lives per persona in `demo_graphs/{persona}`). Demo script: as
+  policy_student, set the goal, open any other article first, then the demo article; the prompt
+  appears at its end. Goals are per anonymous uid, so all three personas share them; only the
+  student uses the goal-subject rule.
+- Test: `test_demo_student_goal_counts_only_with_demo_goals` (flag off → link, on → prompt).
+  Branch after this: pytest 2625 passed / 13 skipped, ruff clean, `make test-emulator` 12 passed. Cost $0.

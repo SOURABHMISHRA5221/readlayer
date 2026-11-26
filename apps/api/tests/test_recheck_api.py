@@ -575,3 +575,23 @@ def test_a_refused_hide_is_a_422_not_a_silent_success(client, monkeypatch):
     monkeypatch.setattr(learning_repo, "set_override", refuse)
     r = client.post("/v1/recheck/art/offer?persona=policy_student", json={"action": "hide"})
     assert r.status_code == 422 and r.json()["detail"] == "hide_refused"
+
+
+@pytest.mark.parametrize("flag,expected", [("false", "link"), ("true", "prompt")])
+def test_demo_student_goal_counts_only_with_demo_goals(client, docs, monkeypatch, flag, expected):
+    from app import config
+
+    monkeypatch.setenv("DEMO_GOALS_ENABLED", flag)
+    config.get_settings.cache_clear()
+    url = "/v1/recheck/art/offer?persona=policy_student"
+    client.get(url)  # creates users/demo1
+    docs.docs["users/demo1/goals/g1"] = {"type": "learning", "topic": "economics", "targets": []}
+    # a demo reader's history lives in its demo graph, per persona: past its first article
+    from datetime import UTC, datetime
+
+    graph = docs.docs.get("users/demo1/demo_graphs/policy_student") or {}
+    docs.docs["users/demo1/demo_graphs/policy_student"] = graph | {
+        "engaged": {"other": datetime(2026, 11, 20, tzinfo=UTC)}
+    }
+    assert client.get(url).json()["offer"] == expected
+    config.get_settings.cache_clear()
