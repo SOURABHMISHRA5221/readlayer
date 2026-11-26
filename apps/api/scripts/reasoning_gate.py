@@ -177,7 +177,7 @@ async def main_async(args: argparse.Namespace) -> int:
     settings = get_settings()
     picked = await pick(args.articles, args.content_ids)
     repo = ReasoningRepo(get_doc_store())
-    claims = round_robin(picked, args.claims)
+    claims = round_robin(picked, args.skip_claims + args.claims)[args.skip_claims :]
     print(f"articles {len(picked)}, note claims {len(claims)}, dry_run={args.dry_run}")
     for d, notes in picked:
         print(f"  {d.content_id[:12]}  notes={len(notes):3d}  {d.title[:70]}")
@@ -278,6 +278,7 @@ def main() -> int:
     parser.add_argument("--content-ids", nargs="*", default=None)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--why-only", action="store_true", help="skip pre-read (already gated)")
+    parser.add_argument("--skip-claims", type=int, default=0, help="start after this many")
     args = parser.parse_args()
     settings = get_settings()
     if settings.firestore_database != "finals":

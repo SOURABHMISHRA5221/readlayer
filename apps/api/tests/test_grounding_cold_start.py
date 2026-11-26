@@ -137,3 +137,18 @@ async def test_warm_up_never_raises_and_is_off_with_the_check(monkeypatch, spend
         assert called == [1]
     finally:
         grounding.set_transport(None)
+
+
+async def test_the_first_concurrent_burst_after_start_is_checked_not_unavailable(short, spend):
+    """The burst that came back "unavailable" on cold instances (A01-A04): four checks fired at
+    once through the shared client before any call has been answered, each slower than the warm
+    deadline. All four are checked; the client is warm afterwards."""
+    grounding.set_transport(client(delay_s=0.2))
+    try:
+        results = await asyncio.gather(
+            *(grounding.check(f"claim {i}", ["fact"], require_fact=None) for i in range(4))
+        )
+        assert all(r.passed for r in results)
+        assert grounding.get_transport().warm is True
+    finally:
+        grounding.set_transport(None)
