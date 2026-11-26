@@ -152,3 +152,19 @@ async def test_the_first_concurrent_burst_after_start_is_checked_not_unavailable
         assert grounding.get_transport().warm is True
     finally:
         grounding.set_transport(None)
+
+
+async def test_the_cold_window_ends_after_the_first_attempts_even_with_no_answer(short):
+    c = client(delay_s=0.0, status=503)
+    for _ in range(grounding.FIRST_CALLS):
+        assert c.cold and c.deadline == 2.0
+        with pytest.raises(GroundingUnavailable):
+            await c({})
+    assert c.warm is False and c.cold is False and c.deadline == 0.05
+
+
+def test_the_cold_window_ends_after_its_time_even_with_no_attempt(short, monkeypatch):
+    c = client(delay_s=0.0)
+    assert c.cold
+    monkeypatch.setattr(grounding, "FIRST_WINDOW_S", 0.0)
+    assert c.cold is False and c.deadline == 0.05

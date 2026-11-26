@@ -42,6 +42,10 @@ TOTAL_DEADLINE_S = 5.0  # the budget read, the call and the ledger write togethe
 # get these deadlines instead; startup makes that first call itself (`start_warm_up`).
 FIRST_DEADLINE_S = 12.0
 FIRST_TOTAL_DEADLINE_S = 13.0
+# The cold window ends at the first answer, or after this many attempts or seconds, whichever comes
+# first: in an outage the long deadline must not apply for the whole life of the instance.
+FIRST_CALLS = 8
+FIRST_WINDOW_S = 120.0
 WARM_UP_TEXT = "Rates were held."  # fixed, content-free text: never anything about a reader
 MAX_FACTS = 200  # API limit
 MAX_FACT_CHARS = 10_000  # API limit
@@ -223,10 +227,18 @@ class CheckGroundingClient:
         self._credentials: Any = None
         self._auth_lock = threading.Lock()  # concurrent first calls fetch one token, not four
         self.warm = False  # True once a call has been answered: normal deadlines from then on
+        self._attempts = 0
+        self._born = time.monotonic()
+
+    @property
+    def cold(self) -> bool:
+        """The first-call deadlines apply: no answer yet, and the window isn't used up."""
+        young = time.monotonic() - self._born < FIRST_WINDOW_S
+        return not self.warm and self._attempts < FIRST_CALLS and young
 
     @property
     def deadline(self) -> float:
-        return DEADLINE_S if self.warm else FIRST_DEADLINE_S
+        return FIRST_DEADLINE_S if self.cold else DEADLINE_S
 
     @property
     def url(self) -> str:
@@ -256,7 +268,9 @@ class CheckGroundingClient:
 
     async def __call__(self, body: dict[str, Any]) -> dict[str, Any]:
         try:
-            async with asyncio.timeout(self.deadline):
+            deadline = self.deadline
+            self._attempts += 1
+            async with asyncio.timeout(deadline):
                 headers = await asyncio.to_thread(self._auth)
                 for attempt in range(2):
                     response = await self._http.post(self.url, json=body, headers=headers)
@@ -312,7 +326,7 @@ async def check(
     started = time.perf_counter()
     send = transport or get_transport()
     # A plain function transport (tests) counts as warm; the real client is cold until answered.
-    total = TOTAL_DEADLINE_S if getattr(send, "warm", True) else FIRST_TOTAL_DEADLINE_S
+    total = FIRST_TOTAL_DEADLINE_S if getattr(send, "cold", False) else TOTAL_DEADLINE_S
     try:
         async with asyncio.timeout(total):
             store = llm.get_spend_store()

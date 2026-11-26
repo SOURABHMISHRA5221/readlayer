@@ -70,7 +70,7 @@ billed, as `service.serve` does. A failed cache write logs and still answers. `r
 covers the three generating routes.
 
 **Check Grounding cold start (b62dcc7, plus a test in the re-gate commit).**
-- Until a call has been answered, every call gets 12 s (13 s in total) instead of 4 s (5 s). This
+- Until a call has been answered (at most the first 8 attempts or 2 minutes, so an outage can't keep it slow), every call gets 12 s (13 s in total) instead of 4 s (5 s). This
   covers the first concurrent burst in any process: the API server, or an eval CLI with no warm-up.
 - Concurrent first calls share one ADC token fetch.
 - Startup makes one fixed-text warm-up call in the background (grounding on only, billed on the
@@ -94,7 +94,7 @@ any live judge run):
 |---|---|---|
 | Word list alone | 5/24 | 4/4 |
 | `question-check-v1` | 23/24 (A02 passed) | 4/4 |
-| `question-check-v2` (A02's rule clarified with a different example) | **24/24** | **4/4** |
+| `question-check-v2` (A02's rule clarified with a different example) | **24/24** (on the set it was tuned on, after v1 missed A02) | **4/4** |
 
 **Why-true**:
 - Run 1 (Check Grounding selection): 0 of 30 claims showed sentences, which caused the rework.
@@ -172,7 +172,7 @@ splitting keeps the text exactly as published), e.g. #6.
 - `apps/api/app/explain/grounding.py`: the cold-start fix (b62dcc7), assigned by Sourabh.
 
 ## Tests and evidence
-- API: `uv run pytest -q` 2238 passed / 10 skipped on the merged branch (burst test included);
+- API: `uv run pytest -q` 2240 passed / 10 skipped on the merged branch (cold-start tests included);
   `ruff check` and `ruff format --check` are clean.
 - New test files:
   - `test_reasoning_pure.py`: pure helpers.
@@ -184,7 +184,7 @@ splitting keeps the text exactly as published), e.g. #6.
     ok entry of this article, and capped; stale entries rebuilt; caches holding no reader id;
     prompt variable sets pinned.
   - `test_reasoning_emulator.py`.
-  - `test_grounding_cold_start.py` (8): the long deadline until the first answer; concurrent cold
+  - `test_grounding_cold_start.py` (10): the long deadline until the first answer; concurrent cold
     calls; a failed first call stays cold; `check()` total deadline; one token fetch for 4 threads;
     the warm-up call and the ledger; warm-up never raises and is off with the check; the first
     concurrent burst after start.
