@@ -16,6 +16,8 @@ export const COPY = {
   placeholder: "What was the article saying?",
   check: "Check",
   checking: "Checking…",
+  /** Shown under the form while the check runs (8 to 50 s): the longest wait in the product. */
+  checkingNote: "Comparing what you wrote with the article's main points. This can take up to a minute.",
   cancel: "Cancel",
   caught: "You caught…",
   touched: "you touched on this",

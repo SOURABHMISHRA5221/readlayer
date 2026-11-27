@@ -267,6 +267,43 @@ def p1_9(b):
         ctx.close()
 
 
+def p1_11(b):
+    """Recheck waiting state: a visible status line. The compare call is HELD and never reaches the
+    API (no model call); it is aborted at the end."""
+    for theme in ("light", "dark"):
+        ctx = context(b, 390)
+        pg = ctx.new_page()
+        start_as(pg, "Student", theme)
+        reader(pg, "policy_student")
+        held = []
+
+        def hold(route):
+            req = route.request
+            if req.method != "POST" or "/offer" in req.url or "/transcribe" in req.url:
+                return route.continue_()
+            held.append(route)
+
+        pg.route("**/v1/recheck/**", hold)
+        pg.evaluate("() => document.querySelector('.reader__end').scrollIntoView()")
+        pg.wait_for_timeout(2500)
+        start = pg.get_by_role("button", name="Let me try")
+        link = pg.get_by_role("button", name="Put it in your own words")
+        (start if start.count() else link).first.click()
+        pg.wait_for_timeout(600)
+        pg.locator("#recheck-text").fill("Markets fell because oil was expensive and prices going up.")
+        pg.get_by_role("button", name="Check", exact=True).click()
+        pg.wait_for_timeout(2000)
+        live = pg.evaluate("() => document.querySelector('.recheck__live').innerText")
+        visible = pg.evaluate("() => document.querySelector('.recheck__live').getBoundingClientRect().height")
+        print(f"p1-11 390 {theme}: held={len(held)} live={live!r} height={visible:.0f}")
+        assert held and live and visible > 10
+        pg.locator(".recheck").first.screenshot(path=os.path.join(SHOTS, f"p1-11-recheck-waiting-held-student-390-{theme}.png"))
+        for r in held:
+            r.abort()
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -279,7 +316,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
