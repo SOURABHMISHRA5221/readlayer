@@ -308,6 +308,8 @@ async def proof(base: DocStore, rows: Sequence[dict], writer: str,
         keys = split_card_id(r["id"])
         for key in keys:
             doc = await base.get(f"{CACHE}/{key}")
+            if (doc or {}).get("part") == "translation" and doc.get("kind") != "verified":  # type: ignore[union-attr]
+                continue  # a failed translation's record: that part shows in English by design
             why = _bad_entry(doc, writer, "generate")
             if why:
                 problems.append(f"{r['label']}: {why}")
@@ -348,6 +350,8 @@ def _bad_entry(doc: dict | None, writer: str, role: str) -> str | None:
         return "not cached"
     if doc.get("kind") != "verified":
         return "definition only (no verified note)"
+    if doc.get("part") == "translation":  # a Hindi card's own entry: its translator wrote it
+        role = "translate"
     model = (doc.get("models") or {}).get(role)
     return None if finals_evict.written_by(model, writer) else f"written by {model}"
 
@@ -361,7 +365,7 @@ async def warm_reader(client: Any, api: str, base: DocStore, recipe: Recipe, pla
     pace = new_pace()
     failed = 0
     try:
-        await s.get("/v1/me")
+        await s.get("/v1/me/profile")  # creates users/{uid} (GET /v1/me is gone: 405)
         live = CaptureStore(base, (user_path(temp), "ops/demo_copies"), send=True)
         await seed_temp(live, temp, recipe, plan, graph, docs, anchor, template)
         notes = await api_notes(s, articles_for(recipe, plan))
@@ -374,8 +378,11 @@ async def warm_reader(client: Any, api: str, base: DocStore, recipe: Recipe, pla
                 hindi_rows, hok = await card_passes(s, demo, spend, HINDI[1], pace)
                 ok = ok and hok
                 if missing := untranslated(hindi_rows):
-                    print(f"  [{plan.role}] not translated: {missing}")
-                    ok = False
+                    # A part that failed the translation checks shows in English: the product's
+                    # safety rule, not a warm failure (27 Nov). None translated at all is one.
+                    print(f"  [{plan.role}] kept in English by the safety rule: {missing}")
+                    if len(missing) == len([r for r in hindi_rows if r.get("kind") == "verified"]):
+                        ok = False
             problems, bad = await proof(base, rows, writer, False)
             p2, b2 = await proof(base, hindi_rows, writer, True)
             problems, bad = problems + p2, bad + b2
