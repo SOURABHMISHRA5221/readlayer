@@ -90,7 +90,7 @@ export default function ProfilePage({ url }: { url: URL }) {
             </section>
             <DomainCards profile={profile} />
             <div className="profile__pair">
-              <Goals demo={!!persona} refreshKey={version} onGoals={setGoalList}
+              <Goals persona={persona} refreshKey={version} onGoals={setGoalList}
                 onShowOnMap={(g) => setMapGoal({ id: g.id, label: g.label })} />
               <WeekCard profile={profile} demo={!!persona} />
             </div>

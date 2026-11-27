@@ -323,3 +323,40 @@ AbortError, which now counts as a timeout too (tested), so the End demo hold app
 
 ## Cost
 $0 (no model calls).
+
+## Demo goals on home and profile (27 Nov, Sourabh's decision)
+
+**What changed**
+- When the server allows demo goals (`DEMO_GOALS_ENABLED`, on in staging) and a demo persona has
+  at least one goal, the home sidebar ("Your goals") and the profile's Goals section show them,
+  laid out as for signed-in readers but read-only: no Remove, no Show on map (the goal map
+  route answers 404 for anonymous callers), no add forms, no "Add one on your profile" link. So a
+  demo reader is never offered free-text goal creation.
+- A 403 (flag off, as in production), an empty list or a failed request keeps "Sign in with Google
+  to set goals." The line also shows while the request is in flight, so with the flag off the
+  page looks exactly as before.
+- `profileApi.goals(persona, signal)` now carries `?persona=` like the other demo calls; signed-in
+  callers pass null and the URL is unchanged (`/v1/me/goals`).
+- The sidebar asks for a demo reader's goals only once the library has answered (`settled`), as
+  the map does, so the request doesn't queue behind a fresh session's setup. Signed-in readers
+  still ask straight away. No API change and no web build flag.
+- Files: `apps/web/src/components/library/Sidebar.tsx`, `apps/web/src/components/profile/Goals.tsx`
+  (prop `demo` replaced by `persona`), `apps/web/src/lib/profileApi.ts`, a one-line hook in
+  `apps/web/src/pages/ProfilePage.tsx`, and `apps/web/test/demoGoals.test.tsx`.
+
+**Tests**
+- `test/demoGoals.test.tsx` (13 cases): for both components, demo + goals (goals shown with the
+  persona in the URL, no links, buttons, forms or inputs, no sign-in line), demo + 403, demo +
+  empty and demo + 500 (sign-in line only), and signed-in unchanged (no persona in the URL; the
+  sidebar's profile link; the profile's Show on map, Remove and both add forms). Plus the sidebar
+  waiting for `settled` for demo readers and not for signed-in readers.
+- Web vitest 494 passed; `pnpm -r typecheck` and `pnpm --filter web build` green.
+
+- Also fixed: the profile's "Your goals didn't load" note now clears when a later request
+  answers (it used to stay next to the list, signed-in readers included).
+
+**Open risk:** goals belong to the demo session, not to one persona (`users/{uid}/goals`, a
+server fact): a goal set as one persona also shows on the other two, with progress worked out per
+persona. For a side-by-side demo of two personas, use two browser profiles.
+
+**Cost:** no cost (no model calls, nothing deployed).

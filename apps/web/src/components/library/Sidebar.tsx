@@ -31,12 +31,17 @@ export function Sidebar({
 }: { persona: PersonaKey | null; demo: boolean; topics: string[]; settled: boolean; onTopic: (d: string) => void }) {  // prettier-ignore
   const [goals, setGoals] = useState<Goal[] | null>(null);
   const wide = useMediaQuery(SIDE_QUERY);
+  // A demo reader's goals show read-only where the server allows them (DEMO_GOALS_ENABLED; a
+  // 403 otherwise). Asked for once the library has answered, as the map is: a fresh demo
+  // session's first requests set up its persona. Signed-in readers ask straight away.
+  const demoReady = demo && settled;
   useEffect(() => {
-    if (demo) return;
+    if (demo && !demoReady) return;
     const ctrl = new AbortController();
-    profileApi.goals(ctrl.signal).then(setGoals).catch(() => setGoals([]));
+    profileApi.goals(demo ? persona : null, ctrl.signal).then(setGoals).catch(() => !ctrl.signal.aborted && setGoals([]));
     return () => ctrl.abort();
-  }, [demo]);
+  }, [demo, demoReady, persona]);
+  const demoGoals = demo && goals !== null && goals.length > 0;
 
   return (
     <aside className="side" aria-label="Your tools">
@@ -77,7 +82,7 @@ export function Sidebar({
         )}
         <section className="side__block">
           <h2 className="side__h">Your goals</h2>
-          {demo ? (
+          {demo && !demoGoals ? (
             <p className="side__note">Sign in with Google to set goals.</p>
           ) : goals === null ? (
             <p className="side__note">Loading…</p>
