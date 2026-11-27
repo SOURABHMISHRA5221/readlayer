@@ -21,6 +21,7 @@ from app.graph.loader import get_graph, load_serving_graph
 from app.ingest.router import router as content_router
 from app.learning.router import router as retention_router
 from app.log import configure_logging, request_id_var
+from app.me.demo_template import router as demo_template_router
 from app.me.goals import router as goals_router
 from app.me.growth import router as growth_router
 from app.me.languages import router as language_router
@@ -125,6 +126,7 @@ v1.include_router(feed_router)
 v1.include_router(goals_router)
 v1.include_router(growth_router)
 v1.include_router(learning_router)  # finals w3-persona
+v1.include_router(demo_template_router)  # finals w2-seed, behind DEMO_TEMPLATES_ENABLED
 v1.include_router(saved_router)
 v1.include_router(digest_router)
 v1.include_router(explain_router)

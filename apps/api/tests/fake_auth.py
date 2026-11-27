@@ -29,6 +29,9 @@ class FakeAuthAdmin:
         self.deleted.append(uid)
         self.users.discard(uid)
 
+    async def exists(self, uid: str) -> bool:
+        return uid not in self.deleted
+
 
 def token(uid: str = "u1", anonymous: bool = False) -> str:
     return f"test:{'anonymous' if anonymous else 'google.com'}:{uid}"

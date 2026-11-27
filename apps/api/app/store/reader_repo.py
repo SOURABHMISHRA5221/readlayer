@@ -77,6 +77,7 @@ USER_SUBCOLLECTIONS = (
     "rechecks",
     "recheck_counts",
     "recheck_audio_counts",
+    "demo_copy_counts",  # finals w2-seed: demo template copies that UTC day
 )
 EVENT_TTL = timedelta(days=90)
 MAX_WEEKLY_CONTENT_IDS = 500
@@ -971,4 +972,10 @@ class ReaderRepo:
         return out
 
     async def delete(self, uid: str) -> int:
+        # The profile goes first, in a transaction (finals w2-seed): a demo template copy commits
+        # only while the profile exists, so it can't land under a reader being deleted.
+        async def body(t: Txn) -> None:
+            t.delete(user_path(uid))
+
+        await self._store.run(body)
         return await self._store.delete_tree(user_path(uid))

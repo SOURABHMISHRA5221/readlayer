@@ -52,6 +52,8 @@ class AuthAdmin(Protocol):
 
     async def delete_user(self, uid: str) -> None: ...
 
+    async def exists(self, uid: str) -> bool: ...
+
 
 class FirebaseAuthAdmin:
     def __init__(self, project: str) -> None:
@@ -74,6 +76,15 @@ class FirebaseAuthAdmin:
     async def delete_user(self, uid: str) -> None:
         with contextlib.suppress(fb_auth.UserNotFoundError):  # already gone: idempotent
             await run_in_threadpool(fb_auth.delete_user, uid, app=self._app)
+
+    async def exists(self, uid: str) -> bool:
+        """The account is still there (finals w2-seed: the demo copy never writes for a visitor
+        whose End demo already deleted them, whatever instance the delete ran on)."""
+        try:
+            await run_in_threadpool(fb_auth.get_user, uid, app=self._app)
+        except fb_auth.UserNotFoundError:
+            return False
+        return True
 
 
 _admin: AuthAdmin | None = None

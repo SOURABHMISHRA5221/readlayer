@@ -46,6 +46,12 @@ class Settings(BaseSettings):
     # Finals w3-persona (Sourabh, 26 Nov): demo readers may hold goals, staging only. Never set in
     # production. Demo readers save goals only from paths with no model call (app/me/goals.py).
     demo_goals_enabled: bool = False
+    # Finals w2-seed (Sourabh, 26 Nov): POST /v1/demo/template copies a prepared demo reader into
+    # the visitor's anonymous session. Staging only (DEMO_TEMPLATES_ENABLED); never in production.
+    demo_templates_enabled: bool = False
+    demo_copy_daily_cap: int = 500  # copies per UTC day, all visitors together
+    demo_copy_per_min: int = 10  # per visitor (a stage demo switches personas a few times)
+    demo_copy_per_uid_day: int = 30  # per visitor per UTC day
     growth_per_article: int = 5
     growth_per_uid_day: int = 25  # per reader, Google or anonymous (decision 35)
     growth_per_day: int = 100  # all readers together
