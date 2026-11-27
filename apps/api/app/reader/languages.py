@@ -33,7 +33,7 @@ class LanguageInfo:
     script_rule: str  # one line for the translate prompt
     tag: str  # BCP 47 for the `lang` attribute
     beta: bool = False
-    offered: bool = True  # Tamil, Chinese and Malay: only once they pass their gates
+    offered: bool = True  # only once the language passes its gate (Mandarin has not)
 
 
 LANGUAGES: Mapping[NoteLanguage, LanguageInfo] = {
@@ -47,7 +47,9 @@ LANGUAGES: Mapping[NoteLanguage, LanguageInfo] = {
         "hi-Latn",
         beta=True,
     ),
-    "ta": LanguageInfo("ta", "Tamil", "தமிழ்", "Tamil script.", "ta", offered=False),
+    # Tamil and Malay passed their gates (finals w4-languages, 27 Nov: ta 24/25, ms 25/25, both
+    # 15/15 misleading and 6/6 swaps). Mandarin did not (one misleading note passed): not offered.
+    "ta": LanguageInfo("ta", "Tamil", "தமிழ்", "Tamil script.", "ta"),
     "zh-CN": LanguageInfo(
         "zh-CN",
         "Mandarin Chinese (Simplified)",
@@ -62,7 +64,6 @@ LANGUAGES: Mapping[NoteLanguage, LanguageInfo] = {
         "Bahasa Melayu",
         "Latin script, standard Malaysian Malay.",
         "ms",
-        offered=False,
     ),  # fmt: skip
 }
 ROMAN_TAG = "hi-Latn"  # Hindi in Roman letters

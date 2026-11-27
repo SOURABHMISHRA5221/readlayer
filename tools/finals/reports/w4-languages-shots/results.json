@@ -1,0 +1,1204 @@
+[
+ {
+  "language": "ta",
+  "case": "G01",
+  "source": "20261127T160742_w4-gate-ta.json"
+ },
+ {
+  "language": "ms",
+  "case": "G01",
+  "source": "20261127T160431_w4-gate-ms.json"
+ },
+ {
+  "name": "card-ta",
+  "width": 390,
+  "dark": false,
+  "texts": [
+   {
+    "lang": "ta",
+    "chars": 214,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "23.715px",
+    "fontSize": "13.95px",
+    "fontStyle": "normal",
+    "family": "\"Noto Sans Tamil\", system-ui, sans-serif"
+   },
+   {
+    "lang": "ta",
+    "chars": 278,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "25.5px",
+    "fontSize": "15px",
+    "fontStyle": "normal",
+    "family": "\"Noto Sans Tamil\", system-ui, sans-serif"
+   }
+  ],
+  "box": {
+   "w": 390,
+   "h": 720,
+   "left": 0,
+   "right": 390
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 5
+   },
+   {
+    "url": "/card.js",
+    "start": 5
+   },
+   {
+    "url": "/css/note-font-ta.css",
+    "start": 37
+   },
+   {
+    "url": "/fonts/scripts/noto-sans-tamil-v1.woff2",
+    "start": 78
+   },
+   {
+    "url": "/favicon.ico",
+    "start": 85
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 36
+   },
+   {
+    "familyName": "Noto Sans Tamil",
+    "postScriptName": "NotoSansTamil-Regular",
+    "isCustomFont": true,
+    "glyphCount": 127
+   }
+  ],
+  "shot": "card-ta-390-light.png"
+ },
+ {
+  "name": "card-ta",
+  "width": 390,
+  "dark": true,
+  "texts": [
+   {
+    "lang": "ta",
+    "chars": 214,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "23.715px",
+    "fontSize": "13.95px",
+    "fontStyle": "normal",
+    "family": "\"Noto Sans Tamil\", system-ui, sans-serif"
+   },
+   {
+    "lang": "ta",
+    "chars": 278,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "25.5px",
+    "fontSize": "15px",
+    "fontStyle": "normal",
+    "family": "\"Noto Sans Tamil\", system-ui, sans-serif"
+   }
+  ],
+  "box": {
+   "w": 390,
+   "h": 720,
+   "left": 0,
+   "right": 390
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   },
+   {
+    "url": "/css/note-font-ta.css",
+    "start": 6
+   },
+   {
+    "url": "/fonts/scripts/noto-sans-tamil-v1.woff2",
+    "start": 10
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 36
+   },
+   {
+    "familyName": "Noto Sans Tamil",
+    "postScriptName": "NotoSansTamil-Regular",
+    "isCustomFont": true,
+    "glyphCount": 127
+   }
+  ],
+  "shot": "card-ta-390-dark.png"
+ },
+ {
+  "name": "card-ta",
+  "width": 1440,
+  "dark": false,
+  "texts": [
+   {
+    "lang": "ta",
+    "chars": 214,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "22.134px",
+    "fontSize": "13.02px",
+    "fontStyle": "normal",
+    "family": "\"Noto Sans Tamil\", system-ui, sans-serif"
+   },
+   {
+    "lang": "ta",
+    "chars": 278,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "23.8px",
+    "fontSize": "14px",
+    "fontStyle": "normal",
+    "family": "\"Noto Sans Tamil\", system-ui, sans-serif"
+   }
+  ],
+  "box": {
+   "w": 360,
+   "h": 683,
+   "left": 532,
+   "right": 892
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   },
+   {
+    "url": "/css/note-font-ta.css",
+    "start": 6
+   },
+   {
+    "url": "/fonts/scripts/noto-sans-tamil-v1.woff2",
+    "start": 12
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 36
+   },
+   {
+    "familyName": "Noto Sans Tamil",
+    "postScriptName": "NotoSansTamil-Regular",
+    "isCustomFont": true,
+    "glyphCount": 127
+   }
+  ],
+  "shot": "card-ta-1440-light.png"
+ },
+ {
+  "name": "card-ta",
+  "width": 1440,
+  "dark": true,
+  "texts": [
+   {
+    "lang": "ta",
+    "chars": 214,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "22.134px",
+    "fontSize": "13.02px",
+    "fontStyle": "normal",
+    "family": "\"Noto Sans Tamil\", system-ui, sans-serif"
+   },
+   {
+    "lang": "ta",
+    "chars": 278,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "23.8px",
+    "fontSize": "14px",
+    "fontStyle": "normal",
+    "family": "\"Noto Sans Tamil\", system-ui, sans-serif"
+   }
+  ],
+  "box": {
+   "w": 360,
+   "h": 683,
+   "left": 532,
+   "right": 892
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   },
+   {
+    "url": "/css/note-font-ta.css",
+    "start": 5
+   },
+   {
+    "url": "/fonts/scripts/noto-sans-tamil-v1.woff2",
+    "start": 8
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 36
+   },
+   {
+    "familyName": "Noto Sans Tamil",
+    "postScriptName": "NotoSansTamil-Regular",
+    "isCustomFont": true,
+    "glyphCount": 127
+   }
+  ],
+  "shot": "card-ta-1440-dark.png"
+ },
+ {
+  "name": "card-ta",
+  "width": 1440,
+  "dark": false,
+  "texts": [
+   {
+    "lang": "en",
+    "chars": 162,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "19.53px",
+    "fontSize": "13.02px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", \"Schibsted Fallback\", ui-sans-serif, system-ui, sans-serif"
+   },
+   {
+    "lang": "en",
+    "chars": 228,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "21px",
+    "fontSize": "14px",
+    "fontStyle": "italic",
+    "family": "\"Source Serif 4\", \"Source Serif Fallback\", Georgia, serif"
+   }
+  ],
+  "box": {
+   "w": 360,
+   "h": 474,
+   "left": 532,
+   "right": 892
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "The checked English note.\nShow in தமிழ்",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   },
+   {
+    "url": "/css/note-font-ta.css",
+    "start": 6
+   },
+   {
+    "url": "/fonts/scripts/noto-sans-tamil-v1.woff2",
+    "start": 9
+   }
+  ],
+  "platform_fonts": [],
+  "shot": "card-ta-1440-light-english.png"
+ },
+ {
+  "name": "ext-ta",
+  "width": 390,
+  "dark": true,
+  "texts": [
+   {
+    "lang": "ta",
+    "chars": 214,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "23.715px",
+    "fontSize": "13.95px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+   },
+   {
+    "lang": "ta",
+    "chars": 278,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "25.5px",
+    "fontSize": "15px",
+    "fontStyle": "normal",
+    "family": "\"Source Serif 4\", Georgia, \"Times New Roman\", serif"
+   }
+  ],
+  "box": {
+   "w": 390,
+   "h": 634,
+   "left": 0,
+   "right": 390
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/ext-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF Tamil",
+    "postScriptName": ".SFTamil-Regular_opsz110000_wght",
+    "isCustomFont": false,
+    "glyphCount": 143
+   },
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 38
+   }
+  ],
+  "shot": "ext-ta-390-dark.png"
+ },
+ {
+  "name": "ext-ta",
+  "width": 1440,
+  "dark": false,
+  "texts": [
+   {
+    "lang": "ta",
+    "chars": 214,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "22.134px",
+    "fontSize": "13.02px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+   },
+   {
+    "lang": "ta",
+    "chars": 278,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "23.8px",
+    "fontSize": "14px",
+    "fontStyle": "normal",
+    "family": "\"Source Serif 4\", Georgia, \"Times New Roman\", serif"
+   }
+  ],
+  "box": {
+   "w": 360,
+   "h": 613,
+   "left": 532,
+   "right": 892
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/ext-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF Tamil",
+    "postScriptName": ".SFTamil-Regular_opsz110000_wght",
+    "isCustomFont": false,
+    "glyphCount": 143
+   },
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 37
+   }
+  ],
+  "shot": "ext-ta-1440-light.png"
+ },
+ {
+  "name": "card-ta-glyphs",
+  "width": 390,
+  "dark": false,
+  "texts": [
+   {
+    "lang": "ta",
+    "chars": 58,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "23.715px",
+    "fontSize": "13.95px",
+    "fontStyle": "normal",
+    "family": "\"Noto Sans Tamil\", system-ui, sans-serif"
+   },
+   {
+    "lang": "ta",
+    "chars": 278,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "25.5px",
+    "fontSize": "15px",
+    "fontStyle": "normal",
+    "family": "\"Noto Sans Tamil\", system-ui, sans-serif"
+   }
+  ],
+  "box": {
+   "w": 390,
+   "h": 613,
+   "left": 0,
+   "right": 390
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   },
+   {
+    "url": "/css/note-font-ta.css",
+    "start": 6
+   },
+   {
+    "url": "/fonts/scripts/noto-sans-tamil-v1.woff2",
+    "start": 8
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 16
+   },
+   {
+    "familyName": "Noto Sans Tamil",
+    "postScriptName": "NotoSansTamil-Regular",
+    "isCustomFont": true,
+    "glyphCount": 31
+   }
+  ],
+  "shot": "card-ta-glyphs-390-light.png"
+ },
+ {
+  "name": "card-ms",
+  "width": 390,
+  "dark": false,
+  "texts": [
+   {
+    "lang": "ms",
+    "chars": 194,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "20.925px",
+    "fontSize": "13.95px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", \"Schibsted Fallback\", ui-sans-serif, system-ui, sans-serif"
+   },
+   {
+    "lang": "ms",
+    "chars": 248,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "22.5px",
+    "fontSize": "15px",
+    "fontStyle": "italic",
+    "family": "\"Source Serif 4\", \"Source Serif Fallback\", Georgia, serif"
+   }
+  ],
+  "box": {
+   "w": 390,
+   "h": 576,
+   "left": 0,
+   "right": 390
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 190
+   }
+  ],
+  "shot": "card-ms-390-light.png"
+ },
+ {
+  "name": "card-ms",
+  "width": 390,
+  "dark": true,
+  "texts": [
+   {
+    "lang": "ms",
+    "chars": 194,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "20.925px",
+    "fontSize": "13.95px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", \"Schibsted Fallback\", ui-sans-serif, system-ui, sans-serif"
+   },
+   {
+    "lang": "ms",
+    "chars": 248,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "22.5px",
+    "fontSize": "15px",
+    "fontStyle": "italic",
+    "family": "\"Source Serif 4\", \"Source Serif Fallback\", Georgia, serif"
+   }
+  ],
+  "box": {
+   "w": 390,
+   "h": 576,
+   "left": 0,
+   "right": 390
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 4
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 190
+   }
+  ],
+  "shot": "card-ms-390-dark.png"
+ },
+ {
+  "name": "card-ms",
+  "width": 1440,
+  "dark": false,
+  "texts": [
+   {
+    "lang": "ms",
+    "chars": 194,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "19.53px",
+    "fontSize": "13.02px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", \"Schibsted Fallback\", ui-sans-serif, system-ui, sans-serif"
+   },
+   {
+    "lang": "ms",
+    "chars": 248,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "21px",
+    "fontSize": "14px",
+    "fontStyle": "italic",
+    "family": "\"Source Serif 4\", \"Source Serif Fallback\", Georgia, serif"
+   }
+  ],
+  "box": {
+   "w": 360,
+   "h": 558,
+   "left": 532,
+   "right": 892
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 4
+   },
+   {
+    "url": "/card.js",
+    "start": 4
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 190
+   }
+  ],
+  "shot": "card-ms-1440-light.png"
+ },
+ {
+  "name": "card-ms",
+  "width": 1440,
+  "dark": true,
+  "texts": [
+   {
+    "lang": "ms",
+    "chars": 194,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "19.53px",
+    "fontSize": "13.02px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", \"Schibsted Fallback\", ui-sans-serif, system-ui, sans-serif"
+   },
+   {
+    "lang": "ms",
+    "chars": 248,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "21px",
+    "fontSize": "14px",
+    "fontStyle": "italic",
+    "family": "\"Source Serif 4\", \"Source Serif Fallback\", Georgia, serif"
+   }
+  ],
+  "box": {
+   "w": 360,
+   "h": 558,
+   "left": 532,
+   "right": 892
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 190
+   }
+  ],
+  "shot": "card-ms-1440-dark.png"
+ },
+ {
+  "name": "card-ms",
+  "width": 1440,
+  "dark": false,
+  "texts": [
+   {
+    "lang": "en",
+    "chars": 162,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "19.53px",
+    "fontSize": "13.02px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", \"Schibsted Fallback\", ui-sans-serif, system-ui, sans-serif"
+   },
+   {
+    "lang": "en",
+    "chars": 228,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "21px",
+    "fontSize": "14px",
+    "fontStyle": "italic",
+    "family": "\"Source Serif 4\", \"Source Serif Fallback\", Georgia, serif"
+   }
+  ],
+  "box": {
+   "w": 360,
+   "h": 474,
+   "left": 532,
+   "right": 892
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "The checked English note.\nShow in Bahasa Melayu",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   }
+  ],
+  "platform_fonts": [],
+  "shot": "card-ms-1440-light-english.png"
+ },
+ {
+  "name": "ext-ms",
+  "width": 390,
+  "dark": true,
+  "texts": [
+   {
+    "lang": "ms",
+    "chars": 194,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "20.925px",
+    "fontSize": "13.95px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+   },
+   {
+    "lang": "ms",
+    "chars": 248,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "22.5px",
+    "fontSize": "15px",
+    "fontStyle": "italic",
+    "family": "\"Source Serif 4\", Georgia, \"Times New Roman\", serif"
+   }
+  ],
+  "box": {
+   "w": 390,
+   "h": 576,
+   "left": 0,
+   "right": 390
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/ext-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 190
+   }
+  ],
+  "shot": "ext-ms-390-dark.png"
+ },
+ {
+  "name": "ext-ms",
+  "width": 1440,
+  "dark": false,
+  "texts": [
+   {
+    "lang": "ms",
+    "chars": 194,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "19.53px",
+    "fontSize": "13.02px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", sans-serif"
+   },
+   {
+    "lang": "ms",
+    "chars": 248,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "21px",
+    "fontSize": "14px",
+    "fontStyle": "italic",
+    "family": "\"Source Serif 4\", Georgia, \"Times New Roman\", serif"
+   }
+  ],
+  "box": {
+   "w": 360,
+   "h": 558,
+   "left": 532,
+   "right": 892
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "Translated from the checked English note.\nShow in English",
+  "resources": [
+   {
+    "url": "/css/ext-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   }
+  ],
+  "platform_fonts": [
+   {
+    "familyName": ".SF NS",
+    "postScriptName": ".SFNS-Regular",
+    "isCustomFont": false,
+    "glyphCount": 190
+   }
+  ],
+  "shot": "ext-ms-1440-light.png"
+ },
+ {
+  "name": "card-en",
+  "width": 1440,
+  "dark": false,
+  "texts": [
+   {
+    "lang": "en",
+    "chars": 176,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "19.53px",
+    "fontSize": "13.02px",
+    "fontStyle": "normal",
+    "family": "\"Schibsted Grotesk\", \"Schibsted Fallback\", ui-sans-serif, system-ui, sans-serif"
+   },
+   {
+    "lang": "en",
+    "chars": 109,
+    "clippedY": false,
+    "clippedX": false,
+    "lineHeight": "21px",
+    "fontSize": "14px",
+    "fontStyle": "italic",
+    "family": "\"Source Serif 4\", \"Source Serif Fallback\", Georgia, serif"
+   }
+  ],
+  "box": {
+   "w": 360,
+   "h": 386,
+   "left": 380,
+   "right": 740
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": "",
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/card.js",
+    "start": 3
+   }
+  ],
+  "shot": "card-en-1440-light.png"
+ },
+ {
+  "name": "chooser",
+  "width": 390,
+  "dark": false,
+  "texts": [],
+  "box": {
+   "w": 358,
+   "h": 315,
+   "left": 16,
+   "right": 374
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": null,
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 2
+   },
+   {
+    "url": "/chooser.css",
+    "start": 2
+   },
+   {
+    "url": "/chooser.js",
+    "start": 3
+   }
+  ],
+  "shot": "chooser-390-light.png"
+ },
+ {
+  "name": "chooser",
+  "width": 390,
+  "dark": true,
+  "texts": [],
+  "box": {
+   "w": 358,
+   "h": 315,
+   "left": 16,
+   "right": 374
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": null,
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 4
+   },
+   {
+    "url": "/chooser.css",
+    "start": 4
+   },
+   {
+    "url": "/chooser.js",
+    "start": 4
+   }
+  ],
+  "shot": "chooser-390-dark.png"
+ },
+ {
+  "name": "chooser",
+  "width": 1440,
+  "dark": false,
+  "texts": [],
+  "box": {
+   "w": 680,
+   "h": 223,
+   "left": 380,
+   "right": 1060
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": null,
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 4
+   },
+   {
+    "url": "/chooser.css",
+    "start": 4
+   },
+   {
+    "url": "/chooser.js",
+    "start": 4
+   }
+  ],
+  "shot": "chooser-1440-light.png"
+ },
+ {
+  "name": "chooser",
+  "width": 1440,
+  "dark": true,
+  "texts": [],
+  "box": {
+   "w": 680,
+   "h": 223,
+   "left": 380,
+   "right": 1060
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": null,
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/chooser.css",
+    "start": 3
+   },
+   {
+    "url": "/chooser.js",
+    "start": 3
+   }
+  ],
+  "shot": "chooser-1440-dark.png"
+ },
+ {
+  "name": "chooser-onboarding",
+  "width": 390,
+  "dark": false,
+  "texts": [],
+  "box": {
+   "w": 358,
+   "h": 250,
+   "left": 16,
+   "right": 374
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": null,
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/chooser.css",
+    "start": 3
+   },
+   {
+    "url": "/chooser.js",
+    "start": 3
+   }
+  ],
+  "shot": "chooser-onboarding-390-light.png"
+ },
+ {
+  "name": "chooser-onboarding",
+  "width": 390,
+  "dark": true,
+  "texts": [],
+  "box": {
+   "w": 358,
+   "h": 250,
+   "left": 16,
+   "right": 374
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": null,
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 5
+   },
+   {
+    "url": "/chooser.css",
+    "start": 5
+   },
+   {
+    "url": "/chooser.js",
+    "start": 5
+   }
+  ],
+  "shot": "chooser-onboarding-390-dark.png"
+ },
+ {
+  "name": "chooser-onboarding",
+  "width": 1440,
+  "dark": false,
+  "texts": [],
+  "box": {
+   "w": 680,
+   "h": 198,
+   "left": 380,
+   "right": 1060
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": null,
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/chooser.css",
+    "start": 3
+   },
+   {
+    "url": "/chooser.js",
+    "start": 3
+   }
+  ],
+  "shot": "chooser-onboarding-1440-light.png"
+ },
+ {
+  "name": "chooser-onboarding",
+  "width": 1440,
+  "dark": true,
+  "texts": [],
+  "box": {
+   "w": 680,
+   "h": 198,
+   "left": 380,
+   "right": 1060
+  },
+  "offscreenX": false,
+  "pageOverflowX": false,
+  "langLine": null,
+  "resources": [
+   {
+    "url": "/css/web-tokens.css",
+    "start": 3
+   },
+   {
+    "url": "/chooser.css",
+    "start": 3
+   },
+   {
+    "url": "/chooser.js",
+    "start": 3
+   }
+  ],
+  "shot": "chooser-onboarding-1440-dark.png"
+ }
+]

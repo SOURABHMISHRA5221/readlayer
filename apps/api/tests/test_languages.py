@@ -18,7 +18,7 @@ def test_resolve_order_note_then_topic_then_preference_then_english():
 
 
 def test_a_language_not_on_offer_reads_as_english():
-    assert L.resolve("ta", None, {}, "en") == "en"
+    assert L.resolve("zh-CN", None, {}, "en") == "en"
     assert L.resolve(None, None, {}, "zh-CN") == "en"
 
 
@@ -33,7 +33,7 @@ def test_the_switch_offers_english_or_the_readers_own_language():
     assert L.switch_target(True, "hi") == "en"
     assert L.switch_target(False, "hinglish") == "hinglish"
     assert L.switch_target(False, None) is None
-    assert L.switch_target(False, "ta") is None  # not on offer
+    assert L.switch_target(False, "zh-CN") is None  # not on offer
 
 
 def test_the_third_same_way_switch_in_a_topic_asks_once():
@@ -73,5 +73,7 @@ def test_answers_store_the_default_on_yes_only():
     assert langs == {"law": "hi"}
 
 
-def test_only_hindi_and_hinglish_are_offered_until_the_others_pass_their_gates():
-    assert [c for c, i in L.LANGUAGES.items() if i.offered] == ["hi", "hinglish"]
+def test_only_languages_that_passed_their_gates_are_offered():
+    # Mandarin missed its gate (finals w4-languages, 27 Nov): defined, never offered.
+    assert [c for c, i in L.LANGUAGES.items() if i.offered] == ["hi", "hinglish", "ta", "ms"]
+    assert not L.offered("zh-CN") and L.resolve("zh-CN", None, {}, "hi") == "en"

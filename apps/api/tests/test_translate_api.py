@@ -136,7 +136,7 @@ def test_languages_are_offered_only_when_the_flag_is_on(client, monkeypatch):
         offered = client.get("/v1/me/profile?persona=newcomer").json()["languages"]
     finally:
         config.get_settings.cache_clear()
-    assert [o["code"] for o in offered] == ["hi", "hinglish"]
+    assert [o["code"] for o in offered] == ["hi", "hinglish", "ta", "ms"]
     assert [o["code"] for o in offered if o["beta"]] == ["hinglish"]
 
 

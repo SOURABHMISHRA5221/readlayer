@@ -1,0 +1,32 @@
+[
+ {
+  "route": "/",
+  "resources": 13,
+  "script_fonts": [],
+  "shot": "english-.png"
+ },
+ {
+  "route": "/welcome",
+  "resources": 12,
+  "script_fonts": [],
+  "shot": "english-welcome.png"
+ },
+ {
+  "route": "/profile",
+  "resources": 12,
+  "script_fonts": [],
+  "shot": "english-profile.png"
+ },
+ {
+  "route": "/privacy",
+  "resources": 9,
+  "script_fonts": [],
+  "shot": "english-privacy.png"
+ },
+ {
+  "route": "/for-you",
+  "resources": 12,
+  "script_fonts": [],
+  "shot": "english-for-you.png"
+ }
+]
