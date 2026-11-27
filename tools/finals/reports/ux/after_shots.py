@@ -47,6 +47,42 @@ def p0_1(b):
             ctx.close()
 
 
+def start_as(pg, label, theme):
+    """Landing → pick the persona (Professional / Student / Explorer) → Try the demo → setup done."""
+    pg.goto(URL + "/", wait_until="domcontentloaded")
+    pg.wait_for_timeout(1500)
+    set_theme(pg, theme)
+    pg.locator(".segmented__option", has_text=label).first.click()
+    pg.wait_for_timeout(500)
+    pg.get_by_role("button", name="Try the demo").first.click()
+    pg.wait_for_timeout(8000)
+
+
+def p0_2(b):
+    """Guess first?: no right/wrong wording or tick/cross after a pick."""
+    for width in (390, 1440):
+        for theme in ("light", "dark"):
+            ctx = context(b, width)
+            pg = ctx.new_page()
+            start_as(pg, "Student", theme)
+            reader(pg, "policy_student")
+            chip = pg.locator(".rl-guess-chip").first
+            assert chip.count(), "no guess chip"
+            chip.scroll_into_view_if_needed()
+            chip.click()
+            pg.wait_for_timeout(1200)
+            pg.locator(".rl-guess__option").first.click()  # the first option: a miss on this note
+            pg.wait_for_timeout(1500)
+            panel = pg.evaluate("() => document.querySelector('.rl-guess').innerText")
+            glyphs = pg.evaluate("() => [...document.querySelectorAll('.rl-guess__option')].map(o => getComputedStyle(o, '::before').content)")
+            print(f"p0-2 {width} {theme}: {panel!r} ::before={glyphs} forbidden={forbidden_hits(panel)}")
+            assert not forbidden_hits(panel) and "Not quite" not in panel
+            assert not any(g in ('"✓"', '"✕"') for g in glyphs)
+            shot(pg, f"p0-2-guess-answered-student-{width}-{theme}")
+            end_demo(pg)
+            ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -59,7 +95,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2}
 
 if __name__ == "__main__":
     with sync_playwright() as p:

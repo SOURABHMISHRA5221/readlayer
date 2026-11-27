@@ -2,7 +2,7 @@ import axe from "axe-core";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { createAnnotator, GUESS_CHIP, type AnnotatorEvent, type CardAnnotation, type Guess } from "../src/index";
-import { GUESS_REVEAL, GUESS_RIGHT, GUESS_SKIP, GUESS_WRONG } from "../src/guess";
+import { GUESS_MEANT, GUESS_REVEAL, GUESS_RIGHT, GUESS_SKIP, GUESS_WRONG } from "../src/guess";
 
 const TEXT = "The repo rate rose while the yield curve inverted and the bond fell.";
 const HTML = `<main><article id="root"><p data-rl-paragraph="p0">${TEXT}</p></article></main>`;
@@ -99,7 +99,7 @@ describe("Guess first?", () => {
     expect(events[0]).not.toHaveProperty("correct"); // the API grades it
     expect(panel().querySelector(".rl-guess__status")!.textContent).toBe(GUESS_RIGHT);
     expect(optionButtons()[1]!.dataset.state).toBe("right");
-    expect(optionButtons()[1]!.textContent).toContain("Right answer");
+    expect(optionButtons()[1]!.textContent).toContain(GUESS_MEANT);
     // Still reachable (a screen reader can read which was right), but no longer pressable.
     expect(optionButtons().every((b) => b.getAttribute("aria-disabled") === "true" && !b.disabled)).toBe(true);
     expect(chip()).toBeNull();
@@ -124,6 +124,8 @@ describe("Guess first?", () => {
     expect(optionButtons()[1]!.dataset.state).toBe("right");
     expect(optionButtons()[2]!.dataset.state).toBeUndefined();
     expect(panel().textContent).not.toMatch(/score|streak|points/i);
+    // No right/wrong wording anywhere in the answered panel (persona_spec copy rules).
+    expect(panel().textContent).not.toMatch(/\b(right|wrong|correct|incorrect)\b|not quite/i);
     a.destroy();
   });
 
