@@ -31,13 +31,20 @@ const resize = async () => {
 /** Content 800 px tall; the capped card shows `capped` px of it (800 = it all fits). */
 let capped = 200;
 
-async function setup(load: (a: CardAnnotation) => Promise<Explanation>) {
+async function setup(
+  load: (a: CardAnnotation) => Promise<Explanation>,
+  { narrow = false, sidenote = false }: { narrow?: boolean; sidenote?: boolean } = {},
+) {
   document.body.innerHTML = HTML;
   window.matchMedia = ((q: string) =>
-    ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
+    ({ matches: narrow && q.includes("max-width"), media: q, addEventListener() {}, removeEventListener() {} }) as unknown as MediaQueryList);
   const scrollBy = vi.fn();
   window.scrollBy = scrollBy as unknown as typeof window.scrollBy;
-  const a = createAnnotator(document.getElementById("root")!, { loadExplanation: load, hoverDelayMs: 0 });
+  const a = createAnnotator(document.getElementById("root")!, {
+    loadExplanation: load,
+    hoverDelayMs: 0,
+    sidenote: sidenote ? () => ({ left: 900, width: 360 }) : undefined,
+  });
   await a.update([span("repo", "repo rate")]);
   const body = card().querySelector<HTMLElement>(".rl-card__body")!;
   Object.defineProperty(body, "scrollHeight", { configurable: true, get: () => 800 });
@@ -100,6 +107,49 @@ describe("make room for a pinned float card", () => {
     expect(scrollBy).toHaveBeenCalledTimes(1);
     await resize();
     expect(scrollBy).toHaveBeenCalledTimes(1);
+    a.destroy();
+  });
+
+  it("never scrolls for a sidenote", async () => {
+    const { a, scrollBy } = await setup(async (x) => verified(x.id), { sidenote: true });
+    mark("repo").click();
+    await wait();
+    expect(card().dataset.mode).toBe("sidenote");
+    await resize();
+    expect(scrollBy).not.toHaveBeenCalled();
+    a.destroy();
+  });
+
+  it("never scrolls for a sheet", async () => {
+    const { a, scrollBy } = await setup(async (x) => verified(x.id), { narrow: true });
+    mark("repo").click();
+    await wait();
+    expect(card().dataset.mode).toBe("sheet");
+    await resize();
+    expect(scrollBy).not.toHaveBeenCalled();
+    a.destroy();
+  });
+
+  it("doesn't make room on a host open (the host centres the line itself)", async () => {
+    const { a, scrollBy } = await setup(async (x) => verified(x.id));
+    mark("repo").scrollIntoView = vi.fn();
+    a.open("repo");
+    await wait();
+    expect(card().dataset.mode).toBe("float");
+    expect(mark("repo").scrollIntoView).toHaveBeenCalled();
+    await resize();
+    expect(scrollBy).not.toHaveBeenCalled();
+    a.destroy();
+  });
+
+  it("doesn't make room when a host open pins an open peek", async () => {
+    const { a, scrollBy } = await setup(async (x) => verified(x.id));
+    mark("repo").scrollIntoView = vi.fn();
+    mark("repo").dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
+    await wait(20);
+    a.open("repo");
+    await wait();
+    expect(scrollBy).not.toHaveBeenCalled();
     a.destroy();
   });
 
