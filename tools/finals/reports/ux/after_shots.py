@@ -304,6 +304,25 @@ def p1_11(b):
         ctx.close()
 
 
+def p1_12(b):
+    """Digest headline: lines at 390 (Student) and 1440 (Explorer, the longest)."""
+    for label, key, width, theme in (("Student", "policy_student", 390, "light"), ("Student", "policy_student", 390, "dark"),
+                                     ("Explorer", "newcomer", 1440, "dark")):
+        ctx = context(b, width)
+        pg = ctx.new_page()
+        start_as(pg, label, theme)
+        pg.goto(URL + f"/digest?persona={key}", wait_until="domcontentloaded")
+        pg.wait_for_selector(".digest__title", timeout=30000)
+        pg.wait_for_timeout(1500)
+        served_locally(pg)
+        lines = pg.evaluate("() => (e => Math.round(e.getBoundingClientRect().height / parseFloat(getComputedStyle(e).lineHeight)))(document.querySelector('.digest__title'))")
+        size = pg.evaluate("() => getComputedStyle(document.querySelector('.digest__title')).fontSize")
+        print(f"p1-12 {label} {width} {theme}: {size}, {lines} lines")
+        shot(pg, f"p1-12-digest-{label.lower()}-{width}-{theme}")
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -316,7 +335,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12}
 
 if __name__ == "__main__":
     with sync_playwright() as p:

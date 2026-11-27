@@ -10,9 +10,11 @@
   padding: var(--s12) 0 var(--s24);
 }
 .digest__head { max-width: 46rem; }
+/* The headline is a generated sentence, not a two-word title: set it as a large lede, not a
+   display line (w4-ux P1-12: it ran to 7 lines on a phone). */
 .digest__title {
   margin: var(--s3) 0 0;
-  font: 800 var(--text-headline) / 1.1 var(--font-head);
+  font: 700 clamp(23px, 1rem + 1.2vw, 30px) / 1.22 var(--font-head);
   letter-spacing: -0.026em;
   text-wrap: balance;
 }
@@ -144,7 +146,7 @@
 .digest .btn:disabled { opacity: 0.55; cursor: default; }
 
 @media (min-width: 860px) {
-  .digest__title { font-size: 52px; }
+  .digest__title { font-size: 36px; max-width: 30ch; }
   .digest__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
   .digest__block--notes { grid-row: span 2; position: sticky; top: calc(var(--bar-h) + var(--s6)); }
   .digest__notify { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: var(--col-gap); padding: var(--s10); }
