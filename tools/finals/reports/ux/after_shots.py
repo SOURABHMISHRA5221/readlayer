@@ -392,6 +392,32 @@ def p1_15(b):
         ctx.close()
 
 
+LANDING_JS = """() => { const r = document.querySelector('.lp-hero .lp-ctas__row');
+  const q = s => document.querySelector(s);
+  return {btnRights: [...r.children].map(c => Math.round(c.getBoundingClientRect().right)),
+    fineTop: Math.round(q('.lp-hero .lp-ctas__fine')?.getBoundingClientRect().top ?? -1),
+    demoTop: Math.round(q('.lp-hero .lp-demo')?.getBoundingClientRect().top ?? -1),
+    para: q('.lp-demo__para') ? getComputedStyle(q('.lp-demo__para')).fontSize : null,
+    title: Math.round(q('.lp-hero__title').getBoundingClientRect().right),
+    hscroll: document.documentElement.scrollWidth - document.documentElement.clientWidth}; }"""
+
+
+def p1_5(b):
+    """Landing (signed out): hero fits 320/375, unchanged at 390/414 (compare with UX_LOCAL_DIST unset)."""
+    tag = "after" if LOCAL_DIST else "staging"
+    for width in (320, 375, 390, 414):
+        for theme in ("light", "dark"):
+            ctx = context(b, width)
+            pg = ctx.new_page()
+            pg.goto(URL + "/", wait_until="networkidle")
+            set_theme(pg, theme)
+            pg.wait_for_timeout(600)
+            print(f"p1-5 {tag} {width} {theme}:", pg.evaluate(LANDING_JS))
+            if LOCAL_DIST:
+                shot(pg, f"p1-5-landing-top-{width}-{theme}")
+            ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -404,7 +430,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
