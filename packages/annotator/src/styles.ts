@@ -405,6 +405,13 @@ const CSS = `
 .rl-ask__status:empty { display: none; }
 .rl-ask__status { padding-right: 8px; outline: none; }
 .rl-ask[data-state="done"] { border-style: dashed; }
+/* w4-ux P1-4: Yes / Not really are at least 44 px wide on touch and phone widths (the extra hit
+   area stays inside the pill). They keep their 24 px height: they sit in running text, and a taller
+   hit area would cover terms on the lines above and below (24 px meets WCAG 2.5.8). */
+@media (pointer: coarse), (max-width: 639px) {
+  .rl-ask__btn { position: relative; }
+  .rl-ask__btn::after { content: ""; position: absolute; inset: 0 min(0px, calc((100% - 44px) / 2)); }
+}
 
 /* Paragraph markers: a pilcrow in the margin, quiet until hovered or focused. */
 [data-rl-has-marker] { position: relative; }

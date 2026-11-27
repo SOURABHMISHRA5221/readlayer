@@ -134,6 +134,33 @@ def p1_2(b, tag="after"):
         ctx.close()
 
 
+HIT_JS = """sel => { const e = [...document.querySelectorAll(sel)].find(x => x.getBoundingClientRect().height > 0);
+  if (!e) return sel + ': none';
+  e.scrollIntoView({block: 'center'}); const r = e.getBoundingClientRect(); const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const hit = (x, y) => { const t = document.elementFromPoint(x, y); return !!t && (t === e || e.contains(t)); };
+  const probes = {up: hit(cx, cy - 21), down: hit(cx, cy + 21), left: hit(cx - 21, cy), right: hit(cx + 21, cy)};
+  return sel + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' 44px probes ' + JSON.stringify(probes); }"""
+
+
+def p1_4(b):
+    """Phone touch targets: a tap 21 px from the centre of each small prompt still lands on it."""
+    for theme in ("light",):
+        ctx = context(b, 390)
+        pg = ctx.new_page()
+        start_as(pg, "Student", theme)
+        reader(pg, "policy_student")
+        for sel in (".rl-ask__btn", ".rl-guess-chip", ".rl-pmark"):
+            print("p1-4", pg.evaluate(HIT_JS, sel))
+        shot(pg, f"p1-4-prompts-student-390-{theme}")
+        m = pg.locator(".rl-mark:not(.rl-mark--guess)").first
+        m.scroll_into_view_if_needed()
+        m.tap()
+        pg.wait_for_timeout(3000)
+        print("p1-4", pg.evaluate(HIT_JS, ".rl-why-true__chip, .rl-why-true__link"))
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -146,7 +173,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
