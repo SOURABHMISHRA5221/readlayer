@@ -1,6 +1,6 @@
 # w2-seed report: three demo templates and the copy route
 
-Status (27 Nov): built and tested; dry runs on staging pass every check. Nothing written to
+Status (27 Nov): built and tested; milestone-reviewer SHIP (9253b6b); dry runs on staging pass every check. Nothing written to
 staging, nothing generated, $0 spent (stream total $0). Waiting on Sourabh: his yes on the
 template `--apply` (counts below), then on the warm `--apply` (cost below). The click-through with
 screenshots follows the integrator's flag and deploy.
@@ -49,7 +49,7 @@ New files:
   (`finals_checks.reader_checks`) on that copy. `--apply` writes exactly those templates, only under
   `demo_templates/`, and refuses on a failed check. `--warm` runs the existing evict-and-warm with
   temporary readers that get a template copy.
-- `tests/test_demo_templates.py`: 26 tests + 1 emulator test.
+- `tests/test_demo_templates.py`: 27 tests + 1 emulator test.
 
 Changed outside my files (one-line hooks, listed for the integrator):
 - `app/config.py`: `demo_templates_enabled` (False), `demo_copy_daily_cap` (500),
@@ -107,7 +107,7 @@ staging spend today so far: $0.00 of $10.00; room for this run: yes
 Same per-unit figures as 26 Nov. Pre-read costs $0 here (already Hydrogen-cached).
 
 ### Tests
-- `uv run pytest -q`: 2857 passed, 16 skipped; `ruff check .` clean.
+- `uv run pytest -q`: 2858 passed, 16 skipped; `ruff check .` clean.
 - `make test-emulator`: 15 passed, including `test_build_copy_twice_and_delete_against_the_emulator`
   (a stored template read back with the route's own load, two copies, the second replacing the
   first, then End demo leaves no document under the visitor): copy 18 ms and

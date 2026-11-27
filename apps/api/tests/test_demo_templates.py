@@ -368,6 +368,28 @@ async def test_check_stored_reads_the_templates_on_staging(env, capsys):  # noqa
     assert "stored template: build t1-" in capsys.readouterr().out
 
 
+async def test_the_route_retries_once_when_another_copy_landed(templates_on, monkeypatch):
+    await stored(templates_on)
+    real = DemoTemplateRepo.replace
+    calls = []
+
+    async def first_changed(self, *a, **k):
+        calls.append(1)
+        if len(calls) == 1:
+            raise CopyRefused("changed")
+        return await real(self, *a, **k)
+
+    monkeypatch.setattr(DemoTemplateRepo, "replace", first_changed)
+    assert copy(visitor()).status_code == 200 and len(calls) == 2
+
+    async def always_changed(self, *a, **k):
+        raise CopyRefused("changed")
+
+    monkeypatch.setattr(DemoTemplateRepo, "replace", always_changed)
+    again = copy(visitor("visitor-2"))
+    assert again.status_code == 409 and again.json()["detail"] == "demo_ended"
+
+
 def test_the_checks_module_reads_a_copys_own_schedule():
     assert "uid" in finals_checks._template.__code__.co_varnames
 
