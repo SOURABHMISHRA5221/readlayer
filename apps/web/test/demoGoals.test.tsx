@@ -100,7 +100,9 @@ describe("home sidebar goals for a demo reader", () => {
     stub([GOAL]);
     await render(sidebar({ demo: true, persona: "policy_student", settled: false }));
     expect(goalCalls).toEqual([]);
-    expect(goalsBlock().textContent).toContain(SIGN_IN);
+    // Still on their way: no sign-in line before the answer (w4-ux P1-13).
+    expect(goalsBlock().textContent).toContain("Loading…");
+    expect(goalsBlock().textContent).not.toContain(SIGN_IN);
     await act(async () => root.render(sidebar({ demo: true, persona: "policy_student", settled: true })));
     await flush();
     expect(goalCalls).toEqual(["/v1/me/goals?persona=policy_student"]);

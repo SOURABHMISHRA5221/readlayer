@@ -82,10 +82,12 @@ export function Sidebar({
         )}
         <section className="side__block">
           <h2 className="side__h">Your goals</h2>
-          {demo && !demoGoals ? (
-            <p className="side__note">Sign in with Google to set goals.</p>
-          ) : goals === null ? (
+          {/* Loading first: a demo reader's goals are still on their way, so no sign-in line
+              before they arrive (w4-ux P1-13). */}
+          {goals === null ? (
             <p className="side__note">Loading…</p>
+          ) : demo && !demoGoals ? (
+            <p className="side__note">Sign in with Google to set goals.</p>
           ) : goals.length === 0 ? (
             <p className="side__note">
               No goals yet. <a href="/profile#goals-title">Add one on your profile</a>.

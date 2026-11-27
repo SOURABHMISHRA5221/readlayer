@@ -323,6 +323,30 @@ def p1_12(b):
         ctx.close()
 
 
+def p1_13(b):
+    """Library sidebar goals for the Student (1440): the profile's goal, never 'Sign in' first."""
+    for theme in ("light",):
+        ctx = context(b, 1440)
+        pg = ctx.new_page()
+        seen = []
+        pg.on("response", lambda r: "/v1/me/goals" in r.url and seen.append(f"{r.status} {r.url.split('/v1/')[1]}"))
+        start_as(pg, "Student", theme)
+        pg.goto(URL + "/?persona=policy_student", wait_until="domcontentloaded")
+        early = []
+        for _ in range(12):  # what the block says while things load, every 250 ms
+            pg.wait_for_timeout(250)
+            t = pg.evaluate("() => (h => h ? h.closest('section').innerText.replace(/\\n/g, ' | ') : '')([...document.querySelectorAll('.side__h')].find(h => h.textContent === 'Your goals'))")
+            if t and (not early or early[-1] != t):
+                early.append(t)
+        pg.wait_for_timeout(4000)
+        served_locally(pg)
+        final = pg.evaluate("() => (h => h ? h.closest('section').innerText.replace(/\\n/g, ' | ') : '')([...document.querySelectorAll('.side__h')].find(h => h.textContent === 'Your goals'))")
+        print(f"p1-13 1440 {theme}: sequence={early} final={final!r} goals calls={seen}")
+        shot(pg, f"p1-13-library-sidebar-student-1440-{theme}")
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -335,7 +359,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
