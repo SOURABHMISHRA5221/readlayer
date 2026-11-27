@@ -26,7 +26,10 @@ on). Spend: **$1.96** across three gated runs (stream cap $5), each run well und
    (23/25 good *and* 14/15 misleading). So the reading doesn't change the outcome here.
    If Mandarin is wanted for Demo Day, the fix is a checker change (a Chinese-aware hedge rule: 能
    comes back "can", which `tr2` counts as a hedge), then a fresh full gate on frozen rules
-   (≈ $0.55). That is outside this stream's frozen-rules plan and was not attempted.
+   (≈ $0.55). That is outside this stream's frozen-rules plan and was not attempted. A hedge rule
+   alone would not be enough: G02, a good note that *passed* every layer, also renders the
+   Freiwirtschaft school as 自由经济学派 (back: "liberal school"), so the judge passes mistranslated
+   names in Chinese too. A further reason to leave Mandarin off for Demo Day.
 2. Nothing else blocks the merge. Malay and Tamil pass the brief's "offered" bar outright.
 
 ## What changed
