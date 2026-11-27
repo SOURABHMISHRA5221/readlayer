@@ -268,7 +268,7 @@ const STEPS: { title: string; body: string; clip: { name: string; label: string;
   },
   {
     title: "Explains it your way",
-    body: "The Background uses analogies from your world, and can say it simpler. What the author is saying keeps their hedges and numbers.",
+    body: "The Background uses analogies from your world, and can explain it more simply. What the author is saying keeps their hedges and numbers.",
     clip: { name: "clip-simpler", label: "Say it simpler rewrites the Background one level down", width: 1440, height: 900 },
   },
   {

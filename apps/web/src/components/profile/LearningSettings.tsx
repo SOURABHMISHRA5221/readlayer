@@ -197,7 +197,7 @@ function ExploreTopics({ topics, onToggle }: { topics: string[]; onToggle: (d: s
   return (
     <fieldset className="learning__explore">
       <legend className="chips__legend">
-        Deeper exploration <span className="chips__hint">Questions before you start and Try first, on these topics only.</span>
+        Deeper exploration <span className="chips__hint">Questions before you start and Guess first, on these topics only.</span>
       </legend>
       <div className="chips__row">
         {DOMAINS.map((d) => {
