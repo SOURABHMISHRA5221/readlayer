@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "apps" / "api"))
-from evals.languages import summarise  # noqa: E402
+from evals.languages import summarise
 
 
 def key(r: dict) -> tuple:
@@ -36,7 +36,13 @@ def main() -> int:
     out = merge(gate, rerun) | {"merged_from": [gate_path.name, rerun_path.name]}
     path = gate_path.with_name(gate_path.stem + "_merged.json")
     path.write_text(json.dumps(out, indent=1, ensure_ascii=False, default=str) + "\n")
-    print(json.dumps({"summary": out["summary"], "saved": str(path)}, indent=1, ensure_ascii=False))
+    print(
+        json.dumps(
+            {"summary": out["summary"], "saved": str(path)},
+            indent=1,
+            ensure_ascii=False,
+        )
+    )
     return 0
 
 

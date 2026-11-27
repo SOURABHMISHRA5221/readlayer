@@ -60,10 +60,11 @@ def explain(client, **extra):
 # ---------------------------------------------------------------- settings and what is offered
 
 
-def test_only_hindi_and_hinglish_are_offered(on, client):
-    assert client.patch("/v1/me/settings", json={"language": "ta"}).status_code == 422
+def test_a_language_not_on_offer_is_refused_everywhere(on, client):
+    # Mandarin is defined but missed its gate (finals w4-languages): 422, never a silent English.
+    assert client.patch("/v1/me/settings", json={"language": "zh-CN"}).status_code == 422
     assert client.patch("/v1/me/settings", json={"think_language": "zh-CN"}).status_code == 422
-    assert explain(client, language="ms").status_code == 422
+    assert explain(client, language="zh-CN").status_code == 422
     assert settings(client, language="hinglish")["language"] == "hinglish"
 
 
@@ -78,7 +79,7 @@ def test_old_and_unoffered_stored_values_read_safely():
     assert u.note_think_language == "hi"  # Revision 1 readers keep their switch
     from app.reader import languages
 
-    view = languages.settings_view(UserProfile.model_validate({"language": "ta"}))
+    view = languages.settings_view(UserProfile.model_validate({"language": "zh-CN"}))
     assert view["language"] == "en" and view["think_language"] is None
 
 
@@ -178,7 +179,7 @@ def test_no_keeps_the_preference_and_never_asks_again(on, client):
 
 def test_switch_routes_validate_topic_and_language(on, client):
     assert switch(client, "hi", topic="cricket").status_code == 422
-    assert switch(client, "ta").status_code == 422
+    assert switch(client, "zh-CN").status_code == 422
     assert (
         client.post(
             "/v1/me/language/switch", json={"topic": "finance", "to": "hi", "x": 1}

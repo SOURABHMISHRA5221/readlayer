@@ -17,6 +17,7 @@ results.json with: clipping, line height, the fonts Chrome actually used
 import asyncio
 import html
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -29,15 +30,18 @@ ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "tools" / "shots"))
 sys.path.insert(0, str(ROOT / "apps" / "api"))
-import cdp  # noqa: E402
-
-from app.reader import languages  # noqa: E402
+import cdp
+from app.reader import languages
 
 PORT = 8766
 BASE = f"http://127.0.0.1:{PORT}"
-SITE = cdp.OUT / "site"
+# The built pages, bundles and fonts: never inside SHOTS_OUT (that folder is committed evidence).
+SITE = Path(os.environ.get("SHOTS_SITE", "/tmp/gloss-w4-languages-site"))
 WIDTHS = (390, 1440)
-FONT_CSS = {"ta": "css/note-font-ta.css", "zh-CN": "css/note-font-zh.css"}  # Malay: Latin, none
+FONT_CSS = {
+    "ta": "css/note-font-ta.css",
+    "zh-CN": "css/note-font-zh.css",
+}  # Malay: Latin, none
 # Harness-only line (not a note): vowel signs ி ீ ு ூ, two-part vowels ொ ோ ௌ, conjuncts க்ஷ ஸ்ரீ.
 TAMIL_GLYPHS = "க்ஷேமம், ஸ்ரீ, கொடு, கோடி, கௌரவம், கிளி, கீழே, குடை, கூடு."
 
@@ -60,7 +64,11 @@ def build_site() -> None:
         shutil.copy(ROOT / "apps/web/src/styles" / name, css / name)
     shutil.copy(ROOT / "apps/web/src/styles/tokens.css", css / "web-tokens.css")
     shutil.copy(ROOT / "apps/extension/src/tokens.css", css / "ext-tokens.css")
-    shutil.copytree(ROOT / "apps/web/public/fonts/scripts", SITE / "fonts/scripts", dirs_exist_ok=True)
+    shutil.copytree(
+        ROOT / "apps/web/public/fonts/scripts",
+        SITE / "fonts/scripts",
+        dirs_exist_ok=True,
+    )
 
 
 def serve() -> None:
@@ -75,7 +83,11 @@ def serve() -> None:
 
 def pick(rows: list[dict], lang: str) -> tuple[str, dict, dict]:
     """The first good case with both its restatement and its Background verified."""
-    by = {(r["id"], r["part"]): r for r in rows if r["kind"] == "good" and r["language"] == lang}
+    by = {
+        (r["id"], r["part"]): r
+        for r in rows
+        if r["kind"] == "good" and r["language"] == lang
+    }
     for (cid, part), r in sorted(by.items()):
         bg = by.get((cid, "background"))
         if part == "restatement" and r["verified"] and bg and bg["verified"]:
@@ -102,7 +114,8 @@ def card_page(name: str, case: dict, n: dict, font: str | None, tokens: str) -> 
     body = f'<p data-rl-paragraph="p0">{html.escape(case["paragraph"])}</p>'
     data = "window.__FIXTURE = " + json.dumps(fixture, ensure_ascii=False) + ";"
     (SITE / f"{name}.html").write_text(
-        PAGE.format(tokens=tokens, extra="", data=data, body=body, js="card.js"), encoding="utf-8"
+        PAGE.format(tokens=tokens, extra="", data=data, body=body, js="card.js"),
+        encoding="utf-8",
     )
     return name
 
@@ -113,7 +126,9 @@ def chooser_page(name: str, compact: bool, think: str) -> str:
             f"{json.dumps(think)}; window.__COMPACT = {json.dumps(compact)};")  # fmt: skip
     extra = '<link rel="stylesheet" href="chooser.css">'
     (SITE / f"{name}.html").write_text(
-        PAGE.format(tokens="web-tokens", extra=extra, data=data, body="", js="chooser.js"),
+        PAGE.format(
+            tokens="web-tokens", extra=extra, data=data, body="", js="chooser.js"
+        ),
         encoding="utf-8",
     )
     return name
@@ -141,7 +156,9 @@ MEASURE = """(() => {
 
 async def platform_fonts(page: cdp.Page, selector: str) -> list[dict]:
     doc = await page.send("DOM.getDocument", depth=-1)
-    found = await page.send("DOM.querySelector", nodeId=doc["root"]["nodeId"], selector=selector)
+    found = await page.send(
+        "DOM.querySelector", nodeId=doc["root"]["nodeId"], selector=selector
+    )
     if not found.get("nodeId"):
         return []
     fonts = await page.send("CSS.getPlatformFontsForNode", nodeId=found["nodeId"])
@@ -161,7 +178,9 @@ async def visit(page: cdp.Page, name: str, width: int, dark: bool, wait: str, la
         await asyncio.sleep(0.4)
     out = {"name": name, "width": width, "dark": dark, **(await page.eval(MEASURE))}
     if lang:
-        out["platform_fonts"] = await platform_fonts(page, f'.rl-card__text[lang="{lang}"]')
+        out["platform_fonts"] = await platform_fonts(
+            page, f'.rl-card__text[lang="{lang}"]'
+        )
     shot = f"{name}-{width}-{'dark' if dark else 'light'}{'-english' if click_english else ''}"
     out["shot"] = await page.shot(shot)
     return out
@@ -181,7 +200,9 @@ async def run(results: dict[str, Path]) -> list[dict]:
         pages += [(web, w, d, ".rl-card .rl-card__text", tag, False) for w in WIDTHS
                   for d in (False, True)]  # fmt: skip
         pages.append((web, 1440, False, ".rl-card .rl-card__text", tag, True))
-        pages += [(ext, w, w == 390, ".rl-card .rl-card__text", tag, False) for w in WIDTHS]
+        pages += [
+            (ext, w, w == 390, ".rl-card .rl-card__text", tag, False) for w in WIDTHS
+        ]
         out.append({"language": lang, "case": cid, "source": path.name})
         if lang == "ta":
             glyph = card_page("card-ta-glyphs", cases[cid], {**n, "background": TAMIL_GLYPHS},
@@ -211,7 +232,9 @@ async def run(results: dict[str, Path]) -> list[dict]:
 def _load_good() -> list[dict]:
     import yaml
 
-    return yaml.safe_load((ROOT / "apps/api/evals/cases/faithfulness_good.yaml").read_text("utf-8"))
+    return yaml.safe_load(
+        (ROOT / "apps/api/evals/cases/faithfulness_good.yaml").read_text("utf-8")
+    )
 
 
 def main() -> int:
@@ -221,7 +244,9 @@ def main() -> int:
     build_site()
     serve()
     out = asyncio.run(run(results))
-    (cdp.OUT / "results.json").write_text(json.dumps(out, indent=1, ensure_ascii=False) + "\n")
+    (cdp.OUT / "results.json").write_text(
+        json.dumps(out, indent=1, ensure_ascii=False) + "\n"
+    )
     print(json.dumps([{k: v for k, v in r.items() if k != "resources"} for r in out], indent=1,
                      ensure_ascii=False)[:6000])  # fmt: skip
     return 0

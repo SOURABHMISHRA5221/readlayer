@@ -16,7 +16,7 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "shots"))
-import cdp  # noqa: E402
+import cdp
 
 PREVIEW = "http://127.0.0.1:4173"
 ROUTES = ("/", "/welcome", "/profile", "/privacy", "/for-you")
@@ -31,7 +31,9 @@ def launch() -> None:
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)  # fmt: skip
     for _ in range(50):
         try:
-            urllib.request.urlopen(f"http://127.0.0.1:{cdp.PORT}/json/version", timeout=1)
+            urllib.request.urlopen(
+                f"http://127.0.0.1:{cdp.PORT}/json/version", timeout=1
+            )
             return
         except OSError:
             import time
