@@ -22,7 +22,7 @@ no conflict). Brief: `tools/finals/briefs/w4-ux.md`. Cost: **$0** from this stre
   - P1: P1-2, 4, 8, 11 remainders and P1-3, 10, 16 (see "Findings left").
   - P2: 15 untouched originals, the P2-3 and P2-11 remainders, the sheet close button (from P1-1),
     NEW-2..5.
-- **milestone-reviewer:** MILESTONE_PLACEHOLDER
+- **milestone-reviewer: SHIP** (second pass on a1c46ca; first pass FIX on 7bca050, all items addressed: recheck live region, fresh P1-5 evidence on the HEAD build, report counts).
 - **Checks:** `pnpm -r typecheck` clean; web 494/494 tests, annotator 143/143 (3 new in
   `sheet.test.ts`); web and extension builds pass (extension manifest check unchanged).
 
