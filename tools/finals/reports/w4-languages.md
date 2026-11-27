@@ -14,7 +14,7 @@ is shown. Anything else shows the English part.
 | **Mandarin** (中文, Simplified) | 23/25 (20/22 without the smoke cards) · **14/15 (A02 missed)** · 6/6 · Backgrounds 10/10 | **not offered** |
 
 Singapore readers get English, Malay and Tamil (plus Hindi, Roman Hindi and Hinglish beta, already
-on). Spend: **$1.95** across three gated runs (stream cap $5), each run well under $2.
+on). Spend: **$1.96** across three gated runs (stream cap $5), each run well under $2.
 
 ## Needs Sourabh
 1. **Mandarin: leave it not offered?** (default: yes.) It missed on the safety side, not just by
@@ -103,7 +103,7 @@ would see the English note. **Offered.**
 **Judge-only catches** (the judge was the only layer that caught them): Malay S02, Tamil A05,
 Mandarin A05 and S02.
 
-### Samples for a native speaker (10 per offered language)
+### Samples for a native speaker (10 per language)
 The first 10 verified good restatements, as a reader would see them. Please spot-check meaning,
 hedges ("may", "could"), attribution and the English term beside its translation.
 
@@ -137,6 +137,23 @@ hedges ("may", "could"), attribution and the English term beside its translation
 | G09 | Nothing tangible is gained when a stock is split: the number of shares goes up and each share's price goes down, without changing the total value of the shares held. | Tiada apa-apa yang nyata diperoleh apabila sesuatu saham mengalami stock split (pecahan saham): bilangan saham meningkat dan harga setiap saham menurun, tanpa mengubah jumlah nilai saham yang dipegang. | Nothing tangible is gained when a stock undergoes a stock split: the number of shares increases and the price of each share decreases, without changing the total value of the shares held. |
 | G10 | Although the Treasury holds cash and a special deposit account at the Fed, called the TGA account, these assets do not count in any of the money supply aggregates. | Walaupun Perbendaharaan memegang wang tunai dan akaun deposit khas di Fed, yang dipanggil akaun TGA, aset-aset ini tidak dikira dalam mana-mana agregat bekalan wang. | Although the Treasury holds cash and special deposit accounts at the Fed, called TGA accounts, these assets are not counted in any money supply aggregate. |
 
+#### Mandarin (not offered; for Sourabh's decision in Needs Sourabh 1)
+
+The first 10 verified good restatements of the zh-CN gate (none is shown to readers). A02, the miss, is quoted under Mandarin above.
+
+| Card | English (verified) | Translation | Cloud Translation back |
+|---|---|---|---|
+| G01 | Sam Stovall, chief investment strategist at CFRA Research, said the market had been forming a bullish price pattern, which suggested that any positive catalyst could trigger a move higher, and that this is exactly what happened. | CFRA Research首席投资策略师山姆·斯托瓦尔（Sam Stovall）表示，市场一直在形成看涨的价格形态，这表明任何积极的催化剂都可能引发走高，而事实正是如此。 | Sam Stovall, chief investment strategist at CFRA Research, said the market has been forming a bullish price pattern, suggesting that any positive catalyst could trigger a rally, and that has indeed been the case. |
+| G02 | Economists of the Freiwirtschaft school theorize that a demurrage currency could eliminate both inflation and deflation. | 自由经济学派的经济学家提出理论认为，滞期费货币可能会消除通货膨胀和 deflation (通货紧缩)。 | Economists of the liberal school of economics have proposed theories suggesting that demurrage money may eliminate inflation and deflation. |
+| G03 | The justice department's investigation would end up stalling Kevin Warsh's confirmation as Fed chair, after a key Republican senator said he would hold out until the department ended its investigation. | 司法部的调查最终将拖延凯文·沃什出任美联储主席的确认程序，此前一名关键的共和党参议员表示，在该部门结束调查之前，他将坚持反对。 | The Justice Department's investigation will ultimately delay the confirmation process for Kevin Warsh to become Federal Reserve chairman, after a key Republican senator said he would stand by his opposition until the department concludes its investigation. |
+| G04 | Monetary stimulus is often considered more neutral, because lower interest rates make extra investments profitable, while fiscal stimulus, where the government picks the investments, may lead to populism, through the dynamics public choice theory describes, or to corruption. | 货币刺激通常被认为更具中性，因为较低的利率会使额外的投资变得有利可图，而由政府挑选投资项目的财政刺激，可能会通过 Public choice (公共选择) 理论所描述的动态机制导致民粹主义，或导致腐败。 | Monetary stimulus is generally considered more neutral because lower interest rates make additional investment profitable, while fiscal stimulus, in which the government selects investment projects, may lead to populism or corruption through the dynamics described by public choice theory. |
+| G05 | In the current environment, debit spreads may be preferred over credit spreads because their risk is defined. | 在当前环境下，借方价差可能比 credit spreads (贷方价差) 更受青睐，因为其风险是确定的。 | In the current environment, debit spreads may be more favored than credit spreads because their risk is certain. |
+| G06 | Investors may be able to invest in a stock market index by buying an index fund, which is set up as either a mutual fund or an exchange-traded fund and tracks the index. | 投资者或许可以通过购买 Index fund (指数基金) 来投资股票市场指数，该基金以共同基金或交易所交易基金的形式设立，并追踪该指数。 | Investors may be able to invest in stock market indices by purchasing index funds, which are established as mutual funds or exchange-traded funds and track the index. |
+| G07 | NBER has sometimes declared a recession before a second quarter of shrinking GDP was reported, but it can also declare when a recession began or ended more than a year after the fact. | 美国全国经济研究所有时会在第二个季度GDP（国内生产总值）萎缩的报告发布前就宣布经济衰退，但也可能在事后一年多才宣布经济衰退何时开始或结束。 | The National Bureau of Economic Research (NBER) sometimes declares a recession before the release of a report on a contraction in the second quarter's GDP (Gross Domestic Product), but it may also announce when a recession began or ended more than a year later. |
+| G08 | The real interest rate can be described by the Fisher equation, which states that the real rate is approximately the nominal interest rate minus the inflation rate. | 实际利率可以用 Fisher equation (费雪方程式) 来描述，该方程式指出，实际利率约等于名义利率减去通货膨胀率。 | The real interest rate can be described by the Fisher equation, which states that the real interest rate is approximately equal to the nominal interest rate minus the inflation rate. |
+| G09 | Nothing tangible is gained when a stock is split: the number of shares goes up and each share's price goes down, without changing the total value of the shares held. | 进行 Stock split (拆股) 时，不会获得任何实质性收益：股数增加，每股价格下降，但所持股票的总价值不变。 | When a stock split occurs, there is no real benefit: the number of shares increases, the price per share decreases, but the total value of the shares remains unchanged. |
+| G10 | Although the Treasury holds cash and a special deposit account at the Fed, called the TGA account, these assets do not count in any of the money supply aggregates. | 尽管United States Department of the Treasury（美国财政部）在美联储持有现金和名为TGA账户的特殊存款账户，但这些资产不计入任何货币供应量总量中。 | Although the United States Department of the Treasury holds cash and special deposit accounts called TGA accounts at the Federal Reserve, these assets are not included in any total money supply. |
+
 ## Rendering (brief step 5), `tools/finals/reports/w4-languages-shots/`
 The real annotator and card on a static page (`tools/finals/w4_languages_shots/shots.py`, $0, no
 API): each note is the gated run's verified translation of G01 (restatement and Background), in
@@ -148,9 +165,12 @@ the web app's tokens; the note's font CSS is appended only when the note arrives
   the extension's tokens only, what the extension injects), `card-ta-glyphs-390-light`,
   `card-en-1440-light`, and the chooser `chooser{,-onboarding}-{390,1440}-{light,dark}` (the real
   `NoteLanguage` component, offer list from the API's own `on_offer(True)`: English, हिन्दी,
-  Hinglish beta, தமிழ், Bahasa Melayu; six chips wrap cleanly at 390).
+  Hinglish beta, தமிழ், Bahasa Melayu; five language chips wrap to two rows at 390).
 - **No clipped glyphs**: on all 24 pages no text block's content exceeds its box (scroll vs client
-  size), no card runs off screen, no horizontal page scroll.
+  size), no card runs off screen sideways, no horizontal page scroll. **But** the Tamil web card at
+  390 (`card-ta-390-light`) fills the bottom sheet: "Show in English" sits half under the sticky
+  action row until the reader scrolls the sheet (Tamil's taller lines; Malay at 390 and the
+  extension's Tamil card fit). See open risks.
 - **Fonts Chrome actually used** (`CSS.getPlatformFontsForNode`): Tamil note text on the web =
   **Noto Sans Tamil** (127 glyphs; the Latin English term in the system font). In the extension,
   without the web font, Tamil falls back to Apple's SF Tamil (143 glyphs), legible. Malay = the
@@ -197,6 +217,14 @@ the web app's tokens; the note's font CSS is appended only when the note arrives
    not gated, as for Hindi.
 4. **R2 re-run rule unused**: no run had incomplete cases, so the merge tool never ran.
 5. The 中文 short name (plan step 1) was not applied, as Mandarin is not offered.
+6. **Two dev-tooling commits landed while a gate was running** (plan R4: "no code change at all
+   until the three runs are done"): 5f1fca4 (harness and merge tool) during run 1, ca96846
+   (English pages check) during run 3. Both touch only `tools/finals/`; the running process had
+   already loaded its code and nothing on the translation path changed (`git diff 6eda1eb` over
+   it is empty), so the results are unaffected.
+7. **R5's monkeypatched not-offered entry was not needed**: Mandarin is a real not-offered
+   language, so the 422 tests use `zh-CN`. If Mandarin is ever offered, those tests must move to a
+   monkeypatched entry or they lose the 422 path.
 
 ## Files touched
 | File | Change |
@@ -219,9 +247,15 @@ Not touched: `translate*.py`, prompts, `llm.py`, `config.py`, `apps/api/deploy.e
 2. **Warm demo notes in Tamil and Malay** if they will be shown (w2-seed's warm, as for Hindi:
    `language=ta` / `ms`, `think_language` the same; keys carry `+cg1`). A cold translated card adds
    a writer call, Cloud Translation and the judge (~10–20 s; Mandarin's run had a 36 s p95 tail).
-3. w4-ux: the language chooser now wraps to two rows at 390 px (screenshot `chooser-390-light`).
+3. w4-ux: the language chooser now wraps to two rows at 390 px (`chooser-390-light`), and the
+   Tamil card at 390 fills the sheet with "Show in English" half under the action row until
+   scrolled (`card-ta-390-light`): annotator sheet layout, outside this stream's files.
 
 ## Open risks
+- **Tamil card at phone width**: a two-part Tamil note fills the bottom sheet and "Show in
+  English" is half hidden behind the action row until the sheet is scrolled
+  (`card-ta-390-light.png`). Reachable, but if a Tamil card is demoed on a phone, scroll the sheet
+  or pick a shorter note. A fix is annotator sheet layout (w4-ux).
 - **No native-speaker check yet** for Tamil and Malay: the samples above are for one. The automated
   layers caught every misleading note in both, but the Mandarin run shows the judge can pass a
   mistranslated name (自由经济学派).
@@ -242,4 +276,4 @@ Not touched: `translate*.py`, prompts, `llm.py`, `config.py`, `apps/api/deploy.e
 | 3 | ta gate, same scope and routing; frozen code (no path change since 6eda1eb) | ≈ $1.30 | ledger $2.19 → cap $4.09 | **$0.79** (translate $0.36, judge $0.15). `20261127T160742_w4-gate-ta.json`, HEAD 8b93d55 clean. 24/25 good (21/22 untuned), Backgrounds 10/10, misleading 15/15, swaps 6/6, no errors: **offered** |
 | – | Rendering harness, English pages check, tests | $0 | no model, no API | $0 |
 
-**Stream total: $1.95 of the $5 limit.**
+**Stream total: $1.96 of the $5 limit** (runner totals 0.5434 + 0.6241 + 0.7949).
