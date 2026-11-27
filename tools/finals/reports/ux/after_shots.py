@@ -455,6 +455,34 @@ def p1_3(b):
         ctx.close()
 
 
+def p1_3_demo(b):
+    """Demo path unchanged by the make-room fix: at 1440x900 (step 10's size) every note on the demo
+    article, per persona, opens as a sidenote and the page doesn't scroll on open."""
+    for label, key in (("Explorer", "newcomer"), ("Student", "policy_student"), ("Professional", "trader")):
+        ctx = context(b, 1440)
+        pg = ctx.new_page()
+        pg.set_viewport_size({"width": 1440, "height": 900})
+        start_as(pg, label, "light")
+        reader(pg, key)
+        marks = pg.locator(".rl-mark:not(.rl-mark--guess)")
+        rows = []
+        for i in range(marks.count()):
+            m = marks.nth(i)
+            m.scroll_into_view_if_needed()
+            pg.wait_for_timeout(300)
+            before = pg.evaluate("() => Math.round(scrollY)")
+            m.click()
+            pg.wait_for_timeout(2500)
+            after = pg.evaluate("() => Math.round(scrollY)")
+            mode = pg.evaluate("() => document.querySelector('.rl-card').dataset.mode")
+            rows.append(f"{m.inner_text().strip()[:24]}: {mode}, scrolled {after - before}px")
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(400)
+        print(f"p1-3-demo {label} 1440x900:", rows)
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -467,7 +495,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-3": p1_3, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-3": p1_3, "p1-3-demo": p1_3_demo, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
