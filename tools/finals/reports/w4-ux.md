@@ -144,7 +144,7 @@ passes and milestone-reviewer cover the result, but the process rule was skipped
 Branch `worktree-w4-ux-2` from finals 95aeaf2 (w4-ux merged). Assigned by the integrator on 27 Nov.
 These are logic, so this time with a plan: `tools/finals/reports/w4-ux-followup-plan.md`,
 plan-reviewer **APPROVE at revision 3** (revision 1: P1-10/P1-11 race and test gaps; revision 2:
-the P1-3 cause; revision 3: make room decides once). milestone-reviewer: FOLLOWUP_PLACEHOLDER.
+the P1-3 cause; revision 3: make room decides once). milestone-reviewer: **SHIP on 3e58d05** (first pass FIX: hover-then-click didn't make room; fixed in 739db88 with a test and a hover-dwell run).
 
 | # | What was wrong | Fix | Tests | Evidence (`ux/after_runs.txt` at 37a6b1c) |
 |---|---|---|---|---|
@@ -161,14 +161,16 @@ Effects to know:
 - **Recheck and persona:** the panel resets on a persona switch as well as on a new article (the
   cleanup is keyed on both), so text being written is cleared when the reader switches persona.
 - **Saved tab, `unauthorized` failure:** the copy says "Sign in again…" next to Try again, which
-  reads oddly for a demo visitor (P2, copy in `ERROR_COPY`, shared with other pages).
+  reads oddly for a demo visitor (copy in `ERROR_COPY`, shared with other pages). Noted, not
+  counted as a finding (the open count stays 22 P2).
 - **Extension:** the make-room scroll is the same component, so a click on a note that doesn't fit
   in a float card can scroll the page once again (the M5 behaviour, dead since).
 - **Recheck Cancel:** the server may still finish a cancelled comparison (its cost is spent and it
   counts toward the reader's daily limit, 10 for an anonymous reader); the answer is dropped and
   nothing is stored.
 - **Shared-file touches:** `lib/demoTemplate.ts` (w3-persona) now imports and re-exports
-  `withTimeout` from `lib/signals.ts`; `packages/annotator/src/card.ts` (`placedSinceShow`, about 8
-  lines).
+  `withTimeout` from `lib/signals.ts`; `packages/annotator/src/card.ts` (`placedSinceShow` and the
+  new `allowMakeRoom()`, about 20 lines); `packages/annotator/src/index.ts` (`pinsPeek` in
+  `openCard`, 3 lines).
 - Checks: `pnpm -r typecheck` clean; web 506/506, annotator 148/148; web and extension builds pass.
 - Cost: $0 (stubbed or held API calls; the checks started and ended demo sessions on staging).
