@@ -34,7 +34,21 @@ Scripts: integrator scratchpad `template_check.py`, `replace_check.py` (headless
 
 ## Open
 
-- The library sidebar and the profile Goals block say "Sign in with Google to set goals" for every demo
-  reader (pre-existing in apps/web), although the Student copy holds a Finance goal (used by growth and
-  the recheck offer). Cosmetic; on Needs Sourabh.
 - After Demo Day: DELETE /v1/me deletes Firestore before the Firebase account (STATUS, After Demo Day).
+
+## Demo goals (re-check, staging rev 00051-v9f)
+
+Sourabh, 27 Nov: show a demo persona's goal instead of "Sign in with Google to set goals" when
+DEMO_GOALS_ENABLED is on; keep the line for demo readers with no goal. w3-persona 9963746 + df0420c.
+- Student: home sidebar "Understand Finance · 1 of 10 ideas you know now"; profile Goals "Understand
+  Finance · 1 of 10 ideas known"; no add, remove or edit controls (`goals-student-home.png`,
+  `goals-student-profile.png`).
+- Explorer after a header switch (no goal): "Sign in with Google to set goals." on both
+  (`goals-explorer-home.png`, `goals-explorer-profile.png`). End demo 204. $0.
+
+## Warm (w2-seed --apply, Sourabh's yes)
+
+Ledger for 27 Nov (read by the integrator from `ops/spend/days/2026-11-27`): $1.02, 350 calls, inside the
+approved $1.48. Evicted 13 Flash entries on 25e4b7ff; cards for all three personas written and verified;
+Explorer Hindi 5 of 6 translated. Securities Transaction Tax failed the translation checks and is not
+cached in Hindi, so it is rebuilt if opened on stage (a few seconds; not on the click path).

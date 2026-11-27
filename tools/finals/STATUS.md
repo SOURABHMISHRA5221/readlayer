@@ -48,6 +48,8 @@ One line per merged stream: stream, branch, commit, what shipped, evidence.
 - 27 Nov · w2-seed · merge of 6a36a78 + b6077be · demo templates and copy route (POST /v1/demo/template; DEMO_TEMPLATES_ENABLED on staging, VITE_DEMO_TEMPLATES=1 on the staging web build) plus the persona seed, warm and evict scripts and the Demo Day click path · my milestone-reviewer SHIP; pytest 2858/16 skipped, ruff, typecheck, web 481, annotator 140, builds, emulator 15 · staging rev 00047-fpb: with templates not yet written the route answers 404 and the picker falls back to the old demo cleanly (Student start, switch to Explorer, End demo 204) · $0 · templates and warm --apply wait for Sourabh (Needs Sourabh 1-2); click-through of seeded readers after that. Known limit: DELETE /v1/me removes Firestore before the Firebase account, a narrow window for an orphaned copy from a stale token on another instance.
 - 27 Nov · decision · Sourabh: yes to w2-seed templates --apply ($0) and warm --apply (≈ $0.53, max $1.48); End-demo ordering gap deferred to after Demo Day.
 - 27 Nov · w2-seed · templates written with Sourabh's yes (professional 66, student 69, self_directed 75; --check-stored 45 PASS, $0) + follow-ups 67d8a0d merged, staging rev 00049-qqk · preview click-through: each of Professional / Student / Explorer starts a seeded reader in 2-3 s with 8 saves; Student has Guess first? on BSE Sensex (persona policy keeps it off for the other two), Know this? for Student and Explorer; header switch replaces the copy in 2 s (Student's Finance goal gone after switching to Explorer); End demo 204 · report and screenshots: tools/finals/reports/templates-check.md · $0. Warm --apply running (w2-seed).
+- 27 Nov · w3-persona (via integrator-run helper on its branch, Sourabh's call) · 9963746 + df0420c · demo persona goals shown read-only on home and profile when the server allows them (DEMO_GOALS_ENABLED), sign-in line kept with no goal · helper's milestone-reviewer SHIP; pytest 2860/16, ruff, typecheck, web 494, annotator 140, builds, emulator 15 · staging rev 00051-v9f: Student shows "Understand Finance" on both pages, no edit controls; Explorer keeps the sign-in line · $0.
+- 27 Nov · w2-seed warm --apply · $1.02 actual (ledger, 350 calls) of $1.48 approved; demo article 25e4b7ff fully Hydrogen-cached; Explorer's Securities Transaction Tax Hindi note not cached (failed translation checks), rebuilt on demand · w2-seed 489d6f2 (warm proof fixes, scripts only) merged.
 ## Deck table (w2-evals, copied from apps/api/evals/finals_summary.md at 484ba8a)
 
 | Row | n | Before | After |
@@ -66,7 +68,7 @@ One line per merged stream: stream, branch, commit, what shipped, evidence.
 Full notes, per-type tables and spend: apps/api/evals/finals_summary.md; every Google/verifier disagreement: apps/api/evals/finals_disagreements.md.
 
 ## Needs Sourabh
-1. Demo readers' goals show as "Sign in with Google to set goals" on the library sidebar and profile (pre-existing web rule), though the Student copy holds a Finance goal. Leave it, or have the web show demo goals read-only before the freeze (w3-persona's files; that session is off)?
+(none open)
 
 ## After Demo Day
 - DELETE /v1/me deletes Firestore before the Firebase account (app/me/router.py): a narrow window where a stale-token demo copy on another instance can leave an orphaned copy. Sourabh, 27 Nov: fix after Demo Day.
