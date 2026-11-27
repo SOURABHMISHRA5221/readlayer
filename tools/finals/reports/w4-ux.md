@@ -18,8 +18,10 @@ no conflict). Brief: `tools/finals/briefs/w4-ux.md`. Cost: **$0** from this stre
   only below 380 px, so at 390/414 the fine print jumped under the CTAs), **fixed in 7f8c039**, and
   four new P2s (NEW-2..5). It also moved P1-1's remainder (no visible close button) to P2. The
   P1-7 leftovers it found are fixed (d993c1b).
-- **Open now: 0 P0, 7 P1, 22 P2.**
-  - P1: P1-2, 4, 8, 11 remainders and P1-3, 10, 16 (see "Findings left").
+- **Follow-up** (branch `worktree-w4-ux-2` from finals 95aeaf2, see "Follow-up" below): P1-3,
+  P1-10 and P1-11's Cancel fixed, assigned by the integrator; plan-reviewer APPROVE at revision 3.
+- **Open now: 0 P0, 4 P1, 22 P2.**
+  - P1: P1-2, 4, 8 remainders and P1-16 (integrator; see "Findings left").
   - P2: 15 untouched originals, the P2-3 and P2-11 remainders, the sheet close button (from P1-1),
     NEW-2..5.
 - **milestone-reviewer: SHIP** (second pass on a1c46ca; first pass FIX on 7bca050, all items addressed: recheck live region, fresh P1-5 evidence on the HEAD build, report counts).
@@ -63,12 +65,9 @@ dist `index-CbwkXNak.js`) are logged with their printed values in `ux/after_runs
 | # | Priority | Why it's left | Who / what next |
 |---|---|---|---|
 | P1-2 (rest) | P1 | At 1440×800 the chip is 52–70 px below the card's fold, at 1280×800 about 100 px (and Helpful wraps again there); fully fixing it means restructuring the card | Presenter: browser full screen (≥ 900 px tall viewport) for step 10, or one small scroll inside the card. Integrator: add this to `demo_script.md` step 10 (not a file this stream owns) |
-| P1-3 | P1 | Tablet popover with ~60 px of body: needs placement logic (sheet below 1024 px, or a minimum free space before flipping) | Integrator / after Demo Day. Rehearsal: on a tablet, scroll the term up before tapping |
 | P1-4 (rest) | P1 | In-text Know this? buttons and the Guess first? chip keep their 24 px height, the ¶ marker 36 px: a taller hit area covered terms on the lines above and below (in the probe run the marker's intercepted a tap on a term). 24 px meets WCAG 2.5.8 AA | After Demo Day, if at all: needs more line height around chips |
 | P1-8 (rest) | P1 | Why would this be true? shows "When you ask" as its switch word (an on-request feature you can switch off), while read-only rows show the same words as a pill. Kept: it follows the word + switch pattern | Sourabh's call; a one-word copy change if wanted |
-| P1-10 | P1 | Saved tab shows "Nothing saved yet" when the load fails: needs an error branch in `SavedTab` (logic) | Integrator, small web logic change |
-| P1-11 (rest) | P1 | Cancel stays disabled during the check: enabling it needs an abort of the compare call (logic) | Integrator |
-| P1-16 | P1 | Explorer's first desktop open of the RBI note was cold (demo risk, API cache) | Integrator: details sent 27 Nov (16:19–16:20 UTC, `/read/25e4b7ff…?persona=newcomer`, 1440, RBI). Rehearsal: open each Explorer note once on the stage machine |
+| P1-16 | P1 | Explorer's first desktop open of the RBI note was cold (demo risk, API cache) | Integrator: details sent 27 Nov (16:19–16:20 UTC, `/read/25e4b7ff…?persona=newcomer`, 1440, RBI); most likely the demo rate limit's 429s, re-check once the limit decision lands. Rehearsal: open each Explorer note once on the stage machine |
 | Sheet close button (from P1-1) | P2 | No visible, named close button on the phone sheet; Escape and tapping outside both close it now | After Demo Day |
 | P2-3 (rest), P2-11 (rest) | P2 | Card footer still wraps at 1280 px; the landing clip's label still names "Say it simpler" (the button its recording shows) | After Demo Day |
 | P2-1, P2-2, P2-4 … P2-10, P2-12 … P2-17 | P2 | After Demo Day by the brief (15 items). Also seen: header "Sign in / Try the demo" wrap to two lines at 320 px | — |
@@ -105,10 +104,10 @@ by the API on a page load (P1-16), about one cent.
 
 ## Open risks
 
-- **Staging 5xx under parallel load:** the reviewer saw 5xx on about 3 of 20 reader loads while
-  several scripts ran at once (27 Nov 16:00–16:25 UTC), and one Explorer reader load timed out.
-  Sequential loads (8 by the reviewer, 12 by me) were clean. Sent to the integrator for a Cloud Run
-  log check (max instances 2, cold starts).
+- **Staging errors under parallel load were 429s, not 5xx** (correction): the reviewer's failed
+  reader loads while several scripts ran at once (27 Nov 16:00–16:25 UTC) were the per-visitor
+  rate limit (60/min for a demo visitor); Cloud Run logs show no 5xx (integrator). A single
+  presenter-speed session can hit it too: the integrator asked Sourabh about the staging limit.
 - The local-build check serves the build at the preview origin; Hosting headers (cache, CSP if
   any) aren't exercised. A staging deploy and a quick look is still worth it.
 - Desktop step 10 needs a viewport at least 900 px tall (see P1-2).
@@ -122,7 +121,8 @@ by the API on a page load (P1-16), about one cent.
 2. Deploy staging (plain `deploy_staging.sh`, web changed). Then a 2-minute look: landing at 375
    and 390, Student reader (Guess first?, no coverage line), Professional note at 1440, Student
    library on a phone width.
-3. Route P1-3, P1-10, P1-11 (Cancel) and P1-16 as above; check the 5xx in the logs.
+3. P1-3, P1-10 and P1-11 (Cancel) are done in the follow-up; P1-16 waits on the rate-limit
+   decision.
 4. `demo_script.md`: step 10 with the browser full screen (viewport ≥ 900 px tall); rehearse the
    Explorer notes once on the stage machine.
 5. Before anything reaches the submitted repo: prune `tools/finals/reports/ux/shots/`.
@@ -133,3 +133,33 @@ The finals rules ask for a `plan-reviewer` pass before coding. I didn't write a 
 brief's steps fixed the order (P0 then P1 by priority) and the scope (CSS, markup, copy, focus,
 aria), and the work started on the integrator's request to fix P0s first. The two ux-reviewer
 passes and milestone-reviewer cover the result, but the process rule was skipped.
+
+## Follow-up: P1-3, P1-10, P1-11 (Cancel)
+
+Branch `worktree-w4-ux-2` from finals 95aeaf2 (w4-ux merged). Assigned by the integrator on 27 Nov.
+These are logic, so this time with a plan: `tools/finals/reports/w4-ux-followup-plan.md`,
+plan-reviewer **APPROVE at revision 3** (revision 1: P1-10/P1-11 race and test gaps; revision 2:
+the P1-3 cause; revision 3: make room decides once). milestone-reviewer: FOLLOWUP_PLACEHOLDER.
+
+| # | What was wrong | Fix | Tests | Evidence (`ux/after_runs.txt` at 37a6b1c) |
+|---|---|---|---|---|
+| P1-10 | A failed saves load became an empty list: "Nothing saved yet" | `LibraryPage`: every saves load starts clean (persona change, the demo session after an early 401, retry); a failure keeps `[]` for Topics bookmarks and sets `savedError`. `SavedTab`: `ERROR_COPY` + Try again; with saves made since, the rows plus "Some saved articles didn't load." + Try again | `savedTab.test.tsx` (3), `savedLoad.test.tsx` (2, the real page; both fail without the clean start) | saves 500 → error + Try again → 8 rows (390 light, 1440 dark); `p1-10-*.png` |
+| P1-11 | Cancel disabled for the 8–50 s check | `recheckApi.check` takes the reader's signal (with the 60 s timeout via `withTimeout`, moved to `lib/signals.ts`); `Recheck` keeps the check's controller: Cancel aborts and returns to writing with the text; only the current, unaborted check sets the view; a new article or unmount aborts and resets | 5 in `recheck.test.tsx`; the held reply rejects with a real AbortError; a true timeout still says so | Cancel enabled while the compare call is held (never sent), text kept, no error (390 light/dark); `p1-11-recheck-*cancel*.png` |
+| P1-3 | Half-width laptop windows (mouse or keyboard at 640–1023 px; a tablet tap already gets the sheet): popover body 188–332 px, Background cut | Cause: the card's make-room scroll never fired (the note arrived before `place()` capped the card, no overflow yet, and the window closed). `card.ts`: make room waits for the first capped placement of this open, decides once, never on a later scroll or resize; hover peeks never scroll. No mode change | `room.test.ts` (4; the fast path failed before the fix) | popover 9/9 positions pass (body 410–690 px, Background visible; were 5 of 9 below the bar); demo notes at 1440×900, all personas: sidenotes, no scroll on open; `p1-3-*.png` |
+
+Also from the integrator's notes: `coverageGate.test.tsx` (P0-1 gate, fails without it), the
+no-right/wrong regex on the matching-pick Guess test, a pointer in `findings-recheck.md` to the
+later fixes, `shots/first-load/results.json` removed (it stays in history at 7278073: prune with the
+shots).
+
+Effects to know:
+- **Extension:** the make-room scroll is the same component, so a click on a note that doesn't fit
+  in a float card can scroll the page once again (the M5 behaviour, dead since).
+- **Recheck Cancel:** the server may still finish a cancelled comparison (its cost is spent and it
+  counts toward the reader's daily limit, 10 for an anonymous reader); the answer is dropped and
+  nothing is stored.
+- **Shared-file touches:** `lib/demoTemplate.ts` (w3-persona) now imports and re-exports
+  `withTimeout` from `lib/signals.ts`; `packages/annotator/src/card.ts` (`placedSinceShow`, about 8
+  lines).
+- Checks: `pnpm -r typecheck` clean; web 506/506, annotator 147/147; web and extension builds pass.
+- Cost: $0 (stubbed or held API calls; the checks started and ended demo sessions on staging).
