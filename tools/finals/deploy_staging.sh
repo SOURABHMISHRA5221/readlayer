@@ -92,7 +92,7 @@ curl -fsS "$api/health" >/dev/null && echo "  API healthy: $api"
 web=""
 if [ "$WEB" = "1" ]; then
   video="$(sed -En 's/^MEDIA_VIDEO_ENABLED: *"?(true|false)"? *$/\1/p' "$ENV_FILE")"
-  VITE_API_BASE="$api" VITE_MEDIA_VIDEO="$video" pnpm --filter web build
+  VITE_API_BASE="$api" VITE_MEDIA_VIDEO="$video" VITE_DEMO_TEMPLATES=1 pnpm --filter web build
   out="$(pnpm exec firebase hosting:channel:deploy "$CHANNEL" --only "$HOSTING_TARGET" \
          --expires 30d --project "$PROJECT" --json)"
   web="$(printf '%s' "$out" | python3 -c '
