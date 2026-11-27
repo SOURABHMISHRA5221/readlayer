@@ -426,6 +426,7 @@ POP_JS = """() => { const c = document.querySelector('.rl-card'), m = document.q
 
 
 SIZES = ((768, 1000), (768, 720), (1000, 720))
+DWELL = False  # p1-3-hover: rest on the term (the hover peek opens), then click, like a mouse user
 
 
 def p1_3(b):
@@ -442,12 +443,15 @@ def p1_3(b):
             m.scroll_into_view_if_needed()
             pg.evaluate(f"() => {{ const r = document.querySelector('.rl-mark').getBoundingClientRect(); window.scrollBy(0, r.top - innerHeight * {frac}); }}")
             pg.wait_for_timeout(400)
+            if DWELL:
+                m.hover()
+                pg.wait_for_timeout(300)
             m.click()
             pg.wait_for_timeout(3000)
             r = pg.evaluate(POP_JS)
             ok = r["mode"] != "float" or (r["body"] >= 200 and r["bg_visible"])
-            print(f"p1-3 {width}x{height} mark at {int(frac * 100)}%: {r} {'PASS' if ok else 'BELOW BAR'}")
-            shot(pg, f"p1-3-popover-pro-{width}x{height}-{int(frac * 100)}")
+            print(f"p1-3{'-hover' if DWELL else ''} {width}x{height} mark at {int(frac * 100)}%: {r} {'PASS' if ok else 'BELOW BAR'}")
+            shot(pg, f"p1-3{'-hover' if DWELL else ''}-popover-pro-{width}x{height}-{int(frac * 100)}")
             pg.keyboard.press("Escape")
             pg.mouse.click(5, height - 5)
             pg.wait_for_timeout(500)
@@ -545,6 +549,12 @@ def p1_11_cancel(b):
         ctx.close()
 
 
+def p1_3_hover(b):
+    global DWELL
+    DWELL = True
+    p1_3(b)
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -557,7 +567,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-3": p1_3, "p1-3-demo": p1_3_demo, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-10": p1_10, "p1-11": p1_11, "p1-11-cancel": p1_11_cancel, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-3": p1_3, "p1-3-hover": p1_3_hover, "p1-3-demo": p1_3_demo, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-10": p1_10, "p1-11": p1_11, "p1-11-cancel": p1_11_cancel, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
 
 if __name__ == "__main__":
     with sync_playwright() as p:

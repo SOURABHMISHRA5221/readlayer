@@ -89,6 +89,20 @@ describe("make room for a pinned float card", () => {
     a.destroy();
   });
 
+  it("scrolls once when the reader clicks a peek that is already open (hover, then click)", async () => {
+    const { a, scrollBy } = await setup(async (x) => verified(x.id));
+    mark("repo").dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));
+    await wait(20); // the peek is open, placed and capped
+    expect(scrollBy).not.toHaveBeenCalled();
+    mark("repo").click(); // pins the open peek: no new show()
+    await wait();
+    expect(card().hidden).toBe(false);
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    await resize();
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    a.destroy();
+  });
+
   it("never scrolls for a hover peek", async () => {
     const { a, scrollBy } = await setup(async (x) => verified(x.id));
     mark("repo").dispatchEvent(new MouseEvent("pointerover", { bubbles: true }));

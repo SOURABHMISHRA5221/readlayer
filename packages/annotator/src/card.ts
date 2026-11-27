@@ -739,6 +739,14 @@ export class Card {
     this.stopAutoUpdate = autoUpdate(anchor, this.el, () => void this.place(anchor));
   }
 
+  /** The reader clicked a peek that was already open (hover, then click): it is now a deliberate
+   * open, so it may make room once, like a card shown by the click (w4-ux P1-3). Float only. */
+  allowMakeRoom(): void {
+    if (this.el.hidden || this.mode !== "float" || this.makeRoomUntil) return;
+    this.makeRoomUntil = Date.now() + MAKE_ROOM_MS;
+    this.maybeMakeRoom();
+  }
+
   /** A quiet card's status line isn't a live region (a host opened it; nobody asked). */
   setQuiet(quiet: boolean): void {
     if (quiet) this.status.removeAttribute("role");
