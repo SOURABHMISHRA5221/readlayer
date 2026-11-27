@@ -49,7 +49,7 @@ New files:
   (`finals_checks.reader_checks`) on that copy. `--apply` writes exactly those templates, only under
   `demo_templates/`, and refuses on a failed check. `--warm` runs the existing evict-and-warm with
   temporary readers that get a template copy.
-- `tests/test_demo_templates.py`: 23 tests + 1 emulator test.
+- `tests/test_demo_templates.py`: 26 tests + 1 emulator test.
 
 Changed outside my files (one-line hooks, listed for the integrator):
 - `app/config.py`: `demo_templates_enabled` (False), `demo_copy_daily_cap` (500),
@@ -107,9 +107,10 @@ staging spend today so far: $0.00 of $10.00; room for this run: yes
 Same per-unit figures as 26 Nov. Pre-read costs $0 here (already Hydrogen-cached).
 
 ### Tests
-- `uv run pytest -q`: 2854 passed, 16 skipped; `ruff check .` clean.
+- `uv run pytest -q`: 2857 passed, 16 skipped; `ruff check .` clean.
 - `make test-emulator`: 15 passed, including `test_build_copy_twice_and_delete_against_the_emulator`
-  (a stored template, two copies, the second replacing the first, then End demo): copy 18 ms and
+  (a stored template read back with the route's own load, two copies, the second replacing the
+  first, then End demo leaves no document under the visitor): copy 18 ms and
   19 ms on the local emulator (staging Firestore will be slower: 24 list queries plus one
   transaction; the integrator's live check should time it).
 - Route tests: flag off → 404 on 12 rapid calls; 403 for a signed-in caller; 404 for an unbuilt
@@ -132,10 +133,46 @@ Same per-unit figures as 26 Nov. Pre-read costs $0 here (already Hydrogen-cached
   the copy logic is in `app/reader/demo_templates.py`.
 - The three uid sessions stay as a fallback; no `--apply` on them unless Sourabh asks.
 
+Deviations from the reviewed plan (each from the plan-reviewer or milestone-reviewer, 27 Nov):
+- Per-template profile settings (field, `exploring_topics` for the explorer) and "fuzzy 2
+  everywhere" were dropped for the 26 Nov role plans, so the reviewed per-role checks and Sourabh's
+  26 Nov choices (Hindi and Try first placement) stay as they were.
+- Day caps answer 409 `demo_cap`, not 429: the web falls back on a 409 but would show "busy, retry
+  in an hour" on a 429.
+- Per-visitor limit 10 a minute, not 3: a stage demo switches readers several times a minute.
+- Added a per-visitor daily cap (30, `demo_copy_counts`, in export and delete): one visitor can't
+  use up the shared 500 a day.
+- A missing profile answers 409 `demo_ended`, not 404: it means End demo got there first, and both
+  fall back on the web.
+- Storage is versioned (`demo_templates/{t}/{build}/`, meta flipped last, old build deleted
+  after), not `.../docs/`: a copy never reads a half-written or stale rebuild.
+- `AuthAdmin.exists` (Firebase `get_user`) closes a stale token on another instance recreating a
+  deleted visitor's profile; `ReaderRepo.delete` removes the profile in a transaction before the
+  recursive delete, so a copy can't commit under a reader being deleted.
+- Added: a copy re-lists and retries once when another copy for the same visitor landed between
+  its read and its transaction (profile `rev` compared inside the transaction), so two copies never
+  merge.
+- Added `--check-stored` (read-only): checks copies of the templates as stored on staging, at the
+  real time since `--apply`. A test copies a template built 8 days earlier and every check holds.
+
+Known limits (not fixed, outside my files or by design):
+- `DELETE /v1/me` deletes Firestore before the Firebase account; in that gap a copy on another
+  instance with no cached record could still pass `exists()`. Deleting the account first would
+  close it (app/me/router.py, integrator's call; other routes share the gap).
+- Weekly documents move by whole weeks, events by the exact gap, so a few of last week's late
+  events fall in "this week" depending on the weekday; the digest reads the weekly documents, and
+  the checks pass at 3 and 8 days.
+- Don't rebuild templates during rehearsal or the demo (a copy in flight could read a build being
+  deleted).
+
 ## For the integrator
 - Add `DEMO_TEMPLATES_ENABLED: "true"` to `tools/finals/deploy.finals.env.yaml`; set
   `VITE_DEMO_TEMPLATES=1` on the staging web build. Raise `DEMO_COPY_DAILY_CAP` on Demo Day if
   rehearsals used much of it (500 a day, all visitors).
+- The staging service account needs Firebase Auth read access (`get_user`, for the account-exists
+  check); it already deletes users, which needs more, so this should hold. A failure there would
+  make every copy 500 (the web offers Try again / Continue without it).
+- Demo Day morning: `python -m scripts.finals_templates --check-stored` (read-only) must pass.
 - Live checks after deploy: copy p95 well under 20 s; a copy replaces (switch persona twice, the
   previous persona's demo graph is gone); after End demo a replayed copy request returns 409 and
   writes nothing; the copy answers `persona`.

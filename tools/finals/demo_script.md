@@ -90,8 +90,9 @@ Timing: Explorer 1–4 about 75 s, Student 5–8 about 65 s, Professional 9–10
 for `/digest` in any profile (catch-up, revision-led, exploration-led), only if ahead.
 
 ## Checks before going on stage
-- `T` (dry run) on the morning: all PASS (it checks fresh copies, so it also proves the templates
-  on staging still match the code).
+- `T --check-stored` on the morning (read-only): all PASS. It loads the templates stored on staging
+  and checks a copy of each made now, so the shift spans the real days since `--apply`. (Plain `T`
+  only proves that a fresh build would pass; it never reads what's stored.)
 - `T --warm --api …` (dry run) on the morning: eviction count 0; if not, warm again with Sourabh's yes.
 - `/health` on the staging API is 200; Try the demo as Explorer loads the library with the
   overlay gone in under 20 s.

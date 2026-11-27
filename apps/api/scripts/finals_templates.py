@@ -4,6 +4,7 @@
     T                         # dry run: build all three in memory, copy each, check, print counts
     T --apply                 # write demo_templates/{professional,student,self_directed}
     T --warm --api https://readlayer-api-finals-….run.app [--apply --max-evict N]
+    T --check-stored          # read-only: copy the stored templates now and check (Demo Day)
 
 Each template is the state the shared two-week history (scripts/seed_finals_demo.py) leaves for one
 demo reader, replayed through the routes' own functions under a made-up uid in an in-memory overlay
@@ -280,7 +281,32 @@ async def run(args: argparse.Namespace, recipe: Recipe = DEMO) -> int:
         raise GuardError(f"articles not in the library: {missing}")
     if args.warm:
         return await warm(args, recipe, base, graph, docs)
+    if args.check_stored:
+        return await check_stored(recipe, base, graph, docs)
     return await templates(args, recipe, base, graph, docs)
+
+
+async def check_stored(recipe: Recipe, base: DocStore, graph: ConceptGraph,
+                       docs: Mapping[str, ContentDoc]) -> int:  # fmt: skip
+    """Read-only: the templates as stored on staging, each copied now (in memory) into a made-up
+    visitor and checked, so the shift spans the real time since --apply (Demo Day morning)."""
+    from scripts import finals_checks
+
+    now = datetime.now(UTC)
+    checks = [finals_checks.Check("staging flags", *_flags())]
+    for role in ROLES:
+        found = await DemoTemplateRepo(base).load(role)
+        if found is None:
+            checks.append(finals_checks.Check(f"[{role}] stored template", False, "not built"))
+            continue
+        meta, stored = found
+        age = now - meta["anchor"]
+        detail = f"build {meta.get('build')}, {len(stored)} docs, anchored {age.days} days ago"
+        checks.append(finals_checks.Check(f"[{role}] stored template", True, detail))
+        built = Built(role, meta, stored, None)  # type: ignore[arg-type]
+        checks += await checked_copy(base, recipe, built, graph, docs, now)
+    finals_checks.print_checks(checks)
+    return 0 if finals_checks.checks_pass(checks) else 1
 
 
 async def warm(args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: ConceptGraph,
@@ -305,6 +331,9 @@ def parse(argv: list[str] | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("--apply", action="store_true", help="write (default: dry run)")
     parser.add_argument("--warm", action="store_true", help="warm the demo path (costs money)")
+    parser.add_argument(
+        "--check-stored", action="store_true", help="read-only: check the stored templates"
+    )
     parser.add_argument("--api", help="staging API URL (required with --warm)")
     parser.add_argument("--max-evict", type=int, default=0,
                         help="--warm --apply: the eviction count the dry run showed")  # fmt: skip

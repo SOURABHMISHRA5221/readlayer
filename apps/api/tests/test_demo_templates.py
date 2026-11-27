@@ -332,6 +332,42 @@ async def test_the_copy_never_calls_a_model(templates_on, monkeypatch):
     assert copy(visitor()).status_code == 200
 
 
+async def test_a_second_copy_that_landed_meanwhile_is_detected(templates_on):
+    """Two copies for one visitor at once: the later transaction sees the profile changed under
+    it (rev) and refuses, so the route lists the visitor's documents again instead of merging."""
+    built = await stored(templates_on)
+    await ReaderRepo(templates_on).ensure_user(VISITOR, True, datetime.now(UTC))
+    profile = await templates_on.get(user_path(VISITOR))
+    repo, now = DemoTemplateRepo(templates_on), datetime.now(UTC)
+    plan = dt.plan_copy(built.docs, built.meta["anchor"], now, user_path(VISITOR), profile,
+                        ALLOWED)  # fmt: skip
+    day = now.date().isoformat()
+    assert await repo.replace(VISITOR, profile, plan, [], day, (9, 9), now) == len(plan)
+    with pytest.raises(CopyRefused, match="changed"):  # same stale read as the first copy
+        await repo.replace(VISITOR, profile, plan, [], day, (9, 9), now)
+
+
+async def test_a_template_still_checks_out_eight_days_after_apply(env):  # noqa: F811
+    """Demo Day copies happen a week or more after --apply: the weekly ids move by whole weeks
+    while events move by the exact gap, and every check must still hold."""
+    now = datetime.now(UTC)
+    for role in dt.TEMPLATES:
+        built = await ft.build_one(env, RECIPE, role, GRAPH, DOCS, now - timedelta(days=8))
+        checks = await ft.checked_copy(env, RECIPE, built, GRAPH, DOCS, now)
+        failed = [(c.name, c.detail) for c in checks if c.ok is False]
+        assert not failed, (role, failed)
+
+
+async def test_check_stored_reads_the_templates_on_staging(env, capsys):  # noqa: F811
+    assert await ft.check_stored(RECIPE, env, GRAPH, DOCS) == 1  # nothing stored yet
+    assert "not built" in capsys.readouterr().out
+    assert await ft.templates(ft.parse(["--apply"]), RECIPE, env, GRAPH, DOCS) == 0
+    before = dict(env.docs)
+    assert await ft.check_stored(RECIPE, env, GRAPH, DOCS) == 0
+    assert env.docs == before  # read-only
+    assert "stored template: build t1-" in capsys.readouterr().out
+
+
 def test_the_checks_module_reads_a_copys_own_schedule():
     assert "uid" in finals_checks._template.__code__.co_varnames
 
@@ -359,16 +395,24 @@ async def test_build_copy_twice_and_delete_against_the_emulator(env, monkeypatch
     ms = []
     for _ in range(2):
         started = time.perf_counter()
-        n = await ft.copy_into(store, uid, built.meta, built.docs, datetime.now(UTC))
+        found = await DemoTemplateRepo(store).load("self_directed")  # the route's own read
+        assert found is not None and found[0]["build"] == built.meta["build"]
+        assert found[1] == built.docs
+        n = await ft.copy_into(store, uid, found[0], found[1], datetime.now(UTC))
         ms.append((time.perf_counter() - started) * 1000)
         assert n == len(built.docs)
-    rows = 0
-    for c in USER_SUBCOLLECTIONS:
-        rows += len(await store.list(f"{user_path(uid)}/{c}"))
-    assert rows == len(built.docs) - 1 + 1  # template docs (no profile) + this visitor's counter
-    print(f"emulator copy ms: {[round(m) for m in ms]}")
+
+    async def rows() -> int:
+        total = 0
+        for c in USER_SUBCOLLECTIONS:
+            total += len(await store.list(f"{user_path(uid)}/{c}"))
+        return total
+
+    assert await rows() == len(built.docs) - 1 + 1  # template docs (no profile) + the counter
+    print(f"emulator load+copy ms: {[round(m) for m in ms]}")
     assert max(ms) < 20_000
-    await ReaderRepo(store).delete(uid)
+    await ReaderRepo(store).delete(uid)  # End demo: profile first, then the tree
     assert await store.get(user_path(uid)) is None
+    assert await rows() == 0
     assert await DemoTemplateRepo(store).load("self_directed") is not None
     await store.delete_tree("demo_templates/self_directed")

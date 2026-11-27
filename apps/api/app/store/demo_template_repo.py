@@ -148,6 +148,8 @@ class DemoTemplateRepo:
             profile = reads[user_path(uid)]
             if not profile or profile.get("created_at") != expected.get("created_at"):
                 raise CopyRefused("gone")
+            if profile.get("rev") != expected.get("rev"):  # another copy landed since the read
+                raise CopyRefused("changed")
             n_mine = int((reads[mine] or {}).get("count", 0))
             n_all = int((reads[shared] or {}).get("count", 0))
             if n_all >= global_cap:

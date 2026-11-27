@@ -88,18 +88,31 @@ async def copy_template(
         # account End demo already deleted. Take that profile away again; write nothing.
         await store.delete_tree(user_path(caller.uid))
         raise HTTPException(status_code=409, detail="demo_ended")
-    now = datetime.now(UTC)
-    writes = dt.plan_copy(
-        docs, meta["anchor"], now, user_path(caller.uid), profile, frozenset(USER_SUBCOLLECTIONS)
-    )
-    old = await repo.visitor_docs(caller.uid)
     caps = (settings.demo_copy_per_uid_day, settings.demo_copy_daily_cap)
-    try:
-        n = await repo.replace(caller.uid, profile, writes, old, now.date().isoformat(), caps, now)
-    except CopyRefused as exc:
-        log.info("demo copy refused", extra={"reason": exc.reason, "template": body.template})
-        detail = "demo_ended" if exc.reason == "gone" else "demo_cap"
-        raise HTTPException(status_code=409, detail=detail) from None
+    for attempt in range(2):  # a second copy for this visitor landed meanwhile: list again once
+        now = datetime.now(UTC)
+        writes = dt.plan_copy(
+            docs,
+            meta["anchor"],
+            now,
+            user_path(caller.uid),
+            profile,
+            frozenset(USER_SUBCOLLECTIONS),
+        )
+        old = await repo.visitor_docs(caller.uid)
+        try:
+            n = await repo.replace(
+                caller.uid, profile, writes, old, now.date().isoformat(), caps, now
+            )
+            break
+        except CopyRefused as exc:
+            if exc.reason == "changed" and attempt == 0:
+                profile = await store.get(user_path(caller.uid))
+                if profile:
+                    continue
+            log.info("demo copy refused", extra={"reason": exc.reason, "template": body.template})
+            detail = "demo_ended" if exc.reason in ("gone", "changed") else "demo_cap"
+            raise HTTPException(status_code=409, detail=detail) from None
     ms = round((time.perf_counter() - started) * 1000)
     log.info("demo copy", extra={"template": body.template, "documents": n, "ms": ms})
     return CopyOut(template=body.template, persona=dt.PERSONA[body.template], documents=n)
