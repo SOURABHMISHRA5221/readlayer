@@ -33,6 +33,8 @@ export function Recheck({ contentId, persona }: Props) {
   const [offer, setOffer] = useState<OfferResponse | null>(null);
   const [view, setView] = useState<View>({ kind: "hidden" });
   const [text, setText] = useState("");
+  // The check in flight (w4-ux P1-11): Cancel aborts it; only the current one may update the view.
+  const checkRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     const el = ref.current;
@@ -57,18 +59,38 @@ export function Recheck({ contentId, persona }: Props) {
     return () => {
       observer.disconnect();
       ctrl.abort();
+      // A new article (ReaderPage isn't keyed, so this instance survives navigation) or unmount:
+      // a check on the old article must never land here.
+      checkRef.current?.abort();
+      checkRef.current = null;
+      setView({ kind: "hidden" });
+      setText("");
     };
   }, [contentId, persona]);
 
   async function check() {
+    checkRef.current?.abort();
+    const ctrl = new AbortController();
+    checkRef.current = ctrl;
+    const current = () => checkRef.current === ctrl && !ctrl.signal.aborted;
     setView({ kind: "checking" });
     try {
-      const res = await recheckApi.check(contentId, text.trim(), persona);
-      setView({ kind: "result", feedback: feedback(res) });
+      const res = await recheckApi.check(contentId, text.trim(), persona, ctrl.signal);
+      if (current()) setView({ kind: "result", feedback: feedback(res) });
     } catch (error) {
+      if (!current()) return; // cancelled, or a newer check took over: nothing to say
       setView({ kind: "error", message: error instanceof RecheckError ? error.message : "Can't check right now. Try again later." });
+    } finally {
+      if (checkRef.current === ctrl) checkRef.current = null;
     }
   }
+
+  /** Cancel while checking: stop waiting and go back to the words (they stay). */
+  const cancelCheck = () => {
+    checkRef.current?.abort();
+    checkRef.current = null;
+    setView({ kind: "writing" });
+  };
 
   const dismiss = (action: "not_now" | "hide") => {
     void recheckApi.mark(contentId, action, persona);
@@ -154,7 +176,7 @@ export function Recheck({ contentId, persona }: Props) {
             <button type="submit" className="btn btn--primary" disabled={!text.trim() || view.kind === "checking"}>
               {view.kind === "checking" ? COPY.checking : COPY.check}
             </button>
-            <button type="button" className="btn" disabled={view.kind === "checking"} onClick={() => setView({ kind: "link" })}>
+            <button type="button" className="btn" onClick={view.kind === "checking" ? cancelCheck : () => setView({ kind: "link" })}>
               {COPY.cancel}
             </button>
           </div>

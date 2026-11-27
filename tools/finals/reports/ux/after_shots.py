@@ -418,6 +418,143 @@ def p1_5(b):
             ctx.close()
 
 
+POP_JS = """() => { const c = document.querySelector('.rl-card'), m = document.querySelector('.rl-mark[aria-expanded=true]');
+  const body = c.querySelector('.rl-card__body').getBoundingClientRect(), bg = c.querySelector('.rl-card__bg');
+  const bgr = bg ? bg.getBoundingClientRect() : null, mr = m.getBoundingClientRect();
+  return {mode: c.dataset.mode, placement: c.dataset.placement, body: Math.round(body.height),
+    bg_visible: !!bgr && bgr.bottom <= body.bottom + 1, mark_at: Math.round(mr.top), vh: innerHeight}; }"""
+
+
+SIZES = ((768, 1000), (768, 720), (1000, 720))
+DWELL = False  # p1-3-hover: rest on the term (the hover peek opens), then click, like a mouse user
+
+
+def p1_3(b):
+    """Popover (mouse or keyboard at 640-1023 px: a half-width laptop window; a tablet tap gets the
+    sheet). Pass bar: body >= 200 px and the Background fully visible."""
+    for width, height in SIZES:
+        ctx = context(b, width)
+        pg = ctx.new_page()
+        pg.set_viewport_size({"width": width, "height": height})
+        start_as(pg, "Professional", "light")
+        reader(pg, "trader")
+        for frac in (0.3, 0.5, 0.85):
+            m = pg.locator(".rl-mark").first
+            m.scroll_into_view_if_needed()
+            pg.evaluate(f"() => {{ const r = document.querySelector('.rl-mark').getBoundingClientRect(); window.scrollBy(0, r.top - innerHeight * {frac}); }}")
+            pg.wait_for_timeout(400)
+            if DWELL:
+                m.hover()
+                pg.wait_for_timeout(300)
+            m.click()
+            pg.wait_for_timeout(3000)
+            r = pg.evaluate(POP_JS)
+            ok = r["mode"] != "float" or (r["body"] >= 200 and r["bg_visible"])
+            print(f"p1-3{'-hover' if DWELL else ''} {width}x{height} mark at {int(frac * 100)}%: {r} {'PASS' if ok else 'BELOW BAR'}")
+            shot(pg, f"p1-3{'-hover' if DWELL else ''}-popover-pro-{width}x{height}-{int(frac * 100)}")
+            pg.keyboard.press("Escape")
+            pg.mouse.click(5, height - 5)
+            pg.wait_for_timeout(500)
+        end_demo(pg)
+        ctx.close()
+
+
+def p1_3_demo(b):
+    """Demo path unchanged by the make-room fix: at 1440x900 (step 10's size) every note on the demo
+    article, per persona, opens as a sidenote and the page doesn't scroll on open."""
+    for label, key in (("Explorer", "newcomer"), ("Student", "policy_student"), ("Professional", "trader")):
+        ctx = context(b, 1440)
+        pg = ctx.new_page()
+        pg.set_viewport_size({"width": 1440, "height": 900})
+        start_as(pg, label, "light")
+        reader(pg, key)
+        marks = pg.locator(".rl-mark:not(.rl-mark--guess)")
+        rows = []
+        for i in range(marks.count()):
+            m = marks.nth(i)
+            m.scroll_into_view_if_needed()
+            pg.wait_for_timeout(300)
+            before = pg.evaluate("() => Math.round(scrollY)")
+            m.click()
+            pg.wait_for_timeout(2500)
+            after = pg.evaluate("() => Math.round(scrollY)")
+            mode = pg.evaluate("() => document.querySelector('.rl-card').dataset.mode")
+            rows.append(f"{m.inner_text().strip()[:24]}: {mode}, scrolled {after - before}px")
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(400)
+        print(f"p1-3-demo {label} 1440x900:", rows)
+        end_demo(pg)
+        ctx.close()
+
+
+def p1_10(b):
+    """Saved tab: the saves call fails (500, routed in the browser) → error + Try again; Try again
+    with the route removed → the saves."""
+    for width, theme in ((390, "light"), (1440, "dark")):
+        ctx = context(b, width)
+        pg = ctx.new_page()
+        start_as(pg, "Professional", theme)
+        fail = lambda r: r.fulfill(status=500, body="{}", headers={"content-type": "application/json"})  # noqa: E731
+        pg.route("**/v1/me/saved?*", fail)
+        pg.goto(URL + "/?persona=trader&tab=saved", wait_until="domcontentloaded")
+        pg.wait_for_selector("#panel-saved .state", timeout=20000)
+        served_locally(pg)
+        before = pg.evaluate("() => document.querySelector('#panel-saved').innerText.replace(/\\n+/g, ' | ')")
+        shot(pg, f"p1-10-saved-failed-pro-{width}-{theme}")
+        pg.unroute("**/v1/me/saved?*", fail)
+        pg.locator("#panel-saved button", has_text="Try again").first.click()
+        pg.wait_for_selector("#panel-saved .row", timeout=20000)
+        rows = pg.locator("#panel-saved .row").count()
+        print(f"p1-10 {width} {theme}: failed -> {before[:120]!r}; after Try again: {rows} rows")
+        shot(pg, f"p1-10-saved-retried-pro-{width}-{theme}")
+        end_demo(pg)
+        ctx.close()
+
+
+def p1_11_cancel(b):
+    """Recheck Cancel while checking: the compare call is HELD (never sent, no model call)."""
+    for theme in ("light", "dark"):
+        ctx = context(b, 390)
+        pg = ctx.new_page()
+        start_as(pg, "Student", theme)
+        reader(pg, "policy_student")
+        held = []
+        pg.route("**/v1/recheck/**", lambda r: r.continue_() if (r.request.method != "POST" or "/offer" in r.request.url or "/transcribe" in r.request.url) else held.append(r))
+        pg.evaluate("() => document.querySelector('.reader__end').scrollIntoView()")
+        pg.wait_for_timeout(2500)
+        start = pg.get_by_role("button", name="Let me try")
+        link = pg.get_by_role("button", name="Put it in your own words")
+        (start if start.count() else link).first.click()
+        pg.wait_for_timeout(600)
+        pg.locator("#recheck-text").fill("Markets fell because oil was expensive.")
+        pg.get_by_role("button", name="Check", exact=True).click()
+        pg.wait_for_timeout(1500)
+        cancel = pg.locator(".recheck button", has_text="Cancel").first
+        enabled = cancel.is_enabled()
+        shot(pg, f"p1-11-recheck-cancel-enabled-student-390-{theme}")
+        cancel.click()
+        pg.wait_for_timeout(800)
+        view = pg.evaluate("() => document.querySelector('.recheck').dataset.view")
+        text = pg.locator("#recheck-text").input_value()
+        err = pg.locator(".recheck__error").count()
+        print(f"p1-11-cancel 390 {theme}: held={len(held)} cancel enabled={enabled} view after={view} text kept={text!r} errors={err}")
+        assert enabled and view == "writing" and text and err == 0
+        shot(pg, f"p1-11-recheck-after-cancel-student-390-{theme}")
+        for r in held:
+            try:
+                r.abort()
+            except Exception:  # already aborted by the page's Cancel
+                pass
+        end_demo(pg)
+        ctx.close()
+
+
+def p1_3_hover(b):
+    global DWELL
+    DWELL = True
+    p1_3(b)
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -430,7 +567,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-3": p1_3, "p1-3-hover": p1_3_hover, "p1-3-demo": p1_3_demo, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-10": p1_10, "p1-11": p1_11, "p1-11-cancel": p1_11_cancel, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
 
 if __name__ == "__main__":
     with sync_playwright() as p:

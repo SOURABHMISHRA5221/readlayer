@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 
 import { useIsDemo } from "../../lib/auth";
 import { readerPersona } from "../../lib/personas";
-import { StateView } from "../StateView";
+import type { ApiErrorKind } from "../../lib/api";
+import { ERROR_COPY, StateView } from "../StateView";
 import { LibraryRow } from "./libraryRows";
 import { SaveGoalOffer } from "./SaveGoalOffer";
 import { dismissedTopics, savesApi, type SavedItem, type SaveSuggestion } from "./savesApi";
@@ -12,8 +13,15 @@ import "./saves.css";
  *  (finals w1-learning): a piece that came within reach says so, and three saves on one topic
  *  offer a goal. */
 export default function SavedTab({
-  items, href, onToggle,
-}: { items: SavedItem[] | null; href: (id: string) => string; onToggle: (id: string) => void }) {  // prettier-ignore
+  items, href, onToggle, error, onRetry,
+}: {
+  items: SavedItem[] | null;
+  href: (id: string) => string;
+  onToggle: (id: string) => void;
+  /** The saves didn't load (w4-ux P1-10): never shown as "Nothing saved yet". */
+  error: ApiErrorKind | null;
+  onRetry: () => void;
+}) {  // prettier-ignore
   const demo = useIsDemo();
   const persona = readerPersona(new URL(window.location.href), demo);
   const count = items?.length ?? 0;
@@ -33,6 +41,17 @@ export default function SavedTab({
   }, [count, persona]);
 
   if (items === null) return <p className="feedtab__note" role="status">Loading your saved articles…</p>;
+  const retry = (
+    <button className="btn btn--primary" type="button" onClick={onRetry}>
+      Try again
+    </button>
+  );
+  if (error && !items.length)
+    return (
+      <StateView title={ERROR_COPY[error].title} role="alert" margo="oops" actions={retry}>
+        {ERROR_COPY[error].body}
+      </StateView>
+    );
   if (!items.length)
     return (
       <StateView title="Nothing saved yet" margo="oops">
@@ -41,6 +60,14 @@ export default function SavedTab({
     );
   return (
     <>
+      {error && (
+        <p className="saved__failed" role="alert">
+          Some saved articles didn't load.{" "}
+          <button className="btn btn--sm" type="button" onClick={onRetry}>
+            Try again
+          </button>
+        </p>
+      )}
       {offer && <SaveGoalOffer key={offer.topic} suggestion={offer} onGone={() => setOffer(null)} />}
       <ul className="rows">
         {items.map((item) => (

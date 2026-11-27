@@ -38,6 +38,9 @@ export function LibraryPage({ url }: { url: URL }) {
   const [shown, setShown] = useState(PAGE_SIZE);
   const [attempt, setAttempt] = useState(0);
   const [saved, setSaved] = useState<ContentSummary[] | null>(null);
+  // w4-ux P1-10: a failed saves load is an error on the Saved tab, never an empty list.
+  const [savedError, setSavedError] = useState<ApiErrorKind | null>(null);
+  const [savedAttempt, setSavedAttempt] = useState(0);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   useEffect(() => {
@@ -71,13 +74,21 @@ export function LibraryPage({ url }: { url: URL }) {
   }, [q, persona, density, attempt]);
 
   useEffect(() => {
+    // Every load starts clean: a persona change, the demo session arriving after an early 401 and
+    // a retry must never show the last load's error.
+    setSaved(null);
+    setSavedError(null);
     const ctrl = new AbortController();
     savedApi
       .list(persona, ctrl.signal)
       .then(setSaved)
-      .catch(() => !ctrl.signal.aborted && setSaved([]));
+      .catch((e: unknown) => {
+        if (ctrl.signal.aborted) return;
+        setSaved([]); // bookmarks on Topics rows still toggle
+        setSavedError(errorKind(e));
+      });
     return () => ctrl.abort();
-  }, [persona]);
+  }, [persona, savedAttempt]);
 
   useEffect(() => setShown(PAGE_SIZE), [q, topic, source]);
 
@@ -176,6 +187,8 @@ export function LibraryPage({ url }: { url: URL }) {
               <Suspense fallback={<p className="feedtab__note">Loading your saved articles…</p>}>
                 <SavedTab
                   items={saved}
+                  error={savedError}
+                  onRetry={() => setSavedAttempt((a) => a + 1)}
                   href={readerHref}
                   onToggle={(id) => {
                     const item = saved?.find((s) => s.id === id);

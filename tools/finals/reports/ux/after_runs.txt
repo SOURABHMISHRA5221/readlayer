@@ -30,3 +30,51 @@ p1-8 390 light: ['Still fuzzy = When you ask', 'Questions before you start = swi
 ## p1-11 on the fixed build
 p1-11 390 light: held=1 live="Comparing what you wrote with the article's main points. This can take up to a minute." height=39
 p1-11 390 dark: held=1 live="Comparing what you wrote with the article's main points. This can take up to a minute." height=39
+
+# HEAD 37a6b1c, dist index-BcVIf6s6.js, 2026-11-28 00:14 IST
+## p1-3 on the fixed build
+p1-3 768x1000 mark at 30%: {'mode': 'float', 'placement': 'bottom-start', 'body': 528, 'bg_visible': True, 'mark_at': 300, 'vh': 1000} PASS
+p1-3 768x1000 mark at 50%: {'mode': 'float', 'placement': 'bottom-start', 'body': 690, 'bg_visible': True, 'mark_at': 138, 'vh': 1000} PASS
+p1-3 768x1000 mark at 85%: {'mode': 'float', 'placement': 'top-start', 'body': 591, 'bg_visible': True, 'mark_at': 850, 'vh': 1000} PASS
+p1-3 768x720 mark at 30%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3 768x720 mark at 50%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3 768x720 mark at 85%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3 1000x720 mark at 30%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3 1000x720 mark at 50%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3 1000x720 mark at 85%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+## p1-3-demo on the fixed build
+p1-3-demo Explorer 1440x900: ['RBI: sidenote, scrolled 0px', 'STT: sidenote, scrolled 0px', 'bond yields: sidenote, scrolled 0px', 'Brent crude: sidenote, scrolled 0px', 'Foreign Institutional In: sidenote, scrolled 0px', 'Kospi: sidenote, scrolled 0px', 'Hang Seng index: sidenote, scrolled 0px']
+p1-3-demo Student 1440x900: ['Benchmark stock indices: sidenote, scrolled 0px', 'STT: sidenote, scrolled 0px', 'Broader markets: sidenote, scrolled 0px', 'foreign portfolio outflo: sidenote, scrolled 0px', 'Foreign Institutional In: sidenote, scrolled 0px', 'Kospi: sidenote, scrolled 0px', 'Hang Seng index: sidenote, scrolled 0px']
+p1-3-demo Professional 1440x900: ['Sensex: sidenote, scrolled 0px', 'RBI: sidenote, scrolled 0px']
+## p1-10 on the fixed build
+p1-10 390 light: failed -> 'Something went wrong on our side | Gloss hit a problem. Try again in a moment. | Try again'; after Try again: 8 rows
+p1-10 1440 dark: failed -> 'Something went wrong on our side | Gloss hit a problem. Try again in a moment. | Try again'; after Try again: 8 rows
+## p1-11-cancel on the fixed build
+p1-11-cancel 390 light: held=1 cancel enabled=True view after=writing text kept='Markets fell because oil was expensive.' errors=0
+p1-11-cancel 390 dark: held=1 cancel enabled=True view after=writing text kept='Markets fell because oil was expensive.' errors=0
+
+# HEAD 739db88, dist index-BxC8dt_g.js, 2026-11-28 00:26 IST
+## p1-3-hover on the fixed build
+p1-3-hover 768x1000 mark at 30%: {'mode': 'float', 'placement': 'bottom-start', 'body': 690, 'bg_visible': True, 'mark_at': 138, 'vh': 1000} PASS
+p1-3-hover 768x1000 mark at 50%: {'mode': 'float', 'placement': 'bottom-start', 'body': 690, 'bg_visible': True, 'mark_at': 138, 'vh': 1000} PASS
+p1-3-hover 768x1000 mark at 85%: {'mode': 'float', 'placement': 'bottom-start', 'body': 690, 'bg_visible': True, 'mark_at': 138, 'vh': 1000} PASS
+p1-3-hover 768x720 mark at 30%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3-hover 768x720 mark at 50%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3-hover 768x720 mark at 85%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3-hover 1000x720 mark at 30%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3-hover 1000x720 mark at 50%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3-hover 1000x720 mark at 85%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+## p1-3 on the fixed build
+p1-3 768x1000 mark at 30%: {'mode': 'float', 'placement': 'bottom-start', 'body': 528, 'bg_visible': True, 'mark_at': 300, 'vh': 1000} PASS
+p1-3 768x1000 mark at 50%: {'mode': 'float', 'placement': 'bottom-start', 'body': 690, 'bg_visible': True, 'mark_at': 138, 'vh': 1000} PASS
+p1-3 768x1000 mark at 85%: {'mode': 'float', 'placement': 'top-start', 'body': 591, 'bg_visible': True, 'mark_at': 850, 'vh': 1000} PASS
+p1-3 768x720 mark at 30%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3 768x720 mark at 50%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3 768x720 mark at 85%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3 1000x720 mark at 30%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3 1000x720 mark at 50%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+p1-3 1000x720 mark at 85%: {'mode': 'float', 'placement': 'bottom-start', 'body': 410, 'bg_visible': True, 'mark_at': 138, 'vh': 720} PASS
+## p1-3-demo on the fixed build
+p1-3-demo Explorer 1440x900: ['RBI: sidenote, scrolled 0px', 'STT: sidenote, scrolled 0px', 'bond yields: sidenote, scrolled 0px', 'Brent crude: sidenote, scrolled 0px', 'Foreign Institutional In: sidenote, scrolled 0px', 'Kospi: sidenote, scrolled 0px', 'Hang Seng index: sidenote, scrolled 0px']
+p1-3-demo Student 1440x900: ['Benchmark stock indices: sidenote, scrolled 0px', 'STT: sidenote, scrolled 0px', 'Broader markets: sidenote, scrolled 0px', 'foreign portfolio outflo: sidenote, scrolled 0px', 'Foreign Institutional In: sidenote, scrolled 0px', 'Kospi: sidenote, scrolled 0px', 'Hang Seng index: sidenote, scrolled 0px']
+p1-3-demo Professional 1440x900: ['Sensex: sidenote, scrolled 0px', 'RBI: sidenote, scrolled 0px']

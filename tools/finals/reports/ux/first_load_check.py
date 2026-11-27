@@ -95,7 +95,6 @@ async def main():
         for key in PERSONAS:
             await run_persona(browser, key, results)
         await browser.close()
-    (OUT / "results.json").write_text(json.dumps(results, indent=2))
     json.dump(results, sys.stdout, indent=1)
 
 

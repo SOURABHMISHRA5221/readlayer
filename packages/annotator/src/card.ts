@@ -177,6 +177,9 @@ export class Card {
   // room, rather than hiding the author block below a scroll. Short, so a slow generation never
   // moves the page long after the click; the fade on the body covers that case.
   private makeRoomUntil = 0;
+  // The card has been placed and height-capped since it was shown (w4-ux P1-3): make room decides
+  // only then, once. Before, a note that arrived before the cap closed the window unused.
+  private placedSinceShow = false;
   private anchor: HTMLElement | null = null;
   private readonly report: HTMLButtonElement;
   private readonly buttons: HTMLButtonElement[];
@@ -713,6 +716,7 @@ export class Card {
     this.stopAutoUpdate?.();
     this.mode = mode;
     this.makeRoomUntil = makeRoom && mode === "float" ? Date.now() + MAKE_ROOM_MS : 0;
+    this.placedSinceShow = false;
     this.anchor = anchor;
     this.sidenote = mode === "sidenote" ? sidenote : null;
     this.el.style.width = this.sidenote ? `${this.sidenote.width}px` : "";
@@ -733,6 +737,14 @@ export class Card {
       return;
     }
     this.stopAutoUpdate = autoUpdate(anchor, this.el, () => void this.place(anchor));
+  }
+
+  /** The reader clicked a peek that was already open (hover, then click): it is now a deliberate
+   * open, so it may make room once, like a card shown by the click (w4-ux P1-3). Float only. */
+  allowMakeRoom(): void {
+    if (this.el.hidden || this.mode !== "float" || this.makeRoomUntil) return;
+    this.makeRoomUntil = Date.now() + MAKE_ROOM_MS;
+    this.maybeMakeRoom();
   }
 
   /** A quiet card's status line isn't a live region (a host opened it; nobody asked). */
@@ -788,6 +800,9 @@ export class Card {
     if (this.el.hidden || this.mode !== "float") return;
     Object.assign(this.el.style, { left: `${x}px`, top: `${y}px` });
     this.markOverflow();
+    // Only a placement for this open counts (place() is async: one left over from the last note
+    // may finish after show()).
+    if (anchor === this.anchor) this.placedSinceShow = true;
     this.maybeMakeRoom();
     this.el.dataset.placement = placement;
     const side = placement.split("-")[0];
@@ -839,6 +854,10 @@ export class Card {
   private maybeMakeRoom(): void {
     const ready = this.explain.hidden || this.explain.dataset.state === "ready";
     if (!ready || !this.makeRoomUntil || !this.anchor || this.mode !== "float") return;
+    // Ready before the first capped placement: wait for it (place() calls back here).
+    if (!this.placedSinceShow) return;
+    // Decide once: scroll if it still doesn't fit, then never again for this open (a later
+    // scroll or resize re-places the card but must not move the page).
     if (Date.now() < this.makeRoomUntil) this.scrollForRoom(this.anchor);
     this.makeRoomUntil = 0;
   }

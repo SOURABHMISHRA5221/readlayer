@@ -367,6 +367,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     // A term the reader just guessed has said what they knew: for the rest of this page view its
     // note opens without explain_opened, and closing it is not a dismissal.
     const guessed = guesses?.answered(id) ?? false;
+    const pinsPeek = pinned && !changed && !!active && !active.pinned && card.isOpen;
     active = changed || !active
       ? { id, pinned, acted: guessed }
       : { ...active, pinned: pinned || active.pinned };
@@ -383,6 +384,8 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
       if (!guessed) emit(event("explain_opened", annotation));
       selection?.hide();
       options.onActive?.(id);
+    } else if (pinsPeek) {
+      card.allowMakeRoom(); // hover, then click: the click is the deliberate open
     }
     if (focus || card.el.dataset.mode === "sheet") card.el.focus({ preventScroll: true });
   }
