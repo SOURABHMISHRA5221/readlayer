@@ -2,10 +2,12 @@ import { useEffect, useId, useState, type FormEvent } from "react";
 
 import { ApiError } from "../../lib/api";
 import { markFeedStale } from "../../lib/feedStale";
+import type { PersonaKey } from "../../lib/personas";
 import { profileApi, type Goal, type GoalPreview } from "../../lib/profileApi";
 
 interface Props {
-  demo: boolean;
+  /** Set for a demo reader, whose goals show read-only (null: signed in). */
+  persona: PersonaKey | null;
   refreshKey: number;
   onGoals: (goals: Goal[]) => void;
   onShowOnMap: (goal: Goal) => void;
@@ -23,39 +25,45 @@ function message(e: unknown, fallback: string): string {
   return e instanceof ApiError && e.detail ? e.detail : fallback;
 }
 
-/** Reading goals (M7.5 §C): habit and learning goals with progress. Signed-in readers only. */
-export function Goals({ demo, refreshKey, onGoals, onShowOnMap }: Props) {
+/**
+ * Reading goals (M7.5 §C): habit and learning goals with progress. Signed-in readers add and
+ * remove them. A demo reader sees theirs read-only where the server allows it (finals
+ * w3-persona: DEMO_GOALS_ENABLED; a 403 otherwise), never the free-text form; with none, the
+ * sign-in line.
+ */
+export function Goals({ persona, refreshKey, onGoals, onShowOnMap }: Props) {
+  const demo = persona !== null;
   const [goals, setGoals] = useState<Goal[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    if (demo) return;
     const ctrl = new AbortController();
     profileApi
-      .goals(ctrl.signal)
+      .goals(persona, ctrl.signal)
       .then((g) => {
         setGoals(g);
         onGoals(g);
       })
       .catch(() => !ctrl.signal.aborted && setFailed(true));
     return () => ctrl.abort();
-  }, [demo, version, refreshKey, onGoals]);
+  }, [persona, version, refreshKey, onGoals]);
+  const list = goals && goals.length > 0 ? goals : null;
 
   return (
     <section className="goals" aria-labelledby="goals-title">
       <h2 id="goals-title" className="profile__h2">
         Goals
       </h2>
-      {demo ? (
+      {demo && !list ? (
         <p className="profile__note">Sign in with Google to set goals.</p>
       ) : (
         <>
           {failed && <p className="profile__note" role="status">Your goals didn't load. Try again in a moment.</p>}
           {goals && goals.length === 0 && <p className="profile__note">No goals yet. Add one below.</p>}
-          {goals && goals.length > 0 && (
+          {list && (
             <ul className="goals__list">
-              {goals.map((g) => (
+              {list.map((g) => (
                 <li key={g.id} className="goals__item">
                   <div className="goals__head">
                     <span className="goals__label">
@@ -65,30 +73,32 @@ export function Goals({ demo, refreshKey, onGoals, onShowOnMap }: Props) {
                   </div>
                   <progress className="goals__bar" max={1} value={g.fraction} aria-label={`${g.label}: ${progressText(g)}`} />
                   {g.paused && <p className="profile__note">Learning is paused, so nothing you consume counts.</p>}
-                  <div className="goals__actions">
-                    {g.type === "learning" && (
-                      <button type="button" className="btn btn--sm" onClick={() => onShowOnMap(g)}>
-                        Show on map
+                  {!demo && (
+                    <div className="goals__actions">
+                      {g.type === "learning" && (
+                        <button type="button" className="btn btn--sm" onClick={() => onShowOnMap(g)}>
+                          Show on map
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="btn btn--sm"
+                        aria-label={`Remove goal: ${g.label}`}
+                        onClick={async () => {
+                          await profileApi.deleteGoal(g.id).catch(() => undefined);
+                          if (g.type === "learning") markFeedStale(); // goal boosts change
+                          setVersion((v) => v + 1);
+                        }}
+                      >
+                        Remove
                       </button>
-                    )}
-                    <button
-                      type="button"
-                      className="btn btn--sm"
-                      aria-label={`Remove goal: ${g.label}`}
-                      onClick={async () => {
-                        await profileApi.deleteGoal(g.id).catch(() => undefined);
-                        if (g.type === "learning") markFeedStale(); // goal boosts change
-                        setVersion((v) => v + 1);
-                      }}
-                    >
-                      Remove
-                    </button>
-                  </div>
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>
           )}
-          {(goals?.length ?? 0) < 5 && <AddGoal onAdded={() => setVersion((v) => v + 1)} />}
+          {!demo && (goals?.length ?? 0) < 5 && <AddGoal onAdded={() => setVersion((v) => v + 1)} />}
         </>
       )}
     </section>

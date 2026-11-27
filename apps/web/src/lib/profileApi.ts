@@ -186,7 +186,8 @@ export interface Goal {
 export const profileApi = {
   profile: (persona: PersonaKey | null, signal?: AbortSignal) =>
     api.raw.get<Profile>(`/v1/me/profile${q(persona)}`, signal),
-  goals: (signal?: AbortSignal) => api.raw.get<Goal[]>("/v1/me/goals", signal),
+  /** A demo reader's goals carry the persona (finals w3-persona: DEMO_GOALS_ENABLED; 403 while off). */
+  goals: (persona: PersonaKey | null, signal?: AbortSignal) => api.raw.get<Goal[]>(`/v1/me/goals${q(persona)}`, signal),
   addHabit: (metric: "articles" | "minutes", per_week: number) =>
     api.raw.send<Goal>("POST", "/v1/me/goals", { type: "habit", metric, per_week }),
   addLearning: (text: string) => api.raw.send<Goal>("POST", "/v1/me/goals", { type: "learning", text }),
