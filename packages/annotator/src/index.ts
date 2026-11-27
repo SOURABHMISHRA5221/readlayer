@@ -456,6 +456,9 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     if (!id || !entries.has(id)) return;
     setHovered(id);
     if (inline || pointerType(e) === "touch" || guesses?.pending(id)) return; // no peek before a guess
+    // A sheet is never a hover peek: after Escape the pointer still rests on the mark, and a peek
+    // would reopen the sheet and take focus (w4-ux P1-1).
+    if (view?.matchMedia?.(SHEET_QUERY).matches) return;
     clearTimeout(closeTimer);
     if (active?.id === id) return;
     clearTimeout(openTimer);

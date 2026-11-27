@@ -83,6 +83,31 @@ def p0_2(b):
             ctx.close()
 
 
+def p1_1(b):
+    """Phone sheet: Escape closes it after a mouse click, and the resting pointer doesn't reopen it."""
+    for theme in ("light", "dark"):
+        ctx = context(b, 390)
+        pg = ctx.new_page()
+        start_demo(pg)
+        set_theme(pg, theme)
+        reader(pg, "policy_student")
+        m = pg.locator(".rl-mark:not(.rl-mark--guess)").first
+        m.scroll_into_view_if_needed()
+        m.click()  # a mouse on a narrow window: the presenter's laptop case
+        pg.wait_for_timeout(2000)
+        mode = pg.evaluate("() => document.querySelector('.rl-card').dataset.mode")
+        shot(pg, f"p1-1-sheet-open-390-{theme}")
+        pg.keyboard.press("Escape")
+        pg.wait_for_timeout(1000)
+        hidden = pg.evaluate("() => document.querySelector('.rl-card').hidden")
+        focus = pg.evaluate("() => document.activeElement.className")
+        print(f"p1-1 390 {theme}: mode={mode} hidden after Esc + 1 s={hidden} focus={focus}")
+        assert mode == "sheet" and hidden and "rl-mark" in focus
+        shot(pg, f"p1-1-sheet-after-escape-390-{theme}")
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -95,7 +120,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
