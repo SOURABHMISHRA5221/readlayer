@@ -63,4 +63,5 @@ One line per merged stream: stream, branch, commit, what shipped, evidence.
 Full notes, per-type tables and spend: apps/api/evals/finals_summary.md; every Google/verifier disagreement: apps/api/evals/finals_disagreements.md.
 
 ## Needs Sourabh
-(none open; w2-seed's dry-run counts and cost come to Sourabh before --apply)
+1. w2-seed template --apply (27 Nov dry run at 5046125, $0 so far): writes demo_templates/professional 66 docs, student 69, self_directed 75 (210 total) on staging Firestore `finals`; a copy made now passes 42/42 role checks. No model cost. Yes/no?
+2. w2-seed warm --apply: evicts 13 Flash-written cache entries on 25e4b7ff, then warms 22 English cards, 6 Hindi, 9 why-true (pre-read already Hydrogen). Expected about $0.53, at most $1.06, or $1.48 with one re-warm loop; staging budget $10/day, $0 spent today. Yes/no?
