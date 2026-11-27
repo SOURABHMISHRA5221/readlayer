@@ -244,6 +244,29 @@ def p1_8(b):
         ctx.close()
 
 
+def p1_9(b):
+    """Error copy without 'API': the reader with API calls failing (aborted = offline, 500 = server)."""
+    for kind in ("offline", "server"):
+        ctx = context(b, 390)
+        pg = ctx.new_page()
+        start_demo(pg)
+        api = "https://readlayer-api-finals-d2sfihz3za-el.a.run.app/v1/content/**"
+        if kind == "offline":
+            pg.route(api, lambda r: r.abort())
+        else:
+            pg.route(api, lambda r: r.fulfill(status=500, body="{}", headers={"content-type": "application/json"}))
+        pg.goto(URL + f"/read/{ART}?persona=newcomer", wait_until="domcontentloaded")
+        pg.wait_for_timeout(5000)
+        served_locally(pg)
+        title = pg.evaluate("() => (e => e ? e.innerText.replace(/\\n/g, ' | ').slice(0, 160) : 'no state view')(document.querySelector('.state, [role=alert]'))")
+        print(f"p1-9 {kind}: {title}")
+        assert "API" not in pg.evaluate("() => document.body.innerText")
+        shot(pg, f"p1-9-error-reader-{kind}-390-light")
+        pg.unroute(api)
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -256,7 +279,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9}
 
 if __name__ == "__main__":
     with sync_playwright() as p:

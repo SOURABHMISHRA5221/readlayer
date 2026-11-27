@@ -34,10 +34,10 @@ export const ERROR_COPY: Record<ApiErrorKind, { title: string; body: string }> =
   },
   server: {
     title: "Something went wrong on our side",
-    body: "The API answered with an error. Try again in a moment.",
+    body: "Gloss hit a problem. Try again in a moment.",
   },
   offline: {
-    title: "Gloss can't reach its API",
+    title: "Gloss can't connect right now",
     body: "Check your connection, then try again.",
   },
   pending: {
