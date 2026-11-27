@@ -352,4 +352,11 @@ $0 (no model calls).
   waiting for `settled` for demo readers and not for signed-in readers.
 - Web vitest 494 passed; `pnpm -r typecheck` and `pnpm --filter web build` green.
 
+- Also fixed: the profile's "Your goals didn't load" note now clears when a later request
+  answers (it used to stay next to the list, signed-in readers included).
+
+**Open risk:** goals belong to the demo session, not to one persona (`users/{uid}/goals`, a
+server fact): a goal set as one persona also shows on the other two, with progress worked out per
+persona. For a side-by-side demo of two personas, use two browser profiles.
+
 **Cost:** no cost (no model calls, nothing deployed).

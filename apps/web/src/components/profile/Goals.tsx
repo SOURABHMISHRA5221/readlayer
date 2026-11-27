@@ -42,6 +42,7 @@ export function Goals({ persona, refreshKey, onGoals, onShowOnMap }: Props) {
     profileApi
       .goals(persona, ctrl.signal)
       .then((g) => {
+        setFailed(false); // a later answer clears an earlier failure
         setGoals(g);
         onGoals(g);
       })
