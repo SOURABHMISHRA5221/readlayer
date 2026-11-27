@@ -66,7 +66,7 @@ export default function WeekPanel({ persona }: { persona: PersonaKey | null }) {
           <span className="weekmap__mark" aria-hidden="true" /> We think you know
         </li>
         <li>
-          <span className="weekmap__mark" data-kind="ready" aria-hidden="true" /> Ready next
+          <span className="weekmap__mark" data-kind="ready" aria-hidden="true" /> Ready to learn
         </li>
         <li>
           <span className="weekmap__mark" data-kind="rose" aria-hidden="true" /> Moved up

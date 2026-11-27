@@ -21,14 +21,14 @@ import "../../styles/persona.css";
 export const FEATURE_COPY: Record<LearningFeature, { label: string; note: string }> = {
   still_fuzzy: { label: "Still fuzzy", note: "A simpler note when you tap it." },
   preread_questions: { label: "Questions before you start", note: "Two or three things the article answers." },
-  try_first: { label: "Try first", note: "Pick a meaning from three before a note opens." },
+  try_first: { label: "Guess first", note: "Pick a meaning from three before a note opens." },
   why_true: { label: "Why would this be true?", note: "The article's own support for a claim." },
   recheck: { label: "Put it in your own words", note: "After an article, see what you caught." },
   self_rating: { label: "How well could you explain this?", note: "A quick look back on your next visit." },
   spaced_repetition: { label: "Ideas coming back", note: "Fuzzy ideas return at growing gaps." },
   know_this: { label: "Know this?", note: "A one-tap question on an idea you've met before." },
   goal_suggestions: { label: "Goal suggestions from saves", note: "Saves on one subject suggest a goal." },
-  growth_view: { label: "How your knowledge grew", note: "A time layer on your knowledge map." },
+  growth_view: { label: "How your knowledge has grown", note: "A time layer on your knowledge map." },
   digest: { label: "Weekly digest", note: "Your week in Gloss." },
 };
 

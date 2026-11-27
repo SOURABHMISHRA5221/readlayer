@@ -207,6 +207,26 @@ def p1_6(b):
     ctx.close()
 
 
+def p1_7(b):
+    """One name per thing: Guess first, Ready to learn, the growth view, band names in This week."""
+    for theme in ("light", "dark"):
+        ctx = context(b, 1440)
+        pg = ctx.new_page()
+        start_as(pg, "Student", theme)
+        pg.wait_for_selector(".weekmap__key", timeout=20000)
+        print("p1-7 library key:", pg.evaluate("() => document.querySelector('.weekmap__key').innerText.replace(/\\n/g, ' | ')"))
+        pg.locator(".weekmap").first.screenshot(path=os.path.join(SHOTS, f"p1-7-library-weekmap-student-1440-{theme}.png"))
+        pg.goto(URL + "/profile?persona=policy_student", wait_until="domcontentloaded")
+        pg.wait_for_selector(".week", timeout=20000)
+        pg.wait_for_timeout(2500)
+        served_locally(pg)
+        print("p1-7 this week:", pg.evaluate("() => document.querySelector('.week').innerText.slice(0, 200).replace(/\\n/g, ' | ')"))
+        print("p1-7 settings:", pg.evaluate("() => [...document.querySelectorAll('body *')].filter(e => e.children.length === 0 && /Guess first|Try first|knowledge has grown|knowledge grew/.test(e.textContent)).map(e => e.textContent.trim()).slice(0, 6)"))
+        pg.locator(".week").first.screenshot(path=os.path.join(SHOTS, f"p1-7-profile-week-student-1440-{theme}.png"))
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -219,7 +239,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
