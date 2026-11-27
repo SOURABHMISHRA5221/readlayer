@@ -54,6 +54,7 @@ One line per merged stream: stream, branch, commit, what shipped, evidence.
 - 28 Nov, integrator: w4-ux merged (95aeaf2; own milestone-reviewer SHIP), all checks green (pytest 2874, web 494, annotator 143, builds, emulator 15), staging deployed with --ext. Preview look: no coverage line in the demo; Guess first? says "Your pick" / "Meant here", no right/wrong; Professional's BSE Sensex note shows Why would this be true? in view at 1440x900; landing 375/390 no side scroll; Student library 390 no sign-in line. Open: 0 P0 / 7 P1 / 22 P2. w4-ux takes P1-3, P1-10, P1-11 as a follow-up (deadline 28 Nov 18:00 IST); P1-16 waits on the demo rate-limit decision (Sourabh). Demo script step 10 now says full screen, viewport at least 900 px. Before anything reaches the submitted repo: prune tools/finals/reports/ux/shots (~50 MB) and shots/first-load/results.json (local paths, article lead text).
 - 28 Nov, integrator: w4-ux follow-up merged (worktree-w4-ux-2 at 4cc688b; own milestone-reviewer SHIP): P1-10 Saved load errors show Try again, P1-11 recheck Cancel works while checking, P1-3 popover make-room scroll fixed (annotator, extension too). All checks green (pytest 2874, web 506, annotator 148, builds, emulator 15); staging deployed with --ext. Preview: Explorer Saved shows 8 rows; demo notes at 1440x900 open as sidenotes with no page scroll; float popovers at 800 px fit in view. UX open: 0 P0 / 4 P1 (P1-2/4/8 remainders; P1-16 waits on the rate-limit decision) / 22 P2.
 - 28 Nov, integrator: w4-ux follow-up 2 merged (worktree-w4-ux-3 at 96de176; own milestone-reviewer SHIP): the host's open() (plan opens, pending opens, landing mini demo) never runs make-room; room.test.ts has 10 tests. Checks green (annotator 153, web 506, pytest 2874, builds, emulator 15); staging deployed with --ext; preview look unchanged (sidenotes at 1440x900 with no scroll, Saved 8 rows, 800 px popovers in view). w4-ux done.
+- 28 Nov, integrator: demo-path warm --apply (Sourabh asked) · evicted 0 · every card a cache hit (Professional 2, Student 7, Explorer 13 + Hindi 6, of which Securities Transaction Tax stays English by the safety rule) · pre-read and recheck points cached · why-true ok on BSE Sensex (Professional), Benchmark index and BSE Sensex (Student) · spend $0.00 (ledger $3.84 before and after). Nothing on the demo path is cold.
 
 ## Deck table (w2-evals, copied from apps/api/evals/finals_summary.md at 484ba8a)
 
@@ -73,7 +74,28 @@ One line per merged stream: stream, branch, commit, what shipped, evidence.
 Full notes, per-type tables and spend: apps/api/evals/finals_summary.md; every Google/verifier disagreement: apps/api/evals/finals_disagreements.md.
 
 ## Needs Sourabh
-(none open)
+- **Demo rate limit (staging only), open since 27 Nov.**
+  - *Which limit:* the per-visitor, per-minute request limits in app/ratelimit.py. They're in memory, keyed by uid, with a sliding 60 s window.
+    - The "general" limit covers every /v1 call. A demo visitor (anonymous) gets **60 a minute** now.
+    - The "events" limit covers interaction events, **30 a minute** for everyone.
+    - Annotations (30 a minute anonymous) and explain (30 a minute anonymous) were never hit.
+  - *Why it matters:* one demo session at presenter speed (scratchpad pace_check, 27 Nov) made 77 requests in 82 s, peaking at 65 in a 60 s window. There were nine 429s, all at the Student → Professional switch: 2 events, the library loads (saved, rating, content, goals, feed, graph, profile) and the persona switch itself (POST /v1/demo/template). On stage that shows "busy" for a few seconds and a library that doesn't load.
+    - The "5xx under parallel load" w4-ux saw were the same 429s. Cloud Run logs show no 5xx.
+    - P1-16 (Explorer's RBI note cold) is most likely the same 429s. The 28 Nov re-warm found every Explorer note cached (below).
+  - *Proposal:* in tools/finals/deploy.finals.env.yaml only, set:
+    - `RATE_GENERAL_ANON_PER_MIN: "240"` (60 now, about 3.7× the measured peak);
+    - `RATE_EVENTS_PER_MIN: "120"` (30 now).
+    - Then deploy --api-only and re-run the presenter-speed check until it shows zero 429s.
+    - Production (apps/api/deploy.env.yaml) stays as it is. Revert after Demo Day, together with LLM_DAILY_BUDGET_USD.
+  - *Cost risk:* none beyond today's ceiling.
+    - These limits don't cap money. Money is capped by the daily limits in Firestore:
+      - explanations: 40 per visitor and 400 for all demo visitors a day;
+      - new URLs: 3 per visitor and 30 a day;
+      - media: 1 per visitor and 10 a day;
+      - demo copies: 30 per visitor and 500 a day;
+      - and the staging model budget, LLM_DAILY_BUDGET_USD $10 a day, where llm.py refuses further calls.
+    - The worst case is unchanged at $10 a day. Higher limits only let someone reach those caps faster, plus more Firestore reads, which cost fractions of a cent.
+  - *If no:* keep 60 a minute and rehearse with a pause of about 10 s before each persona switch.
 
 ## After Demo Day
 - DELETE /v1/me deletes Firestore before the Firebase account (app/me/router.py): a narrow window where a stale-token demo copy on another instance can leave an orphaned copy. Sourabh, 27 Nov: fix after Demo Day.
