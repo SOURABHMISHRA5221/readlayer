@@ -1,6 +1,6 @@
 /* Persona layer (finals w3-persona): the Learning settings, the purpose question, the digest
    flavour line and the disclaimer. Same editorial idiom as the profile: hairline rules, serif
-   heads, muted notes. Switches read as words first ("On", "Available when you ask"), so the page
+   heads, muted notes. Switches read as words first ("On", "When you ask"), so the page
    is a list of plain sentences, not a control panel. Tokens only. */
 
 .learning {
@@ -102,7 +102,14 @@
   white-space: nowrap;
 }
 .learning__row[data-on="true"] .learning__state { color: var(--accent-ink); }
-.learning__state--fixed { color: var(--muted); font-style: italic; }
+/* A read-only row: a muted pill in the switch's slot, never accent-coloured (w4-ux P1-8). */
+.learning__row[data-on] .learning__state--fixed {
+  padding: 5px 10px;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-pill);
+  color: var(--muted);
+  font-size: 13px;
+}
 
 /* A switch made from the native checkbox: keyboard and screen readers get the real control. */
 .learning input[role="switch"] {

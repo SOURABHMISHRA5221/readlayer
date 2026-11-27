@@ -40,8 +40,14 @@ export const HONOURED: ReadonlySet<LearningFeature> = new Set<LearningFeature>([
 ]); // prettier-ignore
 
 function stateWord(f: FeatureState): string {
-  if (f.mode === "on_demand") return f.on ? "Available when you ask" : "Hidden";
+  if (f.mode === "on_demand") return f.on ? "When you ask" : "Hidden";
   return f.on ? "On" : "Off";
+}
+
+/** A read-only row's pill: the same words, and "Always on" where there's no switch to turn off. */
+function fixedWord(f: FeatureState): string {
+  if (f.mode !== "on_demand" && f.on) return "Always on";
+  return stateWord(f);
 }
 
 interface Props {
@@ -143,7 +149,7 @@ function FeatureRow({ f, onToggle }: { f: FeatureState; onToggle: (on: boolean) 
         </span>
       ) : (
         <span className="learning__state learning__state--fixed" id={id}>
-          {f.mode === "on_demand" ? "Available when you ask" : stateWord(f)}
+          {fixedWord(f)}
         </span>
       )}
     </li>

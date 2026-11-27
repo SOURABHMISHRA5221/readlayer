@@ -227,6 +227,23 @@ def p1_7(b):
         ctx.close()
 
 
+def p1_8(b):
+    """Learning settings: one status pattern (switch + word, or a muted pill in the switch's slot)."""
+    for width, theme in ((1440, "light"), (1440, "dark"), (390, "light")):
+        ctx = context(b, width)
+        pg = ctx.new_page()
+        start_as(pg, "Student", theme)
+        pg.goto(URL + "/profile?persona=policy_student", wait_until="domcontentloaded")
+        pg.wait_for_selector(".learning__list", timeout=20000)
+        pg.wait_for_timeout(1500)
+        served_locally(pg)
+        rows = pg.evaluate("() => [...document.querySelectorAll('.learning__row')].map(r => r.querySelector('.learning__label').textContent + ' = ' + (r.querySelector('[role=switch]') ? 'switch ' : '') + (r.querySelector('.learning__state') || {}).textContent)")
+        print(f"p1-8 {width} {theme}:", rows)
+        pg.locator(".learning__list").first.screenshot(path=os.path.join(SHOTS, f"p1-8-learning-settings-student-{width}-{theme}.png"))
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -239,7 +256,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
