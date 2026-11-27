@@ -347,6 +347,32 @@ def p1_13(b):
         ctx.close()
 
 
+ROW_JS = """() => [...document.querySelectorAll('.row')].filter(r => r.querySelector('.row__acts button') && r.querySelector('.row__thumb:not([hidden])')).slice(0, 4).map(r => {
+  const a = r.querySelector('.row__acts').getBoundingClientRect(), t = r.querySelector('.row__thumb').getBoundingClientRect();
+  const m = r.querySelector('.row__meta').getBoundingClientRect(), b = r.querySelector('.row__body').getBoundingClientRect();
+  return {below_thumb: a.top >= t.bottom, clear_of_text: a.left >= b.right, level_with_meta: Math.abs((a.top + a.bottom) / 2 - (m.top + m.bottom) / 2) < 14,
+          inside_row: a.bottom <= r.getBoundingClientRect().bottom}; })"""
+
+
+def p1_14(b):
+    """Phone library rows: the action button under the thumbnail, level with the meta line."""
+    for label, key, tab, theme in (("Explorer", "newcomer", "foryou", "light"), ("Explorer", "newcomer", "foryou", "dark"),
+                                   ("Professional", "trader", "saved", "light")):
+        ctx = context(b, 390)
+        pg = ctx.new_page()
+        start_as(pg, label, theme)
+        pg.goto(URL + f"/?persona={key}&tab={tab}", wait_until="domcontentloaded")
+        pg.wait_for_selector(".row__acts button", timeout=30000)
+        pg.wait_for_timeout(1500)
+        served_locally(pg)
+        print(f"p1-14 {label} {tab} {theme}:", pg.evaluate(ROW_JS))
+        pg.evaluate("() => document.querySelector('.row').scrollIntoView({block: 'start'})")
+        pg.wait_for_timeout(300)
+        shot(pg, f"p1-14-library-{tab}-{label.lower()}-390-{theme}")
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -359,7 +385,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
