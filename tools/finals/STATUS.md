@@ -46,6 +46,7 @@ One line per merged stream: stream, branch, commit, what shipped, evidence.
 - w3-persona demo template picker · 30482ab (merge 30837ae) · landing "View as" and header menu read Professional / Student / Explorer, each with "Why they use Gloss: …"; Try the demo and header switches call POST /v1/demo/template behind VITE_DEMO_TEMPLATES (unset on staging until w2-seed's copy route merges; any 4xx except 429 falls back to the ?persona= demo), setup overlay, End demo held during a copy · stream's milestone-reviewer FIX → SHIP · checks green: pytest 2786 / 14 skipped, ruff, typecheck, web 481, annotator 140, builds · staging deploy rev readlayer-api-finals-00045-z9g + preview · live: the landing shows Professional / Student / Explorer and "Why they use Gloss"; Try the demo still starts the ?persona= demo · to do at w2-seed's merge: set VITE_DEMO_TEMPLATES=1 on the staging web build (deploy_staging.sh), confirm the copy's response shape ("persona"), that it replaces rather than merges, finishes well under 20 s, and refuses to write after the uid is deleted · not in scope: the extension's persona labels still say Newcomer / Policy student.
 
 - 27 Nov · w2-seed · merge of 6a36a78 + b6077be · demo templates and copy route (POST /v1/demo/template; DEMO_TEMPLATES_ENABLED on staging, VITE_DEMO_TEMPLATES=1 on the staging web build) plus the persona seed, warm and evict scripts and the Demo Day click path · my milestone-reviewer SHIP; pytest 2858/16 skipped, ruff, typecheck, web 481, annotator 140, builds, emulator 15 · staging rev 00047-fpb: with templates not yet written the route answers 404 and the picker falls back to the old demo cleanly (Student start, switch to Explorer, End demo 204) · $0 · templates and warm --apply wait for Sourabh (Needs Sourabh 1-2); click-through of seeded readers after that. Known limit: DELETE /v1/me removes Firestore before the Firebase account, a narrow window for an orphaned copy from a stale token on another instance.
+- 27 Nov · decision · Sourabh: yes to w2-seed templates --apply ($0) and warm --apply (≈ $0.53, max $1.48); End-demo ordering gap deferred to after Demo Day.
 ## Deck table (w2-evals, copied from apps/api/evals/finals_summary.md at 484ba8a)
 
 | Row | n | Before | After |
@@ -64,5 +65,7 @@ One line per merged stream: stream, branch, commit, what shipped, evidence.
 Full notes, per-type tables and spend: apps/api/evals/finals_summary.md; every Google/verifier disagreement: apps/api/evals/finals_disagreements.md.
 
 ## Needs Sourabh
-1. w2-seed template --apply (27 Nov dry run at 5046125, $0 so far): writes demo_templates/professional 66 docs, student 69, self_directed 75 (210 total) on staging Firestore `finals`; a copy made now passes 42/42 role checks. No model cost. Yes/no?
-2. w2-seed warm --apply: evicts 13 Flash-written cache entries on 25e4b7ff, then warms 22 English cards, 6 Hindi, 9 why-true (pre-read already Hydrogen). Expected about $0.53, at most $1.06, or $1.48 with one re-warm loop; staging budget $10/day, $0 spent today. Yes/no?
+(none open)
+
+## After Demo Day
+- DELETE /v1/me deletes Firestore before the Firebase account (app/me/router.py): a narrow window where a stale-token demo copy on another instance can leave an orphaned copy. Sourabh, 27 Nov: fix after Demo Day.
