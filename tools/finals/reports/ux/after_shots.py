@@ -483,6 +483,68 @@ def p1_3_demo(b):
         ctx.close()
 
 
+def p1_10(b):
+    """Saved tab: the saves call fails (500, routed in the browser) → error + Try again; Try again
+    with the route removed → the saves."""
+    for width, theme in ((390, "light"), (1440, "dark")):
+        ctx = context(b, width)
+        pg = ctx.new_page()
+        start_as(pg, "Professional", theme)
+        fail = lambda r: r.fulfill(status=500, body="{}", headers={"content-type": "application/json"})  # noqa: E731
+        pg.route("**/v1/me/saved?*", fail)
+        pg.goto(URL + "/?persona=trader&tab=saved", wait_until="domcontentloaded")
+        pg.wait_for_selector("#panel-saved .state", timeout=20000)
+        served_locally(pg)
+        before = pg.evaluate("() => document.querySelector('#panel-saved').innerText.replace(/\\n+/g, ' | ')")
+        shot(pg, f"p1-10-saved-failed-pro-{width}-{theme}")
+        pg.unroute("**/v1/me/saved?*", fail)
+        pg.locator("#panel-saved button", has_text="Try again").first.click()
+        pg.wait_for_selector("#panel-saved .row", timeout=20000)
+        rows = pg.locator("#panel-saved .row").count()
+        print(f"p1-10 {width} {theme}: failed -> {before[:120]!r}; after Try again: {rows} rows")
+        shot(pg, f"p1-10-saved-retried-pro-{width}-{theme}")
+        end_demo(pg)
+        ctx.close()
+
+
+def p1_11_cancel(b):
+    """Recheck Cancel while checking: the compare call is HELD (never sent, no model call)."""
+    for theme in ("light", "dark"):
+        ctx = context(b, 390)
+        pg = ctx.new_page()
+        start_as(pg, "Student", theme)
+        reader(pg, "policy_student")
+        held = []
+        pg.route("**/v1/recheck/**", lambda r: r.continue_() if (r.request.method != "POST" or "/offer" in r.request.url or "/transcribe" in r.request.url) else held.append(r))
+        pg.evaluate("() => document.querySelector('.reader__end').scrollIntoView()")
+        pg.wait_for_timeout(2500)
+        start = pg.get_by_role("button", name="Let me try")
+        link = pg.get_by_role("button", name="Put it in your own words")
+        (start if start.count() else link).first.click()
+        pg.wait_for_timeout(600)
+        pg.locator("#recheck-text").fill("Markets fell because oil was expensive.")
+        pg.get_by_role("button", name="Check", exact=True).click()
+        pg.wait_for_timeout(1500)
+        cancel = pg.locator(".recheck button", has_text="Cancel").first
+        enabled = cancel.is_enabled()
+        shot(pg, f"p1-11-recheck-cancel-enabled-student-390-{theme}")
+        cancel.click()
+        pg.wait_for_timeout(800)
+        view = pg.evaluate("() => document.querySelector('.recheck').dataset.view")
+        text = pg.locator("#recheck-text").input_value()
+        err = pg.locator(".recheck__error").count()
+        print(f"p1-11-cancel 390 {theme}: held={len(held)} cancel enabled={enabled} view after={view} text kept={text!r} errors={err}")
+        assert enabled and view == "writing" and text and err == 0
+        shot(pg, f"p1-11-recheck-after-cancel-student-390-{theme}")
+        for r in held:
+            try:
+                r.abort()
+            except Exception:  # already aborted by the page's Cancel
+                pass
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -495,7 +557,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-3": p1_3, "p1-3-demo": p1_3_demo, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-3": p1_3, "p1-3-demo": p1_3_demo, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-10": p1_10, "p1-11": p1_11, "p1-11-cancel": p1_11_cancel, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
