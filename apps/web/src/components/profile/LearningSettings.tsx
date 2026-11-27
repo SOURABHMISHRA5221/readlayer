@@ -21,14 +21,14 @@ import "../../styles/persona.css";
 export const FEATURE_COPY: Record<LearningFeature, { label: string; note: string }> = {
   still_fuzzy: { label: "Still fuzzy", note: "A simpler note when you tap it." },
   preread_questions: { label: "Questions before you start", note: "Two or three things the article answers." },
-  try_first: { label: "Try first", note: "Pick a meaning from three before a note opens." },
+  try_first: { label: "Guess first", note: "Pick a meaning from three before a note opens." },
   why_true: { label: "Why would this be true?", note: "The article's own support for a claim." },
   recheck: { label: "Put it in your own words", note: "After an article, see what you caught." },
   self_rating: { label: "How well could you explain this?", note: "A quick look back on your next visit." },
   spaced_repetition: { label: "Ideas coming back", note: "Fuzzy ideas return at growing gaps." },
   know_this: { label: "Know this?", note: "A one-tap question on an idea you've met before." },
   goal_suggestions: { label: "Goal suggestions from saves", note: "Saves on one subject suggest a goal." },
-  growth_view: { label: "How your knowledge grew", note: "A time layer on your knowledge map." },
+  growth_view: { label: "How your knowledge has grown", note: "A time layer on your knowledge map." },
   digest: { label: "Weekly digest", note: "Your week in Gloss." },
 };
 
@@ -40,7 +40,7 @@ export const HONOURED: ReadonlySet<LearningFeature> = new Set<LearningFeature>([
 ]); // prettier-ignore
 
 function stateWord(f: FeatureState): string {
-  if (f.mode === "on_demand") return f.on ? "Available when you ask" : "Hidden";
+  if (f.mode === "on_demand") return f.on ? "When you ask" : "Hidden";
   return f.on ? "On" : "Off";
 }
 
@@ -143,7 +143,7 @@ function FeatureRow({ f, onToggle }: { f: FeatureState; onToggle: (on: boolean) 
         </span>
       ) : (
         <span className="learning__state learning__state--fixed" id={id}>
-          {f.mode === "on_demand" ? "Available when you ask" : stateWord(f)}
+          {stateWord(f)}
         </span>
       )}
     </li>
@@ -191,7 +191,7 @@ function ExploreTopics({ topics, onToggle }: { topics: string[]; onToggle: (d: s
   return (
     <fieldset className="learning__explore">
       <legend className="chips__legend">
-        Deeper exploration <span className="chips__hint">Questions before you start and Try first, on these topics only.</span>
+        Deeper exploration <span className="chips__hint">Questions before you start and Guess first, on these topics only.</span>
       </legend>
       <div className="chips__row">
         {DOMAINS.map((d) => {

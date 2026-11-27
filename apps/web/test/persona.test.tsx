@@ -130,7 +130,9 @@ describe("Learning settings", () => {
     const switches = host.querySelectorAll(".learning__list input[role=switch]");
     expect(switches.length).toBe(2); // know_this and digest; still_fuzzy is read-only
     expect(HONOURED.has("still_fuzzy")).toBe(false);
-    expect(host.textContent).toContain("Available when you ask");
+    // Read-only rows: one muted pill in the switch's slot (w4-ux P1-8).
+    expect(host.querySelector("#learn-still_fuzzy")!.textContent).toBe("When you ask");
+    expect(host.querySelector("#learn-still_fuzzy")!.className).toContain("learning__state--fixed");
     expect(host.textContent).not.toMatch(/score|streak|correct|wrong/i);
   });
 

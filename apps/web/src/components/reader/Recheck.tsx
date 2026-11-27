@@ -159,7 +159,7 @@ export function Recheck({ contentId, persona }: Props) {
             </button>
           </div>
           <p className="recheck__live" aria-live="polite">
-            {view.kind === "checking" ? COPY.checking : ""}
+            {view.kind === "checking" ? COPY.checkingNote : ""}
           </p>
         </form>
       )}

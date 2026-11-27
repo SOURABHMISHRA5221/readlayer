@@ -91,6 +91,15 @@ export const WHY_TRUE_CSS = `
 .${W}__follow-label { font-style: normal; font-weight: 600; margin-right: 4px; }
 .${W}__disclaimer { margin: 10px 0 0; font: 400 11.5px/1.4 var(--rl-font-ui, system-ui, sans-serif);
   color: var(--rl-muted, #6b675f); }
+/* w4-ux P1-4: a 44 px hit area on touch and phone widths; the look is unchanged. */
+@media (pointer: coarse), (max-width: 639px) {
+  .${W}__chip, .${W}__link { position: relative; }
+  .${W}__chip::after, .${W}__link::after {
+  content: "";
+  position: absolute;
+  inset: min(0px, calc((100% - 44px) / 2)) min(0px, calc((100% - 44px) / 2));
+}
+}
 @media (prefers-reduced-motion: reduce) { .${W}__chip { transition: none; } }
 `;
 

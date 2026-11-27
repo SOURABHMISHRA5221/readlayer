@@ -13,6 +13,7 @@ import { External } from "../Icons";
 import { ERROR_COPY, StateView } from "../StateView";
 import { sendRecEvent } from "../UpNext";
 import { Row } from "./Row";
+import { RowsSkeleton } from "./RowsSkeleton";
 
 type Load = { status: "loading" } | { status: "ready"; feed: FeedResponse } | { status: "error"; kind: ApiErrorKind };
 
@@ -78,7 +79,7 @@ export default function ForYouTab({ persona }: { persona: PersonaKey | null }) {
     return () => clearTimeout(t);
   }, [pending, attempt]);
 
-  if (load.status === "loading") return <p className="feedtab__note" role="status">Finding picks for you…</p>;
+  if (load.status === "loading") return <RowsSkeleton label="Finding picks for you…" />;
   if (load.status === "error")
     return (
       <StateView

@@ -14,9 +14,9 @@ import { COUNTRIES, COUNTRY_LABEL } from "../lib/country";
 import { markFeedStale } from "../lib/feedStale";
 import { domainLabel } from "../lib/format";
 import { personaOf, personaParam, readerPersona } from "../lib/personas";
-import { FRAMES, profileApi, type Domain, type Frame, type Goal, type Profile } from "../lib/profileApi";
+import { FRAMES, profileApi, type Band, type Domain, type Frame, type Goal, type Profile } from "../lib/profileApi";
 import { BUSINESS_DOMAINS } from "../lib/taxonomy";
-import { cardColumns } from "../lib/profileFormat";
+import { BAND_LABEL, cardColumns } from "../lib/profileFormat";
 import { navigate, withParams } from "../lib/router";
 import "../styles/profile.css";
 
@@ -189,6 +189,11 @@ function DomainCards({ profile }: { profile: Profile }) {
   );
 }
 
+/** A band key as the map names it ("heard of" -> "Heard of"); an unknown key shows as it is. */
+function bandName(band: string): string {
+  return BAND_LABEL[band as Band] ?? band;
+}
+
 function WeekCard({ profile, demo }: { profile: Profile; demo: boolean }) {
   const moved = profile.week.moved_up;
   const trend = profile.week.trend;
@@ -201,7 +206,11 @@ function WeekCard({ profile, demo }: { profile: Profile; demo: boolean }) {
         <ul className="week__moved">
           {moved.map((m) => (
             <li key={m.concept_id}>
-              <strong>{m.label}</strong> moved from {m.from} to {m.to}
+              {/* The map's band names, not the API's keys (w4-ux P1-7). */}
+              <strong>{m.label}</strong>: {bandName(m.from)}
+              <span aria-hidden="true"> → </span>
+              <span className="visually-hidden"> to </span>
+              {bandName(m.to)}
             </li>
           ))}
         </ul>

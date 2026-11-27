@@ -25,7 +25,9 @@ export const GUESS_PENDING_CLASS = "rl-mark--guess";
 export const GUESS_EXTRA_CLASS = "rl-mark--guess-extra";
 export const GUESS_CHIP = "Guess first?";
 export const GUESS_RIGHT = "That's it.";
-export const GUESS_WRONG = "Not quite. The right one is marked.";
+/** The tag on the meaning used here. No right/wrong words anywhere (persona_spec copy rules). */
+export const GUESS_MEANT = "Meant here";
+export const GUESS_WRONG = `It's the one marked “${GUESS_MEANT}”.`;
 export const GUESS_SKIP = "Just show me the note";
 export const GUESS_REVEAL = "See the note";
 const STYLE_ID = "rl-guess-styles";
@@ -206,9 +208,9 @@ export function createGuesses(doc: Document, hooks: GuessHooks): Guesses {
       const b = buttons[i];
       if (!b) return;
       // aria-disabled, not disabled: the options stay reachable, so a screen reader user can
-      // read which one was right ("Right answer …") and not only the status line.
+      // read which meaning is used here ("Meant here …") and not only the status line.
       b.setAttribute("aria-disabled", "true");
-      if (o.id === a.concept_id) mark(b, "right", "Right answer");
+      if (o.id === a.concept_id) mark(b, "right", GUESS_MEANT);
       else if (b === pressed) mark(b, "wrong", "Your pick");
     });
     panel.dataset.result = right ? "right" : "wrong";
@@ -228,7 +230,7 @@ export function createGuesses(doc: Document, hooks: GuessHooks): Guesses {
     reveal.focus({ preventScroll: true });
   }
 
-  /** Shape and words as well as colour: a tick or a cross, and a label a screen reader reads. */
+  /** Shape and words as well as colour: a solid or dashed border, and a label a screen reader reads. */
   function mark(b: HTMLButtonElement, kind: "right" | "wrong", label: string): void {
     b.dataset.state = kind;
     const tag = el(doc, "span", `${G}__tag`, label);
@@ -433,9 +435,8 @@ export const GUESS_CSS = `
 .${G}__option[aria-disabled="true"] { cursor: default; color: var(--rl-muted, #6b675f); }
 .${G}__option[data-state] { color: var(--rl-ink, #1c1b19); }
 .${G}__option[data-state="right"] { border: 2px solid var(--rl-accent, #1f5f5b); background: var(--rl-accent-wash, #e6f0ee); }
-.${G}__option[data-state="right"]::before { content: "✓"; color: var(--rl-accent, #1f5f5b); }
-.${G}__option[data-state="wrong"] { border-style: dashed; border-color: var(--rl-warn, #9a3b2a); }
-.${G}__option[data-state="wrong"]::before { content: "✕"; color: var(--rl-warn, #9a3b2a); }
+.${G}__option[data-state="right"]::before { color: var(--rl-accent, #1f5f5b); }
+.${G}__option[data-state="wrong"] { border-style: dashed; border-color: var(--rl-muted, #6b675f); }
 .${G}__tag {
   display: block;
   margin-bottom: 2px;
@@ -445,7 +446,7 @@ export const GUESS_CSS = `
   text-transform: uppercase;
 }
 .${G}__option[data-state="right"] .${G}__tag { color: var(--rl-accent, #1f5f5b); }
-.${G}__option[data-state="wrong"] .${G}__tag { color: var(--rl-warn, #9a3b2a); }
+.${G}__option[data-state="wrong"] .${G}__tag { color: var(--rl-muted, #6b675f); }
 .${G}__status { margin: 10px 0 0; font-weight: 600; }
 .${G}__status:empty { display: none; }
 .${G}__foot { display: flex; align-items: center; justify-content: flex-end; margin-top: 4px; min-height: 44px; }

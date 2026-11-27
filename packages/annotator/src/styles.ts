@@ -353,6 +353,11 @@ const CSS = `
 .rl-btn--helpful { margin-left: auto; margin-right: -12px; }
 .rl-btn--helpful[aria-pressed="true"]::before { content: none; }
 .rl-btn--helpful[aria-pressed="true"] path { fill: currentColor; fill-opacity: 0.2; }
+/* w4-ux P1-2/P2-3: the four card actions fit one row in a 360 px sidenote (Helpful no longer wraps
+   alone), which gives the body back a row. Still 44 px tall; the row still wraps if it must. */
+.rl-card__actions { gap: 2px; }
+.rl-card__actions .rl-btn--ghost { padding: 0 8px; margin-left: -8px; }
+.rl-card__actions .rl-btn--helpful { margin-left: auto; margin-right: -8px; }
 
 [data-rl-ui] { -webkit-user-select: none; user-select: none; }
 
@@ -400,6 +405,13 @@ const CSS = `
 .rl-ask__status:empty { display: none; }
 .rl-ask__status { padding-right: 8px; outline: none; }
 .rl-ask[data-state="done"] { border-style: dashed; }
+/* w4-ux P1-4: Yes / Not really are at least 44 px wide on touch and phone widths (the extra hit
+   area stays inside the pill). They keep their 24 px height: they sit in running text, and a taller
+   hit area would cover terms on the lines above and below (24 px meets WCAG 2.5.8). */
+@media (pointer: coarse), (max-width: 639px) {
+  .rl-ask__btn { position: relative; }
+  .rl-ask__btn::after { content: ""; position: absolute; inset: 0 min(0px, calc((100% - 44px) / 2)); }
+}
 
 /* Paragraph markers: a pilcrow in the margin, quiet until hovered or focused. */
 [data-rl-has-marker] { position: relative; }

@@ -78,6 +78,8 @@
 
 .lp-hero {
   display: grid;
+  /* A shrinkable column: the phone CTA row can't push the hero wider than the screen (w4-ux P1-5). */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s8);
   max-width: calc(var(--lp-max) + 2 * var(--lp-gutter));
   margin: 0 auto;
@@ -548,6 +550,12 @@
   /* (c): the note's level line gives way, so a line of the Background is in view. */
   .lp-note-static__pitch {
     display: none;
+  }
+}
+/* Below 380 px the two CTA pills no longer fit side by side: let the second wrap (w4-ux P1-5). */
+@media (max-width: 379px) {
+  .lp-hero .lp-ctas__row {
+    flex-wrap: wrap;
   }
 }
 

@@ -63,7 +63,8 @@ const SPEAKER_LABELS: CardLabels = {
 const NO_LABELS: Readonly<Record<string, string>> = {};
 
 export function ReaderPage({ id, url }: { id: string; url: URL }) {
-  const persona = readerPersona(url, useIsDemo());
+  const isDemo = useIsDemo();
+  const persona = readerPersona(url, isDemo);
   const density = parseDensity(url.searchParams.get("density"));
   // Scoring internals on the card: dev builds only; the API also refuses outside ENV=dev.
   const debug = import.meta.env.DEV && url.searchParams.get("debug") === "1";
@@ -395,7 +396,8 @@ export function ReaderPage({ id, url }: { id: string; url: URL }) {
             {notesData && (
               <PrereadPath item={notesData.preread} persona={persona} heading={media ? PREREAD_HEADING[media.kind] : undefined} contentId={article.id} />
             )}
-            {notesData && <Coverage contentId={article.id} persona={persona} notes={notesData.count} />}
+            {/* The coverage line stays off in the demo (persona_spec "Excluded"). */}
+            {notesData && !isDemo && <Coverage contentId={article.id} persona={persona} notes={notesData.count} />}
             <div className="reader__body" ref={bodyRef}>
               {spine && (
                 <Quiet>

@@ -214,6 +214,16 @@
   .row__thumb { width: 80px; height: 80px; align-self: start; margin-top: 28px; }
   .row__title { font-size: 19px; }
   .row__sub { font-size: 16px; }
+  /* The row's action buttons sit in the empty space under the thumbnail, level with the meta line,
+     instead of wrapping onto a line of their own mid-row (w4-ux P1-14). */
+  .row:has(.row__thumb:not([hidden])) { position: relative; }
+  .row:has(.row__thumb:not([hidden])) .row__acts {
+    position: absolute;
+    right: 0;
+    bottom: calc(var(--s5) - 13px);
+    width: 80px;
+    justify-content: center;
+  }
 }
 
 /* ---------- Topics filters ---------- */

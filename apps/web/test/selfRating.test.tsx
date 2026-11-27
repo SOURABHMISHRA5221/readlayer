@@ -59,7 +59,9 @@ describe("SelfRating", () => {
     await render();
     expect(host.querySelector("h2")?.textContent).toBe(QUESTION);
     expect(host.querySelector(".selfrate__idea")?.textContent).toBe("Bond");
-    expect(buttons().map((b) => b.textContent)).toEqual(SCALE.map((s) => `${s.value}${s.label}`));
+    // Words only: numerals made the scale read as a rating (w4-ux P1-15).
+    expect(buttons().map((b) => b.textContent)).toEqual(SCALE.map((s) => s.label));
+    expect(buttons().some((b) => /\d/.test(b.textContent ?? ""))).toBe(false);
     expect(SCALE[0].label).toBe("Not yet");
     expect(SCALE[4].label).toBe("Easily");
   });

@@ -88,9 +88,7 @@ export function SelfRating({ persona }: { persona: PersonaKey | null }) {
             disabled={busy}
             onClick={() => void answer(s.value)}
           >
-            <span className="selfrate__num tnum" aria-hidden="true">
-              {s.value}
-            </span>
+            {/* Words only, no numerals: a 1-5 reads as a score (w4-ux P1-15). */}
             <span className="selfrate__word">{s.label}</span>
           </button>
         ))}

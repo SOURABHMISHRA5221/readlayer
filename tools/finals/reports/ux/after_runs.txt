@@ -1,0 +1,32 @@
+
+# HEAD dc9ccb2, dist index-CbwkXNak.js, 2026-11-27 23:46 IST
+## p1-5 on staging (before)
+p1-5 staging 320 light: {'btnRights': [218, 380], 'fineTop': 1337, 'demoTop': 314, 'para': '18px', 'title': 380, 'hscroll': 0}
+p1-5 staging 320 dark: {'btnRights': [218, 380], 'fineTop': 1337, 'demoTop': 314, 'para': '18px', 'title': 380, 'hscroll': 0}
+p1-5 staging 375 light: {'btnRights': [218, 380], 'fineTop': 1337, 'demoTop': 314, 'para': '18px', 'title': 380, 'hscroll': 0}
+p1-5 staging 375 dark: {'btnRights': [218, 380], 'fineTop': 1337, 'demoTop': 314, 'para': '18px', 'title': 380, 'hscroll': 0}
+p1-5 staging 390 light: {'btnRights': [218, 380], 'fineTop': 1337, 'demoTop': 314, 'para': '18px', 'title': 380, 'hscroll': 0}
+p1-5 staging 390 dark: {'btnRights': [218, 380], 'fineTop': 1337, 'demoTop': 314, 'para': '18px', 'title': 380, 'hscroll': 0}
+p1-5 staging 414 light: {'btnRights': [219, 380], 'fineTop': 1317, 'demoTop': 314, 'para': '18px', 'title': 397, 'hscroll': 0}
+p1-5 staging 414 dark: {'btnRights': [219, 380], 'fineTop': 1317, 'demoTop': 314, 'para': '18px', 'title': 397, 'hscroll': 0}
+## p1-5 on the fixed build
+p1-5 after 320 light: {'btnRights': [218, 169], 'fineTop': 1667, 'demoTop': 467, 'para': '18px', 'title': 304, 'hscroll': 0}
+p1-5 after 320 dark: {'btnRights': [218, 169], 'fineTop': 1667, 'demoTop': 467, 'para': '18px', 'title': 304, 'hscroll': 0}
+p1-5 after 375 light: {'btnRights': [218, 169], 'fineTop': 1422, 'demoTop': 370, 'para': '18px', 'title': 359, 'hscroll': 0}
+p1-5 after 375 dark: {'btnRights': [218, 169], 'fineTop': 1422, 'demoTop': 370, 'para': '18px', 'title': 359, 'hscroll': 0}
+p1-5 after 390 light: {'btnRights': [218, 380], 'fineTop': 1337, 'demoTop': 314, 'para': '18px', 'title': 374, 'hscroll': 0}
+p1-5 after 390 dark: {'btnRights': [218, 380], 'fineTop': 1337, 'demoTop': 314, 'para': '18px', 'title': 374, 'hscroll': 0}
+p1-5 after 414 light: {'btnRights': [219, 380], 'fineTop': 1317, 'demoTop': 314, 'para': '18px', 'title': 397, 'hscroll': 0}
+p1-5 after 414 dark: {'btnRights': [219, 380], 'fineTop': 1317, 'demoTop': 314, 'para': '18px', 'title': 397, 'hscroll': 0}
+## static_hero (first paint, no JS; staging vs fixed)
+staging 390 pitch display, para size, fine-print top, demo top: ['none', '18px', 1335, 314]
+staging 414 pitch display, para size, fine-print top, demo top: ['none', '18px', 1316, 314]
+fixed 390 pitch display, para size, fine-print top, demo top: ['none', '18px', 1335, 314]
+fixed 414 pitch display, para size, fine-print top, demo top: ['none', '18px', 1316, 314]
+## p1-8 on the fixed build
+p1-8 1440 light: ['Still fuzzy = When you ask', 'Questions before you start = switch On', 'Guess first = switch On', 'Why would this be true? = switch When you ask', 'Put it in your own words = switch On', 'How well could you explain this? = switch On', 'Ideas coming back = switch On', 'Know this? = switch On', 'Goal suggestions from saves = On', 'How your knowledge has grown = switch On', 'Weekly digest = switch On']
+p1-8 1440 dark: ['Still fuzzy = When you ask', 'Questions before you start = switch On', 'Guess first = switch On', 'Why would this be true? = switch When you ask', 'Put it in your own words = switch On', 'How well could you explain this? = switch On', 'Ideas coming back = switch On', 'Know this? = switch On', 'Goal suggestions from saves = On', 'How your knowledge has grown = switch On', 'Weekly digest = switch On']
+p1-8 390 light: ['Still fuzzy = When you ask', 'Questions before you start = switch On', 'Guess first = switch On', 'Why would this be true? = switch When you ask', 'Put it in your own words = switch On', 'How well could you explain this? = switch On', 'Ideas coming back = switch On', 'Know this? = switch On', 'Goal suggestions from saves = On', 'How your knowledge has grown = switch On', 'Weekly digest = switch On']
+## p1-11 on the fixed build
+p1-11 390 light: held=1 live="Comparing what you wrote with the article's main points. This can take up to a minute." height=39
+p1-11 390 dark: held=1 live="Comparing what you wrote with the article's main points. This can take up to a minute." height=39

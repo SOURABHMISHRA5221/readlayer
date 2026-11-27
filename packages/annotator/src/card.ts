@@ -297,8 +297,10 @@ export class Card {
     this.evidenceList.setAttribute("aria-labelledby", evidenceLabel.id);
     this.evidence.append(evidenceLabel, this.evidenceList);
     this.evidence.hidden = true;
-    says.append(this.evidence);
+    // Why would this be true? right under the restatement, before the quotes, so it stays near the
+    // top of a short sidenote (w4-ux P1-2).
     says.append((this.whyTrue = new WhyTrue(doc, () => this.markOverflow())).el); // w3-reasoning
+    says.append(this.evidence);
     this.explain.append(bg, this.depth, says);
     // Finals w2-languages: what happened to the reader's language, and "Show English".
     this.saysLabel = says.querySelector<HTMLElement>(`.${C}__section-label`)!;
