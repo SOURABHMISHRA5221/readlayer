@@ -19,7 +19,7 @@ from collections.abc import Mapping
 from datetime import datetime
 from typing import Any
 
-from app.reader.demo_templates import Template
+from app.reader.demo_templates import PROFILE_ID, Template
 from app.store.docstore import Doc, DocStore, Txn
 from app.store.reader_repo import USER_SUBCOLLECTIONS, sub_path, user_path
 
@@ -32,8 +32,9 @@ WRITE_LIMIT = 450  # under Firestore's 500 writes per transaction
 
 
 class CopyRefused(Exception):
-    """`reason`: "gone" (the visitor's profile vanished or changed while copying), "cap" (the
-    day's copies, all visitors, are used up), "visitor_cap" (this visitor's are)."""
+    """`reason`: "gone" (the visitor's profile vanished, or its created_at changed: End demo ran
+    meanwhile), "changed" (another copy for this visitor landed since the profile was read: list
+    again), "cap" (the day's copies, all visitors, are used up), "visitor_cap" (this visitor's)."""
 
     def __init__(self, reason: str) -> None:
         super().__init__(reason)
@@ -55,12 +56,29 @@ class DemoTemplateRepo:
         self._store = store
 
     async def load(self, template: Template) -> tuple[Doc, dict[str, Doc]] | None:
-        """The template's meta and its live build's documents, or None when it isn't built."""
+        """The template's meta and its live build's documents, or None when it isn't built, or
+        when the build named by the meta is empty or has no profile (a rebuild caught midway)."""
         meta = await self._store.get(meta_path(template))
         if not meta or not meta.get("build"):
             return None
-        rows = await self._store.list(build_collection(template, str(meta["build"])))
-        return meta, dict(rows)
+        rows = dict(await self._store.list(build_collection(template, str(meta["build"]))))
+        if PROFILE_ID not in rows:
+            return None
+        return meta, rows
+
+    async def profile(self, uid: str) -> Doc | None:
+        """The visitor's users/{uid} as it is now (the copy's starting point)."""
+        return await self._store.get(user_path(uid))
+
+    async def remove_visitor(self, uid: str) -> None:
+        """Everything under users/{uid}, profile first (as ReaderRepo.delete): for a profile the
+        auth layer recreated for an account that no longer exists."""
+
+        async def body(t: Txn) -> None:
+            t.delete(user_path(uid))
+
+        await self._store.run(body)
+        await self._store.delete_tree(user_path(uid))
 
     async def save(self, template: Template, meta: Doc, docs: Mapping[str, Doc]) -> None:
         """A new build (builder only): its documents, then the meta flip, then the old build out."""
