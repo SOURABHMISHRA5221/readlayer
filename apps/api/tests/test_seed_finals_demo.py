@@ -579,6 +579,29 @@ async def test_the_hydrogen_proof_reads_the_entries_behind_each_card(env):
     assert any("definition only" in p for p in problems)
 
 
+async def test_a_hindi_cards_own_translation_entry_is_judged_by_its_translator(env):
+    """Live 27 Nov: a Hindi response's card id names its translation entries, which record
+    `translate`, not `generate`; the proof flagged every Hydrogen translation "written by None"."""
+    from scripts import finals_warm as fw
+
+    writer = "vertex_ai/gemini-4-hydrogen"
+    hydrogen = {"verify": "x/flash", "translate": writer}
+    for key in ("h1", "h2"):
+        entry = {"kind": "verified", "part": "translation", "language": "hi", "models": hydrogen}
+        await env.run(sd._setter(f"explanations/{key}", entry))
+    rows = [{"id": "h1-h2", "label": "RBI", "translation": "translated"}]
+    assert await fw.proof(env, rows, writer, True) == ([], [])
+    flash = {"kind": "verified", "part": "translation", "models": {"translate": "x/flash"}}
+    await env.run(sd._setter("explanations/h2", flash))
+    problems, bad = await fw.proof(env, rows, writer, True)
+    assert bad == ["h2"] and "written by x/flash" in problems[0]
+    # A part that failed the translation checks (the card shows that part in English) is the
+    # safety rule at work: never evicted, never a failure.
+    failed = {"kind": "rejected", "part": "translation", "models": {"translate": writer}}
+    await env.run(sd._setter("explanations/h2", failed))
+    assert await fw.proof(env, rows, writer, True) == ([], [])
+
+
 def test_the_estimate_shows_an_upper_bound_and_a_loop():
     from scripts import finals_warm as fw
 

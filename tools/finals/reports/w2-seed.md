@@ -1,7 +1,7 @@
 # w2-seed report: three demo templates and the copy route
 
 Status (27 Nov): built and tested; milestone-reviewer SHIP (9253b6b); dry runs on staging pass every check. Nothing written to
-staging, nothing generated, $0 spent (stream total $0). Waiting on Sourabh: his yes on the
+staging before Sourabh's yes; then templates written and the warm run (see "Applied on staging"; stream total $1.02). Earlier: his yes on the
 template `--apply` (counts below), then on the warm `--apply` (cost below). The click-through with
 screenshots follows the integrator's flag and deploy.
 
@@ -121,6 +121,30 @@ Same per-unit figures as 26 Nov. Pre-read costs $0 here (already Hydrogen-cached
   refused, nothing written; a 600-event session cleared in batches then copied; no model call
   (`app.llm._litellm` patched to raise) in build, copy or checks.
 - The 26 Nov fallback path (three uid sessions) is unchanged: its 44 tests pass.
+
+## Applied on staging (27 Nov, Sourabh's yes in this session and via the integrator)
+- **Templates** (`--apply`): demo_templates/professional 66 docs (build t1-20261127T145417),
+  student 69 (t1-20261127T145436), self_directed 75 (t1-20261127T145455); 42 PASS before writing;
+  `--check-stored` 45 PASS. $0.
+- **Warm** (`--warm --apply`), three runs, ledger $0.00 → $1.02 (inside the approved $1.48):
+  1. `--max-evict 13`: evicted the 13 Flash entries on 25e4b7ff, then stopped at the first temp
+     reader: `GET /v1/me` now answers 405 (fixed: the warm wakes the reader with
+     `GET /v1/me/profile`). $0.
+  2. `--max-evict 0`: professional 2 cards and student 7 cards written and verified (pass 2 all
+     hits), pre-read 3 questions, why-true ok on BSE Sensex and Benchmark index (others: the article
+     gives no reasoning); explorer 13 English cards cached, Hindi 5 translated + 1 partial
+     (Securities Transaction Tax: one part failed the translation checks, shown in English);
+     recheck points cached (5). Reported FAILED: the Hydrogen proof read Hindi responses' own
+     translation entries as English notes ("written by None") and re-warmed once. $0.99.
+     A read-only look at the cache afterwards: every span note on 25e4b7ff is Hydrogen-written
+     (10 restatements, 15 backgrounds) and all 12 Hindi translation entries were translated by
+     Hydrogen. Fixed: the proof judges translation entries by `translate` (test added).
+  3. confirming run: every card a cache hit; the proof then flagged the partial translation's
+     record as "definition only", evicted it and stopped on the anonymous explain limit (429)
+     re-warming. $0.03. Fixed: a part kept in English by the safety rule is reported, not
+     evicted or counted as a failure (test added); a Hindi pass with nothing translated still
+     fails. Left as is: Securities Transaction Tax's Hindi is generated on demand if opened (a few
+     cents; not on the demo path, which uses Bond yields).
 
 ## Decisions and deviations
 - Same history and the 26 Nov role plans and checks (Sourabh: "replaying the same history"):
