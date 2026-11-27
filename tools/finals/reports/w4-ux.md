@@ -174,3 +174,16 @@ Effects to know:
   `openCard`, 3 lines).
 - Checks: `pnpm -r typecheck` clean; web 506/506, annotator 148/148; web and extension builds pass.
 - Cost: $0 (stubbed or held API calls; the checks started and ended demo sessions on staging).
+
+## Follow-up 2: integrator's non-blocking notes
+
+Branch `worktree-w4-ux-3` from finals 4d5966b (follow-up merged and deployed with `--ext`).
+- **Host opens don't make room** (`packages/annotator/src/index.ts`): `open()` (an Up next pick, a
+  pending open) already scrolls the line to the centre, so at 640–1023 px the card's make-room
+  scroll could fight that smooth scroll. `openCard` gains `byHost`, set only by `open()`: such a
+  card never opens a make-room window and never takes the pin-a-peek path. Reader clicks, taps,
+  keyboard opens and the note after a Guess first? are unchanged.
+- **Tests** (`room.test.ts`, 9 at review): sidenote never scrolls; sheet never scrolls; a host open never
+  makes room; a host open of an open peek never makes room (the last two failed before the fix).
+- Checks: typecheck clean; annotator 152/152, web 506/506; extension build passes. $0.
+- milestone-reviewer: **SHIP on e452117**. Then, on its suggestion, a keyboard-Enter "scrolls once" test (room.test.ts now 10, annotator 153/153).

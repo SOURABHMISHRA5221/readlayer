@@ -351,8 +351,10 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     return box ? { mode: "sidenote", box } : { mode: "float", box: null };
   }
 
-  /** `quiet`: the host opened it (inline), so its status line doesn't announce. */
-  function openCard(id: string, pinned: boolean, focus = false, quiet = false): void {
+  /** `quiet`: the host opened it (inline), so its status line doesn't announce. `byHost`: the
+   * host's open() already scrolled the line to the centre, so the card never makes room itself
+   * (two scrolls would fight; w4-ux). */
+  function openCard(id: string, pinned: boolean, focus = false, quiet = false, byHost = false): void {
     clearTimeout(openTimer);
     clearTimeout(closeTimer);
     const target = lookup(id);
@@ -367,7 +369,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     // A term the reader just guessed has said what they knew: for the rest of this page view its
     // note opens without explain_opened, and closing it is not a dismissal.
     const guessed = guesses?.answered(id) ?? false;
-    const pinsPeek = pinned && !changed && !!active && !active.pinned && card.isOpen;
+    const pinsPeek = pinned && !byHost && !changed && !!active && !active.pinned && card.isOpen;
     active = changed || !active
       ? { id, pinned, acted: guessed }
       : { ...active, pinned: pinned || active.pinned };
@@ -377,7 +379,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
       const chips = card.setNextUp(options.nextUp?.() ?? []);
       if (!pressed.get(id)?.has("report_wrong")) loadInto(annotation);
       const { mode, box } = placement();
-      card.show(mark, mode, box, pinned);
+      card.show(mark, mode, box, pinned && !byHost);
       // rec_shown when the chip row is actually seen (DESIGN §16.4–16.6), not on open.
       if (chips.length) card.watchNextUp(() => options.onNextUpShown?.(chips));
       mark.setAttribute("aria-expanded", "true");
@@ -795,7 +797,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     if (!inline) mark.scrollIntoView?.({ block: "center", behavior: reducedMotion ? "auto" : "smooth" });
     if (focus) lastPointer = "keyboard";
     if (guesses?.pending(id)) return guesses.open(id, focus);
-    openCard(id, true, focus, Boolean(inline) && !focus);
+    openCard(id, true, focus, Boolean(inline) && !focus, true);
   }
 
   /** Re-read the host's chips for the open card (its own list may have been empty at open). */
