@@ -1,5 +1,6 @@
 import { api, ApiError } from "./api";
 import type { PersonaKey } from "./personas";
+import { withTimeout } from "./signals";
 
 /** Finals w3-recheck: "Want to put it in your own words?" (API: app/recheck/router.py). */
 
@@ -65,9 +66,11 @@ export const recheckApi = {
   mark: (id: string, action: OfferAction, persona: PersonaKey | null) =>
     api.raw.send<null>("POST", path(id, `/offer${q(persona)}`), { action }).catch(() => null),
 
-  async check(id: string, text: string, persona: PersonaKey | null): Promise<CompareResponse> {
+  /** `signal`: the reader's Cancel (w4-ux P1-11); the 60 s timeout still applies. */
+  async check(id: string, text: string, persona: PersonaKey | null, signal?: AbortSignal): Promise<CompareResponse> {
     try {
-      return await api.raw.send<CompareResponse>("POST", path(id, q(persona)), { text }, AbortSignal.timeout(CHECK_TIMEOUT_MS));
+      const limit = signal ? withTimeout(signal, CHECK_TIMEOUT_MS) : AbortSignal.timeout(CHECK_TIMEOUT_MS);
+      return await api.raw.send<CompareResponse>("POST", path(id, q(persona)), { text }, limit);
     } catch (error) {
       throw await asRecheckError(error);
     }

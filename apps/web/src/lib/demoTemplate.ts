@@ -1,5 +1,6 @@
 import { api } from "./api";
 import { PERSONAS, type DemoTemplate, type PersonaKey } from "./personas";
+import { withTimeout } from "./signals";
 
 /**
  * The demo template copy route (finals w2-seed builds it; w3-persona calls it). A demo session
@@ -67,24 +68,7 @@ export function classify(status: number, body: unknown, retryAfter: string | nul
   return { kind: "fallback" };
 }
 
-/**
- * `reset` or a timeout, whichever comes first. AbortSignal.any is missing before Safari 17.4, so
- * the fallback wires the two by hand (a throw here would leave the overlay up for good).
- */
-export function withTimeout(reset: AbortSignal, ms: number): AbortSignal {
-  if (typeof AbortSignal.any === "function" && typeof AbortSignal.timeout === "function") {
-    return AbortSignal.any([reset, AbortSignal.timeout(ms)]);
-  }
-  const both = new AbortController();
-  const timer = setTimeout(() => both.abort(new DOMException("timed out", "TimeoutError")), ms);
-  const onReset = () => {
-    clearTimeout(timer);
-    both.abort(reset.reason);
-  };
-  if (reset.aborted) onReset();
-  else reset.addEventListener("abort", onReset, { once: true });
-  return both.signal;
-}
+export { withTimeout }; // moved to signals.ts (w4-ux P1-11); kept here for existing importers
 
 /**
  * POSTs the copy. `reset` aborts it silently (the store dropped this request); the 20 s timeout

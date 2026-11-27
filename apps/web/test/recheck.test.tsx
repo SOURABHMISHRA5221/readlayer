@@ -241,3 +241,121 @@ describe("MicButton", () => {
     expect(stop).toHaveBeenCalled();
   });
 });
+
+// w4-ux P1-11: Cancel while checking. The compare replies are held; an aborted request rejects with
+// an AbortError, as real fetch does, so a wrong guard would show the timeout message.
+type Held = { signal: AbortSignal | undefined; resolve: (r: Reply) => void };
+let held: Held[];
+
+function serveHeld(): void {
+  serve({});
+  held = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn((url: string, init?: RequestInit) => {
+      const u = new URL(url, "http://localhost");
+      const method = init?.method ?? "GET";
+      calls.push({ method, path: u.pathname, body: typeof init?.body === "string" ? init.body : null });
+      const reply = (r: Reply) => new Response(r.status === 204 ? null : JSON.stringify(r.body), { status: r.status });
+      if (method === "GET" && u.pathname === "/v1/recheck/art/offer") return Promise.resolve(reply(OFFER("prompt")));
+      if (method === "POST" && u.pathname === "/v1/recheck/art") {
+        return new Promise<Response>((resolve, reject) => {
+          const signal = init?.signal ?? undefined;
+          held.push({ signal, resolve: (r) => resolve(reply(r)) });
+          signal?.addEventListener("abort", () => reject(new DOMException("The operation was aborted.", "AbortError")));
+        });
+      }
+      if (method === "POST") return Promise.resolve(reply({ status: 204, body: null }));
+      return Promise.resolve(reply({ status: 404, body: { detail: "Not Found" } }));
+    }),
+  );
+}
+
+async function startChecking(text = "Rates stayed at 4%."): Promise<void> {
+  await show();
+  await click(COPY.start);
+  await type(text);
+  await click(COPY.check);
+  expect(host.querySelector("section")!.getAttribute("data-view")).toBe("checking");
+}
+
+const TIMEOUT_COPY = "That took too long";
+
+describe("Recheck Cancel while checking (w4-ux P1-11)", () => {
+  it("is enabled, aborts the request and goes back to writing with the text kept", async () => {
+    serveHeld();
+    await startChecking("Rates stayed at 4%.");
+    const cancel = button(COPY.cancel);
+    expect(cancel.disabled).toBe(false);
+    await click(COPY.cancel);
+    expect(held[0]!.signal?.aborted).toBe(true);
+    expect(host.querySelector("section")!.getAttribute("data-view")).toBe("writing");
+    expect(host.querySelector("textarea")!.value).toBe("Rates stayed at 4%.");
+    expect(host.querySelector(".recheck__error")).toBeNull();
+    expect(host.textContent).not.toContain(TIMEOUT_COPY);
+  });
+
+  it("ignores the reply when it arrives after Cancel", async () => {
+    serveHeld();
+    await startChecking();
+    await click(COPY.cancel);
+    await act(async () => held[0]!.resolve({ status: 200, body: RESULT }));
+    await flush();
+    expect(host.querySelector("section")!.getAttribute("data-view")).toBe("writing");
+    expect(host.textContent).not.toContain(COPY.caught);
+  });
+
+  it("keeps the newer result when a cancelled check's reply arrives late", async () => {
+    serveHeld();
+    await startChecking();
+    await click(COPY.cancel);
+    await click(COPY.check);
+    const second = { ...RESULT, caught: [], differently: [], look_at: ["k4"] };
+    await act(async () => held[1]!.resolve({ status: 200, body: second }));
+    await flush();
+    expect(host.textContent).toContain(COPY.lookAt);
+    expect(host.textContent).not.toContain(COPY.caught);
+    await act(async () => held[0]!.resolve({ status: 200, body: RESULT }));
+    await flush();
+    expect(host.textContent).not.toContain(COPY.caught);
+  });
+
+  it("drops a check from the previous article when the reader moves on", async () => {
+    serveHeld();
+    await startChecking();
+    await act(async () => root.render(<Recheck contentId="other" persona="newcomer" />));
+    await flush();
+    expect(held[0]!.signal?.aborted).toBe(true);
+    await act(async () => held[0]!.resolve({ status: 200, body: RESULT }));
+    await flush();
+    expect(host.textContent).not.toContain(COPY.caught);
+    expect(host.querySelector("section")!.getAttribute("data-view")).toBe("hidden");
+  });
+
+  it("still says it took too long on a real timeout", async () => {
+    // The 60 s limit, shortened: AbortSignal.timeout fires at once, and the held request rejects
+    // with the signal's own reason, as real fetch does. Cancel was never pressed.
+    const spy = vi.spyOn(AbortSignal, "timeout").mockImplementation(() => {
+      const c = new AbortController();
+      setTimeout(() => c.abort(new DOMException("signal timed out", "TimeoutError")), 5);
+      return c.signal;
+    });
+    serveHeld();
+    const origFetch = globalThis.fetch;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) => {
+        if ((init?.method ?? "GET") === "POST" && new URL(url, "http://localhost").pathname === "/v1/recheck/art") {
+          return new Promise<Response>((_, reject) => init!.signal!.addEventListener("abort", () => reject(init!.signal!.reason)));
+        }
+        return origFetch(url, init);
+      }),
+    );
+    await startChecking();
+    await act(async () => new Promise((r) => setTimeout(r, 20)));
+    await flush();
+    expect(host.textContent).toContain(TIMEOUT_COPY);
+    expect(spy).toHaveBeenCalled();
+    spy.mockRestore();
+  });
+});
