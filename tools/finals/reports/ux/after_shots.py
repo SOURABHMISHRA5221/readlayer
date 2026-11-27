@@ -108,6 +108,32 @@ def p1_1(b):
         ctx.close()
 
 
+WHY_JS = """() => (b => b ? (r => ({top: Math.round(r.top), bottom: Math.round(r.bottom),
+  body: (c => Math.round(c.top) + '-' + Math.round(c.bottom))(b.closest('.rl-card__body').getBoundingClientRect())}))(b.getBoundingClientRect())
+  : 'no why button')([...document.querySelectorAll('.rl-card button')].find(x => x.innerText.includes('Why would')))"""
+
+
+def p1_2(b, tag="after"):
+    """Desktop sidenote at 1440x800/900 (Professional, demo step 10): is Why would this be true? in view?"""
+    for theme in ("light", "dark"):
+        ctx = context(b, 1440)
+        pg = ctx.new_page()
+        start_as(pg, "Professional", theme)
+        for h in (800, 900):
+            pg.set_viewport_size({"width": 1440, "height": h})
+            reader(pg, "trader")
+            m = pg.locator(".rl-mark").first
+            m.scroll_into_view_if_needed()
+            m.click()
+            pg.wait_for_timeout(3500)
+            why = pg.evaluate(WHY_JS)
+            body_end = int(why["body"].split("-")[1]) if isinstance(why, dict) else None
+            print(f"p1-2 {tag} 1440x{h} {theme}: why={why} in view={isinstance(why, dict) and why['bottom'] <= body_end}")
+            shot(pg, f"p1-2-{tag}-card-pro-1440x{h}-{theme}")
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -120,7 +146,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2}
 
 if __name__ == "__main__":
     with sync_playwright() as p:

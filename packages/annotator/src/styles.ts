@@ -353,6 +353,11 @@ const CSS = `
 .rl-btn--helpful { margin-left: auto; margin-right: -12px; }
 .rl-btn--helpful[aria-pressed="true"]::before { content: none; }
 .rl-btn--helpful[aria-pressed="true"] path { fill: currentColor; fill-opacity: 0.2; }
+/* w4-ux P1-2/P2-3: the four card actions fit one row in a 360 px sidenote (Helpful no longer wraps
+   alone), which gives the body back a row. Still 44 px tall; the row still wraps if it must. */
+.rl-card__actions { gap: 2px; }
+.rl-card__actions .rl-btn--ghost { padding: 0 8px; margin-left: -8px; }
+.rl-card__actions .rl-btn--helpful { margin-left: auto; margin-right: -8px; }
 
 [data-rl-ui] { -webkit-user-select: none; user-select: none; }
 
