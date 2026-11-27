@@ -418,6 +418,43 @@ def p1_5(b):
             ctx.close()
 
 
+POP_JS = """() => { const c = document.querySelector('.rl-card'), m = document.querySelector('.rl-mark[aria-expanded=true]');
+  const body = c.querySelector('.rl-card__body').getBoundingClientRect(), bg = c.querySelector('.rl-card__bg');
+  const bgr = bg ? bg.getBoundingClientRect() : null, mr = m.getBoundingClientRect();
+  return {mode: c.dataset.mode, placement: c.dataset.placement, body: Math.round(body.height),
+    bg_visible: !!bgr && bgr.bottom <= body.bottom + 1, mark_at: Math.round(mr.top), vh: innerHeight}; }"""
+
+
+SIZES = ((768, 1000), (768, 720), (1000, 720))
+
+
+def p1_3(b):
+    """Popover (mouse or keyboard at 640-1023 px: a half-width laptop window; a tablet tap gets the
+    sheet). Pass bar: body >= 200 px and the Background fully visible."""
+    for width, height in SIZES:
+        ctx = context(b, width)
+        pg = ctx.new_page()
+        pg.set_viewport_size({"width": width, "height": height})
+        start_as(pg, "Professional", "light")
+        reader(pg, "trader")
+        for frac in (0.3, 0.5, 0.85):
+            m = pg.locator(".rl-mark").first
+            m.scroll_into_view_if_needed()
+            pg.evaluate(f"() => {{ const r = document.querySelector('.rl-mark').getBoundingClientRect(); window.scrollBy(0, r.top - innerHeight * {frac}); }}")
+            pg.wait_for_timeout(400)
+            m.click()
+            pg.wait_for_timeout(3000)
+            r = pg.evaluate(POP_JS)
+            ok = r["mode"] != "float" or (r["body"] >= 200 and r["bg_visible"])
+            print(f"p1-3 {width}x{height} mark at {int(frac * 100)}%: {r} {'PASS' if ok else 'BELOW BAR'}")
+            shot(pg, f"p1-3-popover-pro-{width}x{height}-{int(frac * 100)}")
+            pg.keyboard.press("Escape")
+            pg.mouse.click(5, height - 5)
+            pg.wait_for_timeout(500)
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -430,7 +467,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-3": p1_3, "p1-4": p1_4, "p1-5": p1_5, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
