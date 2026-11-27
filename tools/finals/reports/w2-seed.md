@@ -1,3 +1,151 @@
+# w2-seed report: three demo templates and the copy route
+
+Status (27 Nov): built and tested; dry runs on staging pass every check. Nothing written to
+staging, nothing generated, $0 spent (stream total $0). Waiting on Sourabh: his yes on the
+template `--apply` (counts below), then on the warm `--apply` (cost below). The click-through with
+screenshots follows the integrator's flag and deploy.
+
+## Sourabh's ask (27 Nov, this session)
+"Merge finals and read the 'demo readers become three server-side templates' decision. Build it
+now: (1) your seed becomes a template builder that writes demo_templates/{professional,student,
+self_directed} on staging by replaying the same history; templates are never served directly; (2)
+the copy route POST /v1/demo/template that w3-persona's picker already calls: copy the picked
+template into the visitor's anonymous session with every timestamp shifted to the copy time, so a
+guess, due ideas, fuzzy ideas, saves near the goal prompt and a digest are ready at once; End demo
+deletes only the visitor's copy; export and delete covered. Tests including the emulator. Then a
+dry run: show me document counts per template and the cost of warming the demo-path notes
+(Hydrogen, Hindi and pre-read questions) before any --apply. Hand over by 28 Nov 18:00 IST."
+
+## What changed (27 Nov)
+Merged `finals` (98e5189) into the branch: clean (284bfd0).
+
+New files:
+- `app/reader/demo_templates.py`: pure. Persona pairs (professional → trader, student →
+  policy_student, self_directed → newcomer, as the web's `personas.ts`; a test reads that file),
+  the shift (every datetime and full ISO datetime string moved by copy time − anchor; weekly ids
+  moved by whole ISO weeks; the profile made the visitor's: their `created_at`, `prompts` cleared,
+  `rev` bumped; `demo_graphs.rev` new per copy), and the copy plan (only USER_SUBCOLLECTIONS, at
+  most 300 documents).
+- `app/store/demo_template_repo.py`: the only Firestore access. Versioned builds
+  (`demo_templates/{t}` meta flips to a new `{build}` collection last, the old build is deleted
+  after), `visitor_docs` (all collections listed at once), `replace` (one transaction: re-reads the
+  profile and refuses if it's gone or its `created_at` changed; per-visitor and global day caps;
+  deletes the visitor's old documents not overwritten, keeps their `*_counts`; a long session's
+  excess documents, events first, are deleted in batches before, after the caps are checked).
+- `app/me/demo_template.py`: `POST /v1/demo/template`. Gates in order: flag (404, every time),
+  anonymous only (403 `demo_only`), 10 a minute per visitor (429 Retry-After), template built
+  (404), profile exists and the Firebase account still exists (409 `demo_ended`; a profile the
+  auth layer recreated for a deleted account is removed again), day caps (409 `demo_cap`, so the
+  web falls back instead of waiting). Response `{"template", "persona", "documents"}`: the merged
+  client reads only `persona`. Logs template, documents and ms (with the usual `uid_hash`).
+- `scripts/finals_templates.py`: the builder. Per role it replays the shared history through the
+  routes' functions (the existing `prepare`/`seed_reader` from `seed_finals_demo.py`) under a
+  made-up uid in an overlay with `persona_schedules` masked, turns the role's Leitner seed into the
+  reader's own schedule document at the anchor, and keeps everything except paragraph-dwell
+  events, `*_counts`, `push_tokens`, `rec_signals` and `rechecks`. An audit refuses a template with
+  a date or ISO week the shift wouldn't move (version identifiers allowed by name) or the made-up
+  uid anywhere. The dry run anchors the build 3 days back and copies each template now into a
+  made-up visitor with the route's own functions, then runs the 26 Nov checks
+  (`finals_checks.reader_checks`) on that copy. `--apply` writes exactly those templates, only under
+  `demo_templates/`, and refuses on a failed check. `--warm` runs the existing evict-and-warm with
+  temporary readers that get a template copy.
+- `tests/test_demo_templates.py`: 23 tests + 1 emulator test.
+
+Changed outside my files (one-line hooks, listed for the integrator):
+- `app/config.py`: `demo_templates_enabled` (False), `demo_copy_daily_cap` (500),
+  `demo_copy_per_min` (10), `demo_copy_per_uid_day` (30).
+- `app/main.py`: includes the router.
+- `app/auth.py`: `AuthAdmin.exists(uid)` (Firebase `get_user`); `tests/fake_auth.py` the same.
+- `app/store/reader_repo.py`: `demo_copy_counts` in USER_SUBCOLLECTIONS (export and delete);
+  `ReaderRepo.delete` removes `users/{uid}` in a transaction before the recursive delete, so a copy
+  can't commit under a reader being deleted.
+- `scripts/finals_warm.py`, `scripts/finals_checks.py` (mine from 26 Nov): template-aware temp
+  readers; checks read a copy's own schedule before the shared seed.
+
+## Evidence
+
+### Template dry run on staging (27 Nov, `python -m scripts.finals_templates`)
+Nothing written. Abridged (the per-role history lines are summarised).
+```
+documents per template:
+  demo_templates/professional (trader): 66 docs: demo_graphs 1 · events 53 · saved 8 · schedule 1 · users 1 · weekly 2
+  demo_templates/student (policy_student): 69 docs: demo_graphs 1 · events 55 · goals 1 · saved 8 · schedule 1 · users 1 · weekly 2
+  demo_templates/self_directed (newcomer): 75 docs: demo_graphs 1 · events 62 · saved 8 · schedule 1 · users 1 · weekly 2
+  total 210 documents in demo_templates/
+[professional] schedule seed: BSE Sensex (box 1, due -1 h, fuzzy); in the shared article: BSE Sensex
+[student] guess: BSE Sensex · marked: Capital flows, Gilt-edged securities · learning goal 1e7fe8d69bbb
+[student] schedule seed: Capital flight (due -2 h, in the article), Federal Reserve, Indian Rupee
+[self_directed] learned: Monetary policy, Central bank · marked: Government bonds, Bond yields
+[self_directed] schedule seed: Federal Reserve (due -2 h), Indian Rupee (due -1 h, fuzzy)
+feature checks (each on a copy made now of a template anchored 3 days back): 42 PASS, 0 FAIL
+  [professional] notes 2 (RBI, BSE Sensex) · no Try first · no Know this? · fuzzy idea back as a
+    note · no pre-read · recheck link · catch-up digest · English
+  [student] notes 6 · Try first BSE Sensex (now and +12 h) · Know this? Capital flight (due) ·
+    pre-read offered, 3 cached · recheck prompt · goal on finance · revision digest: fuzzy Capital
+    flows, Gilt-edged securities; coming due Capital flight · English
+  [self_directed] notes 6 · Know this? Brent crude · saves-to-goal offer economics · exploration
+    digest: 3 saved ready (now and +12 h), fuzzy Bond yields, Government bonds, notes 5.5 vs 11.8
+    per 1,000 words (fewer), coming due Federal Reserve, Indian Rupee · Hindi on
+```
+
+### Warm dry run on staging (27 Nov, `--warm --api …`, templates built in memory)
+Nothing evicted or generated.
+```
+eviction (writer vertex_ai/gemini-4-hydrogen): 13 documents
+  25e4b7ff: evict 13 {'background': 7, 'restatement': 6}, written by gemini-3.8-flash; keep 4 restatements
+  25e4b7ff and a657ec2c: pre-read questions kept (Hydrogen, 3 each)
+[professional] 2 cards (2 on the shared article); why-true
+[student] 7 cards (7 on the shared article); pre-read; why-true
+[self_directed] 13 cards (6 on the shared article); Hindi
+recheck points: not cached
+cost: English cards 22 × $0.0136 · Hindi 6 × $0.02 · why-true 9 × $0.012 · pre-read 0 × $0.045 ·
+  recheck points 1 × $0.006
+  expected $0.53 if nothing is cached; upper bound $1.06 (one retry per part); $1.48 with one
+  re-warm loop
+staging spend today so far: $0.00 of $10.00; room for this run: yes
+```
+Same per-unit figures as 26 Nov. Pre-read costs $0 here (already Hydrogen-cached).
+
+### Tests
+- `uv run pytest -q`: 2854 passed, 16 skipped; `ruff check .` clean.
+- `make test-emulator`: 15 passed, including `test_build_copy_twice_and_delete_against_the_emulator`
+  (a stored template, two copies, the second replacing the first, then End demo): copy 18 ms and
+  19 ms on the local emulator (staging Firestore will be slower: 24 list queries plus one
+  transaction; the integrator's live check should time it).
+- Route tests: flag off → 404 on 12 rapid calls; 403 for a signed-in caller; 404 for an unbuilt
+  template; replace, not merge (an old save gone, a day counter kept); weekly ids = this week and
+  last; event times within the last day; a second copy; End demo leaves nothing and the template
+  intact; 10/min limit → 429; per-visitor and global day caps → 409 `demo_cap`; a deleted Firebase
+  account → 409, the recreated profile removed, nothing written; End demo between read and write →
+  refused, nothing written; a 600-event session cleared in batches then copied; no model call
+  (`app.llm._litellm` patched to raise) in build, copy or checks.
+- The 26 Nov fallback path (three uid sessions) is unchanged: its 44 tests pass.
+
+## Decisions and deviations
+- Same history and the 26 Nov role plans and checks (Sourabh: "replaying the same history"):
+  Hindi on the Explorer only; Try first and pre-read on the Student only; goal on the Student.
+- Fuzzy ideas come from the 26 Nov replay ("I don't know this" corrections). The replay doesn't
+  call the w3-retention schedule hooks: the schedule each template carries is the role's Leitner
+  seed, resolved at the anchor (as the shared seeds were), so it is fixed and checked.
+- "Saves near the goal prompt": the Explorer's offer shows at once (3 economics saves), as 26 Nov.
+- The route lives in `app/me/demo_template.py`, not `app/reader/` (CLAUDE.md: `reader/` is pure);
+  the copy logic is in `app/reader/demo_templates.py`.
+- The three uid sessions stay as a fallback; no `--apply` on them unless Sourabh asks.
+
+## For the integrator
+- Add `DEMO_TEMPLATES_ENABLED: "true"` to `tools/finals/deploy.finals.env.yaml`; set
+  `VITE_DEMO_TEMPLATES=1` on the staging web build. Raise `DEMO_COPY_DAILY_CAP` on Demo Day if
+  rehearsals used much of it (500 a day, all visitors).
+- Live checks after deploy: copy p95 well under 20 s; a copy replaces (switch persona twice, the
+  previous persona's demo graph is gone); after End demo a replayed copy request returns 409 and
+  writes nothing; the copy answers `persona`.
+- Order of Sourabh's yeses: template `--apply` ($0), then warm `--apply --max-evict 13` (≈ $0.53,
+  at most $1.48).
+
+---
+
+# Earlier rounds (26 Nov): three seeded sessions, kept as the fallback
+
 # w2-seed report: three demo readers, one per intent persona
 
 Status (26 Nov): built and tested; milestone-reviewer SHIP (c3ab399); dry runs on staging pass every check. Nothing written to

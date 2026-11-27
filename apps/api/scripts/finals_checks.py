@@ -32,7 +32,7 @@ from app.recheck import service as recheck_service
 from app.recheck.config import get_recheck_settings
 from app.scoring.guess_out import mode_for
 from app.store.docstore import DocStore, get_doc_store, set_doc_store
-from app.store.reader_repo import ReaderRepo, user_path
+from app.store.reader_repo import ReaderRepo, sub_path, user_path
 from app.store.reasoning_repo import ReasoningRepo
 from app.store.schedule_repo import template_path
 from scripts.seed_finals_demo import (
@@ -150,7 +150,7 @@ async def reader_checks(
     checks.append(Check(f"[{r}] only the {plan.persona} graph", graphs == [plan.persona],
                         f"demo_graphs {graphs}"))  # fmt: skip
     page = await view(base, uid, plan, doc)
-    checks += article_checks(plan, page, graph, await _template(base, plan.persona), doc)
+    checks += article_checks(plan, page, graph, await _template(base, plan.persona, uid), doc)
     if plan.guess:
         later = await guesses_at(base, uid, plan, doc, now + LATER)
         checks.append(Check(f"[{r}] Try first (+12h)", bool(later), _names(graph, later)))
@@ -162,7 +162,13 @@ async def reader_checks(
     return checks
 
 
-async def _template(base: DocStore, persona: str) -> dict[str, Any]:
+async def _template(base: DocStore, persona: str, uid: str | None = None) -> dict[str, Any]:
+    """The scheduled ideas this reader starts with: their own schedule (a template copy carries
+    it, 27 Nov), else their persona's shared seed (the uid-session fallback)."""
+    if uid is not None:
+        own = await base.get(sub_path(uid, "schedule", persona))
+        if own is not None:
+            return own.get("entries", {})
     stored = await base.get(template_path(persona))  # type: ignore[arg-type]
     return (stored or {}).get("entries", {})
 

@@ -121,10 +121,20 @@ class Estimate:
 # ---------------------------------------------------------------- the plan (no spend)
 
 
+Template = tuple[dict[str, Any], dict[str, dict[str, Any]]]  # (meta, docs), finals_templates
+
+
 async def seed_temp(store: CaptureStore, uid: str, recipe: Recipe, plan: ReaderPlan,
-                    graph: ConceptGraph, docs: Mapping[str, ContentDoc],
-                    anchor: datetime) -> None:  # fmt: skip
+                    graph: ConceptGraph, docs: Mapping[str, ContentDoc], anchor: datetime,
+                    template: Template | None = None) -> None:  # fmt: skip
+    """The temporary reader's state: a template copy, as the copy route makes it (27 Nov), or
+    the replay at the stage readers' anchor (the uid-session fallback)."""
     set_doc_store(store)
+    if template is not None:
+        from scripts.finals_templates import copy_into
+
+        await copy_into(store, uid, template[0], template[1], datetime.now(UTC))
+        return
     seeded = await prepare(recipe, plan, uid, graph, docs, anchor)
     await seed_reader(store, uid, recipe, plan, graph, docs, anchor, False, anchor, seeded)
 
@@ -148,17 +158,18 @@ async def local_notes(store: CaptureStore, uid: str, plan: ReaderPlan,
 
 
 async def plan_jobs(base: DocStore, recipe: Recipe, readers: Mapping[str, str],
-                    graph: ConceptGraph, docs: Mapping[str, ContentDoc],
-                    anchor: datetime) -> list[Job]:  # fmt: skip
+                    graph: ConceptGraph, docs: Mapping[str, ContentDoc], anchor: datetime,
+                    templates: Mapping[str, Template] | None = None) -> list[Job]:  # fmt: skip
     jobs = []
     for role in ROLES:
         if role not in readers:
             continue
         plan = recipe.plan(role)
         temp = f"warm-dry-run-{role.replace('_', '-')}"
-        dry = CaptureStore(base, (user_path(temp),), send=False)
+        dry = CaptureStore(base, (user_path(temp), "ops/demo_copies"), send=False)
         await ReaderRepo(dry).ensure_user(temp, True, anchor)
-        await seed_temp(dry, temp, recipe, plan, graph, docs, anchor)
+        await seed_temp(dry, temp, recipe, plan, graph, docs, anchor,
+                        (templates or {}).get(role))  # fmt: skip
         notes = await local_notes(dry, temp, plan, articles_for(recipe, plan))
         demo = sum(c in recipe.demo_path for c, _ in notes)
         jobs.append(Job(plan, notes, demo))
@@ -343,15 +354,16 @@ def _bad_entry(doc: dict | None, writer: str, role: str) -> str | None:
 
 async def warm_reader(client: Any, api: str, base: DocStore, recipe: Recipe, plan: ReaderPlan,
                       graph: ConceptGraph, docs: Mapping[str, ContentDoc], anchor: datetime,
-                      writer: str, loops: int, spend: Spend) -> int:  # fmt: skip
+                      writer: str, loops: int, spend: Spend,
+                      template: Template | None = None) -> int:  # fmt: skip
     token, temp = await sign_up(client)
     s = Session(client, api, token, plan.persona)
     pace = new_pace()
     failed = 0
     try:
         await s.get("/v1/me")
-        live = CaptureStore(base, (user_path(temp),), send=True)
-        await seed_temp(live, temp, recipe, plan, graph, docs, anchor)
+        live = CaptureStore(base, (user_path(temp), "ops/demo_copies"), send=True)
+        await seed_temp(live, temp, recipe, plan, graph, docs, anchor, template)
         notes = await api_notes(s, articles_for(recipe, plan))
         demo = [n for n in notes if n[0] in recipe.demo_path]
         print(f"[{plan.role}] {len(notes)} cards ({len(demo)} on the shared article)")
@@ -429,11 +441,14 @@ async def warm_recheck(base: DocStore, doc: ContentDoc) -> int:
 
 
 async def warm(args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: ConceptGraph,
-               docs: Mapping[str, ContentDoc]) -> int:  # fmt: skip
+               docs: Mapping[str, ContentDoc],
+               templates: Mapping[str, Template] | None = None) -> int:  # fmt: skip
+    """`templates` (finals_templates, 27 Nov): temporary readers get a copy of their role's
+    template instead of the replay, so no stage session needs to exist."""
     api = require_staging_api(args.api)
     now = datetime.now(UTC)
     readers: dict[str, str] = args.readers
-    if getattr(args, "simulate", False):  # a dry run before the sessions exist: seeded now
+    if templates is not None or getattr(args, "simulate", False):  # no stage sessions to read
         anchor = now
     else:
         targets = {r: await inspect_target(base, u, now) for r, u in readers.items()}
@@ -453,7 +468,7 @@ async def warm(args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: 
     print(f"eviction (writer {writer}): {total} documents")
     for ev in evictions.values():
         print("\n".join(finals_evict.describe(ev)))
-    jobs = await plan_jobs(base, recipe, readers, graph, docs, anchor)
+    jobs = await plan_jobs(base, recipe, readers, graph, docs, anchor, templates)
     shared = docs[recipe.demo_path[0]]
     recheck_cached = await recheck_service.is_cached(shared, base)
     pre = evictions[shared.content_id].preread
@@ -463,7 +478,7 @@ async def warm(args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: 
               f"{'; Hindi' if j.plan.hindi else ''}{'; pre-read' if j.plan.preread else ''}"
               f"{'; why-true' if j.why else ''}")  # fmt: skip
     print(f"recheck points: {'cached' if recheck_cached else 'not cached'}")
-    if getattr(args, "simulate", False):
+    if templates is None and getattr(args, "simulate", False):
         print("simulated: the schedule seeds aren't stored yet, so the professional's fuzzy-idea")
         print("note is missing from these counts (one more card after the seed)")
     print("cost:")
@@ -484,13 +499,14 @@ async def warm(args: argparse.Namespace, recipe: Recipe, base: DocStore, graph: 
             f"(${est.with_loop():.2f}) that passes the ${budget:.2f} daily budget, and llm.py "
             "would stop mid-warm after the eviction. Run on a day with room."
         )
-    return await _apply(args, api, recipe, base, graph, docs, anchor, writer, evictions, jobs)
+    return await _apply(args, api, recipe, base, graph, docs, anchor, writer, evictions, jobs,
+                        templates)  # fmt: skip
 
 
 async def _apply(args: argparse.Namespace, api: str, recipe: Recipe, base: DocStore,
                  graph: ConceptGraph, docs: Mapping[str, ContentDoc], anchor: datetime, writer: str,
-                 evictions: Mapping[str, finals_evict.Eviction],
-                 jobs: Sequence[Job]) -> int:  # fmt: skip
+                 evictions: Mapping[str, finals_evict.Eviction], jobs: Sequence[Job],
+                 templates: Mapping[str, Template] | None = None) -> int:  # fmt: skip
     import httpx
 
     start = await spent_today(base)
@@ -503,7 +519,8 @@ async def _apply(args: argparse.Namespace, api: str, recipe: Recipe, base: DocSt
             (await client.get(f"{api}/health", timeout=TIMEOUT_S)).raise_for_status()
             for job in jobs:
                 failed += await warm_reader(client, api, base, recipe, job.plan, graph, docs,
-                                            anchor, writer, args.loops, spend)  # fmt: skip
+                                            anchor, writer, args.loops, spend,
+                                            (templates or {}).get(job.plan.role))  # fmt: skip
         failed += await warm_recheck(base, docs[recipe.demo_path[0]])
         await spend.check()
     except WarmStopped as exc:
