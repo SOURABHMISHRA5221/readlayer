@@ -9,14 +9,17 @@ No model calls: it starts the demo, opens the shared demo article and taps promp
 import sys
 
 from ux_lib import *  # noqa: F403
+from ux_lib import _serve_local
 
 ART = "25e4b7ff272b0f77e88b456eef49aa1d"
-assert LOCAL_DIST, "set UX_LOCAL_DIST to the local build"
 os.makedirs(SHOTS, exist_ok=True)
 
 
 def served_locally(pg):
-    """The page runs the local bundle (its entry script is one of dist/assets)."""
+    """The page runs the local bundle (its entry script is one of dist/assets). Without
+    UX_LOCAL_DIST the script measures staging (the 'before')."""
+    if not LOCAL_DIST:
+        return
     src = pg.evaluate("() => [...document.scripts].map(s => s.src).find(s => s.includes('/assets/index-')) || ''")
     name = src.rsplit("/", 1)[-1]
     assert name and os.path.exists(os.path.join(LOCAL_DIST, "assets", name)), f"not the local build: {src}"
@@ -161,6 +164,49 @@ def p1_4(b):
         ctx.close()
 
 
+CLS_INIT = ("window.__cls = []; new PerformanceObserver(l => l.getEntries().forEach(e => e.hadRecentInput || "
+            "window.__cls.push([Math.round(e.startTime), e.value, (e.sources || []).map(s => s.node ? "
+            "(s.node.className || s.node.nodeName).toString().slice(0, 30) : '?').join(' | ')])))"
+            ".observe({type: 'layout-shift', buffered: true});")
+
+
+def p1_6(b):
+    """Phone library first load: layout shift (Student, 390, three loads)."""
+    tag = "after" if LOCAL_DIST else "before"
+    ctx = context(b, 390)
+    pg = ctx.new_page()
+    start_as(pg, "Student", "light")
+    state = ctx.storage_state(indexed_db=True)  # Firebase keeps the sign-in in IndexedDB
+    for i in range(3):
+        c2 = b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, storage_state=state)
+        if LOCAL_DIST:
+            c2.route(URL + "/**", _serve_local)
+        c2.add_init_script(CLS_INIT)
+
+        held = []
+
+        def slow_feed(route):  # a slow feed, as on the reviewer's first load (same in before/after)
+            held.append(route.request.url)
+            time.sleep(2.5)
+            route.continue_()
+
+        c2.route("**/v1/feed*", slow_feed)
+        p2 = c2.new_page()
+        p2.goto(URL + "/?persona=policy_student", wait_until="domcontentloaded")
+        if i == 0:
+            p2.wait_for_timeout(1500)
+            shot(p2, f"p1-6-{tag}-library-loading-student-390-light")
+        p2.wait_for_timeout(7000)
+        served_locally(p2)
+        shifts = p2.evaluate("() => window.__cls")
+        total = sum(s[1] for s in shifts)
+        big = [s for s in shifts if s[1] > 0.01]
+        print(f"p1-6 {tag} load {i + 1}: CLS={total:.3f} shifts>0.01={big} feed held={len(held)}")
+        c2.close()
+    end_demo(pg)
+    ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -173,7 +219,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6}
 
 if __name__ == "__main__":
     with sync_playwright() as p:

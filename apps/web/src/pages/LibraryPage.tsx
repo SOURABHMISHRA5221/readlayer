@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type
 import { SelfRating } from "../components/learning/SelfRating";
 import { Sidebar } from "../components/library/Sidebar";
 import { LibraryRow } from "../components/library/libraryRows";
+import { RowsSkeleton } from "../components/library/RowsSkeleton";
 import { ERROR_COPY, StateView } from "../components/StateView";
 import { TopBar } from "../components/TopBar";
 import { api, errorKind, type ApiErrorKind, type ContentSummary } from "../lib/api";
@@ -167,7 +168,7 @@ export function LibraryPage({ url }: { url: URL }) {
 
           <section id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`} className="panel">
             {tab === "foryou" && (
-              <Suspense fallback={<p className="feedtab__note">Finding picks for you…</p>}>
+              <Suspense fallback={<RowsSkeleton label="Finding picks for you…" />}>
                 <ForYouTab persona={persona} />
               </Suspense>
             )}
@@ -216,7 +217,7 @@ export function LibraryPage({ url }: { url: URL }) {
                     </>
                   )}
                 </p>
-                {load.status === "loading" && <RowsSkeleton />}
+                {load.status === "loading" && <RowsSkeleton label="Loading the library" />}
                 {load.status === "error" && (
                   <StateView
                     title={ERROR_COPY[load.kind].title}
@@ -274,24 +275,5 @@ export function LibraryPage({ url }: { url: URL }) {
         <Sidebar persona={persona} demo={demo} topics={topics} settled={load.status !== "loading"} onTopic={(d) => go({ tab: "topics", topic: d })} />
       </div>
     </>
-  );
-}
-
-function RowsSkeleton() {
-  return (
-    <ul className="rows" aria-busy="true" aria-label="Loading the library">
-      {Array.from({ length: 5 }, (_, i) => (
-        <li key={i}>
-          <div className="row row--skeleton">
-            <div className="row__body">
-              <div className="skeleton" style={{ width: 140, height: 16 }} />
-              <div className="skeleton sk-card-title" />
-              <div className="skeleton sk-line" style={{ width: "80%" }} />
-            </div>
-            <div className="skeleton row__thumb" />
-          </div>
-        </li>
-      ))}
-    </ul>
   );
 }
