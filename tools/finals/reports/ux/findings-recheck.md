@@ -1,5 +1,7 @@
 # Gloss UX re-review of the fixed build, 27 Nov 2026 (second pass)
 
+> **After this review:** NEW-1 (landing regression) was fixed in 7f8c039 and the P1-7 leftovers ("Try first" in the Deeper exploration hint, landing "say it simpler") in d993c1b; evidence on the HEAD build is in `after_runs.txt`. See `tools/finals/reports/w4-ux.md`.
+
 Reviewer: `ux-reviewer` (stream w4-ux). Build: `apps/web/dist` at d76fa52 (built 23:12 IST with the
 staging settings), served at the preview origin through `ux_lib.py`'s `UX_LOCAL_DIST` hook, API calls to
 staging `readlayer-api-finals` (real data and CORS). Every reader page check confirmed the page ran the
