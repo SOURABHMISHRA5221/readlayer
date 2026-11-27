@@ -22,6 +22,28 @@ def launch(p, reduced=False):
     return p.chromium.launch(executable_path=EXE)
 
 
+SHOTS = os.environ.get("UX_SHOTS", SHOTS)  # e.g. shots/after for the fixed build
+# UX_LOCAL_DIST=<apps/web/dist>: serve a local build at the preview origin (API calls still go to
+# staging, CORS sees the preview origin). Build it as deploy_staging.sh does:
+#   VITE_API_BASE=<staging api> VITE_MEDIA_VIDEO=<from deploy.finals.env.yaml> VITE_DEMO_TEMPLATES=1 pnpm --filter web build
+LOCAL_DIST = os.environ.get("UX_LOCAL_DIST")
+
+
+def _serve_local(route):
+    import mimetypes
+    from urllib.parse import urlparse
+
+    path = urlparse(route.request.url).path.lstrip("/")
+    if path.startswith("__/"):  # Hosting's reserved Firebase paths stay remote
+        return route.continue_()
+    file = os.path.join(LOCAL_DIST, path)
+    if not path or not os.path.isfile(file):
+        file = os.path.join(LOCAL_DIST, "index.html")  # SPA fallback, like Hosting's rewrite
+    ctype = mimetypes.guess_type(file)[0] or "application/octet-stream"
+    with open(file, "rb") as f:
+        route.fulfill(status=200, body=f.read(), headers={"content-type": ctype, "cache-control": "no-store"})
+
+
 def context(browser, width, state=None, reduced=False):
     kw = dict(viewport=dict(width=width, height=844 if width < 700 else 1000), device_scale_factor=2)
     if width < 700:
@@ -30,7 +52,10 @@ def context(browser, width, state=None, reduced=False):
         kw["storage_state"] = state
     if reduced:
         kw["reduced_motion"] = "reduce"
-    return browser.new_context(**kw)
+    ctx = browser.new_context(**kw)
+    if LOCAL_DIST:
+        ctx.route(URL + "/**", _serve_local)
+    return ctx
 
 
 def set_theme(page, theme):
