@@ -110,6 +110,18 @@ describe("make room for a pinned float card", () => {
     a.destroy();
   });
 
+  it("scrolls once for a keyboard open (Enter on the term)", async () => {
+    const { a, scrollBy } = await setup(async (x) => verified(x.id));
+    mark("repo").focus();
+    mark("repo").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    await wait();
+    expect(card().dataset.mode).toBe("float");
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    await resize();
+    expect(scrollBy).toHaveBeenCalledTimes(1);
+    a.destroy();
+  });
+
   it("never scrolls for a sidenote", async () => {
     const { a, scrollBy } = await setup(async (x) => verified(x.id), { sidenote: true });
     mark("repo").click();

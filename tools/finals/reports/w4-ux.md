@@ -183,7 +183,7 @@ Branch `worktree-w4-ux-3` from finals 4d5966b (follow-up merged and deployed wit
   scroll could fight that smooth scroll. `openCard` gains `byHost`, set only by `open()`: such a
   card never opens a make-room window and never takes the pin-a-peek path. Reader clicks, taps,
   keyboard opens and the note after a Guess first? are unchanged.
-- **Tests** (`room.test.ts`, now 9): sidenote never scrolls; sheet never scrolls; a host open never
+- **Tests** (`room.test.ts`, 9 at review): sidenote never scrolls; sheet never scrolls; a host open never
   makes room; a host open of an open peek never makes room (the last two failed before the fix).
 - Checks: typecheck clean; annotator 152/152, web 506/506; extension build passes. $0.
-- milestone-reviewer: FOLLOWUP2_PLACEHOLDER.
+- milestone-reviewer: **SHIP on e452117**. Then, on its suggestion, a keyboard-Enter "scrolls once" test (room.test.ts now 10, annotator 153/153).
