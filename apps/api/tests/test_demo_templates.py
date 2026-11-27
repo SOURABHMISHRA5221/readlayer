@@ -290,6 +290,28 @@ async def test_a_deleted_account_is_never_written_back(templates_on, monkeypatch
     resp = copy(visitor())
     assert resp.status_code == 409 and resp.json()["detail"] == "demo_ended"
     assert not any(p.startswith(user_path(VISITOR)) for p in templates_on.docs)
+    # This instance now treats the uid as deleted: the next request is refused before the auth
+    # layer could recreate the profile.
+    assert auth._recently_deleted(VISITOR) and VISITOR not in auth._known
+    assert copy(visitor()).status_code == 401
+    assert not any(p.startswith(user_path(VISITOR)) for p in templates_on.docs)
+
+
+async def test_a_half_written_or_broken_build_falls_back_quietly(templates_on):
+    """A meta naming an empty build (a rebuild caught midway), or a build the copy plan can't use,
+    answers 404 "template not built" (the web falls back), never a 500."""
+    built = await stored(templates_on)
+    meta = templates_on.docs["demo_templates/self_directed"]
+    await templates_on.run(ft._setter("demo_templates/self_directed", meta | {"build": "t1-empty"}))
+    resp = copy(visitor())
+    assert resp.status_code == 404 and resp.json()["detail"] == "template not built"
+    broken = dict(built.docs) | {"secrets:x": {"a": 1}}  # outside the user's collections
+    await DemoTemplateRepo(templates_on).save(
+        "self_directed", meta | {"build": "t1-broken"}, broken
+    )
+    resp = copy(visitor())
+    assert resp.status_code == 404 and resp.json()["detail"] == "template not built"
+    assert not any(p.startswith(user_path(VISITOR) + "/") for p in templates_on.docs)
 
 
 async def test_a_copy_refuses_when_end_demo_ran_meanwhile(templates_on):

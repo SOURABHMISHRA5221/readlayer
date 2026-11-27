@@ -2,7 +2,7 @@
 anonymous session. Pure: no I/O, no SDK, no model call.
 
 A template is the state a two-week reading history leaves under `users/{uid}` (built offline by
-`scripts/demo_templates.py`, stored in `demo_templates/{template}`, never served directly). The
+`scripts/finals_templates.py`, stored in `demo_templates/{template}`, never served directly). The
 copy route puts it under the visitor's uid with every timestamp moved by the time between the
 template's anchor and the copy, so the visitor's history ends "just now": a guess, due ideas,
 fuzzy ideas, saves near the goal offer and a digest are all ready at once. Weekly documents are

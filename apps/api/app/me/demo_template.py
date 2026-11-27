@@ -25,7 +25,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 
 from app import ratelimit
-from app.auth import Caller, current_caller, get_auth_admin
+from app.auth import Caller, current_caller, forget_user, get_auth_admin
 from app.config import Settings, get_settings
 from app.reader import demo_templates as dt
 from app.reader.state import PersonaKey
@@ -74,31 +74,33 @@ async def copy_template(
     if not caller.is_anonymous:
         raise HTTPException(status_code=403, detail="demo_only")
     _limit(caller, settings)
-    store = get_doc_store()
-    repo = DemoTemplateRepo(store)
+    repo = DemoTemplateRepo(get_doc_store())
     found = await repo.load(body.template)
     if found is None:
         raise HTTPException(status_code=404, detail="template not built")
     meta, docs = found
-    profile = await store.get(user_path(caller.uid))
+    profile = await repo.profile(caller.uid)
     if not profile:
         raise HTTPException(status_code=409, detail="demo_ended")
     if not await get_auth_admin().exists(caller.uid):
         # A stale token on another instance: the auth layer recreated users/{uid} for an
-        # account End demo already deleted. Take that profile away again; write nothing.
-        await store.delete_tree(user_path(caller.uid))
+        # account End demo already deleted. Take that profile away again, make this instance
+        # stop treating the uid as known, and write nothing.
+        await repo.remove_visitor(caller.uid)
+        forget_user(caller.uid, deleted=True)
         raise HTTPException(status_code=409, detail="demo_ended")
     caps = (settings.demo_copy_per_uid_day, settings.demo_copy_daily_cap)
     for attempt in range(2):  # a second copy for this visitor landed meanwhile: list again once
         now = datetime.now(UTC)
-        writes = dt.plan_copy(
-            docs,
-            meta["anchor"],
-            now,
-            user_path(caller.uid),
-            profile,
-            frozenset(USER_SUBCOLLECTIONS),
-        )
+        try:
+            writes = dt.plan_copy(
+                docs, meta["anchor"], now, user_path(caller.uid), profile,
+                frozenset(USER_SUBCOLLECTIONS),
+            )  # fmt: skip
+        except (ValueError, KeyError, TypeError) as exc:  # a malformed or half-written build
+            log.warning("demo template unusable", extra={"template": body.template,
+                                                         "error": type(exc).__name__})  # fmt: skip
+            raise HTTPException(status_code=404, detail="template not built") from None
         old = await repo.visitor_docs(caller.uid)
         try:
             n = await repo.replace(
@@ -107,7 +109,7 @@ async def copy_template(
             break
         except CopyRefused as exc:
             if exc.reason == "changed" and attempt == 0:
-                profile = await store.get(user_path(caller.uid))
+                profile = await repo.profile(caller.uid)
                 if profile:
                     continue
             log.info("demo copy refused", extra={"reason": exc.reason, "template": body.template})
