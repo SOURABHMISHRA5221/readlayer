@@ -551,6 +551,31 @@ def test_parse_explanation_flattens_the_agent_shape_and_tolerates_junk() -> None
     assert google_eval.parse_explanation(None) == []
 
 
+def test_negative_control_sends_the_mutated_note_against_its_source() -> None:
+    case = {"id": "R070-num", "mode": "span", "span": "repo rate", "perturbation": "changed_number",
+            "original": "Rates rose 25 bps.", "author_says": "Rates rose 20 bps.",
+            "paragraph": "Rates rose 25 bps on Friday."}  # fmt: skip
+    note = google_eval.adversarial_note(case)
+    spec = google_eval.case_spec(note, "grounding")
+    assert spec["response"] == "Rates rose 20 bps." and spec["context"] == case["paragraph"]
+    assert spec["eval_case_id"] == "R070-num"
+
+
+def test_negative_control_table_pairs_google_with_our_verifier_per_case() -> None:
+    cases = [{"id": "a", "perturbation": "dropped_attribution"},
+             {"id": "b", "perturbation": "dropped_attribution"},
+             {"id": "c", "perturbation": "flipped_negation"}]  # fmt: skip
+    rows = [_row("a", judge=True), _row("b"), _row("c", judge=True)]
+    google = {"a": {"grounded": True}, "b": {"grounded": False}, "c": {"error": "429"}}
+    table = summary.negative_control_lines(cases, rows, google)
+    attr = next(x for x in table if x.startswith("| dropped_attribution"))
+    # a: only we caught; b: only Google caught
+    assert "| 1/2 (50%" in attr and attr.endswith("| 1 | 1 | 0 |")
+    every = next(x for x in table if x.startswith("| all"))
+    assert "[1 without a verdict]" in every  # c's 429 is not a Google verdict
+    assert summary.google_caught(None) is None and summary.google_caught({"grounded": False})
+
+
 def test_merge_retry_replaces_only_errored_rows_and_keeps_order() -> None:
     previous = [
         {"id": "A", "metric": "hallucination", "grounded": True, "score": 1.0},

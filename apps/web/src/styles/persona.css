@@ -167,3 +167,87 @@
   .learning input[role="switch"],
   .learning input[role="switch"]::after { transition: none; }
 }
+
+/* Demo template overlay (finals w3-persona, Milestone 3). The page under it is inert from the
+   first frame; the card only fades in after 300 ms (data-visible), so a fast answer shows
+   nothing. The bar is an indeterminate sweep: the copy reports no progress. */
+.demo-setup {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: var(--s4);
+  background: var(--scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease-out;
+}
+.demo-setup[data-visible="true"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+.demo-setup__card {
+  width: min(440px, 100%);
+  padding: var(--s6);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+  transform: translateY(6px);
+  transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.demo-setup[data-visible="true"] .demo-setup__card { transform: none; }
+.demo-setup__title {
+  margin: 0;
+  font: 700 22px / 1.2 var(--font-head);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.demo-setup__title:focus { outline: none; }
+.demo-setup__title:focus-visible { outline: 2px solid var(--accent-line); outline-offset: 4px; }
+.demo-setup__why {
+  margin: var(--s2) 0 0;
+  font: italic 400 16px / 1.4 var(--font-read);
+  color: var(--accent-ink);
+}
+.demo-setup__bar {
+  position: relative;
+  height: 3px;
+  margin: var(--s5) 0 var(--s3);
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--accent-wash);
+}
+.demo-setup__bar span {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--accent);
+  animation: demo-setup-sweep 1.4s ease-in-out infinite;
+}
+@keyframes demo-setup-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(250%); }
+}
+.demo-setup__line {
+  margin: var(--s3) 0 0;
+  font: 400 var(--text-ui-sm) / 1.45 var(--font-ui);
+  color: var(--muted);
+}
+.demo-setup[data-status="copying"] .demo-setup__line { margin-top: 0; }
+.demo-setup__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s5);
+}
+/* inert content is display: contents, so the wrapper adds no box. */
+.demo-setup-host { display: contents; }
+@media (prefers-reduced-motion: reduce) {
+  .demo-setup,
+  .demo-setup__card { transition: none; }
+  .demo-setup__card { transform: none; }
+  .demo-setup__bar span { animation: none; width: 100%; opacity: 0.5; }
+}

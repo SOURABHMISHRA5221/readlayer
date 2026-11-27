@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { useIsDemo } from "../lib/auth";
-import { DEFAULT_PERSONA, readerPersona, type PersonaKey } from "../lib/personas";
+import { setupDemo, useDemoSetup } from "../lib/demoSetup";
+import { readerPersona, type PersonaKey } from "../lib/personas";
 import { navigate, withParams } from "../lib/router";
 import { AccountMenu } from "./AccountMenu";
 import { Close, LinkIcon, Search } from "./Icons";
@@ -36,8 +37,12 @@ export function TopBar({ url, search, children }: { url: URL; search?: SearchPro
     }
     dialog.current?.showModal();
   };
-  const setPersona = (k: PersonaKey) =>
-    navigate(withParams(url, { persona: k === DEFAULT_PERSONA ? null : k }), { replace: true });
+  // Finals w3-persona: the switch copies that persona's demo template (when the build has them);
+  // the store changes the URL once the copy is accepted, or at once when templates are off.
+  const setup = useDemoSetup();
+  const setPersona = (k: PersonaKey) => {
+    if (persona) setupDemo(k, persona);
+  };
 
   useEffect(() => {
     const d = dialog.current;
@@ -71,7 +76,7 @@ export function TopBar({ url, search, children }: { url: URL; search?: SearchPro
           <LinkIcon />
           <span className="topbar__link-text">Open any link</span>
         </button>
-        {persona && <PersonaPicker value={persona} onChange={setPersona} />}
+        {persona && <PersonaPicker value={persona} onChange={setPersona} disabled={setup.status !== "idle"} />}
         <ThemeToggle />
         <AccountMenu />
       </div>

@@ -37,6 +37,9 @@ Plan, the three plan-reviewer rounds (each REVISE applied) and the milestone-rev
   persona (Try first, pause, a topic) applies to all three, and so does a demo goal. Reset
   between run-throughs, or use a fresh demo reader.
 - The trader shows no guesses and no Know this? (question 5).
+- The demo personas are now called Professional (trader), Student (policy_student) and Explorer
+  (newcomer). With `VITE_DEMO_TEMPLATES=1` and w2-seed's route live, picking one copies its
+  sample history; wait for the overlay to finish, and use a fresh demo session per run.
 
 ## Commits (worktree-w3-persona)
 - 9087f0f policy module, 7545c8c policy_inputs helper: on finals as abc57c7. w3-reasoning merged
@@ -46,6 +49,7 @@ Plan, the three plan-reviewer rounds (each REVISE applied) and the milestone-rev
 - To merge now: a9685cb wiring and digest (backend); 31f6fc7 web; 0f7a5fb demo goals; 182d7d3
   screenshots, chip styles, report; bf799e2 milestone-review fixes; plus the report and plan commit
   on top.
+- Demo template picker (Milestone 3): 120b1ec, on top of finals b4649fe (fast-forwarded first).
 - Merges of finals: 277e0b0 (be8e8d3) and 198ab5d (09e738a, which brings w3-retention).
   The branch was re-tested after that last merge (numbers below).
 
@@ -195,6 +199,127 @@ professional, policy_student student, newcomer self_directed) and the spec's gat
 - milestone-reviewer: FIX, then SHIP at addc513.
 - The harness found the Learning chips unstyled on the profile (welcome.css loads only on
   /welcome). Fixed with scoped `.learning .chip` rules in persona.css, then re-shot and checked.
+
+## Demo template picker (Milestone 3: integrator task from Sourabh, 26 Nov)
+Plan, contract and the three plan-reviewer rounds: Milestone 3 in `w3-persona-plan.md`. Web only;
+the copy route is w2-seed's and isn't merged yet.
+
+**What changed**
+- Names: the landing "View as" toggle and the header persona menu read **Professional / Student /
+  Explorer** (trader / policy_student / newcomer, i.e. professional / student / self_directed),
+  in that order. Initials PR / ST / EX. The `?persona=` keys are unchanged, so old links still
+  work, and Explorer (newcomer) stays the default. The sidebar's "Professional's map this week",
+  the profile name and the Connect page take the new names too.
+- Why each persona uses Gloss: under the landing toggle ("Why they use Gloss: “Keep up with my
+  field” · thinks in cricket") and on each menu option. These are the onboarding purpose labels;
+  a vitest keeps them equal to `PURPOSES`. Student is "I'm studying a subject", Explorer "I'm
+  curious about new subjects".
+- The copy: `lib/demoTemplate.ts` sends `POST /v1/demo/template {"template": …}`. In
+  `lib/demoSetup.ts`, one store owns the switch:
+  - The landing marks the copy before signing in, so the app mounts inert under the overlay
+    from its first frame, and sends the copy once the anonymous token exists.
+  - A header switch keeps the old persona in the URL until the copy is accepted. A failure or
+    rate limit never shows one persona's name over another's history.
+  - One request at a time; stale answers are dropped. Sign-out or a different uid aborts and
+    resets. Picking the current persona does nothing.
+- Answers: 200 copies, then every page remounts and refetches, and focus returns to the persona
+  chip. Any 404, 405, 401, 403 or other 4xx falls back silently to today's `?persona=` demo. 429
+  gives "Too many switches" with a Retry-After countdown. 5xx, offline or a 20 s timeout give
+  "That sample history didn't load", with Try again or Continue without it.
+- `components/DemoSetup.tsx`, the overlay:
+  - a modal dialog that fades in after 300 ms, so a fast answer shows nothing;
+  - the heading takes focus; "Still copying, almost there." after 6 s;
+  - Escape is Continue on failure or busy, and does nothing while copying;
+  - reduced motion turns off the fade and the sweep.
+- End demo is disabled while a copy runs, and for 30 s after a copy timed out on the client (the
+  server may still be writing). That narrows, but doesn't close, the case where a copy lands after
+  DELETE /v1/me and re-creates data under a deleted uid: only w2-seed's route can close it (see
+  below).
+- Found by the harness: the persona menu ran 18 px past the right edge on a phone (the old
+  centring). It's now clamped inside the screen, including on resize.
+
+**Deviations from the plan**
+- The 200's `purpose` isn't used: the overlay shows before the answer arrives, so the purpose
+  shown is the static one in `personas.ts`. w2-seed was asked to seed the templates with the same
+  purposes.
+- Screenshots are at 375 and 1440 (the harness's widths), not the plan's 390 and 1280.
+
+**Milestone review:** FIX, then fixed:
+- the account menu's hook moved above its early return;
+- End demo waits 30 s after a client timeout, and the data-rights wording is corrected (above);
+- the chip-focus flag is set only when a copy remounts the page; otherwise focus goes to the chip
+  directly, so nothing leaks into the `?persona=` demo when the flag is off;
+- the overlay is hidden from screen readers until it shows;
+- the report claims are corrected.
+
+Then SHIP. Its one cheap follow-up is also done: on older Safari a timeout can arrive as a plain
+AbortError, which now counts as a timeout too (tested), so the End demo hold applies there.
+
+**Files**
+- New: `lib/demoTemplate.ts`, `lib/demoSetup.ts`, `components/DemoSetup.tsx`.
+- Changed: `lib/personas.ts`, `landing/demoPersonas.ts`, `landing/Hero.tsx`,
+  `components/PersonaPicker.tsx`, `components/TopBar.tsx`, `pages/LandingPage.tsx`.
+- Changed for this task, outside the original brief:
+  - `App.tsx`: the overlay, the keyed and inert page wrapper, the sign-out reset;
+  - `components/AccountMenu.tsx`: End demo waits;
+  - `styles/hero.css` and `styles/chrome.css`;
+  - `index.html`: regenerated with `UPDATE_HERO=1`, because the hero markup changed.
+- Styles: `styles/persona.css`.
+
+**For the integrator**
+- **Build flag:** set `VITE_DEMO_TEMPLATES=1` on the staging web build (`deploy_staging.sh`
+  line 95, next to `VITE_MEDIA_VIDEO`). Unset, the web never calls the route and the demo is
+  exactly today's. With the flag on before w2-seed's route is live, a click falls back silently;
+  a cold first click may show the overlay for a few seconds first.
+- **Once w2-seed's route merges,** check its live 200: only `persona` (the legacy key) is read,
+  everything else is ignored. Check also that a repeat copy replaces rather than merges, so Try
+  again after a timeout is safe.
+- **Open data-rights risk (w2-seed's side):** a copy still running on the server after the client's
+  20 s timeout could finish after End demo deleted the visitor, re-creating `users/{uid}` for a
+  deleted uid. The client holds End demo back 30 s after a timeout. I asked w2-seed for a copy that
+  refuses to write once the uid is deleted (one batch or transaction with a check), a copy well
+  under 20 s, and safe overlapping copies (Try again after a timeout can overlap the first).
+  The 30 s hold only protects if the server copy really finishes within about 50 s of starting
+  (the 20 s timeout plus 30 s): confirm w2-seed's copy time when the route merges.
+- **Rehearsal:**
+  - Wait for the overlay to finish: a reload during a copy drops the overlay and doesn't retry.
+  - Use a fresh demo session each run: an anonymous session left from an earlier day never gets
+    copied and keeps old timestamps.
+  - The rate limit should allow at least 3 switches plus 1 retry.
+- **Extension:** the extension's persona labels (`apps/extension/src/messages.ts`, `popup.ts`)
+  still say Newcomer / Policy student; not in scope.
+- **Proposed to w2-seed, unconfirmed (no reply yet):** the contract (path, body, 200 shape, the
+  error mapping), the three template purposes (keep_up_field, studying, curious), and four
+  requests: replace on copy, a rehearsal-sized rate limit, tolerating a first-event `demo_graphs`
+  write at the same moment, and the delete check above.
+
+**Tests and evidence**
+- Web vitest 481 passed (73 of them new in this milestone):
+  - `test/demoTemplate.test.ts`: every status, Retry-After, timeout, the fallback without
+    AbortSignal.any, and the persona and purpose table;
+  - `test/demoSetup.test.ts`: switch, fallback, busy and failed keep the old persona, retry,
+    same-persona no-op, stale 200 and reset abort, landing bind and abandon;
+  - `test/demoPicker.test.tsx`, under StrictMode: the landing click sends the copy unaborted with
+    the page inert, a header switch remounts and refocuses, a fallback doesn't remount, Google
+    sessions never call the route, End demo is disabled, sign-out aborts, plus the overlay
+    timings, Escape and the busy countdown.
+- `landingHero` (frame check) and `wideLayout` were updated. `pnpm -r typecheck` and the web
+  build are green.
+- Screenshots in `w3-persona-shots/picker-*.png`, with `picker-results.json`. They come from a
+  local harness (`w3_persona_shots.py pages picker`, web started with `VITE_DEMO_TEMPLATES=1`)
+  that answers the copy route inside the page, at $0:
+  - the landing toggle for each persona;
+  - the overlay while copying and when slow;
+  - a failed switch;
+  - a rate-limited switch;
+  - the menu open;
+  - the page after a switch.
+
+  Each is at 1440 and 375, and the overlay also in dark mode. No horizontal scroll, no axe
+  findings and no console errors on any of them. Checks recorded: the URL stays on the old persona
+  after a failed switch and after Continue, and focus returns to the chip after a switch. The
+  harness ends by calling `DELETE /v1/me` directly on the emulators (204), not through the End
+  demo button, and every copy in it is answered in the page, not by a real route.
 
 ## Cost
 $0 (no model calls).
