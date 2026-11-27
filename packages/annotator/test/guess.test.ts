@@ -100,6 +100,8 @@ describe("Guess first?", () => {
     expect(panel().querySelector(".rl-guess__status")!.textContent).toBe(GUESS_RIGHT);
     expect(optionButtons()[1]!.dataset.state).toBe("right");
     expect(optionButtons()[1]!.textContent).toContain(GUESS_MEANT);
+    // No right/wrong wording on the matching pick either (persona_spec copy rules).
+    expect(panel().textContent).not.toMatch(/\b(right|wrong|correct|incorrect)\b|not quite/i);
     // Still reachable (a screen reader can read which was right), but no longer pressable.
     expect(optionButtons().every((b) => b.getAttribute("aria-disabled") === "true" && !b.disabled)).toBe(true);
     expect(chip()).toBeNull();
