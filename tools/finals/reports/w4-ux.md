@@ -7,7 +7,8 @@ no conflict). Brief: `tools/finals/briefs/w4-ux.md`. Cost: **$0** from this stre
 
 - **First review:** `ux-reviewer` on staging (finals ccfca14 web): **2 P0, 16 P1, 17 P2**.
   Findings: `tools/finals/reports/ux/findings.md` (commit 7278073), 334 screenshots in `ux/shots/`.
-- **Outcome per original finding** (one status each):
+- **Outcome per original finding, first round** (one status each; the follow-up then fixed P1-3,
+  P1-10 and the rest of P1-11):
   - P0: **2 fixed** (P0-1, P0-2).
   - P1: **8 fixed** (P1-5, 6, 7, 9, 12, 13, 14, 15), **5 partly fixed** (P1-1, 2, 4, 8, 11; what
     remains is in "Findings left"), **3 left** (P1-3, 10, 16: logic, API or not UI). 8 + 5 + 3 = 16.
@@ -24,9 +25,10 @@ no conflict). Brief: `tools/finals/briefs/w4-ux.md`. Cost: **$0** from this stre
   - P1: P1-2, 4, 8 remainders and P1-16 (integrator; see "Findings left").
   - P2: 15 untouched originals, the P2-3 and P2-11 remainders, the sheet close button (from P1-1),
     NEW-2..5.
-- **milestone-reviewer: SHIP** (second pass on a1c46ca; first pass FIX on 7bca050, all items addressed: recheck live region, fresh P1-5 evidence on the HEAD build, report counts).
-- **Checks:** `pnpm -r typecheck` clean; web 494/494 tests, annotator 143/143 (3 new in
-  `sheet.test.ts`); web and extension builds pass (extension manifest check unchanged).
+- **milestone-reviewer, first round: SHIP** (second pass on a1c46ca; first pass FIX on 7bca050, all items addressed: recheck live region, fresh P1-5 evidence on the HEAD build, report counts).
+- **Checks (after the follow-up):** `pnpm -r typecheck` clean; web 506/506 tests, annotator
+  148/148; web and extension builds pass (extension manifest check unchanged). First round: web
+  494/494, annotator 143/143.
 
 ## How the fixes were checked (no staging deploy needed)
 
@@ -117,10 +119,13 @@ by the API on a page load (P1-16), about one cent.
 
 ## For the integrator
 
-1. Merge `worktree-w4-ux` (web and annotator only; no API, no config).
-2. Deploy staging (plain `deploy_staging.sh`, web changed). Then a 2-minute look: landing at 375
-   and 390, Student reader (Guess first?, no coverage line), Professional note at 1440, Student
-   library on a phone width.
+1. Merge `worktree-w4-ux-2` (the follow-up; `worktree-w4-ux` is already in finals at 95aeaf2).
+   Web and annotator only; no API, no config.
+2. Deploy staging (`deploy_staging.sh --ext`, the annotator changed). Then a 2-minute look: the
+   Saved tab (fine as is; a failure now shows Try again), the end-of-article recheck (Cancel while
+   checking keeps the text), a half-width laptop window (~800 px wide) on the Professional's note
+   mid-screen: the line scrolls up under the top bar and the note has room. Plus the first round's
+   look if not done: landing at 375/390, Student reader, Professional note at 1440.
 3. P1-3, P1-10 and P1-11 (Cancel) are done in the follow-up; P1-16 waits on the rate-limit
    decision.
 4. `demo_script.md`: step 10 with the browser full screen (viewport ≥ 900 px tall); rehearse the
@@ -145,7 +150,7 @@ the P1-3 cause; revision 3: make room decides once). milestone-reviewer: FOLLOWU
 |---|---|---|---|---|
 | P1-10 | A failed saves load became an empty list: "Nothing saved yet" | `LibraryPage`: every saves load starts clean (persona change, the demo session after an early 401, retry); a failure keeps `[]` for Topics bookmarks and sets `savedError`. `SavedTab`: `ERROR_COPY` + Try again; with saves made since, the rows plus "Some saved articles didn't load." + Try again | `savedTab.test.tsx` (3), `savedLoad.test.tsx` (2, the real page; both fail without the clean start) | saves 500 → error + Try again → 8 rows (390 light, 1440 dark); `p1-10-*.png` |
 | P1-11 | Cancel disabled for the 8–50 s check | `recheckApi.check` takes the reader's signal (with the 60 s timeout via `withTimeout`, moved to `lib/signals.ts`); `Recheck` keeps the check's controller: Cancel aborts and returns to writing with the text; only the current, unaborted check sets the view; a new article or unmount aborts and resets | 5 in `recheck.test.tsx`; the held reply rejects with a real AbortError; a true timeout still says so | Cancel enabled while the compare call is held (never sent), text kept, no error (390 light/dark); `p1-11-recheck-*cancel*.png` |
-| P1-3 | Half-width laptop windows (mouse or keyboard at 640–1023 px; a tablet tap already gets the sheet): popover body 188–332 px, Background cut | Cause: the card's make-room scroll never fired (the note arrived before `place()` capped the card, no overflow yet, and the window closed). `card.ts`: make room waits for the first capped placement of this open, decides once, never on a later scroll or resize; hover peeks never scroll. No mode change | `room.test.ts` (4; the fast path failed before the fix) | popover 9/9 positions pass (body 410–690 px, Background visible; were 5 of 9 below the bar); demo notes at 1440×900, all personas: sidenotes, no scroll on open; `p1-3-*.png` |
+| P1-3 | Half-width laptop windows (mouse or keyboard at 640–1023 px; a tablet tap already gets the sheet): popover body 188–332 px, Background cut | Cause: the card's make-room scroll never fired (the note arrived before `place()` capped the card, no overflow yet, and the window closed). `card.ts`: make room waits for the first capped placement of this open, decides once, never on a later scroll or resize; hover peeks never scroll. **Hover, then click** (the usual mouse flow: the peek opens after 120 ms, the click only pins it) opens the window too (`card.allowMakeRoom()` from `openCard`; milestone-reviewer found it). No mode change | `room.test.ts` (5; the fast path and hover-then-click failed before the fixes) | popover 9/9 positions pass with instant clicks **and** with a 300 ms hover dwell (body 410–690 px, Background visible; were 5 of 9 below the bar), `after_runs.txt` at 739db88; demo notes at 1440×900, all personas: sidenotes, no scroll on open; `p1-3-*.png` |
 
 Also from the integrator's notes: `coverageGate.test.tsx` (P0-1 gate, fails without it), the
 no-right/wrong regex on the matching-pick Guess test, a pointer in `findings-recheck.md` to the
@@ -153,6 +158,10 @@ later fixes, `shots/first-load/results.json` removed (it stays in history at 727
 shots).
 
 Effects to know:
+- **Recheck and persona:** the panel resets on a persona switch as well as on a new article (the
+  cleanup is keyed on both), so text being written is cleared when the reader switches persona.
+- **Saved tab, `unauthorized` failure:** the copy says "Sign in again…" next to Try again, which
+  reads oddly for a demo visitor (P2, copy in `ERROR_COPY`, shared with other pages).
 - **Extension:** the make-room scroll is the same component, so a click on a note that doesn't fit
   in a float card can scroll the page once again (the M5 behaviour, dead since).
 - **Recheck Cancel:** the server may still finish a cancelled comparison (its cost is spent and it
@@ -161,5 +170,5 @@ Effects to know:
 - **Shared-file touches:** `lib/demoTemplate.ts` (w3-persona) now imports and re-exports
   `withTimeout` from `lib/signals.ts`; `packages/annotator/src/card.ts` (`placedSinceShow`, about 8
   lines).
-- Checks: `pnpm -r typecheck` clean; web 506/506, annotator 147/147; web and extension builds pass.
+- Checks: `pnpm -r typecheck` clean; web 506/506, annotator 148/148; web and extension builds pass.
 - Cost: $0 (stubbed or held API calls; the checks started and ended demo sessions on staging).
