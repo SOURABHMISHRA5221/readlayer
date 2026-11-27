@@ -373,6 +373,25 @@ def p1_14(b):
         ctx.close()
 
 
+def p1_15(b):
+    """Self-rating: words only, at least 12.5 px, every word inside its button."""
+    for width, theme in ((390, "light"), (390, "dark"), (320, "light")):
+        ctx = context(b, width)
+        pg = ctx.new_page()
+        start_as(pg, "Student", theme)
+        pg.goto(URL + "/?persona=policy_student", wait_until="domcontentloaded")
+        pg.wait_for_selector(".selfrate__step", timeout=30000)
+        pg.wait_for_timeout(1000)
+        served_locally(pg)
+        info = pg.evaluate("""() => [...document.querySelectorAll('.selfrate__step')].map(btn => { const w = btn.querySelector('.selfrate__word');
+          const r = btn.getBoundingClientRect(), t = w.getBoundingClientRect();
+          return btn.textContent + ' ' + getComputedStyle(w).fontSize + ' ' + Math.round(r.width) + 'x' + Math.round(r.height) + (t.right <= r.right + 0.5 && t.left >= r.left - 0.5 ? ' fits' : ' OVERFLOWS'); })""")
+        print(f"p1-15 {width} {theme}:", info)
+        pg.locator(".selfrate").first.screenshot(path=os.path.join(SHOTS, f"p1-15-selfrate-student-{width}-{theme}.png"))
+        end_demo(pg)
+        ctx.close()
+
+
 def end_demo(pg):
     """End the demo so its staging data is deleted (same as the review's cleanup)."""
     try:
@@ -385,7 +404,7 @@ def end_demo(pg):
         print("end demo failed:", str(e)[:120])
 
 
-FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14}
+FIXES = {"p0-1": p0_1, "p0-2": p0_2, "p1-1": p1_1, "p1-2": p1_2, "p1-4": p1_4, "p1-6": p1_6, "p1-7": p1_7, "p1-8": p1_8, "p1-9": p1_9, "p1-11": p1_11, "p1-12": p1_12, "p1-13": p1_13, "p1-14": p1_14, "p1-15": p1_15}
 
 if __name__ == "__main__":
     with sync_playwright() as p:
