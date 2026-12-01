@@ -19,6 +19,23 @@ interface Settings {
 
 const ENGLISH: Choice = { code: "en", native: "English", name: "English", beta: false };
 
+/** The settings this chooser writes (PATCH /v1/me/settings). */
+export type LanguageChanges = Partial<{ language: Code; script: NoteScript; think_language: Code }>;
+
+/**
+ * Onboarding (w5): the chooser before consent. It never calls the API (the settings route needs
+ * consent, and nothing is recorded before it): it starts from the profile the page already has,
+ * shows each choice at once, and hands the merged changes to the page, which saves them after
+ * consent on Continue.
+ */
+export interface DeferredLanguage {
+  offered: LanguageOffer[];
+  initial: { language?: Code; script?: NoteScript; think_language?: Code | null };
+  onPending: (changes: LanguageChanges) => void;
+}
+
+export const ONBOARDING_TITLE = "The language you think in";
+
 /**
  * Languages (finals w2-languages; persona spec "Language"): three settings, each the reader's own.
  * "I think in" is what every English note offers to explain in; "Explain notes in" is the
@@ -26,14 +43,24 @@ const ENGLISH: Choice = { code: "en", native: "English", name: "English", beta: 
  * re-translates). The article is never translated. Loads and saves its own settings, so a page
  * mounts it with no props; hidden while the API offers no languages. Demo readers can set it too.
  */
-export function NoteLanguage({ compact = false }: { compact?: boolean }) {
-  const [offered, setOffered] = useState<LanguageOffer[]>([]);
-  const [s, setS] = useState<Settings | null>(null);
+export function NoteLanguage({ compact = false, deferred }: { compact?: boolean; deferred?: DeferredLanguage }) {
+  const [offered, setOffered] = useState<LanguageOffer[]>(deferred?.offered ?? []);
+  const [s, setS] = useState<Settings | null>(
+    deferred
+      ? {
+          language: deferred.initial.language ?? "en",
+          script: deferred.initial.script ?? "native",
+          think: deferred.initial.think_language ?? null,
+        }
+      : null,
+  );
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
+  const pending = useRef<LanguageChanges>({});
 
   useEffect(() => {
+    if (deferred) return; // the page passed what it already loaded
     let live = true;
     profileApi
       .profile(null)
@@ -50,16 +77,26 @@ export function NoteLanguage({ compact = false }: { compact?: boolean }) {
     return () => {
       live = false;
     };
-  }, []);
+  }, [deferred]);
 
   if (!s || offered.length === 0) return null;
   const choices: Choice[] = [ENGLISH, ...offered];
   const think = s.think ?? "en";
   const thinkChoice = choices.find((c) => c.code === think) ?? ENGLISH;
   const hindiInvolved = think === "hi" || s.language === "hi";
-  const id = compact ? "notelang-onboarding" : "notelang";
+  const id = compact || deferred ? "notelang-onboarding" : "notelang";
 
-  const save = async (changes: Partial<{ language: Code; script: NoteScript; think_language: Code }>) => {
+  const save = async (changes: LanguageChanges) => {
+    if (deferred) {
+      pending.current = { ...pending.current, ...changes };
+      setS({
+        language: changes.language ?? s.language,
+        script: changes.script ?? s.script,
+        think: changes.think_language ?? s.think,
+      });
+      deferred.onPending(pending.current);
+      return;
+    }
     setError(null);
     setSaving(true);
     try {
@@ -98,13 +135,26 @@ export function NoteLanguage({ compact = false }: { compact?: boolean }) {
 
   return (
     <section className={`note-language${compact ? " note-language--compact" : ""}`} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="note-language__title">
-        Languages
-      </h2>
-      <p id={`${id}-think`} className="note-language__label">
-        I think in
-      </p>
-      <div className="note-language__chips" role="radiogroup" aria-labelledby={`${id}-think`}>
+      {deferred ? (
+        <h2 id={`${id}-title`} className="chips__legend note-language__question">
+          {ONBOARDING_TITLE}{" "}
+          <span className="chips__hint">Optional. Notes can be explained in it, with the English term kept beside.</span>
+        </h2>
+      ) : (
+        <>
+          <h2 id={`${id}-title`} className="note-language__title">
+            Languages
+          </h2>
+          <p id={`${id}-think`} className="note-language__label">
+            I think in
+          </p>
+        </>
+      )}
+      <div
+        className="note-language__chips"
+        role="radiogroup"
+        aria-labelledby={deferred ? `${id}-title` : `${id}-think`}
+      >
         {choices.map((c, i) => {
           const on = c.code === think;
           return (
@@ -159,7 +209,7 @@ export function NoteLanguage({ compact = false }: { compact?: boolean }) {
         />
       )}
       <p className="note-language__note">
-        {compact
+        {compact || deferred
           ? "Notes only. The article stays as written."
           : "Notes are written and checked in English, then translated and checked again; every note has a switch to the other language. The article stays as written. If a translation doesn't pass, you see the English note."}
       </p>

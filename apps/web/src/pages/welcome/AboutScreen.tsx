@@ -9,6 +9,7 @@ import { DOMAINS, FIELD_FRAME, FIELDS, profileApi, type Domain, type Field, type
 import { ChipGroup, DataLinks, MargoSays } from "./parts";
 import { PurposeQuestion, type PurposeAnswer } from "../../components/onboarding/PurposeQuestion";
 import { learningApi } from "../../lib/learningApi";
+import { NoteLanguage, type DeferredLanguage, type LanguageChanges } from "../../components/profile/NoteLanguage";
 
 /** consent-v2 (decision 41): the inline consent on screen 1. v1 stays valid for older readers. */
 export const CONSENT_VERSION = "consent-v2";
@@ -39,6 +40,12 @@ export interface About {
   unrecognised: string[];
   /** Finals w3-persona: "What brings you to Gloss?", saved with the rest after consent. */
   why: PurposeAnswer;
+  /** w5: "Pause learning prompts" (prompts_paused), and the value stored before (a Redo). Sent
+   *  only when they differ, so an untouched switch changes nothing. */
+  paused: boolean;
+  storedPaused: boolean;
+  /** w5: the language choices, held until consent and saved on Continue (empty: nothing sent). */
+  language: LanguageChanges;
 }
 
 /** Decision 68 F1: the format question's chips. */
@@ -50,7 +57,7 @@ export const FORMAT_CHOICES: { key: RecFormat; label: string }[] = [
 
 export const EMPTY_ABOUT: About = {
   field: null, country: null, formats: [], topics: [], text: "", resolvedFor: null, concepts: [], mapped: [], unrecognised: [],
-  why: { purpose: null, subtype: null },
+  why: { purpose: null, subtype: null }, paused: false, storedPaused: false, language: {},
 }; // prettier-ignore
 
 /** Interests sent to POST /v1/onboarding: chosen topics, mapped topics, resolved concepts' domains. */
@@ -76,6 +83,10 @@ function withResult(about: About, text: string, r: ResolveResult): About {
 
 interface Props {
   heading: RefObject<HTMLHeadingElement | null>;
+  /** The note languages on offer and the stored choices, from the profile the page loaded. */
+  languages: Omit<DeferredLanguage, "onPending"> | null;
+  /** The language changes just saved, so an Edit from screen 2 starts from them. */
+  onLanguagesSaved: (saved: LanguageChanges) => void;
   about: About;
   onChange: (next: About) => void;
   consented: boolean;
@@ -83,7 +94,7 @@ interface Props {
   onSaved: () => void;
 }
 
-export function AboutScreen({ heading, about, onChange, consented, onConsented, onSaved }: Props) {
+export function AboutScreen({ heading, languages, onLanguagesSaved, about, onChange, consented, onConsented, onSaved }: Props) {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -120,7 +131,13 @@ export function AboutScreen({ heading, about, onChange, consented, onConsented, 
         await learningApi.patch(null, {
           purpose: about.why.purpose,
           ...(about.why.subtype ? { student_subtype: about.why.subtype } : {}),
+          ...(about.paused !== about.storedPaused ? { prompts_paused: about.paused } : {}),
         });
+      }
+      const language = about.language;
+      if (Object.keys(language).length) {
+        await profileApi.settings(language);
+        onLanguagesSaved(language);
       }
       await profileApi.onboarding({
         field: about.field ?? "other",
@@ -129,6 +146,8 @@ export function AboutScreen({ heading, about, onChange, consented, onConsented, 
         ...(about.country ? { country: about.country } : {}),
         formats: about.formats,
       });
+      // Saved: an Edit from screen 2 compares against what's stored now and resends nothing.
+      onChange({ ...about, storedPaused: about.why.purpose ? about.paused : about.storedPaused, language: {} });
       onSaved();
     } catch {
       setError("That didn't save. Try again.");
@@ -155,7 +174,6 @@ export function AboutScreen({ heading, about, onChange, consented, onConsented, 
         Tell Gloss about you
       </h1>
       <div className="welcome__body welcome__stack">
-        <PurposeQuestion value={about.why} onChange={(why) => onChange({ ...about, why })} />
         <ChipGroup
           legend="What do you do?"
           hint="Analogies and your starting level come from here."
@@ -163,6 +181,15 @@ export function AboutScreen({ heading, about, onChange, consented, onConsented, 
           selected={about.field ? [about.field] : []}
           onToggle={(f) => onChange({ ...about, field: f })}
         />
+        <PurposeQuestion
+          value={about.why}
+          onChange={(why) => onChange({ ...about, why })}
+          paused={about.paused}
+          onPausedChange={(paused) => onChange({ ...about, paused })}
+        />
+        {languages && (
+          <NoteLanguage deferred={{ ...languages, onPending: (language) => onChange({ ...about, language }) }} />
+        )}
         <ChipGroup
           legend="Where are you based?"
           hint={about.country === "other" ? "You'll get world news from global outlets." : "Most of your news comes from there."}

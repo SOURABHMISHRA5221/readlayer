@@ -1,0 +1,9 @@
+[signed in] path /welcome
+[screen1 1440-light] axe=[] hscroll=0 small=["INPUT 18x18", "INPUT 24x24"] w5-shots/w5-screen1-1440-light.png
+[screen1 1440-dark] axe=[] hscroll=0 small=["INPUT 18x18", "INPUT 24x24"] w5-shots/w5-screen1-1440-dark.png
+[screen1 390-light] axe=[] hscroll=0 small=["INPUT 18x18", "INPUT 24x24"] w5-shots/w5-screen1-390-light.png
+[screen1 390-dark] axe=[] hscroll=0 small=["INPUT 18x18", "INPUT 24x24"] w5-shots/w5-screen1-390-dark.png
+[screen1 check] {"questions": ["What do you do?", "What brings you to Gloss?", "The language you think in", "Where are you based?", "How do you like to take things in?", "What do you want to learn about?", "Anything else you follow?"], "line_before": "", "line": "In what you open, Gloss may ask you to guess first, check what you remember, or explain it back. You can skip any of them.", "switch_focus": true, "space_turns_on": true, "switch_name": "Pause learning prompts", "hindi_checked": "true"}
+[screen1 answered] w5-shots/w5-screen1-answered-1440-light.png
+[saved] {"screen2_heading": "Here's what's out there for you", "screen2_ready": false, "language_block_on_screen2": false, "learning": true, "settings": {"language": "en", "script": "native", "think_language": "hi"}}
+[screen2] w5-shots/w5-screen2-1440-light.png
