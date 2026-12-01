@@ -28,7 +28,7 @@ All finals commit hashes change in the published history (the commit map is in `
 
 ## 2. Morning checks
 - **Hydrogen price** (decision 7): ~24 h after the switch (2 Dec 21:25Z, so 3 Dec ~21:30Z), compare production's ledger (`ops/spend/days/<UTC date>` in `(default)`, field `cost_usd`) with the Cloud Billing report for Vertex AI (Gemini 4 Hydrogen SKUs) over the same window. `MODEL_PRICE_OVERRIDES` is 1.5e-6 in / 7.5e-6 out per token, unconfirmed. If billing is higher, the $8 guard undercounts: raise the override to the real price.
-- **Logs:** no 5xx on `readlayer-api-00049-cit` (the watch in STATUS ended clean, 2 Dec night).
+- **Logs:** check that `readlayer-api-00049-cit` still has no 5xx. The night watch to 2 Dec 22:28Z saw 0 5xx and a ledger of $0.28 for UTC 1 Dec (85 calls, mostly the integrator's checks).
 - **Sign in with Google on glossreader.web.app** once: the new onboarding (ONBOARDING_READY lists the screens) and a note. Not checked yet, because it needs a Google account.
 - **Staging Demo Day steps** are unchanged (section "Demo Day morning" below). Staging and production are separate.
 
