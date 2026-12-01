@@ -57,3 +57,57 @@ def test_served_thinking_levels_are_valid_and_match_the_eval_report():
     effort = json.loads(env["LLM_REASONING_EFFORT"])
     llm.check_effort_overrides(Settings(llm_reasoning_effort=effort))
     assert effort == {t: v for t, v in SERVED_EFFORT.items() if v}
+
+
+def _prod_env() -> dict[str, str]:
+    import yaml
+
+    return yaml.safe_load((ROOT / "apps/api/deploy.env.yaml").read_text())
+
+
+def test_production_prices_every_gemini_4_model_it_names():
+    """Finals release: a failed LiteLLM map download must not log Hydrogen at $0 and blind the
+    daily budget guard (the same rule tests/test_finals_env.py holds staging to)."""
+    from tests.test_finals_env import MODEL_KEYS, _settings
+
+    settings = _settings(_prod_env())
+    named = {getattr(settings, k.lower()) for k in MODEL_KEYS} - {""}
+    assert any("gemini-4" in m for m in named)
+    for model in sorted(m for m in named if "gemini-4" in m):
+        price_in, price_out = settings.model_price_overrides[model]
+        assert price_in > 0 and price_out > 0, model
+
+
+def test_production_routing_is_what_sourabh_approved():
+    """Sourabh, 2026-12-02: the writer tasks on Hydrogen with MODEL_FAST as fallback (the drafts
+    and translate at low thinking); every judge, link_confirm and transcribe on 3.8 Flash."""
+    from app import llm
+    from tests.test_finals_env import _settings
+
+    env = _prod_env()
+    settings = _settings(env)
+    hydrogen, flash = "vertex_ai/gemini-4-hydrogen", "vertex_ai/gemini-3.8-flash"
+    assert env["MODEL_JUDGE"] == flash  # pinned, so a MODEL_QUALITY change can't move the judges
+    for task in ("restate", "explain", "translate"):
+        assert llm._model_chain(llm.ROUTES[task], settings) == [hydrogen, settings.model_fast]
+        assert settings.llm_reasoning_effort[task] == "low"
+    for task in ("verify", "verify_background", "verify_translation", "link_confirm", "transcribe"):
+        assert llm._model_chain(llm.ROUTES[task], settings)[0] == flash
+
+
+def test_production_flags_budgets_and_database_are_as_approved():
+    """Finals release (Sourabh, 2026-12-02): the five finals features on; prod stays on the
+    (default) database with the default rate limits and its budgets of $8 and $3."""
+    env = _prod_env()
+    for flag in (
+        "TRANSLATE_ENABLED",
+        "GROUNDING_CHECK_ENABLED",
+        "RECHECK_ENABLED",
+        "DEMO_GOALS_ENABLED",
+        "DEMO_TEMPLATES_ENABLED",
+    ):
+        assert env[flag] == "true", flag
+    assert "FIRESTORE_DATABASE" not in env
+    assert not [k for k in env if k.startswith("RATE_")]
+    assert env["LLM_DAILY_BUDGET_USD"] == "8"
+    assert env["MEDIA_DAILY_BUDGET_USD"] == "3"

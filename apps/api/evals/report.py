@@ -100,6 +100,7 @@ def _pipeline_latency(s: dict[str, Any]) -> str:
 SERVED_EFFORT: dict[str, str | None] = {
     "restate": "low", "explain": "low", "verify": None, "verify_background": None,
     "link_confirm": "low",  # decision 69 D, Sourabh's call over the eval rule
+    "translate": "low",  # finals release (Sourabh, 2026-12-02), as staging served it
 }  # fmt: skip
 
 

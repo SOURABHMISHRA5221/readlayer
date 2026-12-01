@@ -192,8 +192,9 @@ Every model call goes through one module, [`app/llm.py`](apps/api/app/llm.py), b
 | `link_confirm`: is this mention really that concept? | Gemini 3.8 Flash | Met the 95% precision target on the M2 alias set, where the fast tier reached 89%; falls back to Gemini 3.5 Flash-Lite. Also matches the reader's onboarding words and goal phrases, as redacted pieces, one piece per call |
 | `link_merge`, `concept_define`, `concept_prereqs`, `concept_wikidata`, `concept_jurisdiction` | Gemini 3.5 Flash-Lite, Gemma 4 fallback | Building and growing the concept graph |
 | `embed`: concept and mention vectors | Gemini embedding 001, 256 dimensions | Nearest-concept candidates for linking; also the reader's redacted onboarding pieces and goal phrases, one piece per request |
-| `explain` (Background) and `restate` (What the author is saying) | Gemini 3.8 Flash, Gemini 3.5 Flash-Lite fallback | User-visible prose deserves the stronger model |
-| `verify` and `verify_background`: the faithfulness judge | Gemini 3.8 Flash (the judge model setting, unset in production, falls back to it) | Each claim must be entailed by the source; no fallback: if the judge fails, the note shows the plain definition |
+| `explain` (Background) and `restate` (What the author is saying) | Gemini 4 Hydrogen at low thinking (the writer model), Gemini 3.5 Flash-Lite fallback | User-visible prose deserves the stronger model; Hydrogen passed the same safety suite (15/15, 25/25, 10/10) |
+| `translate` (notes in the reader's language), `preread_questions`, `why_followup` | Gemini 4 Hydrogen (the writer model; `translate` at low thinking, the other two at the model default), Gemini 3.5 Flash-Lite fallback | Reader-facing prose built from an already verified note or the article |
+| `verify`, `verify_background`, `verify_translation`, `question_check`, `why_select`: the judges | Gemini 3.8 Flash (the judge model, set explicitly in production) | Each claim must be entailed by the source; no fallback: if a judge fails, the safe default is shown (for a note, the plain definition) |
 | `transcribe`: a short video or podcast episode to text | Gemini 3.8 Flash | The fast tier dropped a third of the speech on a measured window |
 | `profile_edit`: "I know options trading well", "Describe yourself" | Gemini 3.5 Flash-Lite, Gemma 4 fallback | Turns the reader's words into a few typed edits, previewed before anything is applied |
 
@@ -263,12 +264,14 @@ make dev                                            # API on :8000, web on :5173
 | Group | Variables |
 |---|---|
 | Runtime | `ENV`, `LOG_LEVEL`, `GCP_PROJECT`, `VERTEX_LOCATION`, `CORS_ORIGINS` |
-| Models | `MODEL_FAST`, `MODEL_QUALITY`, `MODEL_FALLBACK`, `MODEL_JUDGE`, `MODEL_EMBED`, `EMBED_DIM`, `MODEL_PRICE_OVERRIDES` |
+| Models | `MODEL_FAST`, `MODEL_QUALITY`, `MODEL_WRITER`, `MODEL_JUDGE`, `MODEL_FALLBACK`, `MODEL_EMBED`, `EMBED_DIM`, `MODEL_PRICE_OVERRIDES`, `LLM_REASONING_EFFORT` |
 | Concept graph | `CONCEPTS_URI`, `LINK_THRESHOLD`, `DEDUPE_THRESHOLD` |
 | Guardrails | `LLM_DAILY_BUDGET_USD`, `LLM_TIMEOUT_S`, `LLM_MAX_RETRIES`, `INGEST_DAILY_CAP`, `ANON_INGEST_DAILY_CAP`, `ANON_GLOBAL_INGEST_DAILY_CAP`, `ANON_SEARCH_DAILY_CAP`, `SEARCH_DAILY_CAP`, `YOUTUBE_SEARCH_DAILY_CAP` |
 | Growth and media (defaults in [`app/config.py`](apps/api/app/config.py); growth is off locally) | `GROWTH_ENABLED`, `MEDIA_ENABLED`, `MEDIA_VIDEO_ENABLED`, `MEDIA_AUDIO_ENABLED`, `MEDIA_MAX_VIDEO_S`, `MEDIA_MAX_AUDIO_S`, `MEDIA_DAILY_CAP` |
+| Features (off by default, on in production) | `TRANSLATE_ENABLED`, `GROUNDING_CHECK_ENABLED`, `RECHECK_ENABLED`, `DEMO_TEMPLATES_ENABLED`, `DEMO_GOALS_ENABLED` |
 | Secrets (Secret Manager in production) | `UID_HASH_SALT`, `TAVILY_API_KEY`, `YOUTUBE_API_KEY` |
 | Web app (written by `make web-config`) | `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, `VITE_API_BASE` |
+| Web build (passed by `make deploy-web` from `apps/api/deploy.env.yaml`) | `VITE_MEDIA_VIDEO`, `VITE_DEMO_TEMPLATES` |
 | Extension (committed, public: `apps/extension/.env.production`, `.env.emulator`) | `VITE_API_BASE`, `VITE_WEB_BASE`, `VITE_WEB_ORIGINS`, `VITE_USE_EMULATORS` |
 
 **Tests**

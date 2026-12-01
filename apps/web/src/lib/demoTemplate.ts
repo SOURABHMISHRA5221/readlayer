@@ -10,7 +10,8 @@ import { withTimeout } from "./signals";
  * today's ?persona= sample consumer without a word.
  */
 
-/** Built with VITE_DEMO_TEMPLATES=1 only on staging; off means the route is never called. */
+/** Built with VITE_DEMO_TEMPLATES=1 on staging and, from the finals release, in production
+ * (`make deploy-web` follows DEMO_TEMPLATES_ENABLED); off means the route is never called. */
 export const templatesEnabled = (): boolean => import.meta.env.VITE_DEMO_TEMPLATES === "1";
 
 export const COPY_PATH = "/v1/demo/template";

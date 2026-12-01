@@ -43,11 +43,13 @@ class Settings(BaseSettings):
     # Online concept growth (M2.2, DESIGN §2): new concepts from an ingest's unlinked demands.
     # Off until the seeded graph is serving (deploy.env.yaml); also the demo kill switch.
     growth_enabled: bool = False
-    # Finals w3-persona (Sourabh, 26 Nov): demo readers may hold goals, staging only. Never set in
-    # production. Demo readers save goals only from paths with no model call (app/me/goals.py).
+    # Finals w3-persona (Sourabh, 26 Nov): demo readers may hold goals; on in staging and, since the
+    # finals release, production. Demo readers save goals only from paths with no model call
+    # (app/me/goals.py).
     demo_goals_enabled: bool = False
     # Finals w2-seed (Sourabh, 26 Nov): POST /v1/demo/template copies a prepared demo reader into
-    # the visitor's anonymous session. Staging only (DEMO_TEMPLATES_ENABLED); never in production.
+    # the visitor's anonymous session (DEMO_TEMPLATES_ENABLED). On in staging and, since the finals
+    # release, production, whose (default) database must hold the seeded demo_templates.
     demo_templates_enabled: bool = False
     demo_copy_daily_cap: int = 500  # copies per UTC day, all visitors together
     demo_copy_per_min: int = 10  # per visitor (a stage demo switches personas a few times)

@@ -31,8 +31,10 @@ implementing any scoring, model-update or explanation logic.
 - LLM access through ONE module, `app/llm.py`, backed by the LiteLLM Python SDK (in-process,
   no proxy server) calling Gemini on Vertex AI so usage bills to the GCP project credits.
   LiteLLM gives us fallbacks, retries, per-call cost and a hard budget check. Model IDs come
-  from env vars, never hard-coded: `MODEL_FAST` (extraction), `MODEL_QUALITY` (explanations,
-  verifier), `MODEL_FALLBACK` (Gemma via Vertex Model-as-a-Service, if reachable). If LiteLLM
+  from env vars, never hard-coded: `MODEL_FAST` (extraction), `MODEL_WRITER` (explanation drafts
+  and translation; Gemini 4 Hydrogen in prod), `MODEL_JUDGE` (verifier; Gemini 3.8 Flash in prod),
+  `MODEL_QUALITY` (entity linking, transcripts, recheck, and the default when writer or judge is unset),
+  `MODEL_FALLBACK` (Gemma via Vertex Model-as-a-Service, if reachable). If LiteLLM
   can't do something we need (e.g. a Gemini-only feature), call `google-genai` directly inside
   `llm.py` — callers never import an SDK.
 - Firestore for users, signals, content and the explanation cache.
