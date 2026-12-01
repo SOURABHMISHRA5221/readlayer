@@ -69,7 +69,8 @@ One line per merged stream: stream, branch, commit, what shipped, evidence.
 - 2 Dec, integrator: step 3-4: web built against the tagged API (VITE_DEMO_TEMPLATES=1, VITE_MEDIA_VIDEO=true) and deployed to glossreader channel prodcheck. Pre-seed pass: fallback demo works; a presenter-speed pass hits prod's default 60/min (planned: no RATE_ lines in prod); notes cold before seeding.
 - 2 Dec, integrator: step 5: rules unchanged, 0 composite indexes, TTLs events/pending_contents expire_at (no-op).
 - 2 Dec, integrator: step 6: promote_seed --apply --expect 518 (dry run said 518, not 524: the pre-seed smoke had already written 6 of the 197 notes into prod; copy-if-absent kept prod's): demo_templates 213, explanations 191, reasoning_preread 24, reasoning_why 84, recheck_points 6; manifest ~/readlayer-backups/promote_seed-20261201T2117Z.txt. Templated demo on prodcheck at a human pace: Explorer 7 marks, Bond yields in Hindi; Student 8 marks, 2 Guess first?, Know this?; Professional 2 marks, Sensex note, why-true shows article sentences; 70 requests, 0 refusals, 0 5xx; End demo 204 (one crashed run's demo session also ended, 204). Extension preflight allowed, unauthenticated POST /v1/content 401, no 5xx on 00049.
-- 2 Dec, integrator: step 7 (traffic to the release tag) refused by the permission settings; waiting for Sourabh to run it.
+- 2 Dec, Sourabh ran step 7 (my command was refused): 100% traffic on readlayer-api-00049-cit. No 5xx and no ERROR logs on 00049 in the 30 min since it took traffic.
+- 2 Dec, integrator: step 8: web built against the prod API (VITE_MEDIA_VIDEO=true, VITE_DEMO_TEMPLATES=1, bundle index-qtX6zLFk.js) and deployed to prodcheck; templated demo pass against prod: 71 requests, 0 refusals, 0 5xx, Hindi, guesses, why-true OK. Cloning prodcheck to the live sites was refused by the auto-mode classifier; waiting for Sourabh.
 
 ## Deck table (w2-evals, copied from apps/api/evals/finals_summary.md at 484ba8a)
 
