@@ -1,7 +1,7 @@
 """Recheck settings, env-driven, kept apart from app/config.py (finals: one file per stream).
 
-RECHECK_ENABLED is off by default: production's env never sets it, so production never shows
-the feature. Staging turns it on only after the w3-recheck gate passed.
+RECHECK_ENABLED is off by default. Staging turned it on after the w3-recheck gate passed, and
+production's env sets it from the finals release on.
 """
 
 from functools import lru_cache

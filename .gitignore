@@ -45,3 +45,5 @@ docs/evidence/m8/publisher/
 apps/api/evals/local/
 # The project's Google account for `make check-gcp` (decision 62, R12)
 .gcp.local.mk
+# Finals UX-review screenshots (staging pages, local evidence only; removed from history at release)
+tools/finals/reports/ux/shots/
