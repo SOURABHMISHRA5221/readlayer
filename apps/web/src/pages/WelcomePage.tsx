@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { NoteLanguage } from "../components/profile/NoteLanguage";
+import type { DeferredLanguage } from "../components/profile/NoteLanguage";
 import { countryFromLocale } from "../lib/country";
 import { markFeedStale } from "../lib/feedStale";
+import { learningApi } from "../lib/learningApi";
 import { profileApi } from "../lib/profileApi";
 import { navigate } from "../lib/router";
 import {
@@ -22,7 +23,8 @@ export { CONSENT_VERSION } from "./welcome/AboutScreen";
 
 /**
  * Onboarding in 2 screens for a signed-in reader (decision 41; DESIGN §4, §11.4): "Tell Margo
- * about you" (field, topics, optional free text, inline consent), then "Here's what's out there
+ * about you" (field, why you're here with what it gets and the prompts pause, the language you
+ * think in (w5), where and how you read, topics, optional free text, inline consent), then "Here's what's out there
  * for you" (live results to pick from, one Know this? each, Margo's readback). Resumes on
  * screen 2 after a reload; Edit goes back to screen 1 with the choices kept.
  */
@@ -31,6 +33,7 @@ export default function WelcomePage() {
   const [consented, setConsented] = useState(false);
   const [redo, setRedo] = useState(false);
   const [about, setAbout] = useState<About>(EMPTY_ABOUT);
+  const [languages, setLanguages] = useState<Omit<DeferredLanguage, "onPending"> | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
@@ -46,6 +49,14 @@ export default function WelcomePage() {
           return;
         }
         setRedo(!!o.redo);
+        // w5: the language question on screen 1 starts from what's stored (hidden when none offered).
+        if (p.languages?.length) setLanguages({ offered: p.languages, initial: p.settings });
+        // A Redo shows the stored pause; a failed read leaves it off and sends nothing unless touched.
+        if (o.redo)
+          learningApi
+            .get(null)
+            .then((l) => setAbout((cur) => ({ ...cur, paused: l.prompts_paused, storedPaused: l.prompts_paused })))
+            .catch(() => undefined);
         // A reader who agreed to an older consent text sees the current one once.
         setConsented(o.consented && o.consent_version === CONSENT_VERSION);
         setAbout((cur) => ({
@@ -97,6 +108,7 @@ export default function WelcomePage() {
       {screen === "about" ? (
         <AboutScreen
           heading={heading}
+          languages={languages}
           about={about}
           onChange={setAbout}
           consented={consented}
@@ -114,7 +126,6 @@ export default function WelcomePage() {
           quickCheck={!redo}
         />
       )}
-      {screen === "discover" && <NoteLanguage compact />}
     </Shell>
   );
 }

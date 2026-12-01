@@ -152,5 +152,68 @@ async def main():
         cdp.stop()
 
 
+async def screen1_w5():
+    """w5 (`--screen1`): the setup questions on screen 1 only. No free text (no resolve call), one
+    topic, so screen 2 runs at most one topic search and no model call. Needs the API with
+    TRANSLATE_ENABLED=true so languages are offered."""
+    cdp.launch()
+    p, ws = await cdp.open_page()
+    try:
+        await p.viewport(1440)
+        await p.reset_auth(W)
+        await p.goto(W + "/", wait=3)
+        await p.eval(f"window.__rlEmulatorSignIn('w5-{int(time.time())}@example.com', 'Setup Check')")
+        await asyncio.sleep(4)
+        print("[signed in] path", await p.eval("location.pathname"))
+        for w, dark in SIZES:
+            await p.viewport(w, dark=dark)
+            await theme(p, dark)
+            await p.goto(W + "/welcome", wait=1)
+            await p.wait_for("#welcome-title", 40)
+            await asyncio.sleep(1)
+            await tick(p, "I'm studying a subject")
+            await asyncio.sleep(0.5)
+            a = await p.audit()
+            tag = f"{w}-{'dark' if dark else 'light'}"
+            shot = await p.shot(f"w5-screen1-{tag}", full=True)
+            print(f"[screen1 {tag}] axe={a['axe']} hscroll={a['hscroll']} small={json.dumps(a['small'])[:300]} {shot}")
+        await p.viewport(1440)
+        await theme(p, False)
+        await p.goto(W + "/welcome", wait=1)
+        await p.wait_for("#welcome-title", 40)
+        await asyncio.sleep(1)
+        out = {"questions": await p.eval(
+            "[...document.querySelectorAll('.chips__legend')].map(l => l.firstChild.textContent.trim())")}
+        out["line_before"] = await p.eval("document.querySelector('.purpose__gets')?.textContent")
+        await tick(p, "I'm studying a subject")
+        out["line"] = await p.eval("document.querySelector('.purpose__gets')?.textContent")
+        out["switch_focus"] = await tab_to(p, "input[role=switch]", 80)
+        await press(p, " ")
+        out["space_turns_on"] = await p.eval("document.querySelector('input[role=switch]').checked")
+        out["switch_name"] = await p.eval("document.querySelector('input[role=switch]').labels[0].textContent")
+        await p.eval("document.querySelector('.note-language__chip[aria-label^=\"\u0939\"]')?.click(); 1")
+        await asyncio.sleep(0.5)
+        out["hindi_checked"] = await p.eval(
+            "document.querySelector('.note-language__chip[aria-label^=\"\u0939\"]')?.getAttribute('aria-checked')")
+        print("[screen1 check]", json.dumps(out, ensure_ascii=False))
+        print("[screen1 answered]", await p.shot("w5-screen1-answered-1440-light", full=True))
+        for label in ("Software", "Read", "Economics"):
+            await tick(p, label)
+        await p.eval("document.querySelector('.consent__check input')?.click(); 1")
+        await p.click_text("button", "Continue", 3)
+        ok = await p.wait_for(".discover-card, .discover__empty, .quickcheck", 60)
+        await asyncio.sleep(2)
+        saved = {"screen2_heading": await p.eval("document.querySelector('h1').textContent"), "screen2_ready": ok,
+                 "language_block_on_screen2": await p.eval("!!document.querySelector('.note-language')"),
+                 "learning": (await p.api(W, "GET", "/v1/me/learning")).get("body", {}).get("prompts_paused"),
+                 "settings": {k: v for k, v in ((await p.api(W, "GET", "/v1/me/profile")).get("body") or {})
+                              .get("settings", {}).items() if k in ("language", "think_language", "script")}}
+        print("[saved]", json.dumps(saved, ensure_ascii=False))
+        print("[screen2]", await p.shot("w5-screen2-1440-light", full=True))
+    finally:
+        await ws.close()
+        cdp.stop()
+
+
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(screen1_w5() if "--screen1" in sys.argv else main())

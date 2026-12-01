@@ -151,6 +151,21 @@
 .learning__drift-actions { display: flex; flex-wrap: wrap; gap: var(--s2); }
 
 .purpose { display: grid; gap: var(--s3); }
+/* w5 onboarding: what the purpose gets, and the pause switch (same setting as the profile's). */
+.purpose__gets { margin: 0; font: 400 var(--text-ui) / 1.5 var(--font-ui); color: var(--ink-soft); }
+.purpose__gets:empty { margin-top: calc(-1 * var(--s3)); } /* no gap while empty; still in the a11y tree */
+.purpose__pause {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  font: 600 var(--text-ui) / 1.4 var(--font-ui);
+  color: var(--ink);
+  cursor: pointer;
+}
+.purpose__pause input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+.purpose__pause:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
 .digest__flavour {
   margin: var(--s2) 0 var(--s4);
