@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import type { DeferredLanguage } from "../components/profile/NoteLanguage";
+import type { DeferredLanguage, LanguageChanges } from "../components/profile/NoteLanguage";
 import { countryFromLocale } from "../lib/country";
 import { markFeedStale } from "../lib/feedStale";
 import { learningApi } from "../lib/learningApi";
@@ -55,7 +55,14 @@ export default function WelcomePage() {
         if (o.redo)
           learningApi
             .get(null)
-            .then((l) => setAbout((cur) => ({ ...cur, paused: l.prompts_paused, storedPaused: l.prompts_paused })))
+            // A switch the reader already touched keeps their choice; only the stored value updates.
+            .then((l) =>
+              setAbout((cur) =>
+                cur.paused !== cur.storedPaused
+                  ? { ...cur, storedPaused: l.prompts_paused }
+                  : { ...cur, paused: l.prompts_paused, storedPaused: l.prompts_paused },
+              ),
+            )
             .catch(() => undefined);
         // A reader who agreed to an older consent text sees the current one once.
         setConsented(o.consented && o.consent_version === CONSENT_VERSION);
@@ -109,6 +116,9 @@ export default function WelcomePage() {
         <AboutScreen
           heading={heading}
           languages={languages}
+          onLanguagesSaved={(saved: LanguageChanges) =>
+            setLanguages((cur) => (cur ? { ...cur, initial: { ...cur.initial, ...saved } } : cur))
+          }
           about={about}
           onChange={setAbout}
           consented={consented}

@@ -85,6 +85,8 @@ interface Props {
   heading: RefObject<HTMLHeadingElement | null>;
   /** The note languages on offer and the stored choices, from the profile the page loaded. */
   languages: Omit<DeferredLanguage, "onPending"> | null;
+  /** The language changes just saved, so an Edit from screen 2 starts from them. */
+  onLanguagesSaved: (saved: LanguageChanges) => void;
   about: About;
   onChange: (next: About) => void;
   consented: boolean;
@@ -92,7 +94,7 @@ interface Props {
   onSaved: () => void;
 }
 
-export function AboutScreen({ heading, languages, about, onChange, consented, onConsented, onSaved }: Props) {
+export function AboutScreen({ heading, languages, onLanguagesSaved, about, onChange, consented, onConsented, onSaved }: Props) {
   const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -132,7 +134,11 @@ export function AboutScreen({ heading, languages, about, onChange, consented, on
           ...(about.paused !== about.storedPaused ? { prompts_paused: about.paused } : {}),
         });
       }
-      if (Object.keys(about.language).length) await profileApi.settings(about.language);
+      const language = about.language;
+      if (Object.keys(language).length) {
+        await profileApi.settings(language);
+        onLanguagesSaved(language);
+      }
       await profileApi.onboarding({
         field: about.field ?? "other",
         interests,
@@ -140,6 +146,8 @@ export function AboutScreen({ heading, languages, about, onChange, consented, on
         ...(about.country ? { country: about.country } : {}),
         formats: about.formats,
       });
+      // Saved: an Edit from screen 2 compares against what's stored now and resends nothing.
+      onChange({ ...about, storedPaused: about.why.purpose ? about.paused : about.storedPaused, language: {} });
       onSaved();
     } catch {
       setError("That didn't save. Try again.");

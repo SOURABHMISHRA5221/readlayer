@@ -27,9 +27,11 @@ interface Props {
  */
 export const PURPOSE_LINE: Record<IntentPersona, string> = {
   professional:
-    "Notes, with no guesses or quick checks. After a long read, at most once a week, Gloss may offer to let you explain it back.",
-  student: "Gloss may ask you to guess first, check what you remember, or explain it back. You can skip any of them.",
-  self_directed: "At most one quick check per article. Guesses and questions before you start come only if you switch them on.",
+    "In what you open: notes, with no guesses or Know this? questions. After a long read, at most once a week, Gloss may offer to let you explain it back.",
+  student:
+    "In what you open, Gloss may ask you to guess first, check what you remember, or explain it back. You can skip any of them.",
+  self_directed:
+    "In what you open: at most one Know this? question per article. Guesses and questions before you start come only if you switch them on.",
 };
 
 /** "What brings you to Gloss?" (finals w3-persona): intent, not knowledge level. Optional: no

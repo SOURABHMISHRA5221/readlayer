@@ -146,10 +146,15 @@ describe("what a purpose gets", () => {
   });
 
   it("the lines promise only what the persona policy does", () => {
-    expect(PURPOSE_LINE.professional).toMatch(/no guesses or quick checks/);
+    expect(PURPOSE_LINE.professional).toMatch(/no guesses or Know this\? questions/);
     expect(PURPOSE_LINE.professional).toMatch(/at most once a week/);
     expect(PURPOSE_LINE.student).toMatch(/skip any of them/);
-    expect(PURPOSE_LINE.self_directed).toMatch(/^At most one quick check per article\./);
+    expect(PURPOSE_LINE.self_directed).toMatch(/at most one Know this\? question per article\./);
+    // Scoped to reading: screen 2's "Quick check" is for everyone, so no line may rule it out.
+    for (const line of Object.values(PURPOSE_LINE)) {
+      expect(line).toMatch(/^In what you open/);
+      expect(line).not.toMatch(/quick check/i);
+    }
   });
 
   it("the pause is a labelled switch, off by default", async () => {
@@ -260,6 +265,29 @@ describe("saved only after consent, in order", () => {
     expect(writes()).toEqual(["POST /v1/me/consent", "POST /v1/onboarding/resolve"]);
     await click(button("Continue"));
     expect(writes().slice(2)).toEqual(["PATCH /v1/me/learning", "PATCH /v1/me/settings", "POST /v1/onboarding"]);
+  });
+});
+
+describe("Edit from screen 2", () => {
+  it("starts from what was just saved and sends a change back", async () => {
+    stubApi({ "/v1/me/profile": PROFILE(), ...ROUTES });
+    await mount();
+    await click(chip("I'm studying a subject"));
+    await click(pauseSwitch());
+    await click(langChip("हिन्दी (Hindi)"));
+    await fillRequired();
+    await click(button("Continue"));
+    expect(host.querySelector("h1")?.textContent).toContain("out there");
+    await click(button("Back") ?? button("Edit your picks"));
+    expect(host.querySelector("h1")?.textContent).toBe("Tell Gloss about you");
+    expect(langChip("हिन्दी (Hindi)")?.getAttribute("aria-checked")).toBe("true");
+    expect(pauseSwitch()!.checked).toBe(true);
+    const before = calls.length;
+    await click(pauseSwitch());
+    await click(button("Continue"));
+    const after = calls.slice(before).filter((c) => c.method !== "GET" && c.path !== "/v1/onboarding/discover");
+    expect(after.map((c) => `${c.method} ${c.path}`)).toEqual(["PATCH /v1/me/learning", "POST /v1/onboarding"]);
+    expect(after[0]!.body).toEqual({ purpose: "studying", prompts_paused: false });
   });
 });
 
