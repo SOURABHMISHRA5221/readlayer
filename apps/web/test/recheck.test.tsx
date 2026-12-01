@@ -352,8 +352,11 @@ describe("Recheck Cancel while checking (w4-ux P1-11)", () => {
       }),
     );
     await startChecking();
-    await act(async () => new Promise((r) => setTimeout(r, 20)));
-    await flush();
+    // Wait for the 5 ms abort to land, up to 1 s: a fixed 20 ms flaked under a loaded test run.
+    for (let i = 0; i < 50 && !host.textContent?.includes(TIMEOUT_COPY); i++) {
+      await act(async () => new Promise((r) => setTimeout(r, 20)));
+      await flush();
+    }
     expect(host.textContent).toContain(TIMEOUT_COPY);
     expect(spy).toHaveBeenCalled();
     spy.mockRestore();
