@@ -290,6 +290,8 @@ Gloss also runs on any news page through a Chrome extension. It isn't on the Chr
 3. In Gloss, open your account menu, choose **Use Gloss on any site**, then **Connect** (a demo session works).
 4. Open a news article, click Gloss in the toolbar (or press Alt+Shift+R), then **Read this page**.
 
+Since 0.9.0 the notes on the page offer the same extras as the web reader: notes in your language with **Show in English**, **Still fuzzy**, **Why would this be true?** and, when Gloss offers one, **Guess first?**.
+
 On a YouTube video the popup's button is **Open in Gloss** instead: the video opens in the web app with a transcript and notes (videos up to 10 minutes). To build the extension yourself, run `pnpm install && pnpm --filter extension build` and load `apps/extension/dist`; the build needs no cloud access, since its settings in `apps/extension/.env.production` are public and the web app hands it your sign-in when you connect. Version 0.8.1 connects only from the earlier address; use 0.8.2 or later.
 
 The extension sends only the article's title and paragraphs (on YouTube, only the video's link, with any playlist, time or tracking parameters removed). Emails, phone, card, Aadhaar and PAN numbers are removed on your device before the text is sent. An article page you bring in is visible only to you. A YouTube video opened from the extension is stored like any video pasted into Gloss: anyone with its link can read it, and only the entry in your library is yours.

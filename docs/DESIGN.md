@@ -1557,7 +1557,9 @@ see (R10).
 - **Extension 0.8.2.** Web base `glossreader.web.app`; it accepts Connect from both sites. The
   session remembers the origin it was connected from (`webOrigin`, only if allowed), and the
   popup's links, the overlay's links and Open in Gloss use it, so the reader lands where they are
-  signed in. 0.8.1 lists only the old address; the Connect page there says so and links 0.8.2.
+  signed in. 0.8.1 lists only the old address; the Connect page there says so and links the pinned release
+  (0.9.0 since 2 Dec, which also accepts Connect from both sites and adds the finals note features:
+  the language switch, Still fuzzy, Why would this be true? and Guess first).
 - **Open in Gloss on YouTube.** On a YouTube video page (the links the API's `media/urls.py`
   accepts; one shared fixture tests both) the popup's main button is "Open in Gloss" instead of
   "Read this page". The worker re-reads the tab's URL, sends only
