@@ -1,4 +1,4 @@
-# Morning of 3 Dec: start here (written 2 Dec night by the integrator)
+# Morning of 2 Dec (IST): start here (written overnight by the integrator; updated 2 Dec 04:40Z)
 
 **Production is promoted.**
 - glossreader.web.app and readlayer-sourabh-26.web.app serve the finals build (bundle `index-qtX6zLFk.js`).
@@ -6,10 +6,10 @@
 - The demo templates and warm caches are seeded.
 - The live checks without Google sign-in passed (STATUS, 2 Dec).
 
-**Nothing is pushed to GitHub yet** (Sourabh: not tonight).
+**Nothing is pushed to GitHub yet.** The release clone is ready at `~/gloss-release-20261202` (see section 1).
 
 ## 1. Push to GitHub (Sourabh types these; the rewrite tools live outside the repo)
-Re-run the deterministic rewrite at the current finals tip, scan it, check GitHub, then push as a fast-forward (never --force):
+Done on 2 Dec 04:40Z at the finals tip, with the snippet rule (Sourabh's morning yes): rewrite, scan PASS, ls-remote = 096c48e. The clone is `~/gloss-release-20261202`. If finals has moved since, re-run these first with a new OUT (they refuse a non-empty OUT); otherwise go straight to the push line with OUT=~/gloss-release-20261202. Always a fast-forward, never --force:
 
     R=~/gloss-release-tools; OUT=~/gloss-release-$(date +%Y%m%d-%H%M)
     $R/release_rewrite.sh ~/gloss-finals "$OUT"
@@ -18,18 +18,17 @@ Re-run the deterministic rewrite at the current finals tip, scan it, check GitHu
 
 **The push line:**
 
-    ! git -C "$OUT" push https://github.com/SOURABHMISHRA5221/readlayer main:main
+    ! git -C ~/gloss-release-20261202 push https://github.com/SOURABHMISHRA5221/readlayer main:main
 
-**Open decision before pushing:** tools/finals/reports/w3-reasoning.md still quotes a few short article snippets (pre-read answers and why-true samples). The eval paragraphs and the two named sentences are already removed.
-- The integrator recommends stripping these snippets too, to match "news text must not go public". That means one more rule in `~/gloss-release-tools/release_filter.py`, then a re-run.
-- Or push as it is.
+**Snippets: decided and done.** Sourabh said yes on 2 Dec: `release_filter.py` now also strips the article words from the 10 pre-read and 10 why-true samples in tools/finals/reports/w3-reasoning.md, in all 4 versions in history ("[answer sentence removed]", "Quoted: [article sentences removed]."). The questions, claims and follow-ups stay.
 
 All finals commit hashes change in the published history (the commit map is in `$OUT/.git/release-rewrite/commit-map.txt`).
 
 ## 2. Morning checks
-- **Hydrogen price** (decision 7): ~24 h after the switch (2 Dec 21:25Z, so 3 Dec ~21:30Z), compare production's ledger (`ops/spend/days/<UTC date>` in `(default)`, field `cost_usd`) with the Cloud Billing report for Vertex AI (Gemini 4 Hydrogen SKUs) over the same window. `MODEL_PRICE_OVERRIDES` is 1.5e-6 in / 7.5e-6 out per token, unconfirmed. If billing is higher, the $8 guard undercounts: raise the override to the real price.
+- **Hydrogen price** (decision 7): ~24 h after the switch (1 Dec ~21:20Z, so from 2 Dec ~21:30Z, which is 3 Dec ~3 a.m. IST), compare production's ledger (`ops/spend/days/<UTC date>` in `(default)`, field `cost_usd`) with the Cloud Billing report for Vertex AI (Gemini 4 Hydrogen SKUs) over the same window. `MODEL_PRICE_OVERRIDES` is 1.5e-6 in / 7.5e-6 out per token, unconfirmed. If billing is higher, the $8 guard undercounts: raise the override to the real price.
 - **Logs:** check that `readlayer-api-00049-cit` still has no 5xx. The night watch to 2 Dec 22:28Z saw 0 5xx and a ledger of $0.28 for UTC 1 Dec (85 calls, mostly the integrator's checks).
 - **Sign in with Google on glossreader.web.app** once: the new onboarding (ONBOARDING_READY lists the screens) and a note. Not checked yet, because it needs a Google account.
+- **Explorer's "Moral hazard" note shows its Background in English** in Hindi, on staging and production. That is the designed fallback, not a fault. Its Hindi was rejected twice on staging (1 Dec 18:52Z, `negation_added` both times: "untested code" comes back from Cloud Translation as "code that has not been tested", which the word-level negation check counts as an added "not"). The rejection is cached, and promote_seed copied it to production, so it never retries. Nothing is needed before Demo Day. Don't claim "every note in Hindi"; if asked, it shows the checks working (the verified English shown when the Hindi can't be verified). After Demo Day, consider teaching the negation check about un- words.
 - **Staging Demo Day steps** are unchanged (section "Demo Day morning" below). Staging and production are separate.
 
 ## 3. Rollback (only if production misbehaves)
