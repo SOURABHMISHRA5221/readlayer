@@ -47,7 +47,24 @@ afterEach(() => {
 });
 
 describe("why would this be true", () => {
-  it("renders nothing when the host registered no source (extension, landing)", async () => {
+  it("adds its own <style> by default, but none with external styles (the extension, 0.9.0)", async () => {
+    registerWhyTrue(source("link"));
+    await open();
+    expect(document.getElementById("rl-why-true-styles")).not.toBeNull();
+    document.getElementById("rl-why-true-styles")!.remove();
+    document.body.innerHTML = HTML;
+    const a = createAnnotator(document.getElementById("root")!, {
+      styles: "external",
+      loadExplanation: () => Promise.resolve(NOTE),
+    });
+    await a.update([SPAN]);
+    a.open("yc");
+    await tick();
+    expect(box().hidden).toBe(false);
+    expect(document.getElementById("rl-why-true-styles")).toBeNull();
+  });
+
+  it("renders nothing when the host registered no source (landing)", async () => {
     await open();
     expect(box().hidden).toBe(true);
   });

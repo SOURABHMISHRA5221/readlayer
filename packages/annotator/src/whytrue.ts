@@ -6,8 +6,9 @@
  * never calls the sentences evidence or support (Sourabh, 26 Nov). On a suggested key claim the
  * link becomes a chip, but only once a background look has found sentences.
  *
- * The host registers a data source once (`registerWhyTrue`); with none registered (the extension,
- * a landing page's inline cards) nothing renders. Filled with textContent only.
+ * The host registers a data source once (`registerWhyTrue`); with none registered (a landing page's
+ * inline cards) nothing renders. With external styles (the extension, 0.9.0) the host inserts
+ * WHY_TRUE_CSS itself and no `<style>` is added to the page. Filled with textContent only.
  */
 
 export const WHY_TRUE_LABEL = "Why would this be true?";
@@ -128,6 +129,8 @@ export class WhyTrue {
   constructor(
     private readonly doc: Document,
     private readonly onResize: () => void = () => {},
+    /** The host inserts WHY_TRUE_CSS itself (`styles: "external"`): never add a <style> here. */
+    private readonly externalStyles = false,
   ) {
     const id = `rl-why-true-${++count}`;
     this.el = el(doc, "div", W);
@@ -165,9 +168,9 @@ export class WhyTrue {
 
   refresh(): void {
     const offer = source && this.noteId ? source.offer(this.annotationId) : "none";
-    // Styles only once a host shows the panel: hosts that register no source (the extension on
-    // strict-CSP pages, `styles: "external"`) never get a <style> from here.
-    if (offer !== "none") injectStyles(this.doc);
+    // Styles only once a host shows the panel, and never with external styles (the extension on
+    // strict-CSP pages inserts WHY_TRUE_CSS itself).
+    if (offer !== "none" && !this.externalStyles) injectStyles(this.doc);
     this.el.hidden = offer === "none";
     if (offer === "chip") this.lookAhead();
     this.trigger.className = offer === "chip" && this.found ? `${W}__chip` : `${W}__link`;

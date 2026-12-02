@@ -11,6 +11,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 type Prepared = { mounted: true } | { refused: string } | { noArticle: true } | { ready: true };
 
 const calls: string[] = [];
+let insertedCss = "";
 let tabUrl = "https://news.example/story";
 let prepared: Prepared = { ready: true };
 let profileDone = true;
@@ -52,7 +53,10 @@ const chromeFake = {
       calls.push(calls.includes("css") ? "start" : "prepare");
       return [{ result: prepared }];
     },
-    insertCSS: async () => void calls.push("css"),
+    insertCSS: async ({ css }: { css: string }) => {
+      insertedCss = css;
+      calls.push("css");
+    },
   },
 };
 
@@ -108,6 +112,14 @@ describe("readTab", () => {
       expect(calls).toEqual([]);
     },
   );
+
+  it("the inserted CSS carries Guess first and why-true styles (0.9.0: never a <style> on the page)", async () => {
+    const { GUESS_CSS } = await import("@readlayer/annotator/src/guess");
+    const { WHY_TRUE_CSS } = await import("@readlayer/annotator/src/whytrue");
+    const { ANNOTATOR_CSS } = await import("@readlayer/annotator/src/styles");
+    await bg.readTab(1);
+    for (const css of [ANNOTATOR_CSS, GUESS_CSS, WHY_TRUE_CSS]) expect(insertedCss).toContain(css);
+  });
 
   it("a page with a password field gets the script's check but no CSS", async () => {
     prepared = { refused: "sensitive_fields" };

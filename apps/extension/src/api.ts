@@ -65,7 +65,8 @@ export async function run(op: ApiOp): Promise<ApiReply> {
     case "detail":
       return call("GET", `/v1/content/${enc(op.id)}`);
     case "annotations":
-      return call("GET", `/v1/content/${enc(op.id)}/annotations${q(`density=${density}${op.refresh ? "&refresh=1" : ""}`)}`);
+      // guess=1: this client can ask "Guess first?" (0.9.0, as the web app).
+      return call("GET", `/v1/content/${enc(op.id)}/annotations${q(`density=${density}&guess=1${op.refresh ? "&refresh=1" : ""}`)}`);
     case "explain":
       return call("POST", `/v1/explain${q()}`, { content_id: op.id, ...op.target });
     case "events":
@@ -76,5 +77,11 @@ export async function run(op: ApiOp): Promise<ApiReply> {
       return call("POST", `/v1/explain/${enc(op.explanation_id)}/report${q()}`, {
         event_id: crypto.randomUUID(), content_id: op.content_id, concept_id: op.concept_id,
       });  // prettier-ignore
+    case "modes":
+      return call("GET", `/v1/reasoning/modes${q(`content_id=${enc(op.id)}`)}`);
+    case "why":
+      return call("POST", `/v1/reasoning/why${q()}`, { content_id: op.id, note_id: op.note_id });
+    case "follow_up":
+      return call("POST", `/v1/reasoning/why/follow-up${q()}`, { content_id: op.id, follow_up_id: op.follow_up_id });
   }
 }

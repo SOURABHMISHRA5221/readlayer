@@ -59,10 +59,20 @@ export type ApiOp =
   | { op: "grow"; id: string }
   | { op: "detail"; id: string }
   | { op: "annotations"; id: string; refresh?: boolean }
-  | { op: "explain"; id: string; target: { demand_id: string } | { paragraph_id: string } }
+  | { op: "explain"; id: string; target: ExplainTarget }
   | { op: "events"; events: ReaderEvent[] }
   | { op: "answer"; concept_id: string; known: boolean }
-  | { op: "report"; explanation_id: string; content_id: string; concept_id: string | null };
+  | { op: "report"; explanation_id: string; content_id: string; concept_id: string | null }
+  // 0.9.0 (finals): "Why would this be true?" and what this reader gets on this article.
+  | { op: "modes"; id: string }
+  | { op: "why"; id: string; note_id: string }
+  | { op: "follow_up"; id: string; follow_up_id: string };
+
+/** Which note, and optionally its language ("Show in English") or the simpler one (Still fuzzy). */
+export type ExplainTarget = ({ demand_id: string } | { paragraph_id: string }) & {
+  language?: string;
+  simpler?: true;
+};
 
 export type ContentMessage = { type: "api"; call: ApiOp };
 
@@ -79,6 +89,8 @@ export interface ReaderEvent {
   paragraph_id?: string;
   words?: number;
   ms?: number;
+  /** guess only: the picked option's id (the API grades it). */
+  choice?: string;
 }
 
 export type { Explanation };

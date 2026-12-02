@@ -1,4 +1,6 @@
+import { GUESS_CSS } from "@readlayer/annotator/src/guess";
 import { ANNOTATOR_CSS } from "@readlayer/annotator/src/styles";
+import { WHY_TRUE_CSS } from "@readlayer/annotator/src/whytrue";
 
 import { call, run } from "./api";
 import { WEB_BASE, WEB_ORIGINS } from "./config";
@@ -23,6 +25,9 @@ import { youtubeWatchUrl } from "./youtube";
  * Service worker (M8 §C2): the only part that holds the token or calls the API. Nothing runs on
  * a page until the reader clicks "Read this page" in the popup (activeTab grants that tab only).
  */
+
+/** Everything the overlay needs on a page, inserted once per accepted page. */
+export const PAGE_CSS = ANNOTATOR_CSS + GUESS_CSS + WHY_TRUE_CSS + TOKENS_CSS;
 
 const fail = (reason: Exclude<ReadResult, { ok: true }>["reason"], message: string): ReadResult => ({
   ok: false,
@@ -95,7 +100,9 @@ export async function readTab(tabId: number): Promise<ReadResult> {
   if ("refused" in prepared) return fail("refused", REFUSAL_TEXT[prepared.refused]);
   if ("noArticle" in prepared) return fail("no_article", "Gloss couldn't find an article on this page.");
   // Only now, on an accepted page that isn't mounted yet: our CSS, then the overlay.
-  await chrome.scripting.insertCSS({ target, css: ANNOTATOR_CSS + TOKENS_CSS });
+  // 0.9.0: Guess first and "Why would this be true?" bring their own CSS; inserted here, never as
+  // a <style> on the publisher's page (strict CSPs block those).
+  await chrome.scripting.insertCSS({ target, css: PAGE_CSS });
   await chrome.scripting.executeScript({
     target,
     func: (webBase: string) => void globalThis.__readlayer!.start({ webBase }),

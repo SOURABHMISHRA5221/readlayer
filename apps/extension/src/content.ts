@@ -1,16 +1,17 @@
 import {
   createAnnotator,
+  refreshWhyTrue,
+  registerWhyTrue,
   renderPreread,
   type Annotator,
   type AnnotatorEvent,
   type AnyAnnotation,
-  type CardAnnotation,
-  type Explanation,
   type PrereadAnnotation,
 } from "@readlayer/annotator";
 
 import { extractArticle, type Extracted } from "./extract";
 import type { ApiOp, ApiReply, ReaderEvent } from "./messages";
+import { noteCount, noteLoader, notesToPrefetch, toReaderEvent, whyTrueSource, type ReasoningModes } from "./notes";
 import { redact, redactUrl } from "./redact";
 import { refusal, type Refusal } from "./refuse";
 import { tagParagraphs, type ServerParagraph } from "./tag";
@@ -33,7 +34,6 @@ const ANALYSE_LIMIT_MS = 180_000;
 const RETRY_MS = 2_000;
 const FLUSH_MS = 5_000;
 const REFRESH_AFTER_ANSWER_MS = 1_200;
-const PREFETCH_TOP = 3;
 
 let extracted: Extracted | null = null;
 
@@ -113,7 +113,7 @@ async function start({ webBase }: { webBase: string }): Promise<void> {
   }
   document.documentElement.setAttribute(SCHEME_ATTR, pageScheme(tagged.root));
   const overlay = mountOverlay(id, tagged.root, webBase);
-  const { resolved } = await overlay.show(notes);
+  const { resolved } = await overlay.show(notes); // notes only: guess-only marks aren't counted
   const preread = notes.find((a): a is PrereadAnnotation => a.kind === "preread");
   if (preread) overlay.preread(preread, tagged.elements.values().next().value!);
   showToast(finalToast(resolved, grown), { hideAfterMs: grown === "capped" && !resolved ? 8_000 : 4_000 });
@@ -141,30 +141,24 @@ interface Overlay {
 }
 
 function mountOverlay(contentId: string, root: HTMLElement, webBase: string): Overlay {
-  const explanations = new Map<string, Promise<Explanation>>();
-  const loadExplanation = (a: CardAnnotation): Promise<Explanation> => {
-    const hit = explanations.get(a.id);
-    if (hit) return hit;
-    const target = a.kind === "paragraph" ? { paragraph_id: a.paragraph_id } : { demand_id: a.id };
-    const pending = api<Explanation>({ op: "explain", id: contentId, target }).then((r) => {
-      if (!r.ok) throw new Error(r.error);
-      const e = r.data;
-      return {
-        id: e.id, kind: e.kind, background: e.background, author_says: e.author_says,
-        analogy_domain: e.analogy_domain, band: e.band, can_simpler: false, can_deeper: false,
-      };  // prettier-ignore
-    });
-    explanations.set(a.id, pending);
-    pending.catch(() => explanations.delete(a.id));
-    return pending;
-  };
+  // 0.9.0: the finals note features, as in the web app (notes.ts): the language switch, Still
+  // fuzzy, Guess first and "Why would this be true?".
+  const notes = noteLoader(api, contentId);
+  const why = whyTrueSource(api, contentId);
+  registerWhyTrue(why);
+  void api<ReasoningModes>({ op: "modes", id: contentId }).then((r) => {
+    // A failed call leaves the offer at "none": notes keep no link.
+    if (!r.ok) return;
+    why.setModes(r.data);
+    refreshWhyTrue();
+  });
 
   const events = batcher(contentId);
   let annotator: Annotator | null = null;
   const onEvent = (event: AnnotatorEvent) => {
     if (event.type === "report_wrong") {
       if (event.explanation_id && event.annotation_id) {
-        explanations.delete(event.annotation_id);
+        notes.forget(event.annotation_id);
         void api({ op: "report", explanation_id: event.explanation_id, content_id: contentId,
           concept_id: event.concept_id });  // prettier-ignore
       }
@@ -176,15 +170,18 @@ function mountOverlay(contentId: string, root: HTMLElement, webBase: string): Ov
   annotator = createAnnotator(root, {
     styles: "external",
     actions: "full",
+    guessFirst: true,
     onEvent,
-    loadExplanation,
+    loadExplanation: notes.loadExplanation,
+    loadInLanguage: notes.loadInLanguage,
+    loadSimpler: notes.loadSimpler,
     // "Know this?": saved to the reader's graph, then the notes are refetched in place (46d).
     onAnswer: async (prompt, known) => {
       const saved = await api({ op: "answer", concept_id: prompt.concept_id, known });
       if (!saved.ok) throw new Error(saved.error);
       setTimeout(() => {
-        void loadNotes(contentId, true).then((notes) => {
-          if (notes && annotator) void annotator.update(notes.filter((n) => n.kind !== "prompt"), { reader: "me" });
+        void loadNotes(contentId, true).then((fresh) => {
+          if (fresh && annotator) void annotator.update(fresh.filter((n) => n.kind !== "prompt"), { reader: "me" });
         });
       }, REFRESH_AFTER_ANSWER_MS);
     },
@@ -192,12 +189,10 @@ function mountOverlay(contentId: string, root: HTMLElement, webBase: string): Ov
   events.beforeFlush(() => annotator?.flush());
 
   return {
-    async show(notes) {
-      const result = await annotator!.update(notes, { reader: "me" });
-      const spans = notes.filter((n): n is CardAnnotation => n.kind === "span");
-      [...spans].sort((a, b) => b.score - a.score).slice(0, PREFETCH_TOP)
-        .forEach((a) => void loadExplanation(a).catch(() => undefined));  // prettier-ignore
-      return { resolved: result.resolved.length };
+    async show(list) {
+      const result = await annotator!.update(list, { reader: "me" });
+      notesToPrefetch(list).forEach((a) => void notes.prefetch(a).catch(() => undefined));
+      return { resolved: noteCount(list, result.resolved) };
     },
     preread(item, before) {
       const holder = document.createElement("div");
@@ -247,13 +242,7 @@ function batcher(contentId: string) {
   window.addEventListener("pagehide", onHide);
   return {
     add(event: AnnotatorEvent) {
-      queue = [...queue, { retried: false, event: {
-        id: crypto.randomUUID(), type: event.type, at: event.at, concept_id: event.concept_id,
-        content_id: contentId,
-        ...(event.paragraph_id ? { paragraph_id: event.paragraph_id } : {}),
-        ...(event.words !== undefined ? { words: event.words } : {}),
-        ...(event.ms !== undefined ? { ms: event.ms } : {}),
-      } }];  // prettier-ignore
+      queue = [...queue, { retried: false, event: toReaderEvent(event, contentId, crypto.randomUUID()) }];
       timer ??= setTimeout(flush, FLUSH_MS);
     },
     beforeFlush(hook: () => void) {

@@ -94,6 +94,8 @@ export interface CardHandlers {
   onLanguage?: (action: LanguageAction) => void;
   /** An "Up next" chip was clicked (decision 67 N2). */
   onNextUp?: (chip: NextUpChip) => void;
+  /** The host inserts the annotator's CSS itself (`styles: "external"`): no <style> from the card. */
+  externalStyles?: boolean;
 }
 
 export interface CardLabels {
@@ -302,7 +304,7 @@ export class Card {
     this.evidence.hidden = true;
     // Why would this be true? right under the restatement, before the quotes, so it stays near the
     // top of a short sidenote (w4-ux P1-2).
-    says.append((this.whyTrue = new WhyTrue(doc, () => this.markOverflow())).el); // w3-reasoning
+    says.append((this.whyTrue = new WhyTrue(doc, () => this.markOverflow(), handlers.externalStyles)).el); // w3-reasoning
     says.append(this.evidence);
     this.explain.append(bg, this.depth, says);
     // Finals w2-languages: what happened to the reader's language, and "Show English".

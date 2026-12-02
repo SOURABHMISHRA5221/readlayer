@@ -137,7 +137,8 @@ export interface AnnotatorOptions {
   onSelectionExplain?: (ask: SelectionAsk) => void;
   /**
    * "Guess first?" (guess.ts) on spans that carry a `guess`. Off unless set: a host that doesn't
-   * send `choice` with its events (the extension, for now) shows such spans as ordinary notes.
+   * send `choice` with its events shows such spans as ordinary notes (the web and, from 0.9.0, the
+   * extension set it).
    */
   guessFirst?: boolean;
   hoverDelayMs?: number;
@@ -272,6 +273,7 @@ export function createAnnotator(root: HTMLElement, options: AnnotatorOptions = {
     },
     onDismiss: () => close(true, true),
     fuzzy: Boolean(options.loadSimpler) && !inline,
+    externalStyles: options.styles === "external",
     onShift: (shift) => {
       const target = active && lookup(active.id);
       if (!target) return;
