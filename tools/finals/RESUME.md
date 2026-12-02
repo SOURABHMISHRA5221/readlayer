@@ -34,6 +34,10 @@ All finals commit hashes change in the published history (the commit map is in `
 ## 3. Rollback (only if production misbehaves)
 
     gcloud run services update-traffic readlayer-api --region asia-south1 --project readlayer-sourabh-26 --to-revisions readlayer-api-00044-j7z=100
+    # web: back to the 1 Dec finals build (index-qtX6zLFk.js; before the 0.9.0 link change)
+    pnpm exec firebase hosting:clone glossreader@5f3a6bfec9b54e7a glossreader:live --project readlayer-sourabh-26
+    pnpm exec firebase hosting:clone readlayer-sourabh-26@6b51a14d0e04f58e readlayer-sourabh-26:live --project readlayer-sourabh-26
+    # web: back to the pre-finals build (only with the API rollback to 00044)
     pnpm exec firebase hosting:clone glossreader@39d872b549241469 glossreader:live --project readlayer-sourabh-26
     pnpm exec firebase hosting:clone readlayer-sourabh-26@a511f63bbdffe075 readlayer-sourabh-26:live --project readlayer-sourabh-26
 
