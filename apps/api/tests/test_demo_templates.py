@@ -115,10 +115,27 @@ def test_the_persona_pairs_match_the_web_picker():
 # ---------------------------------------------------------------- the builder
 
 
+def build_anchor(now: datetime) -> datetime:
+    """ANCHOR (Tuesday 10:00) moved by whole weeks: the latest one at least BUILD_LAG before now.
+
+    The seed's last event sits at a fixed point of the week, so its distance from the anchor
+    depends on the anchor's weekday (about half a day before a Tuesday 10:00 anchor, two days
+    before a Sunday one). A fixed weekday keeps the copy checks the same on every day the suite
+    runs; the copy itself still happens now, through the route, across a shift of 3 to 10 days."""
+    weeks = (now - ft.BUILD_LAG - ANCHOR) // timedelta(weeks=1)
+    return ANCHOR + timedelta(weeks=weeks)
+
+
+@pytest.mark.parametrize("hours", range(0, 7 * 24, 5))
+def test_the_build_anchor_is_a_tuesday_10_00_at_least_build_lag_back(hours):
+    now = datetime(2026, 11, 30, tzinfo=UTC) + timedelta(hours=hours, minutes=7)
+    anchor = build_anchor(now)
+    assert (anchor.weekday(), anchor.hour, anchor.minute) == (1, 10, 0)
+    assert ft.BUILD_LAG <= now - anchor < ft.BUILD_LAG + timedelta(weeks=1)
+
+
 async def build(env_store, role="self_directed"):  # noqa: F811
-    return await ft.build_one(
-        env_store, RECIPE, role, GRAPH, DOCS, datetime.now(UTC) - ft.BUILD_LAG
-    )
+    return await ft.build_one(env_store, RECIPE, role, GRAPH, DOCS, build_anchor(datetime.now(UTC)))
 
 
 async def test_a_template_holds_only_the_readers_own_lasting_documents(env):  # noqa: F811
@@ -157,7 +174,8 @@ def test_the_audit_catches_unshifted_dates_and_the_build_uid():
 
 
 async def test_every_template_passes_the_reader_checks_after_a_copy(env, monkeypatch):  # noqa: F811
-    """The dry run's own path: build each role BUILD_LAG ago, copy it now, run finals_checks."""
+    """The dry run's own path: build each role at least BUILD_LAG ago (build_anchor), copy it now,
+    run finals_checks."""
 
     def no_model():
         raise AssertionError("building or copying a template never calls a model")
