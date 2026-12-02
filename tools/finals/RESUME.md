@@ -6,7 +6,7 @@
 - The demo templates and warm caches are seeded.
 - The live checks without Google sign-in passed (STATUS, 2 Dec).
 
-**Nothing is pushed to GitHub yet.** The release clone is ready at `~/gloss-release-20261202` (see section 1).
+**GitHub main = fa1d9d6 (pushed 2 Dec morning).** Next push: `~/gloss-release-20261202b` (main 32c0a9b, adds extension 0.9.0), a fast-forward from fa1d9d6; then the GitHub release extension-v0.9.0 (see STATUS).
 
 ## 1. Push to GitHub (Sourabh types these; the rewrite tools live outside the repo)
 Done on 2 Dec 04:40Z at the finals tip, with the snippet rule (Sourabh's morning yes): rewrite, scan PASS, ls-remote = 096c48e. The clone is `~/gloss-release-20261202`. If finals has moved since, re-run these first with a new OUT (they refuse a non-empty OUT); otherwise go straight to the push line with OUT=~/gloss-release-20261202. Always a fast-forward, never --force:
@@ -18,7 +18,7 @@ Done on 2 Dec 04:40Z at the finals tip, with the snippet rule (Sourabh's morning
 
 **The push line:**
 
-    ! git -C ~/gloss-release-20261202 push https://github.com/SOURABHMISHRA5221/readlayer main:main
+    ! git -C ~/gloss-release-20261202b push https://github.com/SOURABHMISHRA5221/readlayer main:main
 
 **Snippets: decided and done.** Sourabh said yes on 2 Dec: `release_filter.py` now also strips the article words from the 10 pre-read and 10 why-true samples in tools/finals/reports/w3-reasoning.md, in all 4 versions in history ("[answer sentence removed]", "Quoted: [article sentences removed]."). The questions, claims and follow-ups stay.
 
