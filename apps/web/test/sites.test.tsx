@@ -20,10 +20,11 @@ describe("authDomainFor (decision 62, R11)", () => {
 });
 
 describe("Connect page hint for Gloss 0.8.1 (decision 62)", () => {
-  it("on the new address, says 0.8.1 connects from the old one and links 0.8.2", () => {
+  it("on the new address, says 0.8.1 connects from the old one and links the current release (0.9.0)", () => {
     const html = renderToStaticMarkup(<OlderExtensionHint hostname="glossreader.web.app" />);
     expect(html).toContain("readlayer-sourabh-26.web.app");
-    expect(html).toContain("/releases/tag/extension-v0.8.2");
+    expect(html).toContain("/releases/tag/extension-v0.9.0");
+    expect(html).toContain("Get 0.9.0");
   });
   it("on the old address, says nothing (0.8.1 connects there)", () => {
     for (const host of ["readlayer-sourabh-26.web.app", "readlayer-sourabh-26.firebaseapp.com"]) {

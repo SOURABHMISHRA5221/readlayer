@@ -240,7 +240,7 @@ function InBrowser() {
           <li>In Gloss, open your account menu, choose Use Gloss on any site, then Connect (a demo session works).</li>
           <li>Open a news article, click Gloss in the toolbar, then Read this page.</li>
         </ol>
-        <span className="btn btn--primary lp-ext__get">Get the extension (v0.8.2)</span>
+        <span className="btn btn--primary lp-ext__get">Get the extension (v0.9.0)</span>
       </div>
       <figure className="lp-split__figure lp-ext__figure">
         <DeviceFrame kind="laptop">

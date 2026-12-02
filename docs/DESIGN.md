@@ -1440,7 +1440,7 @@ term, as do code, API fields and prompts. Guarded by `apps/web/test/wording.test
   access words (no access until clicked; never mail, banking, sign-in or private pages, or a page
   with a password or card field; emails, phone, card, Aadhaar and PAN numbers removed on the
   device); the README's four install steps; a link to the pinned release
-  `releases/tag/extension-v0.8.2` (0.8.1 until decision 62; the still stays the 0.8.1 popup, which looks the same on an article). No Web Store or other-browser claim. *Watch and listen*
+  `releases/tag/extension-v0.9.0` (0.9.0 since 2 Dec, finals note features; 0.8.2 from decision 62; 0.8.1 before; the still stays the 0.8.1 popup, which looks the same on an article). No Web Store or other-browser claim. *Watch and listen*
   (paper): the caps, Open any link, time buttons, the reader's own caveat that the transcript is
   made automatically; a laptop still of the Fireship video with the Decompiler note open.
 - **See it in action:** the feed still re-recorded with readiness lines ("Ready for you", "A

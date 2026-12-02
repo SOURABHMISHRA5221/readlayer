@@ -96,10 +96,10 @@ function expectReleaseLink(a: HTMLAnchorElement | null) {
 }
 
 describe("Gloss in your browser (B, R3/R4/R8)", () => {
-  it("links the pinned 0.8.2 release (decision 62) and names that version", async () => {
-    expect(EXTENSION_RELEASE_URL).toMatch(/\/releases\/tag\/extension-v0\.8\.2$/);
+  it("links the pinned 0.9.0 release and names that version", async () => {
+    expect(EXTENSION_RELEASE_URL).toMatch(/\/releases\/tag\/extension-v0\.9\.0$/);
     const { host, done } = await render(<GlossInBrowser />);
-    expect(host.querySelector(".lp-ext__get")!.textContent).toBe("Get the extension (v0.8.2)");
+    expect(host.querySelector(".lp-ext__get")!.textContent).toBe("Get the extension (v0.9.0)");
     await done();
   });
 

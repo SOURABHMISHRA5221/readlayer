@@ -39,14 +39,14 @@ const INSTALL = [
 const OLD_HOST = "readlayer-sourabh-26.web.app";
 const OLD_SITE = "readlayer-sourabh-26.";
 
-/** On any other address, a reader with 0.8.1 sees "not installed": say why, and where 0.8.2 is. */
+/** On any other address, a reader with 0.8.1 sees "not installed": say why, and where the current release (0.9.0) is. */
 export function OlderExtensionHint({ hostname }: { hostname: string }) {
   if (hostname.startsWith(OLD_SITE)) return null;
   return (
     <p className="connect__note">
       Installed Gloss 0.8.1 earlier? It connects only from {OLD_HOST}.{" "}
       <a href={EXTENSION_RELEASE_URL} target="_blank" rel="noreferrer">
-        Get 0.8.2
+        Get 0.9.0
       </a>{" "}
       to connect here.
     </p>
